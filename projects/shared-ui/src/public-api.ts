@@ -13,3 +13,4 @@ export * from './lib/site-hierarchy/site-hierarchy.service';
 export * from './lib/role/role';
 export * from './lib/geofence/geofence';
 export * from './lib/master-data/master-data-menu';
+export * from './lib/reports-analytics/reports-analytics-menu';

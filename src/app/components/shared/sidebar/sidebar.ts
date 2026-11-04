@@ -23,7 +23,7 @@ import {
 } from 'lucide-angular';
 import { MASTER_DATA_BASE_PATH, MASTER_DATA_MENU } from 'shared-ui';
 import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU } from '../../pages/administration/administration-menu';
-import { REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU } from '../../pages/reports-analytics/reports-analytics-menu';
+import { REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU } from 'shared-ui';
 
 export interface NavItem {
   label: string;
