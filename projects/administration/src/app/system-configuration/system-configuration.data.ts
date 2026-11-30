@@ -27,6 +27,8 @@ export interface ConfigSetting {
   effectiveDate: string;
   updatedBy: string;
   updatedAt: string;
+  /** Saved on the server (false: only kept for the browser session, no API stores it yet). */
+  stored?: boolean;
 }
 
 export interface ConfigGroup {
@@ -619,6 +621,42 @@ export function buildSections(): ConfigSection[] {
 
 /** Recent changes; the three "Pending" ones are the changes awaiting review. */
 export const SEED_CHANGES: ConfigChange[] = [
+  {
+    id: 'CHG-0110',
+    key: 'workOrderPrefix',
+    setting: 'Code prefix: Work Order Prefix',
+    section: 'Numbering & Master Data',
+    oldValue: 'WRK-',
+    newValue: 'WO-',
+    updatedBy: 'Sarah Ahmed',
+    date: '2024-01-18T08:15:00.000Z',
+    reason: 'Match the work order numbers printed on vendor job cards.',
+    status: 'Applied'
+  },
+  {
+    id: 'CHG-0109',
+    key: 'contactPhone',
+    setting: 'Organization profile: Contact Phone',
+    section: 'Organization Profile',
+    oldValue: '+971 4 123 4500',
+    newValue: '+971 4 123 4567',
+    updatedBy: 'Aisha Rahman',
+    date: '2024-01-16T10:42:00.000Z',
+    reason: 'New switchboard number for Dubai HQ.',
+    status: 'Applied'
+  },
+  {
+    id: 'CHG-0108',
+    key: 'tradeLicense',
+    setting: 'Organization profile: Trade License No.',
+    section: 'Organization Profile',
+    oldValue: 'DED-701236',
+    newValue: 'DED-784512',
+    updatedBy: 'Sarah Ahmed',
+    date: '2024-01-14T07:30:00.000Z',
+    reason: 'Trade licence renewed by DED.',
+    status: 'Applied'
+  },
   {
     id: 'CHG-0107',
     key: 'timeZone',

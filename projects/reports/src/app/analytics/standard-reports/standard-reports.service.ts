@@ -1,12 +1,17 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of } from 'rxjs';
+import { Observable, defer, delay, of, throwError } from 'rxjs';
+import * as XLSX from 'xlsx';
 import { AuthService } from 'shared-ui';
 import { CURRENT_USER, money, percent } from '../shared/analytics-common';
 import {
-  ReportFrequency, ReportModule, ReportPeriod, ReportSchedule, ReportStatus, SR_MODULES, SR_STATUSES, SR_TODAY, StandardReport,
+  ReportFrequency, ReportModule, ReportPeriod, ReportSchedule, ReportStatus, SR_FORMATS, SR_MODULES, SR_STATUSES, SR_TODAY, StandardReport,
   defaultReportPeriod
 } from './standard-reports.data';
-import { nextRun, pad } from './standard-reports.util';
+import { WEEKDAYS, formatPeriod, nextRun } from './standard-reports.util';
+
+// STATIC DEMO: Standard Reports are kept in memory (no Report Analytics API). The service keeps the API-shaped methods
+// (list, options, summary, calendar, details, generate, edit, delete, export, report period, schedule) and answers them
+// from the sample reports below. Asset Movement reports carry tag readings generated for their reporting period.
 
 export interface PreviewRow {
   label: string;
@@ -32,7 +37,7 @@ export interface StandardReportQuery {
   pageSize?: number;
 }
 
-/** Report fields in the shape the old API used. */
+/** Report fields in the shape the API uses. */
 export interface CreateStandardReportRequest {
   reportName: string;
   description: string;
@@ -51,6 +56,18 @@ export interface CreateStandardReportRequest {
   reportType: string;
 }
 
+/** Schedule fields in the shape the API uses. */
+export interface ScheduleStandardReportRequest {
+  frequency: string;
+  nextScheduledOn: string | null;
+  timeZone: string;
+  updatedBy: string;
+  days: (string | number)[];
+  time: string;
+  format: string;
+  recipients: string[];
+}
+
 /** What the "New report" dialog collects. Dates are wall-clock 'YYYY-MM-DD' / 'YYYY-MM-DDTHH:mm'. */
 export interface NewStandardReport {
   name: string;
@@ -64,8 +81,84 @@ export interface NewStandardReport {
   reviewDue: string | null;
 }
 
-/** Report record in the shape the old API used (every field optional). */
+/** Report record in the shape the API uses (every field optional). */
 type StandardReportDto = Record<string, unknown>;
+
+/** Category / report type dropdowns. */
+export interface StandardReportOptions {
+  categories: string[];
+  reportTypes: string[];
+}
+
+/** The four tiles. */
+export interface StandardReportSummary {
+  totalReports: number;
+  withDateFilters: number;
+  scheduled: number;
+  updatedThisMonth: number;
+}
+
+/** Marker counts on one calendar day. */
+export interface CalendarMarks {
+  generated: number;
+  scheduled: number;
+  review: number;
+}
+
+/** One reading of an Asset Movement report. */
+export interface MovementRecord {
+  timestamp: string;
+  localTime: string;
+  tagId: string;
+  assetId: string | null;
+  assetRegistrationId: string | null;
+  assetName: string | null;
+  category: string | null;
+  subCategory: string | null;
+  deviceId: string | null;
+  zoneName: string | null;
+  zoneCode: string | null;
+}
+
+/** A report plus its rows for the saved period, mapped for the viewer. */
+export interface StandardReportDetails {
+  report: StandardReport;
+  /** False for a report type without data behind it */
+  hasData: boolean;
+  /** Readings per date */
+  rows: PreviewRow[];
+  records: MovementRecord[];
+  truncated: boolean;
+}
+
+const FREQUENCIES: ReportFrequency[] = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'On demand'];
+const SCHEDULE_FREQUENCIES = FREQUENCIES.filter((f) => f !== 'On demand');
+
+/** Table column key → API sortBy field. */
+export const SR_SORT_FIELDS: Record<string, string> = {
+  name: 'reportName',
+  module: 'category',
+  period: 'reportPeriod',
+  generatedOn: 'generatedOn',
+  nextScheduled: 'nextScheduled',
+  frequency: 'frequency',
+  status: 'status'
+};
+
+/** The report type with readings behind it (the viewer and CSV export show its rows). */
+const MOVEMENT_TYPE = 'Asset Movement';
+
+const REPORT_TYPES = [
+  MOVEMENT_TYPE, 'Asset Register', 'Work Orders', 'Inspection Findings', 'Depreciation', 'Stock Levels', 'Certificates', 'Throughput',
+  'Device Health', 'Warranties'
+];
+
+/** Readings shown per report at most (the API truncates the same way). */
+const MAX_RECORDS = 2000;
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
 
 /** 'YYYY-MM-DDTHH:mm', n days from today, so the demo list always looks current. */
 function daysFromToday(n: number, time = '08:00'): string {
@@ -74,32 +167,131 @@ function daysFromToday(n: number, time = '08:00'): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${time}`;
 }
 
-/** Static demo reports. */
+/** Current local wall clock 'YYYY-MM-DDTHH:mm'. */
+function nowStamp(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Sample reports. */
 const SEED_REPORTS: StandardReportDto[] = [
-  { reportId: 'SR-1001', reportName: 'Asset Register Summary', description: 'All registered assets by category, site and status.', category: 'Assets', reportType: 'Assets', frequency: 'Monthly', status: 'Ready', createdBy: 'priya.sharma@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '07:30'), nextScheduledOn: daysFromToday(29), createdAt: daysFromToday(-90) },
-  { reportId: 'SR-1002', reportName: 'Preventive Maintenance Compliance', description: 'PM work orders completed on time vs. scheduled.', category: 'Maintenance', reportType: 'Work orders', frequency: 'Weekly', status: 'Scheduled', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-7, '06:00'), nextScheduledOn: daysFromToday(1, '06:00'), createdAt: daysFromToday(-60) },
-  { reportId: 'SR-1003', reportName: 'Inspection Findings by Site', description: 'Open and closed findings with severity breakdown.', category: 'Inspection', reportType: 'Findings', frequency: 'Monthly', status: 'Needs review', createdBy: 'anita.nair@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-2, '09:15'), reviewDueOn: daysFromToday(3, '00:00'), createdAt: daysFromToday(-45) },
-  { reportId: 'SR-1004', reportName: 'Asset Depreciation Schedule', description: 'Book value and depreciation by asset class.', category: 'Financial', reportType: 'Depreciation', frequency: 'Quarterly', status: 'Ready', createdBy: 'vikram.iyer@assets360.com', reportPeriodFrom: daysFromToday(-90, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-5, '10:00'), nextScheduledOn: daysFromToday(85), createdAt: daysFromToday(-180) },
-  { reportId: 'SR-1005', reportName: 'Spare Parts Stock Levels', description: 'Stock on hand, reorder points and stock-outs.', category: 'Inventory', reportType: 'Stock', frequency: 'Weekly', status: 'Scheduled', createdBy: 'meera.pillai@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-7, '05:30'), nextScheduledOn: daysFromToday(2, '05:30'), createdAt: daysFromToday(-30) },
-  { reportId: 'SR-1006', reportName: 'Certificate Expiry Tracker', description: 'Compliance certificates expiring in the next 90 days.', category: 'Audit & Compliance', reportType: 'Certificates', frequency: 'Monthly', status: 'Ready', createdBy: 'arjun.menon@assets360.com', reportPeriodFrom: daysFromToday(0, '00:00'), reportPeriodTo: daysFromToday(90, '23:59'), generatedOn: daysFromToday(-3, '08:45'), nextScheduledOn: daysFromToday(27), createdAt: daysFromToday(-120) },
-  { reportId: 'SR-1007', reportName: 'Production Throughput', description: 'Jobs completed, cycle time and delays by line.', category: 'WIP / Operations', reportType: 'Throughput', frequency: 'Daily', status: 'Ready', createdBy: 'karthik.raj@assets360.com', reportPeriodFrom: daysFromToday(-1, '00:00'), reportPeriodTo: daysFromToday(-1, '23:59'), generatedOn: daysFromToday(0, '06:00'), nextScheduledOn: daysFromToday(1, '06:00'), createdAt: daysFromToday(-20) },
-  { reportId: 'SR-1008', reportName: 'IoT Device Health', description: 'Offline devices, battery levels and signal quality.', category: 'Tracking & IoT', reportType: 'Devices', frequency: 'Daily', status: 'Scheduled', createdBy: 'sneha.reddy@assets360.com', reportPeriodFrom: daysFromToday(-1, '00:00'), reportPeriodTo: daysFromToday(-1, '23:59'), generatedOn: daysFromToday(0, '05:00'), nextScheduledOn: daysFromToday(1, '05:00'), createdAt: daysFromToday(-15) },
-  { reportId: 'SR-1009', reportName: 'Asset Movement Log', description: 'Transfers and custody changes between sites.', category: 'Movement & Custody', reportType: 'Transfers', frequency: 'Weekly', status: 'Draft', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), createdAt: daysFromToday(-2) },
-  { reportId: 'SR-1010', reportName: 'Warranty Expiry Summary', description: 'Contracts and warranties ending this quarter.', category: 'Contracts & Warranty', reportType: 'Warranties', frequency: 'On demand', status: 'Ready', createdBy: 'priya.sharma@assets360.com', reportPeriodFrom: daysFromToday(-14, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '16:20'), createdAt: daysFromToday(-10) }
+  { reportId: 'SR-1001', reportName: 'Asset Register Summary', description: 'All registered assets by category, site and status.', category: 'Assets', reportType: 'Asset Register', frequency: 'Monthly', status: 'Ready', createdBy: 'priya.sharma@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '07:30'), nextScheduledOn: daysFromToday(29), createdAt: daysFromToday(-90), updatedAt: daysFromToday(-1, '07:30') },
+  { reportId: 'SR-1002', reportName: 'Preventive Maintenance Compliance', description: 'PM work orders completed on time vs. scheduled.', category: 'Maintenance', reportType: 'Work Orders', frequency: 'Weekly', status: 'Scheduled', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-7, '06:00'), nextScheduledOn: daysFromToday(1, '06:00'), createdAt: daysFromToday(-60), updatedAt: daysFromToday(-7), schedule: { frequency: 'Weekly', days: ['Monday'], time: '06:00', format: 'PDF', recipients: ['maintenance.leads@assets360.com'] } },
+  { reportId: 'SR-1003', reportName: 'Inspection Findings by Site', description: 'Open and closed findings with severity breakdown.', category: 'Inspection', reportType: 'Inspection Findings', frequency: 'Monthly', status: 'Needs review', createdBy: 'anita.nair@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-2, '09:15'), reviewDueOn: daysFromToday(3, '00:00'), createdAt: daysFromToday(-45), updatedAt: daysFromToday(-2) },
+  { reportId: 'SR-1004', reportName: 'Asset Depreciation Schedule', description: 'Book value and depreciation by asset class.', category: 'Financial', reportType: 'Depreciation', frequency: 'Quarterly', status: 'Ready', createdBy: 'vikram.iyer@assets360.com', reportPeriodFrom: daysFromToday(-90, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-5, '10:00'), nextScheduledOn: daysFromToday(85), createdAt: daysFromToday(-180), updatedAt: daysFromToday(-40) },
+  { reportId: 'SR-1005', reportName: 'Spare Parts Stock Levels', description: 'Stock on hand, reorder points and stock-outs.', category: 'Inventory', reportType: 'Stock Levels', frequency: 'Weekly', status: 'Scheduled', createdBy: 'meera.pillai@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-7, '05:30'), nextScheduledOn: daysFromToday(2, '05:30'), createdAt: daysFromToday(-30), updatedAt: daysFromToday(-7), schedule: { frequency: 'Weekly', days: ['Wednesday'], time: '05:30', format: 'Excel', recipients: ['stores@assets360.com'] } },
+  { reportId: 'SR-1006', reportName: 'Certificate Expiry Tracker', description: 'Compliance certificates expiring in the next 90 days.', category: 'Audit & Compliance', reportType: 'Certificates', frequency: 'Monthly', status: 'Ready', createdBy: 'arjun.menon@assets360.com', reportPeriodFrom: daysFromToday(0, '00:00'), reportPeriodTo: daysFromToday(90, '23:59'), generatedOn: daysFromToday(-3, '08:45'), nextScheduledOn: daysFromToday(27), createdAt: daysFromToday(-120), updatedAt: daysFromToday(-3) },
+  { reportId: 'SR-1007', reportName: 'Production Throughput', description: 'Jobs completed, cycle time and delays by line.', category: 'WIP / Operations', reportType: 'Throughput', frequency: 'Daily', status: 'Ready', createdBy: 'karthik.raj@assets360.com', reportPeriodFrom: daysFromToday(-1, '00:00'), reportPeriodTo: daysFromToday(-1, '23:59'), generatedOn: daysFromToday(0, '06:00'), nextScheduledOn: daysFromToday(1, '06:00'), createdAt: daysFromToday(-20), updatedAt: daysFromToday(0) },
+  { reportId: 'SR-1008', reportName: 'IoT Device Health', description: 'Offline devices, battery levels and signal quality.', category: 'Tracking & IoT', reportType: 'Device Health', frequency: 'Daily', status: 'Scheduled', createdBy: 'sneha.reddy@assets360.com', reportPeriodFrom: daysFromToday(-1, '00:00'), reportPeriodTo: daysFromToday(-1, '23:59'), generatedOn: daysFromToday(0, '05:00'), nextScheduledOn: daysFromToday(1, '05:00'), createdAt: daysFromToday(-15), updatedAt: daysFromToday(0), schedule: { frequency: 'Daily', days: [], time: '05:00', format: 'CSV', recipients: ['iot.ops@assets360.com'] } },
+  { reportId: 'SR-1009', reportName: 'Asset Movement Log', description: 'Tag readings and zone changes for tracked assets.', category: 'Movement & Custody', reportType: MOVEMENT_TYPE, frequency: 'Weekly', status: 'Ready', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '18:00'), nextScheduledOn: daysFromToday(6, '18:00'), createdAt: daysFromToday(-25), updatedAt: daysFromToday(-1) },
+  { reportId: 'SR-1010', reportName: 'Warranty Expiry Summary', description: 'Contracts and warranties ending this quarter.', category: 'Contracts & Warranty', reportType: 'Warranties', frequency: 'On demand', status: 'Ready', createdBy: 'priya.sharma@assets360.com', reportPeriodFrom: daysFromToday(-14, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '16:20'), createdAt: daysFromToday(-10), updatedAt: daysFromToday(-1) },
+  { reportId: 'SR-1011', reportName: 'Warehouse Zone Movements', description: 'Asset movements between zones at Jebel Ali Warehouse.', category: 'Tracking & IoT', reportType: MOVEMENT_TYPE, frequency: 'Daily', status: 'Ready', createdBy: 'sneha.reddy@assets360.com', reportPeriodFrom: daysFromToday(-2, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(0, '07:00'), nextScheduledOn: daysFromToday(1, '07:00'), createdAt: daysFromToday(-12), updatedAt: daysFromToday(0) },
+  { reportId: 'SR-1012', reportName: 'High-Value Asset Trail', description: 'Movement trail of IT and medical equipment above AED 50K.', category: 'Assets', reportType: MOVEMENT_TYPE, frequency: 'Monthly', status: 'Needs review', createdBy: 'arjun.menon@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-2, '11:40'), reviewDueOn: daysFromToday(2, '00:00'), createdAt: daysFromToday(-70), updatedAt: daysFromToday(-2) },
+  { reportId: 'SR-1013', reportName: 'Breakdown & Reliability', description: 'Breakdowns, downtime, MTBF and MTTR by asset class.', category: 'Maintenance', reportType: 'Work Orders', frequency: 'Monthly', status: 'Draft', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), createdAt: daysFromToday(-4), updatedAt: daysFromToday(-4) },
+  { reportId: 'SR-1014', reportName: 'Custody Check-out Register', description: 'Assets checked out to staff, with return dates.', category: 'Movement & Custody', reportType: MOVEMENT_TYPE, frequency: 'On demand', status: 'Draft', createdBy: 'meera.pillai@assets360.com', reportPeriodFrom: daysFromToday(-14, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), createdAt: daysFromToday(-3), updatedAt: daysFromToday(-3) }
 ];
 
-const FREQUENCIES: ReportFrequency[] = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'On demand'];
+// ----- Asset Movement readings -----
 
-/** Table column key → API sortBy field. */
-export const SR_SORT_FIELDS: Record<string, string> = {
-  name: 'reportName',
-  module: 'category',
-  period: 'reportPeriodFrom',
-  generatedOn: 'generatedOn',
-  nextScheduled: 'nextScheduledOn',
-  frequency: 'frequency',
-  status: 'status'
-};
+const TAGGED_ASSETS = [
+  { assetId: 'AST-DXB-0101', reg: 'REG-24-0101', name: 'Dell Latitude 7440', category: 'IT Equipment', sub: 'Laptops' },
+  { assetId: 'AST-DXB-0108', reg: 'REG-24-0108', name: 'Forklift 3T F-12', category: 'Vehicles', sub: 'Material Handling' },
+  { assetId: 'AST-JAW-0115', reg: 'REG-23-0115', name: 'Pallet Jack PJ-04', category: 'Machinery', sub: 'Material Handling' },
+  { assetId: 'AST-JAW-0122', reg: 'REG-23-0122', name: 'Reach Truck RT-02', category: 'Vehicles', sub: 'Material Handling' },
+  { assetId: 'AST-SHJ-0129', reg: 'REG-22-0129', name: 'Portable Ultrasound', category: 'Medical Equipment', sub: 'Diagnostics' },
+  { assetId: 'AST-AUH-0136', reg: 'REG-24-0136', name: 'Projector Epson EB-L', category: 'IT Equipment', sub: 'AV Equipment' },
+  { assetId: 'AST-DXB-0143', reg: 'REG-21-0143', name: 'Gas Detector Kit G-3', category: 'Safety & PPE', sub: 'Detection' },
+  { assetId: 'AST-JAW-0150', reg: 'REG-24-0150', name: 'Scissor Lift SL-08', category: 'Machinery', sub: 'Access Equipment' },
+  { assetId: null, reg: null, name: null, category: null, sub: null }
+];
+
+const ZONES = [
+  { name: 'Main Lobby', code: 'Z-LOB' }, { name: 'Server Room', code: 'Z-SRV' }, { name: 'Loading Bay', code: 'Z-LDB' },
+  { name: 'Store Room A', code: 'Z-STA' }, { name: 'Workshop', code: 'Z-WSH' }, { name: 'Yard Gate 2', code: 'Z-YG2' }, { name: 'Level 3 Office', code: 'Z-L3O' }
+];
+
+function noise(k: number, salt: number): number {
+  const x = Math.sin((k + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function seedOf(id: string): number {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 100_003;
+  return h;
+}
+
+/** Tag readings for each day of the report period (deterministic per report). */
+function movementData(report: StandardReport): { totalRecords: number; truncated: boolean; dates: { date: string; recordCount: number; records: MovementRecord[] }[] } {
+  const seed = seedOf(report.id);
+  const start = new Date(`${report.period.start}T00:00:00Z`);
+  const end = new Date(`${report.period.end}T00:00:00Z`);
+  const days = Math.min(92, Math.max(1, Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1));
+  const dates: { date: string; recordCount: number; records: MovementRecord[] }[] = [];
+  let total = 0;
+  let kept = 0;
+  for (let d = 0; d < days; d++) {
+    const day = new Date(start.getTime() + d * 86_400_000);
+    const date = day.toISOString().slice(0, 10);
+    const weekend = day.getUTCDay() === 5 || day.getUTCDay() === 6;
+    const count = Math.round((weekend ? 6 : 18) + noise(seed + d, 1) * (weekend ? 8 : 22));
+    const records: MovementRecord[] = [];
+    for (let i = 0; i < count; i++) {
+      const k = seed * 7 + d * 97 + i;
+      const asset = TAGGED_ASSETS[Math.floor(noise(k, 2) * TAGGED_ASSETS.length)];
+      const zone = ZONES[Math.floor(noise(k, 3) * ZONES.length)];
+      const minutes = Math.floor(((i + noise(k, 4)) / count) * 24 * 60);
+      const local = `${date} ${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}:${pad(Math.floor(noise(k, 5) * 60))}`;
+      // Asia/Dubai is UTC+4
+      const utc = new Date(Date.parse(`${local.replace(' ', 'T')}Z`) - 4 * 3_600_000).toISOString();
+      if (kept < MAX_RECORDS) {
+        records.push({
+          timestamp: utc,
+          localTime: local,
+          tagId: `TAG-${(4100 + TAGGED_ASSETS.indexOf(asset) * 13).toString(16).toUpperCase()}`,
+          assetId: asset.assetId,
+          assetRegistrationId: asset.reg,
+          assetName: asset.name,
+          category: asset.category,
+          subCategory: asset.sub,
+          deviceId: `GW-${zone.code.slice(2)}-0${1 + (k % 3)}`,
+          zoneName: zone.name,
+          zoneCode: zone.code
+        });
+        kept++;
+      }
+    }
+    total += count;
+    dates.push({ date, recordCount: count, records });
+  }
+  return { totalRecords: total, truncated: kept < total, dates };
+}
+
+/** The filtered list as a workbook (xlsx) or CSV text. */
+function listFile(reports: StandardReport[], format: 'xlsx' | 'csv'): Blob {
+  const rows = reports.map((r) => ({
+    'Report ID': r.id,
+    'Report Name': r.name,
+    Category: r.module,
+    'Report Type': r.reportType,
+    'Reporting Period': formatPeriod(r.period),
+    'Generated On': r.generatedOn.replace('T', ' '),
+    'Next Scheduled': (r.nextScheduled ?? '').replace('T', ' '),
+    Frequency: r.frequency,
+    Status: r.status,
+    Owner: r.owner
+  }));
+  const sheet = XLSX.utils.json_to_sheet(rows);
+  if (format === 'csv') return new Blob([XLSX.utils.sheet_to_csv(sheet)], { type: 'text/csv;charset=utf-8' });
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, sheet, 'Standard Reports');
+  const data = XLSX.write(book, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+  return new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+function notFound(): Observable<never> {
+  return throwError(() => ({ status: 404, message: 'This report no longer exists.' }));
+}
 
 /** Standard reports (static demo data, kept in memory). */
 @Injectable({ providedIn: 'root' })
@@ -108,30 +300,36 @@ export class StandardReportsService {
 
   /** Reports on the current page. */
   reports: StandardReport[] = [];
-  /** Total matching reports on the server (all pages). */
+  /** Total matching reports (all pages). */
   totalCount = 0;
   /** The applied reporting period (sent as periodFrom / periodTo). */
   period: ReportPeriod = defaultReportPeriod();
   /** Every demo report (all pages); `reports` holds the current page. Built after `period`, which toReport uses. */
   private all: StandardReport[] = SEED_REPORTS.map((dto) => this.toReport(dto));
+  private seq = 1000 + SEED_REPORTS.length;
 
   get today(): string {
     return SR_TODAY;
   }
 
   find(id: string): StandardReport | undefined {
-    return this.reports.find((r) => r.id === id);
+    return this.all.find((r) => r.id === id);
   }
 
-  /** Demo: filters, sorts and pages the static report list (no Report Analytics API). */
-  load(query: StandardReportQuery): Observable<StandardReport[]> {
+  /** Every report matching the filters (all pages), sorted. */
+  private matching(query: StandardReportQuery): StandardReport[] {
     const q = (query.search ?? '').trim().toLowerCase();
+    const from = (query.periodFrom ?? '').slice(0, 10);
+    const to = (query.periodTo ?? '').slice(0, 10);
     let list = this.all.filter(
       (r) =>
-        (!q || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)) &&
+        (!q || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)) &&
         (!query.category || r.module === query.category) &&
         (!query.frequency || r.frequency === query.frequency) &&
-        (!query.status || r.status === query.status)
+        (!query.status || r.status === query.status) &&
+        // Reporting period overlaps the applied period
+        (!from || !r.hasDateFilter || r.period.end >= from) &&
+        (!to || !r.hasDateFilter || r.period.start <= to)
     );
     const field = Object.entries(SR_SORT_FIELDS).find(([, api]) => api === query.sortBy)?.[0] as keyof StandardReport | undefined;
     if (field) {
@@ -139,69 +337,204 @@ export class StandardReportsService {
       const key = (r: StandardReport) => (field === 'period' ? r.period.start : String(r[field] ?? ''));
       list = [...list].sort((x, y) => key(x).localeCompare(key(y)) * dir);
     }
-    this.totalCount = list.length;
-    const size = query.pageSize ?? list.length;
-    const page = Math.max(1, query.page ?? 1);
-    this.reports = list.slice((page - 1) * size, page * size);
-    return of(this.reports).pipe(delay(150));
+    return list;
   }
 
-  /** Demo: adds the report to the in-memory list; emits the created report. */
+  /** Filters, sorts and pages the report list. */
+  load(query: StandardReportQuery): Observable<StandardReport[]> {
+    return defer(() => {
+      const list = this.matching(query);
+      this.totalCount = list.length;
+      const size = query.pageSize ?? list.length;
+      const page = Math.max(1, query.page ?? 1);
+      this.reports = list.slice((page - 1) * size, page * size);
+      return of(this.reports);
+    }).pipe(delay(150));
+  }
+
+  /** Category / report type dropdowns. */
+  options(): Observable<StandardReportOptions> {
+    return of({ categories: [...SR_MODULES], reportTypes: [...REPORT_TYPES] });
+  }
+
+  /** The four tiles, across every report (not just the current page). */
+  summary(_timeZone: string): Observable<StandardReportSummary> {
+    return defer(() => {
+      const month = SR_TODAY.slice(0, 7);
+      return of({
+        totalReports: this.all.length,
+        withDateFilters: this.all.filter((r) => r.hasDateFilter).length,
+        scheduled: this.all.filter((r) => r.status === 'Scheduled' || !!r.schedule).length,
+        updatedThisMonth: this.all.filter((r) => r.updatedOn.startsWith(month)).length
+      });
+    });
+  }
+
+  /** Calendar markers for a month (1-12), keyed by 'YYYY-MM-DD'. */
+  calendar(year: number, month: number, _timeZone: string): Observable<Record<string, CalendarMarks>> {
+    return defer(() => {
+      const prefix = `${year}-${pad(month)}`;
+      const marks: Record<string, CalendarMarks> = {};
+      const mark = (day: string | null | undefined, key: keyof CalendarMarks) => {
+        if (!day || !day.startsWith(prefix)) return;
+        const d = day.slice(0, 10);
+        marks[d] ??= { generated: 0, scheduled: 0, review: 0 };
+        marks[d][key]++;
+      };
+      for (const r of this.all) {
+        mark(r.generatedOn, 'generated');
+        mark(r.nextScheduled, 'scheduled');
+        mark(r.reviewDue, 'review');
+      }
+      return of(marks);
+    });
+  }
+
+  /** Apply Dates: saves the period on the given reports. */
+  applyPeriodTo(reportIds: string[], period: ReportPeriod): Observable<{ updatedCount: number; notFound: string[] }> {
+    return defer(() => {
+      const ids = new Set(reportIds);
+      let updatedCount = 0;
+      this.all = this.all.map((r) => {
+        if (!ids.has(r.id)) return r;
+        updatedCount++;
+        return { ...r, period: { ...period }, hasDateFilter: true, updatedOn: SR_TODAY };
+      });
+      const notFound = reportIds.filter((id) => !this.all.some((r) => r.id === id));
+      return of({ updatedCount, notFound });
+    }).pipe(delay(150));
+  }
+
+  /** The report plus its rows for the saved period (rows only for Asset Movement reports). */
+  details(report: StandardReport): Observable<StandardReportDetails> {
+    return defer(() => {
+      const fresh = this.find(report.id);
+      if (!fresh) return notFound();
+      const data = fresh.reportType === MOVEMENT_TYPE ? movementData(fresh) : null;
+      const total = data?.totalRecords ?? 0;
+      const rows: PreviewRow[] = (data?.dates ?? []).map((d) => ({
+        label: d.date,
+        value: d.recordCount,
+        display: d.recordCount.toLocaleString('en-US'),
+        share: total ? `${((d.recordCount / total) * 100).toFixed(1)}%` : '0%'
+      }));
+      const records = (data?.dates ?? []).flatMap((d) => d.records);
+      const withPreview: StandardReport = {
+        ...fresh,
+        preview: { dimension: 'date', measure: data ? 'Readings' : fresh.preview.measure, unit: 'count', total }
+      };
+      return of({ report: withPreview, hasData: !!data, rows, records, truncated: !!data?.truncated });
+    }).pipe(delay(150));
+  }
+
+  /** Records a run (Generated On = now, status Ready). */
+  generate(report: StandardReport): Observable<StandardReport> {
+    return defer(() => {
+      const updated = this.update(report.id, (r) => ({
+        ...r,
+        generatedOn: nowStamp(),
+        status: r.status === 'Needs review' ? r.status : 'Ready',
+        updatedOn: SR_TODAY
+      }));
+      return updated ? of(updated) : notFound();
+    }).pipe(delay(300));
+  }
+
+  /** Saves the edited definition. */
+  edit(report: StandardReport, form: NewStandardReport): Observable<StandardReport> {
+    return defer(() => {
+      const request = this.toRequest(form);
+      const current = this.find(report.id);
+      if (!current) return notFound();
+      const fresh = this.toReport({
+        ...request,
+        reportId: current.id,
+        createdBy: current.owner,
+        generatedOn: current.generatedOn || null,
+        updatedAt: nowStamp(),
+        schedule: current.schedule ? { ...current.schedule, days: this.scheduleDays(current.schedule) } : null
+      });
+      const updated = this.update(report.id, () => ({ ...fresh, schedule: current.schedule }));
+      return of(updated ?? fresh);
+    }).pipe(delay(150));
+  }
+
+  /** Deletes the report. */
+  remove(report: StandardReport): Observable<void> {
+    return defer(() => {
+      if (!this.find(report.id)) return notFound();
+      this.all = this.all.filter((r) => r.id !== report.id);
+      this.reports = this.reports.filter((r) => r.id !== report.id);
+      return of(undefined);
+    }).pipe(delay(150));
+  }
+
+  /** The whole filtered table (every page) as xlsx or csv. */
+  exportList(query: StandardReportQuery, format: 'xlsx' | 'csv'): Observable<Blob> {
+    return defer(() => of(listFile(this.matching(query), format)));
+  }
+
+  private userEmail(): string {
+    return this.auth.getUserEmail() || CURRENT_USER.email || 'demo.user@assets360.com';
+  }
+
+  /** Adds a new report; emits the created report. */
   create(form: NewStandardReport): Observable<StandardReport> {
+    return defer(() => {
+      const report = this.toReport({ ...this.toRequest(form), reportId: `SR-${++this.seq}`, createdAt: nowStamp(), updatedAt: nowStamp() });
+      this.all = [report, ...this.all];
+      return of(report);
+    }).pipe(delay(150));
+  }
+
+  private toRequest(form: NewStandardReport): CreateStandardReportRequest {
     const p = form.period;
     const includeTime = !!(p.startTime && p.endTime);
-    const report = this.toReport({
-      reportId: `SR-${String(this.all.length + 1001)}`,
+    return {
       reportName: form.name.trim(),
       description: form.description.trim(),
       category: form.module,
-      reportPeriodFrom: toApiDate(p.start, p.startTime ?? '00:00'),
-      reportPeriodTo: toApiDate(p.end, p.endTime ?? '23:59'),
+      reportPeriodFrom: `${p.start}T${p.startTime ?? '00:00'}`,
+      reportPeriodTo: `${p.end}T${p.endTime ?? '23:59'}`,
       timeZone: p.timeZone,
       includeTime,
       frequency: form.frequency,
-      nextScheduledOn: form.nextScheduled ? toApiDate(form.nextScheduled.slice(0, 10), form.nextScheduled.slice(11, 16) || '00:00') : '',
-      reviewDueOn: form.reviewDue ? toApiDate(form.reviewDue, '00:00') : '',
+      nextScheduledOn: form.nextScheduled ? `${form.nextScheduled.slice(0, 10)}T${form.nextScheduled.slice(11, 16) || '00:00'}` : '',
+      reviewDueOn: form.reviewDue ? `${form.reviewDue}T00:00` : '',
       status: form.status,
-      createdBy: this.auth.getUserEmail() || CURRENT_USER.email || 'unknown',
-      createdAt: `${SR_TODAY}T09:00`,
+      createdBy: this.userEmail(),
+      tenantId: 'demo',
+      clientId: 'demo',
       reportType: form.reportType.trim()
-    });
-    this.all = [report, ...this.all];
-    return of(report).pipe(delay(150));
+    };
   }
+
+  private scheduleDays(schedule: ReportSchedule): (string | number)[] {
+    return schedule.frequency === 'Daily' ? [] : schedule.frequency === 'Weekly' ? [WEEKDAYS[schedule.day]] : [schedule.day];
+  }
+
   /** Remember the applied reporting period; the page reloads with it. */
   applyPeriod(period: ReportPeriod): void {
     this.period = { ...period };
   }
 
-  saveSchedule(id: string, schedule: ReportSchedule): StandardReport | undefined {
-    return this.update(id, (r) => ({
-      ...r,
-      schedule: { ...schedule, recipients: [...schedule.recipients] },
-      frequency: schedule.frequency,
-      nextScheduled: nextRun(schedule, SR_TODAY),
-      status: r.status === 'Needs review' ? r.status : 'Scheduled',
-      updatedOn: SR_TODAY
-    }));
-  }
-
-  runNow(id: string): StandardReport | undefined {
-    const now = new Date();
-    return this.update(id, (r) => ({
-      ...r,
-      generatedOn: `${SR_TODAY}T${pad(now.getHours())}:${pad(now.getMinutes())}`,
-      status: r.status === 'Needs review' ? r.status : 'Ready'
-    }));
-  }
-
-  markReviewed(id: string): StandardReport | undefined {
-    return this.update(id, (r) => ({ ...r, status: r.schedule ? 'Scheduled' : 'Ready', reviewDue: null, updatedOn: SR_TODAY }));
-  }
-
-  /** Breakdown rows for the viewer and CSV export. Empty until the reporting API supplies report data. */
-  previewRows(_report: StandardReport): PreviewRow[] {
-    return [];
+  /**
+   * Saves the schedule; emits the updated report.
+   * days: weekday name for Weekly, day of month for Monthly / Quarterly, empty for Daily.
+   */
+  saveSchedule(report: StandardReport, schedule: ReportSchedule): Observable<StandardReport> {
+    return defer(() => {
+      const next = nextRun(schedule, SR_TODAY);
+      const updated = this.update(report.id, (r) => ({
+        ...r,
+        schedule: { ...schedule, recipients: [...schedule.recipients] },
+        frequency: schedule.frequency,
+        nextScheduled: `${next}T${schedule.time}`,
+        status: r.status === 'Needs review' ? r.status : 'Scheduled',
+        updatedOn: SR_TODAY
+      }));
+      return updated ? of(updated) : notFound();
+    }).pipe(delay(150));
   }
 
   formatValue(report: StandardReport, value: number): string {
@@ -217,14 +550,34 @@ export class StandardReportsService {
     }
   }
 
+  /** Changes the stored report and the copy on the current page. */
   private update(id: string, change: (r: StandardReport) => StandardReport): StandardReport | undefined {
-    let updated: StandardReport | undefined;
-    this.reports = this.reports.map((r) => {
-      if (r.id !== id) return r;
-      updated = change(r);
-      return updated;
-    });
+    const current = this.find(id);
+    if (!current) return undefined;
+    const updated = change(current);
+    this.all = this.all.map((r) => (r.id === id ? updated : r));
+    this.reports = this.reports.map((r) => (r.id === id ? updated : r));
     return updated;
+  }
+
+  /** Saved schedule from the report record (schedule object or top-level fields); null when it has none. */
+  private toSchedule(dto: StandardReportDto): ReportSchedule | null {
+    const src = (dto['schedule'] && typeof dto['schedule'] === 'object' ? dto['schedule'] : dto) as StandardReportDto;
+    const recipients = Array.isArray(src['recipients']) ? (src['recipients'] as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+    const time = str(src, 'time', 'scheduleTime').slice(0, 5);
+    const frequency = SCHEDULE_FREQUENCIES.find((f) => f.toLowerCase() === str(src, 'frequency').toLowerCase());
+    if (!frequency || !time || !recipients.length) return null;
+    const first = Array.isArray(src['days']) ? (src['days'] as unknown[])[0] : undefined;
+    let day = 1;
+    if (frequency === 'Weekly') {
+      const i = typeof first === 'number' ? first : WEEKDAYS.findIndex((w) => w.toLowerCase() === String(first ?? '').toLowerCase());
+      day = i >= 0 && i <= 6 ? i : 1;
+    } else if (frequency !== 'Daily') {
+      const n = Number(first);
+      day = Number.isInteger(n) && n >= 1 && n <= 28 ? n : 1;
+    }
+    const format = SR_FORMATS.find((f) => f.toLowerCase() === str(src, 'format').toLowerCase()) ?? 'PDF';
+    return { frequency, day, time, recipients, format };
   }
 
   private toReport(dto: StandardReportDto): StandardReport {
@@ -233,10 +586,11 @@ export class StandardReportsService {
     const includeTime = dto['includeTime'] === true;
     const updatedOn = str(dto, 'updatedAt', 'updatedOn', 'modifiedAt', 'createdAt', 'createdOn');
     return {
-      id: str(dto, 'reportId', 'id', 'standardReportId') || `SR-${Math.random().toString(36).slice(2, 8)}`,
+      id: str(dto, 'reportId', 'id', 'standardReportId'),
       name: str(dto, 'reportName', 'name') || 'Untitled report',
-      module: pick(SR_MODULES, str(dto, 'category'), 'Assets'),
+      module: str(dto, 'category', 'categoryName') || '—',
       description: str(dto, 'description'),
+      reportType: str(dto, 'reportType'),
       owner: str(dto, 'owner', 'createdBy') || '—',
       period: {
         start: (from || this.period.start).slice(0, 10),
@@ -252,7 +606,7 @@ export class StandardReportsService {
       status: pick(SR_STATUSES, str(dto, 'status'), 'Draft'),
       hasDateFilter: !!(from || to),
       updatedOn: (wallClock(updatedOn) ?? '').slice(0, 10),
-      schedule: null,
+      schedule: this.toSchedule(dto),
       preview: { dimension: 'category', measure: str(dto, 'reportType') || 'Records', unit: 'count', total: 0 }
     };
   }

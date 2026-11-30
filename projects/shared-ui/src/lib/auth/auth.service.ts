@@ -59,6 +59,11 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  /** The demo stores no passwords, so a password change always succeeds once the form rules are met. */
+  changePassword(_currentPassword: string, _newPassword: string): Observable<{ message: string; otherSessionsEnded: number }> {
+    return of({ message: 'Password changed.', otherSessionsEnded: 0 }).pipe(delay(300));
+  }
+
   isLoggedIn(): boolean {
     return !!this.getToken() && !!this.getUser();
   }

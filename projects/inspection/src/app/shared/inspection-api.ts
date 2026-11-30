@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { AuthService, environment } from 'shared-ui';
+import { AuthService } from 'shared-ui';
 import {
   CalibrationInstrument,
   Checklist,
@@ -76,8 +76,8 @@ export class ResourceStore<T extends InspectionAudit> {
       createdAt: now,
       updatedBy: null,
       updatedAt: null,
-      clientId: environment.clientId,
-      tenantId: environment.tenantId
+      clientId: 'CLT-1001',
+      tenantId: 'TENANT-DEFAULT'
     } as T;
     this.items.update((rows) => [saved, ...rows]);
     return of(structuredClone(saved));

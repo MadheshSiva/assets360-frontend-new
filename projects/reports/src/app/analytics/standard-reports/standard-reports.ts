@@ -1,30 +1,33 @@
 import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
+/** Error raised by the static StandardReportsService (status-like code plus a message). */
+type HttpErrorResponse = { status?: number; error?: unknown; message?: string };
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
-  ArrowDown, ArrowUp, ArrowUpDown, Box, CalendarClock, CalendarDays, CircleDollarSign, ClipboardCheck, Ellipsis, Eye, Factory,
-  FileCheck, FileText, Funnel, LucideAngularModule, MapPin, Package, Plus, Radio, RefreshCw, Search, ShieldCheck, Upload, Wrench, X
+  ArrowDown, ArrowUp, ArrowUpDown, Box, CalendarClock, CalendarDays, CircleAlert, CircleCheck, CircleDollarSign, CircleX, ClipboardCheck,
+  Eye, Factory, FileCheck, FileText, Funnel, Info, LucideAngularModule, MapPin, Package, Plus, Radio, RefreshCw, Search, ShieldCheck, Upload, Wrench, X
 } from 'lucide-angular';
 import { AnalyticsPage, downloadCsv } from '../shared/analytics-common';
-import { CustomReportsService } from '../custom-reports/custom-reports.service';
 import { ReportCalendar } from './report-calendar';
 import { ReportCreateDialog } from './report-create-dialog';
 import { ReportScheduleDialog } from './report-schedule-dialog';
 import { ReportViewerDialog } from './report-viewer-dialog';
 import { ReportingPeriodPanel } from './reporting-period-panel';
 import {
-  ReportFrequency, ReportModule, ReportPeriod, ReportSchedule, ReportStatus, SR_MODULES, SR_STATUSES, StandardReport
+  ReportFrequency, ReportPeriod, ReportSchedule, ReportStatus, SR_STATUSES, StandardReport
 } from './standard-reports.data';
-import { NewStandardReport, SR_SORT_FIELDS, StandardReportsService, toApiDate } from './standard-reports.service';
+import {
+  CalendarMarks, NewStandardReport, SR_SORT_FIELDS, StandardReportQuery, StandardReportSummary, StandardReportsService, toApiDate
+} from './standard-reports.service';
 import { formatDay, formatPeriod, formatStamp } from './standard-reports.util';
 
 type SortKey = 'name' | 'module' | 'period' | 'generatedOn' | 'nextScheduled' | 'frequency' | 'status';
 
 const PAGE_SIZE = 10;
 
-const MODULE_STYLE: Record<ReportModule, { icon: typeof Box; tone: string }> = {
+/** Icon / tone for well-known category names; other categories get a tone picked from their name. */
+const MODULE_STYLE: Record<string, { icon: typeof Box; tone: string }> = {
   Assets: { icon: Box, tone: 'green' },
   'Tracking & IoT': { icon: Radio, tone: 'blue' },
   'Movement & Custody': { icon: MapPin, tone: 'purple' },
@@ -37,9 +40,35 @@ const MODULE_STYLE: Record<ReportModule, { icon: typeof Box; tone: string }> = {
   Financial: { icon: CircleDollarSign, tone: 'orange' }
 };
 
+const CATEGORY_TONES = ['green', 'blue', 'purple', 'orange', 'pink'];
+
+function categoryStyle(name: string): { icon: typeof Box; tone: string } {
+  const known = MODULE_STYLE[name];
+  if (known) return known;
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return { icon: Box, tone: CATEGORY_TONES[hash % CATEGORY_TONES.length] };
+}
+
 const STATUS_TONES: Record<ReportStatus, string> = { Ready: 'green', Scheduled: 'blue', 'Needs review': 'pink', Draft: 'orange' };
 const FREQUENCY_TONES: Record<ReportFrequency, string> = { Daily: 'green', Weekly: 'blue', Monthly: 'blue', Quarterly: 'purple', 'On demand': 'purple' };
 const FREQUENCY_ORDER: ReportFrequency[] = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'On demand'];
+
+type AlertKind = 'success' | 'error' | 'warning' | 'info';
+
+interface PageAlert {
+  id: number;
+  kind: AlertKind;
+  title: string;
+  message: string;
+  /** Time on screen before it closes itself. */
+  ms: number;
+  paused?: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+const ALERT_TITLES: Record<AlertKind, string> = { success: 'Success', error: 'Error', warning: 'Warning', info: 'Info' };
+const MAX_ALERTS = 4;
 
 /** Reports & Analytics > Standard Reports: reporting period, report calendar and the standard report catalogue. */
 @Component({
@@ -47,14 +76,27 @@ const FREQUENCY_ORDER: ReportFrequency[] = ['Daily', 'Weekly', 'Monthly', 'Quart
   standalone: true,
   imports: [FormsModule, RouterLink, LucideAngularModule, ReportingPeriodPanel, ReportCalendar, ReportViewerDialog, ReportScheduleDialog, ReportCreateDialog],
   templateUrl: './standard-reports.html',
-  styleUrls: ['../shared/analytics-page.css', './standard-reports.css']
+  // Alerts split out to keep each stylesheet under the anyComponentStyle budget
+  styleUrls: ['../shared/analytics-page.css', './standard-reports.css', './standard-reports-alerts.css']
 })
 export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDestroy {
   readonly service = inject(StandardReportsService);
-  private readonly customReports = inject(CustomReportsService);
 
-  readonly icons = { FileText, Funnel, CalendarDays, RefreshCw, Search, Eye, CalendarClock, Upload, Ellipsis, X, Plus };
-  readonly categoryOptions = SR_MODULES;
+  readonly icons = { FileText, Funnel, CalendarDays, RefreshCw, Search, Eye, CalendarClock, Upload, X, Plus };
+  /** Category filter / New report options, from GET /api/standard-reports/options. */
+  categoryOptions: string[] = [];
+  reportTypeOptions: string[] = [];
+  categoriesLoading = false;
+  /** Tiles: GET /api/standard-reports/summary (all reports, not just this page). */
+  summary: StandardReportSummary = { totalReports: 0, withDateFilters: 0, scheduled: 0, updatedThisMonth: 0 };
+  /** Calendar markers: GET /api/standard-reports/calendar for the shown month. */
+  calendarMarks: Record<string, CalendarMarks> = {};
+  private calendarMonth = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+  /** Report open in the edit dialog (PUT /api/standard-reports/{id}). */
+  editing: StandardReport | null = null;
+  /** Generate / delete in progress from the viewer. */
+  rowBusy = false;
+  exporting = false;
   readonly frequencyOptions = FREQUENCY_ORDER;
   readonly statusOptions = SR_STATUSES;
   readonly columns: { key: SortKey; label: string }[] = [
@@ -72,7 +114,6 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
   sortKey: SortKey = 'name';
   sortDir: 1 | -1 = 1;
   page = 1;
-  menuId: string | null = null;
   viewing: StandardReport | null = null;
   scheduling: StandardReport | null = null;
 
@@ -88,42 +129,105 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
   saving = false;
   createError = '';
 
+  // Schedule dialog (PUT /api/standard-reports/{reportId}/schedule)
+  scheduleSaving = false;
+  scheduleError = '';
+
+  /** Top-right alert stack, newest first. */
+  alerts: PageAlert[] = [];
+  private alertSeq = 0;
+
   private loadSub: Subscription | null = null;
+  private categorySub: Subscription | null = null;
   private readonly searchInput = new Subject<void>();
   private readonly searchSub = this.searchInput.pipe(debounceTime(300)).subscribe(() => this.load());
 
   ngOnInit(): void {
     this.load();
+    this.loadCategories();
+    this.loadSummary();
+    this.loadCalendar();
+  }
+
+  /** Tiles: GET /api/standard-reports/summary. */
+  loadSummary(): void {
+    this.service.summary(this.service.period.timeZone).subscribe({
+      next: (s) => (this.summary = s),
+      error: (err: HttpErrorResponse) => console.warn('[standard-reports] summary failed', err)
+    });
+  }
+
+  /** Calendar markers for the shown month: GET /api/standard-reports/calendar. */
+  loadCalendar(month = this.calendarMonth): void {
+    this.calendarMonth = month;
+    this.service.calendar(month.year, month.month, this.service.period.timeZone).subscribe({
+      next: (marks) => {
+        if (this.calendarMonth === month) this.calendarMarks = marks;
+      },
+      error: (err: HttpErrorResponse) => {
+        console.warn('[standard-reports] calendar failed', err);
+        this.calendarMarks = {};
+      }
+    });
+  }
+
+  /** After a write: the table, tiles and calendar all change. */
+  private reloadAll(): void {
+    this.load();
+    this.loadSummary();
+    this.loadCalendar();
+  }
+
+  /** Category / report type dropdowns: GET /api/standard-reports/options. */
+  loadCategories(): void {
+    this.categoriesLoading = true;
+    this.categorySub?.unsubscribe();
+    this.categorySub = this.service.options().subscribe(({ categories: names, reportTypes }) => {
+      this.categoriesLoading = false;
+      this.categoryOptions = names;
+      this.reportTypeOptions = reportTypes;
+      // Drop a filter value the master no longer has
+      if (this.categoryFilter && !names.includes(this.categoryFilter)) {
+        this.categoryFilter = '';
+        this.filterChanged();
+      }
+    });
   }
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
     this.searchSub.unsubscribe();
     this.loadSub?.unsubscribe();
+    this.categorySub?.unsubscribe();
+    this.alerts.forEach((a) => clearTimeout(a.timer));
+  }
+
+  /** List / export query: search, filters, applied period, sort and page. */
+  private query(): StandardReportQuery {
+    const p = this.service.period;
+    return {
+      search: this.search.trim(),
+      category: this.categoryFilter,
+      frequency: this.frequencyFilter,
+      status: this.statusFilter,
+      periodFrom: toApiDate(p.start, p.startTime ?? '00:00'),
+      periodTo: toApiDate(p.end, p.endTime ?? '23:59'),
+      timeZone: p.timeZone,
+      includeTime: !!(p.startTime && p.endTime),
+      sortBy: SR_SORT_FIELDS[this.sortKey],
+      sortDirection: this.sortDir === 1 ? 'asc' : 'desc',
+      page: this.page,
+      pageSize: PAGE_SIZE
+    };
   }
 
   /** GET /api/standard-reports with the search, filters, period, sort and page. */
   load(): void {
-    const p = this.service.period;
-    const includeTime = !!(p.startTime && p.endTime);
     this.loadSub?.unsubscribe();
     this.loading = true;
     this.loadError = '';
     this.loadSub = this.service
-      .load({
-        search: this.search.trim(),
-        category: this.categoryFilter,
-        frequency: this.frequencyFilter,
-        status: this.statusFilter,
-        periodFrom: toApiDate(p.start, p.startTime ?? '00:00'),
-        periodTo: toApiDate(p.end, p.endTime ?? '23:59'),
-        timeZone: p.timeZone,
-        includeTime,
-        sortBy: SR_SORT_FIELDS[this.sortKey],
-        sortDirection: this.sortDir === 1 ? 'asc' : 'desc',
-        page: this.page,
-        pageSize: PAGE_SIZE
-      })
+      .load(this.query())
       .subscribe({
         next: () => {
           this.loading = false;
@@ -139,13 +243,14 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
           this.service.reports = [];
           this.service.totalCount = 0;
           this.loadError = apiMessage(err, 'Could not load standard reports.');
+          this.showAlert('error', this.loadError);
         }
       });
   }
 
   override refresh(): void {
     if (this.loading) return;
-    this.load();
+    this.reloadAll();
   }
 
   filterChanged(): void {
@@ -155,42 +260,112 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
 
   openCreate(): void {
     this.createError = '';
+    this.editing = null;
     this.creating = true;
   }
 
+  /** Edit from the viewer: the same form, saved with PUT /api/standard-reports/{id}. */
+  openEdit(r: StandardReport): void {
+    this.createError = '';
+    this.editing = r;
+    this.viewing = null;
+    this.creating = true;
+  }
+
+  /** New report (POST) or edited report (PUT). */
   createReport(form: NewStandardReport): void {
+    const editing = this.editing;
     this.saving = true;
     this.createError = '';
-    this.service.create(form).subscribe({
+    const save$ = editing ? this.service.edit(editing, form) : this.service.create(form);
+    save$.subscribe({
       next: (r) => {
         this.saving = false;
         this.creating = false;
-        this.notify(`Report “${r.name}” created.`);
-        this.load();
+        this.editing = null;
+        this.notify(editing ? `Report “${r.name}” updated.` : `Report “${r.name}” created.`);
+        this.reloadAll();
       },
       error: (err: HttpErrorResponse) => {
         this.saving = false;
-        this.createError = apiMessage(err, 'Could not create the report.');
+        this.createError = apiMessage(err, editing ? 'Could not save the report.' : 'Could not create the report.');
+        this.showAlert('error', this.createError);
       }
     });
   }
 
-  // ===== Stat tiles =====
+  /** POST /api/standard-reports/{id}/generate. */
+  generate(r: StandardReport): void {
+    if (this.rowBusy) return;
+    this.rowBusy = true;
+    this.service.generate(r).subscribe({
+      next: (updated) => {
+        this.rowBusy = false;
+        if (this.viewing) this.viewing = updated;
+        this.notify(`“${updated.name}” generated.`);
+        this.reloadAll();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.rowBusy = false;
+        this.showAlert('error', apiMessage(err, 'Could not generate the report.'));
+      }
+    });
+  }
+
+  /** DELETE /api/standard-reports/{id}. */
+  deleteReport(r: StandardReport): void {
+    if (this.rowBusy || !confirm(`Delete “${r.name}”? This cannot be undone.`)) return;
+    this.rowBusy = true;
+    this.service.remove(r).subscribe({
+      next: () => {
+        this.rowBusy = false;
+        this.viewing = null;
+        this.notify(`Report “${r.name}” deleted.`);
+        this.reloadAll();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.rowBusy = false;
+        this.showAlert('error', apiMessage(err, 'Could not delete the report.'));
+      }
+    });
+  }
+
+  /** GET /api/standard-reports/export: the filtered table (every page) as xlsx. */
+  exportList(): void {
+    if (this.exporting) return;
+    this.exporting = true;
+    this.service.exportList(this.query(), 'xlsx').subscribe({
+      next: (blob) => {
+        this.exporting = false;
+        downloadBlob(blob, `standard-reports-${this.service.today}.xlsx`);
+        this.notify('Standard reports exported.');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.exporting = false;
+        this.showAlert('error', apiMessage(err, 'Could not export the reports.'));
+      }
+    });
+  }
+
+  monthChanged(month: { year: number; month: number }): void {
+    this.loadCalendar(month);
+  }
+
+  // ===== Stat tiles (GET /api/standard-reports/summary) =====
   get total(): number {
-    return this.service.totalCount;
+    return this.summary.totalReports;
   }
 
   get withDateFilters(): number {
-    return this.service.reports.filter((r) => r.hasDateFilter).length;
+    return this.summary.withDateFilters;
   }
 
   get scheduledCount(): number {
-    return this.service.reports.filter((r) => r.status === 'Scheduled').length;
+    return this.summary.scheduled;
   }
 
   get updatedThisMonth(): number {
-    const month = this.service.today.slice(0, 7);
-    return this.service.reports.filter((r) => r.updatedOn.startsWith(month)).length;
+    return this.summary.updatedThisMonth;
   }
 
   /** Every report shares the applied reporting period. */
@@ -273,11 +448,11 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
 
   // ===== Display helpers =====
   moduleIcon(r: StandardReport): typeof Box {
-    return (MODULE_STYLE[r.module] ?? MODULE_STYLE.Assets).icon;
+    return categoryStyle(r.module).icon;
   }
 
   moduleTone(r: StandardReport): string {
-    return (MODULE_STYLE[r.module] ?? MODULE_STYLE.Assets).tone;
+    return categoryStyle(r.module).tone;
   }
 
   statusTone(r: StandardReport): string {
@@ -297,73 +472,127 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
   }
 
   // ===== Actions =====
+  /**
+   * Apply Dates: PUT /api/standard-reports/report-period saves the period on the reports in the table (this page),
+   * then the table is reloaded filtered to the new period.
+   */
   applyPeriod(period: ReportPeriod): void {
-    this.service.applyPeriod(period);
-    this.page = 1;
-    this.load();
-    this.notify(`Reporting period ${formatPeriod(period)} applied.`);
+    const ids = this.service.reports.map((r) => r.id).filter(Boolean);
+    const done = (message: string) => {
+      this.service.applyPeriod(period);
+      this.page = 1;
+      this.reloadAll();
+      this.notify(message);
+    };
+    if (!ids.length) {
+      done(`Reporting period ${formatPeriod(period)} applied.`);
+      return;
+    }
+    this.service.applyPeriodTo(ids, period).subscribe({
+      next: (res) => {
+        const n = res?.updatedCount ?? ids.length;
+        done(`Reporting period ${formatPeriod(period)} applied to ${n} report${n === 1 ? '' : 's'}.`);
+      },
+      error: (err: HttpErrorResponse) => this.showAlert('error', apiMessage(err, 'Could not apply the reporting period.'))
+    });
   }
 
   view(r: StandardReport): void {
-    this.menuId = null;
     this.viewing = r;
   }
 
   openSchedule(r: StandardReport): void {
-    this.menuId = null;
+    this.scheduleError = '';
     this.scheduling = r;
   }
 
   saveSchedule(schedule: ReportSchedule): void {
-    if (!this.scheduling) return;
-    const updated = this.service.saveSchedule(this.scheduling.id, schedule);
-    this.scheduling = null;
-    if (updated) this.notify(`“${updated.name}” scheduled ${schedule.frequency.toLowerCase()}, next run ${formatStamp(updated.nextScheduled)}.`);
+    const report = this.scheduling;
+    if (!report || this.scheduleSaving) return;
+    this.scheduleSaving = true;
+    this.scheduleError = '';
+    this.service.saveSchedule(report, schedule).subscribe({
+      next: (updated) => {
+        this.scheduleSaving = false;
+        this.scheduling = null;
+        this.notify(`“${updated.name}” scheduled ${schedule.frequency.toLowerCase()}, next run ${formatStamp(updated.nextScheduled)}.`);
+        this.reloadAll();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.scheduleSaving = false;
+        this.scheduleError = apiMessage(err, 'Could not save the schedule.');
+        this.showAlert('error', this.scheduleError);
+      }
+    });
   }
 
+  /** Row data from GET /api/standard-reports/{id}/details as CSV (one line per reading). */
   exportCsv(r: StandardReport): void {
-    const rows = this.service.previewRows(r);
-    const dimension = r.preview.dimension === 'category' ? 'Asset category' : r.preview.dimension === 'site' ? 'Site' : 'Month';
     const file = `${r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}_${r.period.start}_${r.period.end}.csv`;
-    downloadCsv(file, [dimension, r.preview.measure, 'Formatted', r.preview.unit === 'percent' ? 'vs. average' : 'Share'], rows.map((x) => [x.label, x.value, x.display, x.share]));
-    this.notify(`Exported “${r.name}” as CSV.`);
+    this.service.details(r).subscribe({
+      next: (d) => {
+        if (!d.hasData) {
+          this.showAlert('info', `“${r.name}” has no data to export for its report type.`);
+          return;
+        }
+        downloadCsv(
+          file,
+          ['Timestamp', 'Local time', 'Tag ID', 'Asset ID', 'Asset name', 'Category', 'Sub-category', 'Device ID', 'Zone', 'Zone code'],
+          d.records.map((x) => [x.timestamp, x.localTime, x.tagId, x.assetId ?? '', x.assetName ?? '', x.category ?? '', x.subCategory ?? '', x.deviceId ?? '', x.zoneName ?? '', x.zoneCode ?? ''])
+        );
+        this.notify(`Exported “${r.name}” as CSV.`);
+      },
+      error: (err: HttpErrorResponse) => this.showAlert('error', apiMessage(err, 'Could not export the report.'))
+    });
   }
 
-  toggleMenu(id: string, event: Event): void {
-    event.stopPropagation();
-    this.menuId = this.menuId === id ? null : id;
+  // ===== Alerts (top-right) =====
+  /** Success messages from the base page (create, export, schedule, ...) go to the alert stack. */
+  override notify(message: string): void {
+    this.showAlert('success', message);
   }
 
-  runNow(r: StandardReport): void {
-    this.menuId = null;
-    const updated = this.service.runNow(r.id);
-    if (updated) this.notify(`“${updated.name}” generated ${formatStamp(updated.generatedOn)}.`);
+  /** Shows an alert in the top-right stack. Errors stay longer; the same text is not stacked twice. */
+  showAlert(kind: AlertKind, message: string, title = ALERT_TITLES[kind]): void {
+    if (!message) return;
+    const same = this.alerts.find((a) => a.kind === kind && a.message === message);
+    if (same) this.dismissAlert(same.id);
+    const alert: PageAlert = { id: ++this.alertSeq, kind, title, message, ms: kind === 'error' || kind === 'warning' ? 8000 : 5000 };
+    this.alerts = [alert, ...this.alerts];
+    this.alerts.slice(MAX_ALERTS).forEach((a) => this.dismissAlert(a.id));
+    this.startAlertTimer(alert);
   }
 
-  duplicate(r: StandardReport): void {
-    this.menuId = null;
-    const name = this.customReports.addFromStandard({ name: r.name, module: r.module, description: r.description });
-    this.notify(`Copied to Custom Reports as draft “${name}”.`);
+  dismissAlert(id: number): void {
+    const alert = this.alerts.find((a) => a.id === id);
+    if (!alert) return;
+    clearTimeout(alert.timer);
+    this.alerts = this.alerts.filter((a) => a.id !== id);
   }
 
-  markReviewed(r: StandardReport): void {
-    this.menuId = null;
-    if (r.status !== 'Needs review') return;
-    const updated = this.service.markReviewed(r.id);
-    if (updated) this.notify(`“${updated.name}” marked as reviewed.`);
+  /** Hovering an alert keeps it open; leaving restarts its timer. */
+  holdAlert(alert: PageAlert, hold: boolean): void {
+    clearTimeout(alert.timer);
+    alert.paused = hold;
+    if (!hold) this.startAlertTimer(alert);
   }
 
-  @HostListener('document:click')
-  closeMenu(): void {
-    this.menuId = null;
+  alertIcon(kind: AlertKind): typeof Info {
+    return kind === 'success' ? CircleCheck : kind === 'error' ? CircleX : kind === 'warning' ? CircleAlert : Info;
+  }
+
+  private startAlertTimer(alert: PageAlert): void {
+    alert.timer = setTimeout(() => this.dismissAlert(alert.id), alert.ms);
   }
 
   @HostListener('document:keydown.escape')
   closeDialogs(): void {
-    this.menuId = null;
     this.viewing = null;
-    this.scheduling = null;
-    if (!this.saving) this.creating = false;
+    if (!this.scheduleSaving) this.scheduling = null;
+    if (!this.saving) {
+      this.creating = false;
+      this.editing = null;
+    }
   }
 
   private sortValue(r: StandardReport): string {
@@ -387,15 +616,22 @@ export class StandardReportsPage extends AnalyticsPage implements OnInit, OnDest
   }
 }
 
+function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function apiMessage(err: HttpErrorResponse, fallback: string): string {
-  if (err.status === 0) return `${fallback} The Report Analytics service is not reachable.`;
-  if (err.status === 401) return 'Sign in to continue.';
-  if (err.status === 403) return 'You do not have permission for standard reports.';
+  if (err.status === 404) return 'This report no longer exists.';
   const body = err.error as { message?: string; title?: string; errors?: Record<string, string[]> } | string | null;
   if (typeof body === 'string' && body) return body;
   if (body && typeof body === 'object') {
     const first = body.errors ? Object.values(body.errors).flat()[0] : '';
     return body.message || first || body.title || fallback;
   }
-  return fallback;
+  return err.message || fallback;
 }

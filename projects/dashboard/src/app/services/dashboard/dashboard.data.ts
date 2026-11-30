@@ -5,6 +5,8 @@
  * Times are relative to when the page loads, so "last seen", alerts and location updates always look current.
  */
 import type {
+  AllSitesAssets,
+  AssetAging,
   AssetDashboardCategories,
   AssetDashboardKpis,
   AssetDashboardLocations,
@@ -12,15 +14,24 @@ import type {
   AssetStatusCounts,
   AssetTypeOption,
   ConnectedAssetDetail,
+  DashboardAlert,
+  DashboardFilters,
   DeviceConnectivity,
+  EventsTimeline,
+  EventsTimelinePoint,
+  FirmwareStatus,
+  HealthScores,
   InsightAsset,
   InsightAssetList,
   InsightEndpoint,
   KpiMetric,
   LocationUpdates,
+  MaintenanceDue,
+  SensorsAttention,
   SiteDetail,
   SiteOption,
   TopSite,
+  UtilizationByType,
 } from './dashboard';
 import type { AssetRegistrationDetail, AssetRegistrationList, AssetRegistrationListItem } from '../../shared/asset-quick-view/quick-view';
 
@@ -309,11 +320,16 @@ export function demoLocations(top?: number): AssetDashboardLocations {
   return { pins: [], legend, assetsWithoutCoordinates: 0, topSites: top ? sites.slice(0, top) : sites, totalSites: sites.length };
 }
 
-export function demoSiteDetail(siteId: string): SiteDetail | null {
+/** The asset matches the dashboard's Site / Asset Type / network Status filters. */
+export function inFilters(a: DemoAsset, f: DashboardFilters = {}): boolean {
+  return (!f.siteId || a.siteId === f.siteId) && (!f.assetType || a.type === f.assetType) && (!f.status || networkOf(a).toLowerCase() === f.status.toLowerCase());
+}
+
+export function demoSiteDetail(siteId: string, filters: DashboardFilters = {}): SiteDetail | null {
   const s = DEMO_SITES.find((x) => x.id === siteId);
   if (!s) return null;
   const t = topSite(s);
-  const list = DEMO_ASSETS.map((a, i) => ({ a, i })).filter(({ a }) => a.siteId === siteId);
+  const list = DEMO_ASSETS.map((a, i) => ({ a, i })).filter(({ a }) => a.siteId === siteId && inFilters(a, filters));
   const statuses = (['Online', 'Idle', 'Offline', 'Unknown'] as NetworkStatus[])
     .map((n) => {
       const rows = list.filter(({ a }) => networkOf(a) === n);
@@ -331,9 +347,11 @@ export function demoSiteDetail(siteId: string): SiteDetail | null {
     .filter((x) => x.count > 0);
   return {
     siteId: s.id, siteName: s.name, siteCode: s.code, siteType: s.type, city: s.city, country: s.country,
-    totalAssets: t.totalAssets, onlinePercent: t.onlinePercent, statuses,
+    totalAssets: filtered(filters) ? list.length : t.totalAssets, onlinePercent: t.onlinePercent, statuses,
   };
 }
+
+const filtered = (f: DashboardFilters) => !!(f.siteId || f.assetType || f.status);
 
 export function demoInsightAssets(endpoint: InsightEndpoint): InsightAssetList {
   const pick: Record<InsightEndpoint, (a: DemoAsset) => boolean> = {
@@ -382,13 +400,13 @@ function movesOn(a: DemoAsset, index: number, dayAgo: number): number {
   return r < 0.22 ? 1 + Math.floor(r * 6) : 0;
 }
 
-export function demoLocationUpdates(days: number, filters: { siteId?: string; assetType?: string; status?: string }): LocationUpdates {
+export function demoLocationUpdates(days: number, filters: DashboardFilters = {}): LocationUpdates {
   const today = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
   const from = new Date(today.getTime() - (days - 1) * DAY);
   const to = new Date(today.getTime() + DAY);
   const tags = DEMO_ASSETS.map((a, i) => ({ a, i }))
     .filter(({ a }) => !!a.device)
-    .filter(({ a }) => (!filters.siteId || a.siteId === filters.siteId) && (!filters.assetType || a.type === filters.assetType) && (!filters.status || networkOf(a) === filters.status))
+    .filter(({ a }) => inFilters(a, filters))
     .map(({ a, i }) => {
       let count = 0;
       let lastDay = -1;
@@ -419,8 +437,9 @@ export function demoLocationUpdates(days: number, filters: { siteId?: string; as
     .sort((x, y) => y.count - x.count);
   return {
     days,
-    from: from.toISOString(),
-    to: to.toISOString(),
+    // local midnights, so from.slice(0, 10) is the local day the window starts on
+    from: `${isoDay(from)}T00:00:00`,
+    to: `${isoDay(to)}T00:00:00`,
     totalCount: tags.reduce((s, t) => s + t.count, 0),
     tagCount: tags.length,
     tags,
@@ -528,22 +547,214 @@ export function demoAlertsSince(days: number): DemoAlert[] {
   return DEMO_ALERTS.filter((a) => a.at >= since);
 }
 
-/** Minutes since each asset's tag last reported, by asset tag (for the IoT overview's fleet). */
-export function demoLastSeen(a: DemoAsset): string {
-  const i = DEMO_ASSETS.indexOf(a);
-  return localStamp(new Date(NOW.getTime() - minutesSinceSeen(a, i) * 60_000));
+/** ISO date-time the asset's tag last reported; null when it has no tracker. */
+export function demoLastSeenIso(a: DemoAsset): string | null {
+  return a.device ? ago(minutesSinceSeen(a, DEMO_ASSETS.indexOf(a))) : null;
 }
 
-/** Daily IoT event counts for the last 90 days, oldest first. */
-export function demoEventHistory(): { date: string; telemetry: number; location: number; geofence: number; alerts: number }[] {
-  const today = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
-  return Array.from({ length: 90 }, (_, i) => {
-    const dayAgo = 89 - i;
-    const d = new Date(today.getTime() - dayAgo * DAY);
-    const date = isoDay(d);
-    const location = DEMO_ASSETS.reduce((s, a, k) => s + movesOn(a, k, dayAgo), 0);
-    const alerts = DEMO_ALERTS.filter((x) => x.at.startsWith(date)).length;
-    const geofence = DEMO_ALERTS.filter((x) => x.at.startsWith(date) && x.event === 'Geofence Breach').length + Math.floor(noise(i, 9) * 4);
-    return { date, telemetry: Math.round(1300 + Math.sin(i / 3) * 90 + noise(i, 8) * 160), location, geofence, alerts };
+// ===== IoT & Tracking Overview / Asset Overview widgets =====
+
+const TRACKED = DEMO_ASSETS.filter((a) => !!a.device);
+
+/** Id of the tracker on the asset (DEV-00001...). */
+export const deviceIdOf = (a: DemoAsset): string | null => (a.device ? `DEV-${String(TRACKED.indexOf(a) + 1).padStart(5, '0')}` : null);
+
+/** Tracker hardware on the asset. */
+function trackerModel(a: DemoAsset): string {
+  if (a.category === 'Material Handling') return 'UWB Asset Tag PT-300';
+  if (['Generator', 'Transformer', 'Chiller', 'AHU', 'UPS', 'Fire System'].includes(a.type)) return 'Condition Sensor CS-500';
+  return 'BLE Asset Tag BT-120';
+}
+
+const healthBandOf = (h: number): string => (h >= 70 ? 'Healthy' : h >= 40 ? 'Warning' : 'Critical');
+
+export function demoHealthScores(filters: DashboardFilters = {}): HealthScores {
+  const list = DEMO_ASSETS.filter((a) => inFilters(a, filters));
+  const total = list.length;
+  const bands = ['Healthy', 'Warning', 'Critical', 'Unknown'].map((name) => {
+    const count = list.filter((a) => healthBandOf(a.health) === name).length;
+    return { name, count, percent: pct(count, total) };
   });
+  return { total, centrePercent: bands[0].percent, bands };
+}
+
+export function demoFirmware(filters: DashboardFilters = {}): FirmwareStatus {
+  const devices = TRACKED.filter((a) => inFilters(a, filters));
+  const models = [...new Set(devices.map(trackerModel))]
+    .map((deviceModel) => {
+      const list = devices.filter((a) => trackerModel(a) === deviceModel);
+      return { deviceModel, latestVersion: LATEST_FIRMWARE_VERSION, devices: list.length, onLatest: list.filter((a) => a.device!.firmware === LATEST_FIRMWARE_VERSION).length };
+    })
+    .sort((a, b) => b.devices - a.devices);
+  const onLatest = models.reduce((s, m) => s + m.onLatest, 0);
+  return { totalDevices: devices.length, onLatest, percent: pct(onLatest, devices.length), devicesWithoutFirmwareInfo: 0, models };
+}
+
+export function demoUtilization(days: number, filters: DashboardFilters = {}): UtilizationByType {
+  const devices = TRACKED.filter((a) => inFilters(a, filters));
+  const hours = days * 24;
+  // share of the period running / powered but idle; the rest of the time the asset was off
+  const running = (a: DemoAsset, k: number) => {
+    const n = a.device!.network;
+    const u = n === 'Online' ? a.utilization : n === 'Idle' ? Math.min(a.utilization, 12) : 0;
+    return Math.min(100, u * (0.94 + noise(k, days) * 0.12));
+  };
+  const idle = (a: DemoAsset, k: number) => {
+    const n = a.device!.network;
+    return n === 'Online' ? (100 - running(a, k)) * 0.45 : n === 'Idle' ? 70 : 0;
+  };
+  const items = [...new Set(devices.map((a) => a.type))]
+    .map((assetType) => {
+      const list = devices.filter((a) => a.type === assetType);
+      const run = list.reduce((s, a) => s + (running(a, DEMO_ASSETS.indexOf(a)) / 100) * hours, 0);
+      const idl = list.reduce((s, a) => s + (idle(a, DEMO_ASSETS.indexOf(a)) / 100) * hours, 0);
+      const cap = list.length * hours;
+      return { assetType, assetCount: list.length, runningHours: Math.round(run), idleHours: Math.round(idl), runningPercent: pct(run, cap), idlePercent: pct(idl, cap) };
+    })
+    .sort((a, b) => b.runningPercent - a.runningPercent);
+  const cap = devices.length * hours;
+  return {
+    days,
+    overallRunningPercent: pct(items.reduce((s, i) => s + i.runningHours, 0), cap),
+    overallIdlePercent: pct(items.reduce((s, i) => s + i.idleHours, 0), cap),
+    items,
+  };
+}
+
+export function demoEventsTimeline(days: number, filters: DashboardFilters = {}): EventsTimeline {
+  const today = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  const scoped = TRACKED.filter((a) => inFilters(a, filters));
+  const share = TRACKED.length ? scoped.length / TRACKED.length : 0;
+  const tags = new Set(scoped.map((a) => a.tag));
+  const alerts = DEMO_ALERTS.filter((x) => tags.has(x.tag));
+  const points: EventsTimelinePoint[] = Array.from({ length: days }, (_, i) => {
+    const dayAgo = days - 1 - i;
+    const date = isoDay(new Date(today.getTime() - dayAgo * DAY));
+    const dayAlerts = alerts.filter((x) => x.at.startsWith(date));
+    return {
+      date,
+      telemetryData: Math.round((1300 + Math.sin(dayAgo / 3) * 90 + noise(dayAgo, 8) * 160) * share),
+      locationUpdates: DEMO_ASSETS.reduce((s, a, k) => s + (tags.has(a.tag) ? movesOn(a, k, dayAgo) : 0), 0),
+      geofenceEvents: dayAlerts.filter((x) => x.event === 'Geofence Breach').length + Math.floor(noise(dayAgo, 9) * 4 * share),
+      alerts: dayAlerts.length,
+    };
+  });
+  const sum = (k: keyof Omit<EventsTimelinePoint, 'date'>) => points.reduce((s, p) => s + p[k], 0);
+  return {
+    days,
+    totals: { date: '', telemetryData: sum('telemetryData'), locationUpdates: sum('locationUpdates'), geofenceEvents: sum('geofenceEvents'), alerts: sum('alerts') },
+    points,
+  };
+}
+
+/** Temperature (degrees C) above which a reading needs attention, per asset type. */
+const TEMP_LIMIT: Record<string, number> = { Generator: 80, Transformer: 65, UPS: 35, Chiller: 15, Laptop: 45 };
+
+export function demoSensorsAttention(filters: DashboardFilters = {}): SensorsAttention {
+  const sensors = TRACKED.filter((a) => inFilters(a, filters)).flatMap((a) => {
+    const d = a.device!;
+    const deviceId = deviceIdOf(a);
+    const row = (suffix: string, sensorType: string, measuredParameter: string, liveReading: number, unit: string) => ({
+      sensorId: `${deviceId}-${suffix}`, name: `${a.name} ${sensorType}`, sensorType, measuredParameter, liveReading, unit, deviceId,
+      assetRegistrationId: a.registrationId, assetName: a.name,
+    });
+    const out: SensorsAttention['sensors'] = [];
+    if (d.vibration > 7) out.push(row('VIB', 'Vibration', 'Vibration velocity (RMS)', d.vibration, 'mm/s'));
+    if (d.temperature > (TEMP_LIMIT[a.type] ?? 50)) out.push(row('TMP', 'Temperature', 'Surface temperature', d.temperature, '°C'));
+    if (d.battery < 25) out.push(row('BAT', 'Battery', 'Tag battery level', d.battery, '%'));
+    return out;
+  });
+  return { count: sensors.length, sensors };
+}
+
+const ALERT_MESSAGES: Record<string, string> = {
+  'Vibration High': 'Vibration above the 7 mm/s alarm limit',
+  'Temperature High': 'Temperature above the configured threshold',
+  'Geofence Breach': 'Asset left its assigned zone',
+  'Sensor Offline': 'No sensor reading for more than 30 minutes',
+  'Pressure Low': 'Discharge pressure below the minimum setpoint',
+  'Battery Low': 'Tag battery below 25%',
+  'Unauthorized Movement': 'Movement detected outside working hours',
+  'Signal Lost': 'Tag signal lost by every gateway',
+};
+
+export function demoDashboardAlerts(days: number, limit: number, filters: DashboardFilters = {}): DashboardAlert[] {
+  const rows = demoAlertsSince(days)
+    .map((x) => ({ x, a: DEMO_ASSETS.find((y) => y.tag === x.tag)! }))
+    .filter(({ a }) => inFilters(a, filters))
+    .map(({ x, a }) => ({
+      alertId: x.id,
+      raisedAt: new Date(x.at).toISOString(),
+      assetRegistrationId: a.registrationId,
+      assetName: a.name,
+      siteName: siteOf(a).name,
+      eventType: x.event,
+      severity: x.severity,
+      status: x.status,
+      deviceId: deviceIdOf(a),
+      message: `${ALERT_MESSAGES[x.event] ?? x.event} (${a.tag})`,
+    }));
+  return limit > 0 ? rows.slice(0, limit) : rows;
+}
+
+/** Sets an alert's status for the session; false when there is no such alert. */
+export function demoSetAlertStatus(alertId: string, status: string): boolean {
+  const alert = DEMO_ALERTS.find((a) => a.id === alertId);
+  if (!alert) return false;
+  alert.status = status as DemoAlertStatus;
+  return true;
+}
+
+export function demoAllSiteAssets(filters: DashboardFilters = {}): AllSitesAssets {
+  const sites = DEMO_SITES.filter((s) => !filters.siteId || s.id === filters.siteId).map((s) => demoSiteDetail(s.id, filters)!);
+  return { totalSites: sites.length, totalAssets: sites.reduce((n, s) => n + s.statuses.reduce((m, g) => m + g.count, 0), 0), sites };
+}
+
+export function demoMaintenanceDue(days: number): MaintenanceDue {
+  const dueBefore = isoDay(new Date(NOW.getTime() + days * DAY));
+  const inWork = (a: DemoAsset) => a.status === 'Under Maintenance' || a.status === 'In Repair';
+  const assets = DEMO_ASSETS.filter((a) => a.status !== 'Disposed' && !!a.nextService && a.nextService <= dueBefore)
+    .sort((x, y) => x.nextService.localeCompare(y.nextService))
+    .map((a, i) => ({
+      assetRegistrationId: a.registrationId,
+      assetTag: a.tag,
+      assetName: a.name,
+      category: a.category,
+      subCategory: a.subCategory,
+      assetType: a.type,
+      criticality: a.criticality,
+      assetStatus: a.status,
+      siteName: siteOf(a).name,
+      dueDate: a.nextService,
+      dueSource: inWork(a) ? 'Work Order' : 'Maintenance Schedule',
+      workOrderId: inWork(a) ? `WO-${NOW.getFullYear()}-${String(212 + i * 3).padStart(4, '0')}` : null,
+      openWorkOrders: inWork(a) ? 1 : 0,
+    }));
+  return { days, dueBefore, count: assets.length, totalAssets: DEMO_ASSETS.length, assets };
+}
+
+const AGE_BANDS: { band: string; label: string; minYears: number; maxYears: number | null }[] = [
+  { band: 'New', label: '0-2 years', minYears: 0, maxYears: 3 },
+  { band: 'Mature', label: '3-5 years', minYears: 3, maxYears: 6 },
+  { band: 'Aging', label: '6-10 years', minYears: 6, maxYears: 11 },
+  { band: 'End of Life', label: '10+ years', minYears: 11, maxYears: null },
+];
+
+export function demoAging(): AssetAging {
+  const total = DEMO_ASSETS.length;
+  const ageOf = (purchaseDate: string) => round1((NOW.getTime() - new Date(purchaseDate).getTime()) / (365.25 * DAY));
+  const dated = DEMO_ASSETS.filter((a) => !!a.purchaseDate);
+  const bands = AGE_BANDS.map((b) => {
+    const assets = dated
+      .filter((a) => {
+        const years = Math.floor(ageOf(a.purchaseDate));
+        return years >= b.minYears && (b.maxYears === null || years < b.maxYears);
+      })
+      .map((a) => ({
+        assetRegistrationId: a.registrationId, assetTag: a.tag, assetName: a.name, category: a.category, siteName: siteOf(a).name,
+        assetStatus: a.status, purchaseDate: a.purchaseDate, ageYears: ageOf(a.purchaseDate),
+      }));
+    return { ...b, count: assets.length, percent: pct(assets.length, dated.length), assets };
+  });
+  return { asOf: isoDay(NOW), totalAssets: total, dated: dated.length, withoutPurchaseDate: total - dated.length, bands };
 }

@@ -57,6 +57,7 @@ export function blankUser(): AdminUser {
   return {
     id: '',
     name: '',
+    username: '',
     email: '',
     employeeId: '',
     department: '',
@@ -95,7 +96,7 @@ function fixed(y: number, mo: number, d: number, hh: number, mm: number): string
   return new Date(y, mo - 1, d, hh, mm).toISOString();
 }
 
-type Seed = Omit<AdminUser, 'id' | 'photo' | 'suspendReason' | 'invitedAt' | 'modules' | 'secondaryRoles' | 'accessScope' | 'mfa' | 'timeZone'> &
+type Seed = Omit<AdminUser, 'id' | 'username' | 'loginAccountId' | 'photo' | 'suspendReason' | 'invitedAt' | 'modules' | 'secondaryRoles' | 'accessScope' | 'mfa' | 'timeZone'> &
   Partial<Pick<AdminUser, 'secondaryRoles' | 'accessScope' | 'mfa' | 'suspendReason' | 'invitedAt'>>;
 
 // The accounts shown in the design; the signed-in administrator is one of them
@@ -190,6 +191,9 @@ export function seedUsers(): AdminUser[] {
     invitedAt: null,
     ...s,
     id: s.email === CURRENT_USER.email ? CURRENT_USER.id : `USR-${String(i + 1001).padStart(6, '0')}`,
+    // Sign-in name is the email's local part; pending invitations have no sign-in account (no password) yet
+    username: s.email.split('@')[0],
+    loginAccountId: s.status === 'Pending' ? null : `ACC-${String(i + 5001).padStart(6, '0')}`,
     timeZone: LOCATION_TIME_ZONES[s.location],
     photo: null,
     modules: roleModules([s.primaryRole, ...(s.secondaryRoles ?? [])])

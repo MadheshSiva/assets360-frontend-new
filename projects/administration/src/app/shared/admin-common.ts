@@ -1,28 +1,57 @@
-import { Directive, OnDestroy } from '@angular/core';
+import { Directive, Injectable, OnDestroy, inject } from '@angular/core';
+import { Observable, Subscription, map, of, shareReplay } from 'rxjs';
 
-// Static demo data: tenant lookups shared by every Administration page
+// Static demo data: tenant lookups shared by every Administration page.
+// AdminLookupService keeps the full-stack API but serves these seed values (no backend).
 
-export const ORGANIZATIONS = ['Purple IQ Group', 'Purple IQ UAE', 'Purple IQ KSA', 'Purple IQ Qatar'];
+export const ORGANIZATIONS: string[] = ['Purple IQ Group', 'Purple IQ UAE', 'Purple IQ KSA', 'Purple IQ Qatar'];
 
 /** The signed-in administrator shown as owner / "updated by" on new records. */
 export const CURRENT_USER = { id: 'USR-000121', name: 'Sarah Ahmed', role: 'System Administrator', email: 'sarah.ahmed@purpleiq.com' };
 
 /** Shared people pool so owners, approvers and audit actors line up across the Administration pages. */
-export const ADMIN_PEOPLE = [
+export const ADMIN_PEOPLE: string[] = [
   'Sarah Ahmed', 'Omar Hassan', 'Aisha Rahman', 'James Tan', 'Priya Sharma', 'Fatima Noor', 'Mohammed Ali',
   'Daniel Kim', 'Rahul Mehta', 'Ahmed Khan', 'Lisa Wong', 'John Mathew', 'Fatima Ali', 'Omar Khalid',
   'Michael Chen', 'Sarah Khan', 'Ahmed Al Marri', 'Priya Nair', 'Daniel Tan', 'Fatima Al Mansoori', 'James Wilson'
 ];
 
-export const ADMIN_LOCATIONS = ['Dubai HQ', 'Abu Dhabi Office', 'Sharjah Facility', 'Riyadh Office', 'London Office', 'Singapore Office'];
+export const ADMIN_LOCATIONS: string[] = ['Dubai HQ', 'Abu Dhabi Office', 'Sharjah Facility', 'Riyadh Office', 'London Office', 'Singapore Office'];
 
-export const ADMIN_DEPARTMENTS = ['Administration', 'Operations', 'Maintenance', 'Finance', 'IT', 'Compliance', 'Inventory', 'HR', 'Procurement'];
+export const ADMIN_DEPARTMENTS: string[] = ['Administration', 'Operations', 'Maintenance', 'Finance', 'IT', 'Compliance', 'Inventory', 'HR', 'Procurement'];
+
+/** Asset categories, used by the role data scope. */
+export const ASSET_CATEGORIES: string[] = ['IT Equipment', 'Vehicles', 'Furniture', 'Machinery', 'Medical Equipment', 'HVAC', 'Tools', 'Facilities'];
 
 /** The Asset360 modules, used by access policies, roles and numbering. */
 export const ASSET360_MODULES = [
   'Dashboard', 'Assets', 'Tracking & IoT', 'Movement & Custody', 'Maintenance', 'Inspection', 'Inventory',
   'Audit & Compliance', 'Contracts & Warranty', 'Financial', 'Reports & Analytics', 'Administration', 'Master Data Management'
 ];
+
+/**
+ * Shared Administration lookups: organizations, locations, departments, people, asset categories and the current user.
+ * Static demo: the seed lists above are already in place, so loading completes immediately.
+ */
+@Injectable({ providedIn: 'root' })
+export class AdminLookupService {
+  private request: Observable<void> | null = null;
+
+  ensureLoaded(): Observable<void> {
+    return this.request ?? this.reload();
+  }
+
+  /** Reads every source again (static demo: nothing to fetch). */
+  reload(): Observable<void> {
+    this.request = of(undefined).pipe(shareReplay(1));
+    return this.request;
+  }
+
+  /** Name of the signed-in tenant's organization (for the hidden organization root location). */
+  organizationName(): Observable<string> {
+    return this.ensureLoaded().pipe(map(() => ORGANIZATIONS[0] || CURRENT_USER.name || 'Organization'));
+  }
+}
 
 export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
@@ -51,7 +80,7 @@ export function todayIso(): string {
 
 export type ToastTone = 'info' | 'success' | 'error';
 
-/** Base for the Administration pages: organization picker + toast. */
+/** Base for the Administration pages: organization picker + toast. Loads the shared lookups on first use. */
 @Directive()
 export abstract class AdminPage implements OnDestroy {
   readonly organizations = ORGANIZATIONS;
@@ -60,6 +89,11 @@ export abstract class AdminPage implements OnDestroy {
   /** Colour of the toast: info (dark), success (green) or error (red). */
   toastTone: ToastTone = 'info';
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly lookupSub: Subscription = inject(AdminLookupService)
+    .ensureLoaded()
+    .subscribe(() => {
+      if (!this.organization) this.organization = ORGANIZATIONS[0] ?? '';
+    });
 
   notify(message: string, tone: ToastTone = 'info'): void {
     this.toast = message;
@@ -71,5 +105,6 @@ export abstract class AdminPage implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.lookupSub.unsubscribe();
   }
 }

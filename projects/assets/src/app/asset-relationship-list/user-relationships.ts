@@ -9,6 +9,8 @@ export interface UserRelationship {
   id: number;
   mainTag: string;
   subTag: string;
+  /** Chosen when linking from the Related Assets popup, e.g. "Component"; "Sub Asset" when not set. */
+  relationshipType?: string;
   createdBy: string;
   /** Local date-time, yyyy-MM-ddTHH:mm. */
   createdAt: string;

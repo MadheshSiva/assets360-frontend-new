@@ -9,6 +9,7 @@ export const REPORTS_ANALYTICS_BASE_PATH = '/reports-analytics';
 // Sub modules of Reports & Analytics, in sidebar order. Each opens /reports-analytics/<slug>.
 export const REPORTS_ANALYTICS_MENU: ReportsModule[] = [
   { label: 'Standard Reports', slug: 'standard-reports', description: 'Ready-made reports for every module.' },
+  { label: 'Generated Reports', slug: 'generated-reports', description: 'Reports created from the report builder: view, download and delete.' },
   { label: 'Custom Reports', slug: 'custom-reports', description: 'Build your own reports with fields, filters and grouping.' },
   { label: 'Interactive Dashboards', slug: 'interactive-dashboards', description: 'Drill-down dashboards with live filters.' },
   { label: 'Asset Performance', slug: 'asset-performance', description: 'Availability, utilization, MTBF and asset health.' },

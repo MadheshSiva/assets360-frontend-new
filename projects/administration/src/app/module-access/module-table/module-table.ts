@@ -27,7 +27,7 @@ export function moduleIcon(module: string): LucideIconData {
 
 /** Switches a module on (view + standard features) or off (clears actions and features, scope Restricted). */
 export function setModuleEnabled(policy: PolicyRecord, g: ModuleGrant, on: boolean): void {
-  if (g.enabled === on) return;
+  if (g.enabled === on || g.unlicensed) return;
   g.enabled = on;
   if (on) {
     if (!g.perms.view) g.perms.view = true;
@@ -90,6 +90,11 @@ export class ModuleTable {
     return this.policy.grants.some((g) => g.enabled) && !this.allEnabled();
   }
 
+  lockTitle(g: ModuleGrant, p: ModulePerm): string {
+    const state = g.perms[p] ? 'granted' : 'not granted';
+    return g.unlicensed ? `${g.module} is not licensed (${state})` : `Inherited from parent policy: ${state}`;
+  }
+
   toggleAllModules(): void {
     const on = !this.allEnabled();
     for (const g of this.policy.grants) setModuleEnabled(this.policy, g, on);
@@ -97,12 +102,16 @@ export class ModuleTable {
   }
 
   toggleEnabled(g: ModuleGrant): void {
+    if (g.unlicensed) {
+      this.notice.emit(`${g.module} is not licensed for this installation.`);
+      return;
+    }
     setModuleEnabled(this.policy, g, !g.enabled);
   }
 
   togglePerm(g: ModuleGrant, p: ModulePerm): void {
     if (this.isLocked(g, p)) {
-      this.notice.emit(`${g.module} ${p} is inherited from the parent policy and can't be changed here.`);
+      this.notice.emit(g.unlicensed ? `${g.module} is not licensed for this installation.` : `${g.module} ${p} is inherited from the parent policy and can't be changed here.`);
       return;
     }
     if (!g.enabled) {

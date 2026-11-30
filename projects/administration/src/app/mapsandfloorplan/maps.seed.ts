@@ -196,6 +196,34 @@ export const SEED_LOCATIONS: LocationSources = {
     { id: 'FLR-DXB-B-2', name: 'Floor 2', code: 'B-2', buildingId: 'BLD-DXB-B' },
     { id: 'FLR-SHJ-WH-G', name: 'Ground Floor', code: 'WH-G', buildingId: 'BLD-SHJ-WH' },
     { id: 'FLR-RUH-T-5', name: 'Level 5', code: 'T-5', buildingId: 'BLD-RUH-T', imageUrl: IMG_RIYADH_L5 }
+  ],
+  // Master Data zones: the level zones are drawn at. Codes match the zones drawn on the plans (same code = same zone);
+  // the ones without a drawn outline yet (Reception, Pantry, Meeting Rooms, Dispatch Office) can be drawn with Draw Zone.
+  zones: [
+    { id: 'MZN-A-G-01', name: 'Admin Office', code: 'OZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-02', name: 'Engineering Office', code: 'OZ-02', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-03', name: 'Production Hall', code: 'PZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-04', name: 'Stores', code: 'SZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-05', name: 'Electrical Room', code: 'RZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-06', name: 'Maintenance Workshop', code: 'MZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-07', name: 'Loading Bay', code: 'LB-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-G-08', name: 'Reception', code: 'OZ-03', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
+    { id: 'MZN-A-1-01', name: 'Open Office East', code: 'OZ-11', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
+    { id: 'MZN-A-1-02', name: 'Open Office West', code: 'OZ-12', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
+    { id: 'MZN-A-1-03', name: 'Board Room', code: 'OZ-13', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
+    { id: 'MZN-A-1-04', name: 'IT Room', code: 'RZ-11', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
+    { id: 'MZN-A-1-05', name: 'Pantry', code: 'OZ-14', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
+    { id: 'MZN-A-2-01', name: 'Server Room', code: 'RZ-21', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-2', status: 'Active' },
+    { id: 'MZN-A-2-02', name: 'Archive Storage', code: 'SZ-21', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-2', status: 'Active' },
+    { id: 'MZN-A-2-03', name: 'NOC', code: 'OZ-21', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-2', status: 'Active' },
+    { id: 'MZN-B-1-01', name: 'Fabrication Workshop', code: 'MZ-31', buildingId: 'BLD-DXB-B', floorId: 'FLR-DXB-B-1', status: 'Active' },
+    { id: 'MZN-B-1-02', name: 'Paint Booth', code: 'RZ-31', buildingId: 'BLD-DXB-B', floorId: 'FLR-DXB-B-1', status: 'Active' },
+    { id: 'MZN-B-2-01', name: 'Meeting Rooms', code: 'OZ-41', buildingId: 'BLD-DXB-B', floorId: 'FLR-DXB-B-2', status: 'Active' },
+    { id: 'MZN-WH-G-01', name: 'Racking Aisles 1-9', code: 'SZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-02', name: 'Cold Store', code: 'PZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-03', name: 'Hazmat Cage', code: 'RZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-04', name: 'Loading Docks', code: 'OP-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-05', name: 'Dispatch Office', code: 'OZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' }
   ]
 };
 

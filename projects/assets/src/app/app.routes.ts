@@ -11,10 +11,12 @@ import { AssetRelationshipList } from './asset-relationship-list/asset-relations
 import { AssetDocuments } from './asset-documents/asset-documents';
 import { AssetImages } from './asset-images/asset-images';
 import { AssetStatusCondition } from './asset-status-condition/asset-status-condition';
-import { AssetStatusOverview } from './asset-status-condition/asset-status-overview';
+import { AssetStatusConditionOverview } from './asset-status-condition-overview/asset-status-condition-overview';
+import { UpdateStatusCondition } from './asset-status-condition-overview/update-status-condition/update-status-condition';
 import { AssetCriticality } from './asset-criticality/asset-criticality';
+import { CriticalityLanding } from './asset-criticality/landing/criticality-landing';
+import { legacyCriticalityRedirect } from './asset-criticality/legacy-redirect';
 import { AssetHealthScore } from './asset-health-score/asset-health-score';
-import { AssetCriticalityOverview } from './asset-criticality/asset-criticality-overview';
 import { AssetHealthOverview } from './asset-health-score/asset-health-overview';
 import { AssetBulk } from './asset-bulk/asset-bulk';
 import { BulkAssignment } from './asset-bulk/bulk-assignment/bulk-assignment';
@@ -45,7 +47,8 @@ export const routes: Routes = [
   { path: 'relationships', component: AssetRelationship },
   // Menu page: relationships users create between a main asset and a sub asset
   { path: 'asset-relationships', component: AssetRelationshipList },
-  { path: 'registration', component: AssetRegistration },
+  // Warns before leaving with entered data that was neither saved as draft nor registered
+  { path: 'registration', component: AssetRegistration, canDeactivate: [(page: AssetRegistration) => page.canLeave()] },
   { path: 'list', component: AssetList },
   { path: 'categories', component: AssetCategories },
   { path: 'types-models', component: AssetTypesModels },
@@ -77,15 +80,22 @@ export const routes: Routes = [
   { path: 'images', component: AssetImages },
   // Menu page: images of every asset, uploaded to one or more assets at a time
   { path: 'all-images', component: AssetImages, data: { allAssets: true } },
-  // Asset detail tab (?tag=): one asset's status and condition, with the asset header and tab bar
+  // Asset detail tab (?tag=): one asset's operational status, condition assessments, readings and alarms
   { path: 'status-condition', component: AssetStatusCondition },
-  // Menu page: status and condition of every asset
-  { path: 'all-status-condition', component: AssetStatusOverview },
-  // Asset detail tabs (?tag=): one asset's criticality / health score, with the asset header and tab bar
-  { path: 'criticality', component: AssetCriticality },
+  // Menu page: status & condition of every asset and the history of changes
+  { path: 'asset-status-condition', component: AssetStatusConditionOverview },
+  // ?tag= preselects the asset, ?change= reopens a draft or rejected change
+  { path: 'asset-status-condition/update', component: UpdateStatusCondition },
+  // Menu page: every asset's criticality; old ?tag= links redirect to the asset's page below
+  { path: 'criticality', pathMatch: 'full', canMatch: [legacyCriticalityRedirect], component: CriticalityLanding },
+  // Asset detail tab: one asset's criticality
+  { path: 'criticality/asset/:tag', component: AssetCriticality },
+  // Old static menu pages, replaced by the overview pages above
+  { path: 'all-status-condition', redirectTo: 'asset-status-condition', pathMatch: 'full' },
+  { path: 'all-criticality', redirectTo: 'criticality', pathMatch: 'full' },
+  // Asset detail tab (?tag=): one asset's health score
   { path: 'health-score', component: AssetHealthScore },
-  // Menu pages: criticality / health score of every asset
-  { path: 'all-criticality', component: AssetCriticalityOverview },
+  // Menu page: health score of every asset
   { path: 'all-health-score', component: AssetHealthOverview },
   { path: 'bulk-import-export', component: AssetBulk },
   { path: 'merge-dedup', component: AssetMerge }

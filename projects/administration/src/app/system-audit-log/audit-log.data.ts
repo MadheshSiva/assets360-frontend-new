@@ -1,10 +1,24 @@
 import { ADMIN_PEOPLE, CURRENT_USER, todayIso } from '../shared/admin-common';
 import { AuditCategory, AuditEvent, AuditOutcome, AuditSeverity } from './audit-log.model';
 
-// DEMO MODE: 1,248 deterministic audit events for today (GMT+4)
+// DEMO MODE: 1,248 deterministic audit events for today (GMT+4), shaped like the EventLog audit API's records
 
 export const AUDIT_DAY = todayIso();
 export const RETENTION_DAYS = 365;
+
+/** Category chips, in display order. */
+export const AUDIT_CATEGORIES: AuditCategory[] = [
+  'User Activity',
+  'Configuration',
+  'Security',
+  'Data Changes',
+  'Integrations',
+  'Workflow',
+  'Imports/Exports'
+];
+
+/** Header stats of the previous day (the static log only holds today's events), for the "vs. previous day" trends. */
+export const PREVIOUS_DAY_STATS = { events: 1114, critical: 4, configuration: 162, failed: 24 };
 
 /** Events per category; they add up to 1,248. */
 export const CATEGORY_COUNTS: [AuditCategory, number][] = [
@@ -202,6 +216,28 @@ function designRows(): AuditEvent[] {
       'Data Changes', '10.20.3.15', { requestId: 'REQ-b4e05a11-9c2d-41f7', sessionId: 'sess-b4e05a119c2d41f7', riskScore: 9 }),
     base(sarah, '09:44:12', `AUD-${AUDIT_DAY.replace(/-/g, '')}-094412-E15D`, credentialsUpdated(() => 0), 'Integrations', '10.20.4.18',
       { entity: 'SAP ERP', recordId: 'INT-SAPERP', requestId: 'REQ-e15d0c3a-58b2-4d06', sessionId: 'sess-9a2f7d3e8c4b11f0', riskScore: 72 }),
+    // Role permission changes record what changed as "Changed: field: before → after; …" (split into Value Change by the service)
+    base(sarah, '12:48:05', `AUD-${AUDIT_DAY.replace(/-/g, '')}-124805-9D27`,
+      body('Role permissions updated', 'Administration', 'Update role', 'Role', 'Operations Manager', 'ROLE-002', 'High'),
+      'Configuration', '10.20.4.18',
+      {
+        requestId: 'REQ-9d27c4f0-13ab-4e52', sessionId: 'sess-9a2f7d3e8c4b11f0', riskScore: 38,
+        details: 'Changed: Maintenance › approve: none → full; Inventory › edit: partial → full; Reports & Analytics › export: none → full'
+      }),
+    base(aisha, '12:02:51', `AUD-${AUDIT_DAY.replace(/-/g, '')}-120251-46C3`,
+      body('Role updated', 'Administration', 'Update role', 'Role', 'Fleet Coordinator', 'ROLE-016', 'Medium'),
+      'Configuration', '10.20.3.15',
+      {
+        requestId: 'REQ-46c3a81b-7d02-4f19', sessionId: 'sess-b4e05a119c2d41f7', riskScore: 24,
+        details: 'Changed: Status: Active → Inactive; Movement & Custody › create: full → none; Tracking & IoT › view: full → partial'
+      }),
+    base(sarah, '10:12:40', `AUD-${AUDIT_DAY.replace(/-/g, '')}-101240-C8E1`,
+      body('Module access changed', 'Administration', 'Update access', 'Role', 'Report Viewer', 'ROLE-006', 'High'),
+      'Configuration', '10.20.4.18',
+      {
+        requestId: 'REQ-c8e1f2a7-6b30-4d8e', sessionId: 'sess-9a2f7d3e8c4b11f0', riskScore: 41,
+        details: 'Changed: Assets › view: none → full; Financial › view: none → full; Financial › export: none → full; Dashboard › export: none → full; Reports & Analytics › view: partial → full; Audit & Compliance › view: none → full; and 2 more'
+      }),
     base(omar, '08:21:37', `AUD-${AUDIT_DAY.replace(/-/g, '')}-082137-5A08`,
       withChange(body('Work order approval', 'Maintenance', 'Approve', 'Work order', 'WO-10245', 'WO-10245', 'Medium'), { status: 'Pending Approval' }, { status: 'Approved' }),
       'Workflow', '10.20.7.12', { requestId: 'REQ-5a08f6d1-0e47-4c88', sessionId: 'sess-5a08f6d10e474c88', riskScore: 21 })

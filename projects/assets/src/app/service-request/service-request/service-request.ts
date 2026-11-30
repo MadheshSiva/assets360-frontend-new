@@ -38,10 +38,11 @@ import {
   X,
 } from 'lucide-angular';
 import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, TODAY, assetLocation, findAsset, toIsoDate } from 'shared-ui';
-import { RelatedPart, RelationshipLink, loadAssetDetail } from '../../asset-details/asset-details';
+import { AssetDocument, loadAssetDetail } from '../../asset-details/asset-details';
 import { MaintenanceData, WorkOrder, dataFor } from '../../asset-maintenance/asset-maintenance';
 import { SR_CATEGORIES, SR_PRIORITIES, SrCategory, SrPriority, SrStatus, ServiceRequest as SrRecord } from '../../asset-maintenance/maintenance-sr';
-import { lineCost } from '../../asset-maintenance/maintenance-parts';
+import { SparePart, lineCost } from '../../asset-maintenance/maintenance-parts';
+import { srLinks } from '../service-request-links';
 
 type Tab = 'details' | 'updates' | 'attachments' | 'related';
 type Attachment = SrRecord['attachments'][number];
@@ -62,6 +63,27 @@ interface AttachmentRow extends Attachment {
   kind: FileKind;
   by: string;
   at: string;
+}
+
+interface ComponentRow {
+  tag: string;
+  name: string;
+  type: string;
+  relationship: string;
+  /** Linked to the request (can be unlinked). */
+  linked?: boolean;
+}
+
+interface DocRow {
+  /** Linked asset document id ("Asset" rows can be unlinked). */
+  id?: number;
+  name: string;
+  kind: FileKind;
+  at: string;
+  by: string;
+  relatedTo: string;
+  /** The request's own attachment, for the preview. */
+  file?: Attachment;
 }
 
 interface EditForm {
@@ -116,7 +138,10 @@ export class ServiceRequest implements OnDestroy {
   requestId = '';
   tab: Tab = 'details';
   health: number | null = null;
-  components: { link: RelationshipLink; part: RelatedPart | undefined }[] = [];
+  /** The asset's own components (asset-details JSON), offered by the Link Component menu. */
+  private assetComponents: ComponentRow[] = [];
+  /** The asset's documents (asset-details JSON), offered by the Link Asset Document menu. */
+  private assetDocuments: AssetDocument[] = [];
   private loadedTag = '';
 
   // Updates
@@ -165,12 +190,16 @@ export class ServiceRequest implements OnDestroy {
     this.loadedTag = a.tag;
     this.data = dataFor(a);
     this.health = null;
-    this.components = [];
+    this.assetComponents = [];
+    this.assetDocuments = [];
     loadAssetDetail(a.tag).then((d) => {
       if (this.asset.tag !== a.tag || !d) return;
       this.health = d.health.score;
       const parts = new Map(d.relationships.parts.map((x) => [x.tag, x]));
-      this.components = d.relationships.links.filter((l) => l.type === 'Component' && l.status === 'Active').map((link) => ({ link, part: parts.get(link.tag) }));
+      this.assetComponents = d.relationships.links
+        .filter((l) => l.type === 'Component' && l.status === 'Active')
+        .map((link) => ({ tag: link.tag, name: parts.get(link.tag)?.name ?? '-', type: link.type, relationship: `Part of ${a.tag}` }));
+      this.assetDocuments = d.documents;
     });
   }
 
@@ -473,15 +502,136 @@ export class ServiceRequest implements OnDestroy {
     return this.data.workOrders.filter((w) => w.status !== 'Completed' && w.id !== this.request?.workOrder);
   }
 
+  /** Parts issued against the linked work order (unless unlinked) plus the parts linked by hand. */
   get relatedParts(): { partNo: string; name: string; qty: number; date: string; wo: string; cost: number }[] {
-    const wo = this.request?.workOrder;
-    if (!wo) return [];
-    const names = new Map(this.data.spareParts.map((p) => [p.partNo, p.name]));
-    return this.data.partsUsage.filter((u) => u.wo === wo).map((u) => ({ partNo: u.partNo, name: names.get(u.partNo) ?? u.partNo, qty: u.qty, date: u.date, wo: u.wo, cost: lineCost(u) }));
+    const r = this.request;
+    if (!r) return [];
+    const links = srLinks(r.id);
+    const parts = new Map(this.data.spareParts.map((p) => [p.partNo, p]));
+    const issued = r.workOrder
+      ? this.data.partsUsage.filter((u) => u.wo === r.workOrder && !links.hiddenParts.includes(u.partNo))
+          .map((u) => ({ partNo: u.partNo, name: parts.get(u.partNo)?.name ?? u.partNo, qty: u.qty, date: u.date, wo: u.wo, cost: lineCost(u) }))
+      : [];
+    const linked = links.parts.map((p) => ({ ...p, name: parts.get(p.partNo)?.name ?? p.partNo, cost: p.qty * (parts.get(p.partNo)?.unitCost ?? 0) }));
+    return [...issued, ...linked];
   }
 
   get relatedCount(): number {
-    return this.relatedWorkOrders.length + this.components.length + this.relatedParts.length + (this.request?.attachments.length ?? 0);
+    return this.relatedWorkOrders.length + this.components.length + this.relatedParts.length + this.relatedDocs.length;
+  }
+
+  /** Components linked to the request; the asset's own components when none are linked. */
+  get components(): ComponentRow[] {
+    const r = this.request;
+    const linked = r ? srLinks(r.id).components : [];
+    if (linked.length) return this.assetComponents.filter((c) => linked.includes(c.tag)).map((c) => ({ ...c, linked: true }));
+    return this.assetComponents;
+  }
+
+  /** The asset's components not linked yet. */
+  get linkableComponents(): ComponentRow[] {
+    const r = this.request;
+    if (!r) return [];
+    const linked = srLinks(r.id).components;
+    return this.assetComponents.filter((c) => !linked.includes(c.tag));
+  }
+
+  /** The asset's spare parts not linked to the request yet. */
+  get linkableParts(): SparePart[] {
+    const used = new Set(this.relatedParts.map((p) => p.partNo));
+    return this.data.spareParts.filter((p) => !used.has(p.partNo));
+  }
+
+  /** The asset's documents not linked yet. */
+  get linkableDocuments(): AssetDocument[] {
+    const r = this.request;
+    if (!r) return [];
+    const linked = srLinks(r.id).documents;
+    return this.assetDocuments.filter((d) => !d.draft && !linked.includes(d.id));
+  }
+
+  /** The request's attachments and the asset documents linked to it. */
+  get relatedDocs(): DocRow[] {
+    const r = this.request;
+    if (!r) return [];
+    const own: DocRow[] = this.attachments.map((a) => ({ name: a.name, kind: a.kind, at: a.at, by: a.by, relatedTo: 'Service Request', file: a }));
+    const linked = srLinks(r.id).documents;
+    const docs: DocRow[] = this.assetDocuments.filter((d) => linked.includes(d.id)).map((d) => {
+      const v = d.versions[d.versions.length - 1];
+      return { id: d.id, name: d.name, kind: this.kindOf(d.name), at: v?.uploadedAt ?? '', by: v?.uploadedBy ?? '-', relatedTo: 'Asset' };
+    });
+    return [...own, ...docs];
+  }
+
+  linkComponent(c: ComponentRow): void {
+    const r = this.request;
+    this.menuOpen = '';
+    if (!r) return;
+    srLinks(r.id).components.push(c.tag);
+    this.log(r, `Linked component ${c.tag}.`);
+    this.showToast(`${c.tag} linked to ${r.id}.`);
+  }
+
+  unlinkRelated(c: ComponentRow): void {
+    const r = this.request;
+    this.menuOpen = '';
+    if (!r) return;
+    const links = srLinks(r.id);
+    links.components = links.components.filter((t) => t !== c.tag);
+    this.log(r, `Unlinked component ${c.tag}.`);
+    this.showToast(`${c.tag} unlinked.`);
+  }
+
+  /** Links a spare part with the quantity used (asked for), on the request's work order when it has one. */
+  linkPart(p: SparePart): void {
+    const r = this.request;
+    this.menuOpen = '';
+    if (!r) return;
+    const answer = prompt(`Quantity of ${p.name} (${p.partNo}) used`, '1');
+    if (answer === null) return;
+    const qty = Math.floor(Number(answer));
+    if (!(qty >= 1)) return this.showToast('Enter a quantity of at least 1.');
+    const links = srLinks(r.id);
+    links.hiddenParts = links.hiddenParts.filter((x) => x !== p.partNo);
+    links.parts.push({ partNo: p.partNo, qty, date: toIsoDate(TODAY), wo: r.workOrder || '' });
+    this.log(r, `Linked spare part ${p.partNo} x${qty}.`);
+    this.showToast(`${p.partNo} x${qty} linked to ${r.id}.`);
+  }
+
+  unlinkPart(partNo: string): void {
+    const r = this.request;
+    this.menuOpen = '';
+    if (!r) return;
+    const links = srLinks(r.id);
+    const before = links.parts.length;
+    links.parts = links.parts.filter((p) => p.partNo !== partNo);
+    if (links.parts.length === before && !links.hiddenParts.includes(partNo)) links.hiddenParts.push(partNo);
+    this.log(r, `Unlinked spare part ${partNo}.`);
+    this.showToast(`${partNo} unlinked.`);
+  }
+
+  linkDocument(d: AssetDocument): void {
+    const r = this.request;
+    this.menuOpen = '';
+    if (!r) return;
+    srLinks(r.id).documents.push(d.id);
+    this.log(r, `Linked asset document ${d.name}.`);
+    this.showToast(`${d.name} linked to ${r.id}.`);
+  }
+
+  unlinkDocument(d: DocRow): void {
+    const r = this.request;
+    this.menuOpen = '';
+    if (!r || d.id === undefined) return;
+    const links = srLinks(r.id);
+    links.documents = links.documents.filter((id) => id !== d.id);
+    this.log(r, `Unlinked asset document ${d.name}.`);
+    this.showToast(`${d.name} unlinked.`);
+  }
+
+  openDoc(d: DocRow): void {
+    if (d.file) this.openFile(d.file);
+    else this.showToast(`${d.name} is not available for preview in demo mode.`);
   }
 
   linkWorkOrder(w: WorkOrder): void {

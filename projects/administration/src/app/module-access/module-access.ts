@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, concatMap, defer, from, of, toArray } from 'rxjs';
@@ -13,6 +13,7 @@ import { ExceptionList } from './exception-list/exception-list';
 import { FeatureList } from './feature-list/feature-list';
 import { FEATURES, PolicyIcon, PolicyRecord, PolicyStatus, PolicyType, blankPolicy } from './module-access.data';
 import { ModuleAccessService } from './module-access.service';
+import { RoleAccessService } from '../role-access-control/role-access.service';
 import { ModuleTable } from './module-table/module-table';
 import { PolicyDrawer, policyErrors } from './policy-drawer/policy-drawer';
 
@@ -46,6 +47,7 @@ const POLICY_ICONS: Record<PolicyIcon, LucideIconData> = {
 })
 export class ModuleAccessPage extends AdminPage {
   private readonly service = inject(ModuleAccessService);
+  private readonly roles = inject(RoleAccessService);
 
   readonly icons = { Box, List, Lock, Users, Plus, Copy, Upload, Download, Search, Funnel, ChevronRight, Ellipsis, Pencil, Trash2, X };
   readonly modules = ASSET360_MODULES;
@@ -75,7 +77,21 @@ export class ModuleAccessPage extends AdminPage {
 
   constructor() {
     super();
-    this.service.load().subscribe((all) => this.load(all.find((p) => p.code === 'OPS-MGR-001') ?? all[0]));
+    this.service.load().subscribe({
+      next: (all) => this.load(all.find((p) => p.code === 'OPS_MANAGER') ?? all[0]),
+      error: (err) => this.notify(`Couldn't load access policies: ${adminApiError(err, 'access policy')}`, 'error')
+    });
+    // Keep the drawer's "Assigned Users" in step with the user list without marking the policy as edited
+    effect(() => {
+      const n = this.service.byId(this.selectedId)?.users ?? 0;
+      if (this.isNew || this.draft.users === n) return;
+      this.draft.users = n;
+      const snap = JSON.parse(this.snapshot);
+      snap.users = n;
+      this.snapshot = JSON.stringify(snap);
+    });
+    // Role options for the policy drawer
+    this.roles.ensureLoaded().subscribe({ error: (err: unknown) => this.notify(`Couldn't load roles: ${adminApiError(err, 'roles')}`, 'error') });
   }
 
   get loading(): boolean {
@@ -283,7 +299,7 @@ export class ModuleAccessPage extends AdminPage {
       next: (stored) => {
         this.saving = false;
         this.load(stored);
-        this.notify(`${stored.name} ${wasNew ? 'created' : 'saved'} successfully.`, 'success');
+        this.notify(`${stored.name} ${wasNew ? 'created' : 'saved'}. Users with this role get the new access at their next sign-in.`, 'success');
       },
       error: (err) => {
         this.saving = false;
@@ -371,6 +387,6 @@ export class ModuleAccessPage extends AdminPage {
   }
 
   allUsers(): string[] {
-    return this.service.members(this.draft);
+    return this.service.userNames(this.draft);
   }
 }

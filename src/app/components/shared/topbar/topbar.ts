@@ -1,4 +1,5 @@
-import { Component, ElementRef, HostListener, Output, EventEmitter, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, Output, EventEmitter, inject, Input } from '@angular/core';
+import { NavPage, NavSearchService } from '../sidebar/nav-search.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -22,9 +23,11 @@ import {
 } from 'lucide-angular';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
-import { AccessService, AuthService } from 'shared-ui';
+import { AccessService, AuthService, DesktopAlertsService } from 'shared-ui';
 import { environment } from '../../../../environments/environment';
 import { NotificationService, AppNotification } from '../../services/notification.service';
+import { ThemeService } from '../../services/theme.service';
+import { AlertPopups } from '../alert-popups/alert-popups';
 
 type ProfileSection = '' | 'language' | 'site' | 'help';
 type ProfileDialog = '' | 'profile' | 'preferences' | 'whatsNew' | 'docs' | 'password';
@@ -70,12 +73,88 @@ interface BreadcrumbItem {
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, AlertPopups],
   templateUrl: './topbar.html',
   styleUrls: ['./topbar.scss']
 })
 export class Topbar {
   @Output() toggleSidebar = new EventEmitter<void>();
+  /** Sidebar state, for the menu button's label. */
+  @Input() sidebarCollapsed = false;
+
+  // ---- light / dark theme for the header and sidebar (moon / sun button)
+  private readonly theme = inject(ThemeService);
+
+  get isDark(): boolean {
+    return this.theme.isDark;
+  }
+
+  toggleTheme(): void {
+    this.theme.toggle();
+  }
+
+  // ---- page search (Ctrl+K): the pages of the sidebar menu
+  private readonly navSearch = inject(NavSearchService);
+  searchQuery = '';
+  searchOpen = false;
+  searchIndex = 0;
+
+  get searchResults(): NavPage[] {
+    const q = this.searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const words = q.split(/\s+/);
+    return this.navSearch
+      .pages()
+      .map((p) => ({ p, text: `${p.label} ${p.section}`.toLowerCase() }))
+      .filter(({ text }) => words.every((w) => text.includes(w)))
+      // Label matches first, then shorter labels
+      .sort((a, b) => Number(!a.p.label.toLowerCase().includes(q)) - Number(!b.p.label.toLowerCase().includes(q)) || a.p.label.length - b.p.label.length)
+      .slice(0, 8)
+      .map(({ p }) => p);
+  }
+
+  onSearchInput(): void {
+    this.searchOpen = true;
+    this.searchIndex = 0;
+  }
+
+  onSearchKey(e: KeyboardEvent): void {
+    const n = this.searchResults.length;
+    if (e.key === 'ArrowDown' && n) {
+      e.preventDefault();
+      this.searchIndex = (this.searchIndex + 1) % n;
+    } else if (e.key === 'ArrowUp' && n) {
+      e.preventDefault();
+      this.searchIndex = (this.searchIndex - 1 + n) % n;
+    } else if (e.key === 'Enter' && n) {
+      e.preventDefault();
+      this.openPage(this.searchResults[this.searchIndex]);
+    } else if (e.key === 'Escape') {
+      this.closeSearch();
+      (e.target as HTMLInputElement).blur();
+    }
+  }
+
+  openPage(p: NavPage): void {
+    this.closeSearch();
+    void this.router.navigateByUrl(p.path);
+  }
+
+  closeSearch(): void {
+    this.searchOpen = false;
+    this.searchQuery = '';
+    this.searchIndex = 0;
+  }
+
+  /** Ctrl+K / ⌘K focuses the search from anywhere. */
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKey(e: KeyboardEvent): void {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      (this.elementRef.nativeElement.querySelector('.topbar-search input') as HTMLInputElement | null)?.focus();
+      this.searchOpen = true;
+    }
+  }
   breadcrumbs: BreadcrumbItem[] = [];
   isDropdownOpen = false;
   flyoutPosition: { top: number; left: number } | null = null;
@@ -116,6 +195,7 @@ export class Topbar {
   whatsNewSeen = this.readSeen();
   pw = { current: '', next: '', confirm: '', show: false };
   pwError = '';
+  pwSaving = false;
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
 
@@ -131,6 +211,21 @@ export class Topbar {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => this.updateBreadcrumbs());
+
+    // Desktop notifications for IoT alerts: service worker + this browser's push subscription; live alerts go to the bell
+    this.desktopAlerts.soundEnabled = this.prefs.notifySound;
+    this.desktopAlerts.alerts$.subscribe((a) =>
+      this.notificationService.push(`${a.title}${a.body ? ' — ' + a.body : ''}`, a.severity === 'Critical' || a.severity === 'High' ? 'error' : 'warning', '/tracking-iot/geofence-alerts')
+    );
+    void this.desktopAlerts.init();
+  }
+
+  readonly desktopAlerts = inject(DesktopAlertsService);
+
+  enableDesktopAlerts(): void {
+    void this.desktopAlerts.enable().then((ok) =>
+      this.showToast(ok ? 'Desktop notifications are on for this browser.' : this.desktopAlerts.state === 'denied' ? 'Notifications are blocked for this site in the browser settings.' : 'Could not turn on desktop notifications.')
+    );
   }
 
   get notifications(): AppNotification[] {
@@ -251,6 +346,7 @@ export class Topbar {
   savePrefs(): void {
     this.prefs = { ...this.prefsForm };
     writeValue(PREFS_KEY, this.prefs);
+    this.desktopAlerts.soundEnabled = this.prefs.notifySound;
     this.dialog = '';
     this.showToast('Preferences saved.');
   }
@@ -311,9 +407,10 @@ export class Topbar {
   get pwChecks(): { label: string; ok: boolean }[] {
     const v = this.pw.next;
     return [
+      // Same rule as the server (UserAccount PasswordPolicy)
       { label: 'At least 8 characters', ok: v.length >= 8 },
-      { label: 'Upper and lower case letters', ok: /[a-z]/.test(v) && /[A-Z]/.test(v) },
-      { label: 'A number or symbol', ok: /[\d\W_]/.test(v) },
+      { label: 'At least one letter', ok: /\p{L}/u.test(v) },
+      { label: 'At least one number', ok: /\d/.test(v) },
     ];
   }
 
@@ -322,9 +419,22 @@ export class Topbar {
     if (this.pwChecks.some((c) => !c.ok)) return void (this.pwError = 'The new password does not meet the rules below.');
     if (this.pw.next === this.pw.current) return void (this.pwError = 'Choose a password different from the current one.');
     if (this.pw.next !== this.pw.confirm) return void (this.pwError = 'The new passwords do not match.');
-    // DEMO MODE: no identity backend; a real build calls the auth API here
-    this.dialog = '';
-    this.showToast('Password changed. Use it the next time you sign in.');
+    if (this.pwSaving) return;
+    this.pwSaving = true;
+    this.pwError = '';
+    this.auth.changePassword(this.pw.current, this.pw.next).subscribe({
+      next: (res) => {
+        this.pwSaving = false;
+        this.dialog = '';
+        this.pw = { current: '', next: '', confirm: '', show: false };
+        const others = res.otherSessionsEnded > 0 ? ` Signed out of ${res.otherSessionsEnded} other session${res.otherSessionsEnded === 1 ? '' : 's'}.` : '';
+        this.showToast(`Password changed. Use it the next time you sign in.${others}`);
+      },
+      error: (err: unknown) => {
+        this.pwSaving = false;
+        this.pwError = this.auth.errorMessage(err, 'The password could not be changed. Please try again.');
+      }
+    });
   }
 
   private showToast(message: string): void {
