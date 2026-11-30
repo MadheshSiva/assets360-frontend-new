@@ -51,7 +51,7 @@ export const routes: Routes = [
       { path: 'inventory', component: ModulePlaceholder, data: { title: 'Inventory' }, canActivate: [moduleGuard('Inventory')], canActivateChild: [moduleGuard('Inventory')] },
       { path: 'audit-compliance', component: ModulePlaceholder, data: { title: 'Audit & Compliance' }, canActivate: [moduleGuard('Audit & Compliance')], canActivateChild: [moduleGuard('Audit & Compliance')] },
       { path: 'contracts-warranty', component: ModulePlaceholder, data: { title: 'Contracts & Warranty' }, canActivate: [moduleGuard('Contracts & Warranty')], canActivateChild: [moduleGuard('Contracts & Warranty')] },
-      { path: 'financial', component: ModulePlaceholder, data: { title: 'Financial' }, canActivate: [moduleGuard('Financial')], canActivateChild: [moduleGuard('Financial')] },
+      { path: 'financial', loadChildren: remoteRoutes('financial'), canActivate: [moduleGuard('Financial')], canActivateChild: [moduleGuard('Financial')] },
       { path: 'locating', redirectTo: 'tracking-iot/real-time-location', pathMatch: 'full' },
       // Generated Reports was removed; old report links open Standard Reports
       { path: 'report', redirectTo: 'reports-analytics/standard-reports', pathMatch: 'full' },

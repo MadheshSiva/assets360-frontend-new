@@ -23,6 +23,7 @@ const REMOTES = {
   reports: 'reports',
   administration: 'administration',
   masterDataManagement: 'master-data-management',
+  financial: 'financial',
 };
 
 const root = process.cwd();

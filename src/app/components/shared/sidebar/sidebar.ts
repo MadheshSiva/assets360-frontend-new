@@ -21,7 +21,7 @@ import {
   Settings,
   Database
 } from 'lucide-angular';
-import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU } from 'shared-ui';
+import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU } from 'shared-ui';
 
 export interface NavItem {
   label: string;
@@ -202,7 +202,13 @@ export class Sidebar {
     },
     { label: 'Audit & Compliance', path: '/audit-compliance', icon: ShieldCheck },
     { label: 'Contracts & Warranty', path: '/contracts-warranty', icon: FilePen },
-    { label: 'Financial', path: '/financial', icon: CircleDollarSign },
+    {
+      label: 'Financial',
+      path: FINANCIAL_BASE_PATH,
+      icon: CircleDollarSign,
+      // Only expands its submenu; there is no Financial overview page
+      children: FINANCIAL_MENU.map((m) => ({ label: m.label, path: `${FINANCIAL_BASE_PATH}/${m.slug}` }))
+    },
     {
       label: 'Reports & Analytics',
       path: REPORTS_ANALYTICS_BASE_PATH,
