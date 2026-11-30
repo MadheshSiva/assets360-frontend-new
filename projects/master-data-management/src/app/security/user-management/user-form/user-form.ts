@@ -2,9 +2,10 @@ import { Component, OnChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Camera, LucideAngularModule, X } from 'lucide-angular';
 import { MasterForm } from '../../../maintenance/form-base';
+import { SiteService } from '../../../organization/site/site.service';
 import { EmployeeService } from '../../../people/employee/employee.service';
 import { EMAIL, readPhoto } from '../../../people/people.data';
-import { ACCESS_SITES, DATE_FORMATS, LANGUAGES, TIME_ZONES, USER_DEPARTMENTS, blankUser } from '../../security.data';
+import { DATE_FORMATS, LANGUAGES, TIME_ZONES, blankUser } from '../../security.data';
 import { UserRecord } from '../../security.model';
 import { RoleService, UserService } from '../../security.service';
 
@@ -17,15 +18,14 @@ const USERNAME = /^[a-z0-9]+([._-][a-z0-9]+)*$/;
   selector: 'app-user-form',
   imports: [FormsModule, LucideAngularModule],
   templateUrl: './user-form.html',
-  styleUrls: ['../../../shared/styles/mdm-drawer.css', '../../../shared/styles/mdm-drawer-extras.css', '../../../people/people-form.css', './user-form.css']
+  styleUrls: ['../../../shared/styles/mdm-drawer.css', '../../../shared/styles/mdm-drawer-extras.css', '../../../people/people-form.css', './user-form.css', '../../../shared/styles/mdm-purple-theme.css']
 })
 export class UserForm extends MasterForm<UserRecord, Tab> implements OnChanges {
   protected readonly store = inject(UserService);
   readonly roles = inject(RoleService);
   private readonly employees = inject(EmployeeService);
   readonly icons = { X, Camera };
-  readonly departments = USER_DEPARTMENTS;
-  readonly sites = ACCESS_SITES;
+  private readonly siteMaster = inject(SiteService);
   readonly languages = LANGUAGES;
   readonly timeZones = TIME_ZONES;
   readonly dateFormats = DATE_FORMATS;
@@ -34,6 +34,17 @@ export class UserForm extends MasterForm<UserRecord, Tab> implements OnChanges {
     { id: 'access', label: 'Roles & Access' },
     { id: 'preferences', label: 'Preferences' }
   ];
+
+  constructor() {
+    super();
+    this.siteMaster.ensureLoaded().subscribe({ error: () => undefined });
+  }
+
+  /** Active sites from the Site master, plus any the user already holds so they can be unticked. */
+  get sites(): string[] {
+    const names = this.siteMaster.all().filter((s) => s.status === 'Active').map((s) => s.name);
+    return [...names, ...(this.form?.sites ?? []).filter((s) => !names.includes(s))];
+  }
 
   // Username and email follow the name until typed by hand
   private usernameTouched = false;
@@ -47,6 +58,11 @@ export class UserForm extends MasterForm<UserRecord, Tab> implements OnChanges {
 
   protected blank(): UserRecord {
     return { ...blankUser(), code: this.store.nextCode() };
+  }
+
+  // Departments from the department master, plus the one the user already has
+  get departments(): string[] {
+    return this.store.departmentNames(this.original?.department ?? '');
   }
 
   get isSelf(): boolean {
@@ -132,7 +148,8 @@ export class UserForm extends MasterForm<UserRecord, Tab> implements OnChanges {
     else if (this.store.isEmailTaken(f.email, code)) errors['email'] = 'Another user has this email.';
     if (!f.department) errors['department'] = 'Select a department.';
     if (!f.primaryRole) errors['primaryRole'] = 'Select a primary role.';
-    if (this.isSelf && f.status !== 'Active') errors['status'] = 'You can’t deactivate your own account.';
+    if (!f.status) errors['status'] = 'Select a status.';
+    else if (this.isSelf && f.status !== 'Active') errors['status'] = 'You can’t deactivate your own account.';
     if (f.accountExpiry && f.accountExpiry <= new Date().toISOString().slice(0, 10) && f.status === 'Active') errors['accountExpiry'] = 'The expiry date must be in the future.';
     if (!f.sites.length) errors['sites'] = 'Give access to at least one site.';
     const tab: Tab = Object.keys(errors).some((k) => ['username', 'email', 'department', 'primaryRole', 'status', 'photo'].includes(k)) ? 'basic' : 'access';

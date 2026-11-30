@@ -12,13 +12,40 @@ import {
   MapPin,
   Pencil
 } from 'lucide-angular';
-import { BUILDINGS, ZONES } from '../location.data';
 import { formatArea, formatDateTime } from '../location.format';
 import { LocationRecord } from '../location.model';
 import { LocationService } from '../location.service';
 import { LocationMap } from '../location-map/location-map';
-import { activityFor, assetsFor, documentsFor, peopleFor } from './location-detail.mock';
 import { iconForType } from '../location.icons';
+
+interface LocationAsset {
+  tag: string;
+  name: string;
+  category: string;
+  condition: string;
+  status: string;
+}
+
+interface LocationPerson {
+  name: string;
+  role: string;
+  shift: string;
+  phone: string;
+}
+
+interface LocationDocument {
+  name: string;
+  kind: string;
+  size: string;
+  uploadedOn: string;
+  uploadedBy: string;
+}
+
+interface LocationActivity {
+  when: string;
+  who: string;
+  text: string;
+}
 
 type DetailTab = 'overview' | 'assets' | 'people' | 'equipment' | 'documents' | 'map' | 'children' | 'settings' | 'activity';
 
@@ -43,7 +70,7 @@ const ZONE_PREVIEW = 6;
   selector: 'app-location-detail',
   imports: [LucideAngularModule, LocationMap, NgTemplateOutlet],
   templateUrl: './location-detail.html',
-  styleUrl: '../../../shared/styles/mdm-detail.css'
+  styleUrls: ['../../../shared/styles/mdm-detail.css', '../../../shared/styles/mdm-purple-theme.css']
 })
 export class LocationDetail implements OnChanges {
   @Input({ required: true }) location!: LocationRecord;
@@ -75,10 +102,11 @@ export class LocationDetail implements OnChanges {
   tree: TreeNode | null = null;
   expanded = new Set<string>();
 
-  assets = assetsFor;
-  people = peopleFor;
-  documents = documentsFor;
-  activity = activityFor;
+  // Rows for tabs owned by other modules (Assets, People, Documents, audit log); empty until those APIs are wired
+  readonly assets: LocationAsset[] = [];
+  readonly people: LocationPerson[] = [];
+  readonly documents: LocationDocument[] = [];
+  readonly activity: LocationActivity[] = [];
 
   ngOnChanges(): void {
     this.moreOpen = false;
@@ -129,7 +157,7 @@ export class LocationDetail implements OnChanges {
    */
   private buildTree(): void {
     const r = this.location;
-    const building = BUILDINGS.find((b) => b.code === r.buildingCode);
+    const building = this.service.findBuilding(r.buildingCode);
     if (!building) {
       this.tree = null;
       return;
@@ -158,7 +186,7 @@ export class LocationDetail implements OnChanges {
     };
 
     const floors = this.service.floors(building.code).map((floor): TreeNode => {
-      const zones = ZONES.filter((z) => z.buildingCode === building.code && z.floorCode === floor.code).map((zone): TreeNode => {
+      const zones = this.service.zonesOnFloor(building.code, floor.code).map((zone): TreeNode => {
         const inZone = this.service.inZone(building.code, floor.code, zone.code);
         let shown = inZone.slice(0, ZONE_PREVIEW);
         if (inZone.includes(top) && !shown.includes(top)) shown = [top, ...shown.slice(0, ZONE_PREVIEW - 1)];

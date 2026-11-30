@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, HostListener, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,9 +21,7 @@ import {
   Settings,
   Database
 } from 'lucide-angular';
-import { MASTER_DATA_BASE_PATH, MASTER_DATA_MENU } from 'shared-ui';
-import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU } from '../../pages/administration/administration-menu';
-import { REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU } from 'shared-ui';
+import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU } from 'shared-ui';
 
 export interface NavItem {
   label: string;
@@ -33,8 +31,12 @@ export interface NavItem {
   children?: NavItem[];
   // The item has its own page: clicking it opens that page as well as its submenu
   hasPage?: boolean;
+  // Page opened (with the submenu expanded) when the item is clicked from outside its section
+  landing?: string;
   // Expand inline under the item even though the submenu has a second level
   inline?: boolean;
+  // Small pill shown after the label (e.g. 'New')
+  badge?: string;
 }
 
 @Component({
@@ -61,8 +63,40 @@ export class Sidebar {
   // viewport coordinates for the currently open flyout, computed from the clicked trigger element
   flyoutPosition: { top: number; left: number } | null = null;
 
-  navItems: NavItem[] = [
-    { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+  private readonly access = inject(AccessService);
+
+  /** Sections the signed-in user may open (role-based access); none until their access has loaded. */
+  get navItems(): NavItem[] {
+    const access = this.access.access();
+    if (!access) return [];
+    // Rebuilt only when the access changes, so the menu keeps its items between change-detection runs
+    if (this.menuFor !== access) {
+      this.menuFor = access;
+      this.menu = this.allNavItems
+        .filter((item) => this.access.canView(item.label, access))
+        .map((item) =>
+          item.children && !this.access.can(item.label, 'create')
+            ? { ...item, children: item.children.filter((child) => !isCreatePath(child.path)) }
+            : item
+        );
+    }
+    return this.menu;
+  }
+
+  private menuFor: object | null = null;
+  private menu: NavItem[] = [];
+
+  private readonly allNavItems: NavItem[] = [
+    {
+      label: 'Dashboard',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+      landing: '/dashboard/iot-tracking-overview',
+      children: [
+        { label: 'IoT & Tracking Overview', path: '/dashboard/iot-tracking-overview' },
+        { label: 'Asset Overview', path: '/dashboard/asset-overview' },
+      ],
+    },
     {
       label: 'Assets',
       path: '/assets',
@@ -76,20 +110,20 @@ export class Sidebar {
         { label: 'Asset Components', path: '/assets/components' },
         { label: 'Location History', path: '/assets/location-history' },
         { label: 'Assignment', path: '/assets/assignment' },
-        { label: 'Maintenance', path: '/assets/maintenance' },
-        { label: 'Service Requests', path: '/assets/service-requests' },
-        { label: 'Asset Audit', path: '/assets/audit' },
-        { label: 'Disposal', path: '/assets/disposal' },
+        // { label: 'Maintenance', path: '/assets/maintenance' },
+        { label: 'Asset Relationships', path: '/assets/asset-relationships' },
         { label: 'Custom Fields', path: '/assets/custom-fields' },
-        { label: 'Asset Lifecycle', path: '/assets/lifecycle' },
-        { label: 'Asset Relationship', path: '/assets/asset-relationships' },
         { label: 'Asset Documents', path: '/assets/all-documents' },
         { label: 'Asset Images', path: '/assets/all-images' },
-        { label: 'Asset Status & Condition', path: '/assets/status-condition' },
-        { label: 'Asset Criticality', path: '/assets/criticality' },
-        { label: 'Asset Health Score', path: '/assets/health-score' },
+        { label: 'Asset Status & Condition', path: '/assets/all-status-condition' },
+        { label: 'Asset Criticality', path: '/assets/all-criticality' },
+        { label: 'Asset Health Score', path: '/assets/all-health-score' },
+        { label: 'Asset Lifecycle', path: '/assets/lifecycle' },
         { label: 'Bulk Import / Export', path: '/assets/bulk-import-export' },
-        { label: 'Asset Merge / Dedup', path: '/assets/merge-dedup' }
+        { label: 'Asset Merge / Dedup', path: '/assets/merge-dedup' },
+        // { label: 'Service Requests', path: '/assets/service-requests' },
+        // { label: 'Asset Audit', path: '/assets/audit' },
+        // { label: 'Disposal', path: '/assets/disposal' },
       ]
     },
     {
@@ -98,10 +132,8 @@ export class Sidebar {
       icon: RadioTower,
       children: [
         { label: 'Tag Management', path: '/tracking-iot/tag-management' },
-        { label: 'Tag IDs', path: '/tracking-iot/tag-ids' },
         { label: 'IoT Device Management', path: '/tracking-iot/device-management' },
         { label: 'Device Type & Model', path: '/tracking-iot/device-type-model' },
-        { label: 'Gateways', path: '/tracking-iot/gateways' },
         { label: 'Device Configuration', path: '/tracking-iot/device-configuration' },
         { label: 'Device Health & Status', path: '/tracking-iot/device-health' },
         { label: 'Firmware & Connectivity', path: '/tracking-iot/firmware-connectivity' },
@@ -115,8 +147,38 @@ export class Sidebar {
       ]
     },
     { label: 'Movement & Custody', path: '/movement-custody', icon: ArrowLeftRight },
-    { label: 'Maintenance', path: '/maintenance', icon: Wrench },
-    { label: 'Inspection', path: '/inspection', icon: ClipboardCheck },
+    {
+      label: 'Maintenance',
+      path: '/maintenance',
+      icon: Wrench,
+      children: [
+        { label: 'Maintenance', path: '/maintenance/overview' },
+        { label: 'Predictive Maintenance', path: '/maintenance/predictive' },
+        { label: 'Preventive Maintenance', path: '/maintenance/preventive' },
+        { label: 'Service Requests', path: '/maintenance/service-requests' },
+        { label: 'Work Orders', path: '/maintenance/work-orders' }
+      ]
+    },
+    {
+      label: 'Inspection',
+      path: '/inspection',
+      icon: ClipboardCheck,
+      children: [
+        { label: 'Overview', path: '/inspection/overview' },
+        { label: 'Inspection Type', path: '/inspection/inspection-types' },
+        { label: 'Inspection Plan & Schedule', path: '/inspection/plans-schedules' },
+        { label: 'Inspection Task', path: '/inspection/tasks' },
+        { label: 'Checklist (Central)', path: '/inspection/checklists' },
+        { label: 'Inspection Execution', path: '/inspection/execution' },
+        { label: 'Inspection Findings', path: '/inspection/findings' },
+        { label: 'Signature & Stamp', path: '/inspection/signatures-stamps' },
+        { label: 'Notification Template', path: '/inspection/notification-templates' },
+        { label: 'Report Template', path: '/inspection/report-templates' },
+        { label: 'Numbering Sequence', path: '/inspection/numbering-sequences' },
+        { label: 'Holiday & Working Calendar', path: '/inspection/working-calendar' },
+        { label: 'Calibration Management', path: '/inspection/calibration' }
+      ]
+    },
     { label: 'Inventory', path: '/inventory', icon: Warehouse },
     {
       label: 'WIP / Operations',
@@ -145,7 +207,7 @@ export class Sidebar {
       label: 'Reports & Analytics',
       path: REPORTS_ANALYTICS_BASE_PATH,
       icon: ChartColumn,
-      hasPage: true,
+      // Only expands its submenu; there is no Reports & Analytics overview page
       children: REPORTS_ANALYTICS_MENU.map((m) => ({ label: m.label, path: `${REPORTS_ANALYTICS_BASE_PATH}/${m.slug}` }))
     },
     // { label: 'Locating', path: '/locating', icon: this.assetUrl('trackingpurple.png') },
@@ -156,19 +218,26 @@ export class Sidebar {
       label: 'Administration',
       path: ADMINISTRATION_BASE_PATH,
       icon: Settings,
-      hasPage: true,
-      children: ADMINISTRATION_MENU.map((m) => ({ label: m.label, path: `${ADMINISTRATION_BASE_PATH}/${m.slug}` }))
+      // Expands in place under the item (like Master Data Management) instead of the flyout
+      inline: true,
+      children: ADMINISTRATION_MENU.map((m) => {
+        const path = `${ADMINISTRATION_BASE_PATH}/${m.slug}`;
+        return {
+          label: m.label,
+          path,
+          badge: m.badge,
+          children: m.children?.map((c) => ({ label: c.label, path: `${path}/${c.slug}` }))
+        };
+      })
     },
     {
       label: 'Master Data Management',
       path: MASTER_DATA_BASE_PATH,
       icon: Database,
-      hasPage: true,
       inline: true,
       children: MASTER_DATA_MENU.map((group) => ({
         label: group.label,
         path: `${MASTER_DATA_BASE_PATH}/${group.slug}`,
-        hasPage: true,
         children: group.items.map((item) => ({
           label: item.label,
           path: `${MASTER_DATA_BASE_PATH}/${group.slug}/${item.slug}`
@@ -183,6 +252,8 @@ export class Sidebar {
   openInlineGroup: string | null = null;
 
   constructor(private router: Router, private elementRef: ElementRef) {
+    // Pages opened straight from a link (no fresh sign-in) load the access here
+    this.access.ensureLoaded().pipe(takeUntilDestroyed()).subscribe();
     // Keep the section that contains the current page expanded, including on first load / deep links
     this.router.events
       .pipe(
@@ -200,7 +271,7 @@ export class Sidebar {
       });
   }
 
-  // Items with a single level of children expand inline; deeper menus (Administration) keep the flyout
+  // Items with a single level of children expand inline; deeper menus keep the flyout
   // unless they opt in with `inline`
   isInline(item: NavItem): boolean {
     return !!item.children?.length && (!!item.inline || item.children.every((child) => !child.children));
@@ -216,10 +287,17 @@ export class Sidebar {
     return !this.collapsed && this.openInline.has(label);
   }
 
-  // Inline items expand in place; when the sidebar is collapsed there is no room, so they use the flyout
+  // Inline items expand in place without navigating; when the sidebar is collapsed there is no room,
+  // so they use the flyout
   toggleInline(item: NavItem, triggerEl: EventTarget | null): void {
     if (this.collapsed) {
       this.toggleDropdown(item.label, triggerEl);
+      return;
+    }
+    // Items with a landing page open it and expand; clicking again inside the section collapses
+    if (item.landing && !this.isSectionActive(item)) {
+      this.openInline.add(item.label);
+      this.router.navigateByUrl(item.landing);
       return;
     }
     // Items with their own page open it and expand; clicking again while on that page collapses
@@ -239,17 +317,10 @@ export class Sidebar {
     return this.openInlineGroup === group.path;
   }
 
-  // Second-level groups (e.g. Master Data Management > Asset): one open at a time. Clicking a
-  // closed group opens it and its overview page; clicking an open group just closes it.
+  // Second-level groups (e.g. Master Data Management > Asset): one open at a time. Clicking only
+  // expands or collapses the group; navigation happens only from its leaf items.
   toggleInlineGroup(group: NavItem): void {
-    if (this.isInlineGroupOpen(group)) {
-      this.openInlineGroup = null;
-      return;
-    }
-    this.openInlineGroup = group.path;
-    if (group.hasPage && this.router.url.split('?')[0] !== group.path) {
-      this.router.navigate([group.path]);
-    }
+    this.openInlineGroup = this.isInlineGroupOpen(group) ? null : group.path;
   }
 
   private assetUrl(fileName: string): string {

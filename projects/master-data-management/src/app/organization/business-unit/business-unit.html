@@ -51,7 +51,7 @@
         <label class="filter">
           <span>Status</span>
           <select name="status" [(ngModel)]="draft.status">
-            <option value="">All</option>
+            <option value="">Select Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>
@@ -59,7 +59,7 @@
         <label class="filter">
           <span>Parent</span>
           <select name="organization" [(ngModel)]="draft.organizationCode">
-            <option value="">All</option>
+            <option value="">Select Organization</option>
             @for (o of organizations.all(); track o.code) { <option [value]="o.code">{{ o.name }}</option> }
           </select>
         </label>
@@ -165,7 +165,7 @@
   </div>
 
   @if (formOpen) {
-    <app-bu-form #formEl class="mdm-form" [mode]="formMode" [unit]="formRecord" (saved)="onSaved($event)" (cancelled)="closeForm()"></app-bu-form>
+    <app-bu-form [saving]="saving" #formEl class="mdm-form" [mode]="formMode" [unit]="formRecord" (saved)="onSaved($event)" (cancelled)="closeForm()"></app-bu-form>
   }
 
   <div class="mdm-detail" #detailEl>
@@ -189,7 +189,7 @@
       <p>Sub-units will move directly under their organization. This can't be undone.</p>
       <div class="confirm__actions">
         <button type="button" class="btn btn--ghost" (click)="cancelDelete()">Cancel</button>
-        <button type="button" class="btn btn--danger" (click)="confirmDelete()">Delete</button>
+        <button type="button" class="btn btn--danger" [disabled]="deleting" (click)="confirmDelete()">{{ deleting ? 'Deleting…' : 'Delete' }}</button>
       </div>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Building2, LucideAngularModule, X } from 'lucide-angular';
 import { COUNTRIES, TIME_ZONES } from '../../organization/organization.data';
@@ -20,12 +20,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   selector: 'app-site-form',
   imports: [FormsModule, LucideAngularModule],
   templateUrl: './site-form.html',
-  styleUrls: ['../../../shared/styles/mdm-drawer.css', './site-form.css']
+  styleUrls: ['../../../shared/styles/mdm-drawer.css', './site-form.css', '../../../shared/styles/mdm-purple-theme.css']
 })
 export class SiteForm implements OnChanges {
   // 'edit' changes `site`; 'add' creates a new one, pre-filled from `site` if given
   @Input() mode: 'add' | 'edit' = 'add';
   @Input() site: SiteRecord | null = null;
+  @Input() saving = false;
   @Input() initialTab: SiteFormTab = 'basic';
   @Output() saved = new EventEmitter<SiteRecord>();
   @Output() cancelled = new EventEmitter<void>();
@@ -52,7 +53,9 @@ export class SiteForm implements OnChanges {
   errors: Partial<Record<FieldKey, string>> = {};
   private original: SiteRecord | null = null;
 
-  ngOnChanges(): void {
+  ngOnChanges(changes: SimpleChanges): void {
+    // Only a new record (or mode) resets the form; `saving` flips must keep the user's edits
+    if (!changes['mode'] && !changes['site'] && !changes['initialTab']) return;
     this.original = this.mode === 'edit' ? this.site : null;
     this.form = this.site ? structuredClone(this.site) : blankSite();
     this.errors = {};
@@ -121,7 +124,23 @@ export class SiteForm implements OnChanges {
     this.form.image = null;
   }
 
+  /** True on the final tab, where the primary button saves instead of advancing. */
+  get isLastTab(): boolean {
+    return this.tab === this.tabs[this.tabs.length - 1].id;
+  }
+
+  /** Move to the next tab. */
+  next(): void {
+    const i = this.tabs.findIndex((t) => t.id === this.tab);
+    if (i < this.tabs.length - 1) this.tab = this.tabs[i + 1].id;
+  }
+
   submit(): void {
+    // Enter key / primary button on earlier tabs just advances
+    if (!this.isLastTab) {
+      this.next();
+      return;
+    }
     const f = this.form;
     const errors: Partial<Record<FieldKey, string>> = {};
     if (!f.name.trim()) errors.name = 'Enter a site name.';

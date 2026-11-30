@@ -3,6 +3,7 @@ import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ArrowRight, ArrowUp, Box, Building2, ChevronDown, Copy, Ellipsis, Layers, LucideAngularModule, Pencil, Plus, Wrench, X } from 'lucide-angular';
 import { formatDateTime } from '../../../organization/location/location.format';
+import { apiErrorMessage } from '../../../shared/mdm-api';
 import { MODEL_ICONS, MODEL_ICON_KEYS } from '../../asset-model/asset-model.icons';
 import { subcategoryCode } from '../category.data';
 import { CategoryRecord, SubcategoryRecord } from '../category.model';
@@ -31,7 +32,8 @@ interface HierarchyRow {
     '../../../shared/styles/mdm-drawer-extras.css',
     '../../asset-model/model-detail/model-detail.css',
     '../../level-detail.css',
-    './cat-detail.css'
+    './cat-detail.css',
+    '../../../shared/styles/mdm-purple-theme.css'
   ]
 })
 export class CatDetail implements OnChanges {
@@ -69,6 +71,7 @@ export class CatDetail implements OnChanges {
   subForm: SubcategoryRecord | null = null;
   subOriginal: string | null = null;
   subErrors: { name?: string; code?: string } = {};
+  subSaving = false;
 
   ngOnChanges(): void {
     this.moreOpen = false;
@@ -131,22 +134,9 @@ export class CatDetail implements OnChanges {
     this.subs.forEach((s) => (all ? this.picked.add(s.code) : this.picked.delete(s.code)));
   }
 
-  // DEMO MODE: sample rows for data owned by the Documents module
-  get documentRows() {
-    const c = this.category;
-    const kinds = ['Classification Policy', 'Capitalization Guideline', 'Tagging Standard', 'Disposal Procedure', 'Audit Checklist', 'Approval Matrix'];
-    return kinds.slice(0, c.documents).map((kind, i) => ({ name: `${c.name} - ${kind}.pdf`, kind, date: (i % 2 ? c.updatedOn : c.createdOn).slice(0, 10) }));
-  }
-
-  get activity() {
-    const c = this.category;
-    const list = [
-      { when: c.updatedOn, who: 'Rex Kumar', text: 'Updated subcategories' },
-      { when: c.createdOn, who: c.createdBy || 'Rex Kumar', text: `Created category ${c.code}` }
-    ];
-    if (c.status === 'Inactive') list.unshift({ when: c.updatedOn, who: 'Rex Kumar', text: 'Marked category as Inactive' });
-    return list;
-  }
+  // Documents and the audit log are owned by other modules; empty until those APIs are wired
+  readonly documentRows: { name: string; kind: string; date: string }[] = [];
+  readonly activity: { when: string; who: string; text: string }[] = [];
 
   editAt(tab: CatFormTab): void {
     this.edit.emit({ category: this.category, tab });
@@ -180,17 +170,28 @@ export class CatDetail implements OnChanges {
     if (!f.code.trim()) errors.code = 'Enter a code.';
     else if (this.service.isSubCodeTaken(f.code, this.subOriginal)) errors.code = `${f.code.trim()} is already used.`;
     this.subErrors = errors;
-    if (errors.name || errors.code) return;
-    this.service.saveSubcategory(this.category.code, { ...f, name, code: f.code.trim().toUpperCase() }, this.subOriginal);
-    this.notify.emit(`${name} ${this.subOriginal ? 'updated' : 'added'}.`);
-    this.subForm = null;
+    if (errors.name || errors.code || this.subSaving) return;
+    this.subSaving = true;
+    this.service.saveSubcategory(this.category.code, { ...f, name, code: f.code.trim().toUpperCase() }, this.subOriginal).subscribe({
+      next: () => {
+        this.subSaving = false;
+        this.notify.emit(`${name} ${this.subOriginal ? 'updated' : 'added'}.`);
+        this.subForm = null;
+      },
+      error: (err) => {
+        this.subSaving = false;
+        this.notify.emit(apiErrorMessage(err));
+      }
+    });
   }
 
   toggleSubStatus(s: SubcategoryRecord): void {
     this.subMenuFor = null;
     const status = s.status === 'Active' ? 'Inactive' : 'Active';
-    this.service.saveSubcategory(this.category.code, { ...s, status }, s.code);
-    this.notify.emit(`${s.name} marked ${status}.`);
+    this.service.saveSubcategory(this.category.code, { ...s, status }, s.code).subscribe({
+      next: () => this.notify.emit(`${s.name} marked ${status}.`),
+      error: (err) => this.notify.emit(apiErrorMessage(err))
+    });
   }
 
   // Subcategories with assets can't be deleted
@@ -201,9 +202,13 @@ export class CatDetail implements OnChanges {
       this.notify.emit(`${used.name} has ${used.assets} assets. Mark it Inactive instead.`);
       return;
     }
-    this.service.removeSubcategories(this.category.code, codes);
-    codes.forEach((c) => this.picked.delete(c));
-    this.notify.emit(codes.length === 1 ? 'Subcategory deleted.' : `${codes.length} subcategories deleted.`);
+    this.service.removeSubcategories(this.category.code, codes).subscribe({
+      next: () => {
+        codes.forEach((c) => this.picked.delete(c));
+        this.notify.emit(codes.length === 1 ? 'Subcategory deleted.' : `${codes.length} subcategories deleted.`);
+      },
+      error: (err) => this.notify.emit(apiErrorMessage(err))
+    });
   }
 
   removePicked(): void {

@@ -1,0 +1,145 @@
+.rac-green {
+  color: var(--adm-green);
+}
+
+.stat__trend lucide-icon {
+  vertical-align: -1px;
+}
+
+.stat__trend .muted {
+  font-weight: 500;
+}
+
+.rac-search {
+  min-width: 260px;
+}
+
+.rac-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--adm-purple);
+  color: #fff;
+  font-size: 11px;
+}
+
+.rac-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+}
+
+.rac-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.rac-list {
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+.rac-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.rac-meta lucide-icon {
+  vertical-align: -2px;
+}
+
+/* Role row: the select button plus edit / delete actions on the right */
+.rac-row {
+  position: relative;
+}
+
+.rac-row .list-item {
+  padding-right: 76px;
+}
+
+.rac-row__actions {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+}
+
+.rac-row__actions .icon-btn {
+  width: 30px;
+  height: 30px;
+  color: #64748b;
+}
+
+.rac-row__actions .icon-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  color: var(--adm-purple);
+}
+
+.rac-row__actions .rac-row__delete:hover:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.rac-row__actions .icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.rac-tabs {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--adm-border);
+  margin-bottom: 14px;
+}
+
+.rac-tabs .tabs {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+
+.rac-inherit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  color: var(--adm-muted);
+  font-size: 12px;
+}
+
+.rac-inherit lucide-icon {
+  color: var(--adm-blue);
+}
+
+.menu button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rac-danger {
+  background: var(--adm-red);
+  border-color: var(--adm-red);
+}
+
+.rac-danger:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
