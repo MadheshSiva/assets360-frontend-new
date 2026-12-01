@@ -1,0 +1,95 @@
+<section class="ao">
+  <app-mc-breadcrumb current="Check-Out / Check-In" />
+  <header class="head">
+    <div><h1>Check-Out / Check-In</h1><p>Manage temporary custody of assets with check-out, check-in and overdue tracking.</p></div>
+    <div class="actions">
+      <button class="btn primary" (click)="mode.set('out')">↦ Check-Out Asset</button>
+      <button class="btn" (click)="mode.set('in')">⇄ Check-In Asset</button>
+      <button class="btn">Export ▾</button>
+    </div>
+  </header>
+
+  <div class="kpis">@for (k of kpis; track k.label) { <div [class]="'kpi ' + k.tone"><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div> }</div>
+
+  <div class="filters">
+    <label>Asset Category<select [ngModel]="d().category" (ngModelChange)="upd('category', $event)"><option value="">All Categories</option>@for (c of categories; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Asset Type<select [ngModel]="d().type" (ngModelChange)="upd('type', $event)"><option value="">All Types</option>@for (c of types; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Custodian / User<select [ngModel]="d().custodian" (ngModelChange)="upd('custodian', $event)"><option value="">All Custodians</option>@for (c of custodians; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Status<select [ngModel]="d().status" (ngModelChange)="upd('status', $event)"><option value="">All Status</option><option>Checked-Out</option><option>Checked-In</option><option>Overdue</option></select></label>
+    <label>Date<input type="date" [ngModel]="d().range" (ngModelChange)="upd('range', $event)" /></label>
+    <button class="btn primary wide" (click)="apply()">Apply</button>
+    <button class="btn" (click)="reset()">⟳ Reset</button>
+  </div>
+
+  <div class="panel list">
+    <div class="bar">
+      <div class="tabs">
+        <button [class.on]="tab() === 'active'" (click)="setTab('active')">Active Check-Outs ({{ counts().active }})</button>
+        <button [class.on]="tab() === 'all'" (click)="setTab('all')">All Transactions</button>
+        <button [class.on]="tab() === 'overdue'" (click)="setTab('overdue')">Overdue ({{ counts().overdue }})</button>
+        <button [class.on]="tab() === 'due'" (click)="setTab('due')">Due Today ({{ counts().due }})</button>
+        <button [class.on]="tab() === 'history'" (click)="setTab('history')">History</button>
+      </div>
+      <input class="search" type="search" placeholder="Search by Asset ID, Name, Custodian..." [ngModel]="search()" (ngModelChange)="search.set($event); page.set(1)" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Transaction No.</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Checked-Out To</th><th>Purpose</th><th>Check-Out Date &amp; Time</th><th>Expected Return</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (t of visible(); track t.no) {
+            <tr [class.sel]="t.no === selectedNo()" (click)="pick(t.no)">
+              <td class="id">{{ t.no }}</td><td class="id">{{ t.id }}</td><td>{{ t.name }}</td><td>{{ t.category }}</td>
+              <td class="nowrap"><span class="av">{{ initials(t.to) }}</span>{{ t.to }}</td><td>{{ t.purpose }}</td>
+              <td class="nowrap">{{ t.out }}</td><td class="nowrap">{{ t.expected }}</td>
+              <td><span [class]="'st ' + statusClass(t.status)">{{ t.status }}</span></td>
+              <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" (click)="pick(t.no)">👁</button><button class="ic" (click)="pick(t.no); mode.set('in')" title="Check-In">⇄</button><button class="ic">⋯</button></td>
+            </tr>
+          } @empty { <tr><td colspan="10" class="empty">No transactions found.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    <footer class="pager">
+      <span>Showing {{ filtered().length ? (page() - 1) * pageSize() + 1 : 0 }} – {{ (page() - 1) * pageSize() + visible().length }} of {{ filtered().length }} records</span>
+      <span class="pages"><button (click)="go(page() - 1)" [disabled]="page() === 1">‹</button>@for (p of pageNumbers(); track p) { <button [class.on]="p === page()" (click)="go(p)">{{ p }}</button> }<button (click)="go(page() + 1)" [disabled]="page() === pages()">›</button></span>
+      <span>Rows per page: <select [ngModel]="pageSize()" (ngModelChange)="pageSize.set(+$event); page.set(1)"><option [value]="5">5</option><option [value]="10">10</option></select></span>
+    </footer>
+  </div>
+
+  <div class="lower">
+    <div class="panel card">
+      <h2>⇄ Check-Out / Check-In</h2>
+      <div class="radio-row">
+        <label><input type="radio" name="mode" [checked]="mode() === 'out'" (change)="mode.set('out')" /> Check-Out</label>
+        <label><input type="radio" name="mode" [checked]="mode() === 'in'" (change)="mode.set('in')" /> Check-In</label>
+      </div>
+      <div class="form grow">
+        <label>Select Asset(s) *<select [ngModel]="fAsset()" (ngModelChange)="fAsset.set($event)">@for (t of txs(); track t.no) { <option [value]="t.id">{{ t.id }} – {{ t.name }}</option> }</select></label>
+        <label>Expected Return Date &amp; Time *<input type="datetime-local" [ngModel]="fReturn()" (ngModelChange)="fReturn.set($event)" [disabled]="mode() === 'in'" /></label>
+        <label>Custodian / User *<select [ngModel]="fWho()" (ngModelChange)="fWho.set($event)">@for (c of custodians; track c) { <option>{{ c }}</option> }</select></label>
+        <label>Location (During Checkout)<select [ngModel]="fLoc()" (ngModelChange)="fLoc.set($event)">@for (l of locationsList; track l) { <option>{{ l }}</option> }</select></label>
+        <label>Purpose *<textarea rows="3" maxlength="250" [ngModel]="fPurpose()" (ngModelChange)="fPurpose.set($event)"></textarea><small>{{ fPurpose().length }} / 250</small></label>
+        <label>Remarks<textarea rows="3" [ngModel]="fRemarks()" (ngModelChange)="fRemarks.set($event)"></textarea></label>
+      </div>
+      <div class="foot"><button class="btn" (click)="cancel()">Cancel</button><button class="btn primary" (click)="submit()">{{ mode() === 'out' ? '→ Check-Out' : '← Check-In' }}</button></div>
+      @if (toast()) { <div class="toast">{{ toast() }}</div> }
+    </div>
+
+    <div class="panel card">
+      <h2>📦 Asset Details</h2>
+      <div class="det-top"><div class="photo">💻</div><div><h3>{{ sel().id }}</h3><p>{{ sel().name }}</p><span [class]="'st ' + (sel().status === 'Checked-In' ? 'avail' : statusClass(sel().status))">{{ sel().status === 'Checked-In' ? 'Available' : sel().status }}</span></div></div>
+      <dl class="grow">
+        <dt>Category</dt><dd>{{ sel().category }}</dd><dt>Model</dt><dd>{{ sel().model }}</dd><dt>Serial No.</dt><dd>{{ sel().serial }}</dd>
+        <dt>Current Location</dt><dd>{{ sel().location }}</dd><dt>Current Owner</dt><dd>{{ sel().owner }}</dd><dt>Status</dt><dd>{{ sel().condition }}</dd><dt>Warranty Expiry</dt><dd>{{ sel().warranty }}</dd>
+      </dl>
+    </div>
+
+    <div class="panel card">
+      <h2>🕘 Transaction History</h2>
+      <ol class="steps grow">
+        @for (x of history(); track x.title; let i = $index) {
+          <li [class.cur]="x.done"><i></i><div><b>{{ x.title }}</b><span>{{ x.when }}@if (x.detail) { | {{ x.detail }} }</span></div>@if (i === 0) { <em>{{ sel().no }}</em> }</li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>

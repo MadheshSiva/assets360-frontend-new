@@ -5,6 +5,30 @@ import { Login } from './components/pages/login/login/login';
 import { Signup } from './components/pages/signup/signup/signup';
 import { SectionUnavailable } from './section-unavailable/section-unavailable';
 import { Events } from './components/pages/events/events/events';
+import { CurrentLocation } from './components/pages/movement-custody/current-location/current-location';
+import { LocationHistory } from './components/pages/movement-custody/location-history/location-history';
+import { AssetMovementApproval } from './components/pages/movement-custody/asset-movement-approval/asset-movement-approval';
+import { AssignmentOwnership } from './components/pages/movement-custody/assignment-ownership/assignment-ownership';
+import { ReservationOverdue } from './components/pages/movement-custody/reservation-overdue/reservation-overdue';
+import { ReservationApproval } from './components/pages/movement-custody/reservation-approval/reservation-approval';
+import { ReservationRequest } from './components/pages/movement-custody/reservation-request/reservation-request';
+import { MovementRequest } from './components/pages/movement-custody/movement-request/movement-request';
+import { DispatchTransit } from './components/pages/movement-custody/dispatch-transit/dispatch-transit';
+import { ReceiptHistory } from './components/pages/movement-custody/receipt-history/receipt-history';
+import { CustodyManagement } from './components/pages/movement-custody/custody-management/custody-management';
+import { CheckOutCheckIn } from './components/pages/movement-custody/check-out-check-in/check-out-check-in';
+import { ReservationCalendar } from './components/pages/movement-custody/reservation-calendar/reservation-calendar';
+import { WarrantyManagement } from './components/pages/contracts-warranty/warranty-management/warranty-management';
+import { AmcServiceContract } from './components/pages/contracts-warranty/amc-service-contract/amc-service-contract';
+import { ContractDetails } from './components/pages/contracts-warranty/contract-details/contract-details';
+import { VendorManagement } from './components/pages/contracts-warranty/vendor-management/vendor-management';
+import { ClaimManagement } from './components/pages/contracts-warranty/claim-management/claim-management';
+import { AlertsNotifications } from './components/pages/contracts-warranty/alerts-notifications/alerts-notifications';
+import { ContractConsumption } from './components/pages/contracts-warranty/contract-consumption/contract-consumption';
+import { ContractPerformance } from './components/pages/contracts-warranty/contract-performance/contract-performance';
+import { ExpiryRenewal } from './components/pages/contracts-warranty/expiry-renewal/expiry-renewal';
+import { CoverageTerms } from './components/pages/contracts-warranty/coverage-terms/coverage-terms';
+import { SlaManagement } from './components/pages/contracts-warranty/sla-management/sla-management';
 import { Layout } from './components/shared/layout/layout';
 
 import { authGuard } from './components/guard/auth-guard';
@@ -54,10 +78,51 @@ export const routes: Routes = [
       licensed('Administration', { path: 'administration', loadChildren: remoteRoutes('administration'), canActivate: [moduleGuard('Administration')], canActivateChild: [moduleGuard('Administration')] }),
       licensed('Master Data Management', { path: 'master-data-management', loadChildren: remoteRoutes('masterDataManagement'), canActivate: [moduleGuard('Master Data Management')], canActivateChild: [moduleGuard('Master Data Management')] }),
       // New UI modules: placeholder pages until their screens are built
-      licensed('Movement & Custody', { path: 'movement-custody', component: ModulePlaceholder, data: { title: 'Movement & Custody' }, canActivate: [moduleGuard('Movement & Custody')], canActivateChild: [moduleGuard('Movement & Custody')] }),
+      licensed('Movement & Custody', {
+        path: 'movement-custody',
+        canActivate: [moduleGuard('Movement & Custody')],
+        canActivateChild: [moduleGuard('Movement & Custody')],
+        children: [
+          { path: '', redirectTo: 'current-location', pathMatch: 'full' },
+          { path: 'current-location', component: CurrentLocation },
+          { path: 'location-history', component: LocationHistory },
+          { path: 'asset-movement', redirectTo: 'asset-movement/movement-request', pathMatch: 'full' },
+          { path: 'asset-movement/movement-request', component: MovementRequest },
+          { path: 'asset-movement/approval', component: AssetMovementApproval },
+          { path: 'asset-movement/dispatch-transit', component: DispatchTransit },
+          { path: 'asset-movement/receipt-history', component: ReceiptHistory },
+          { path: 'assignment-ownership', component: AssignmentOwnership },
+          { path: 'custody-management', component: CustodyManagement },
+          { path: 'check-out-check-in', component: CheckOutCheckIn },
+          { path: 'reservation-management', redirectTo: 'reservation-management/availability-calendar', pathMatch: 'full' },
+          { path: 'reservation-management/availability-calendar', component: ReservationCalendar },
+          { path: 'reservation-management/overdue-assets', component: ReservationOverdue },
+          { path: 'reservation-management/approval-booking', component: ReservationApproval },
+          { path: 'reservation-management/reservation-request', component: ReservationRequest },
+          { path: 'transfer-handover', component: ModulePlaceholder, data: { title: 'Transfer / Handover' } }
+        ]
+      }),
       licensed('Inventory', { path: 'inventory', component: ModulePlaceholder, data: { title: 'Inventory' }, canActivate: [moduleGuard('Inventory')], canActivateChild: [moduleGuard('Inventory')] }),
       licensed('Audit & Compliance', { path: 'audit-compliance', component: ModulePlaceholder, data: { title: 'Audit & Compliance' }, canActivate: [moduleGuard('Audit & Compliance')], canActivateChild: [moduleGuard('Audit & Compliance')] }),
-      licensed('Contracts & Warranty', { path: 'contracts-warranty', component: ModulePlaceholder, data: { title: 'Contracts & Warranty' }, canActivate: [moduleGuard('Contracts & Warranty')], canActivateChild: [moduleGuard('Contracts & Warranty')] }),
+      licensed('Contracts & Warranty', {
+        path: 'contracts-warranty',
+        canActivate: [moduleGuard('Contracts & Warranty')],
+        canActivateChild: [moduleGuard('Contracts & Warranty')],
+        children: [
+          { path: '', redirectTo: 'warranty-management', pathMatch: 'full' },
+          { path: 'warranty-management', component: WarrantyManagement },
+          { path: 'amc-service-contract', component: AmcServiceContract },
+          { path: 'contract-details', component: ContractDetails },
+          { path: 'coverage-terms', component: CoverageTerms },
+          { path: 'sla-management', component: SlaManagement },
+          { path: 'contract-consumption', component: ContractConsumption },
+          { path: 'vendor-management', component: VendorManagement },
+          { path: 'claim-management', component: ClaimManagement },
+          { path: 'expiry-renewal', component: ExpiryRenewal },
+          { path: 'alerts-notifications', component: AlertsNotifications },
+          { path: 'contract-performance', component: ContractPerformance }
+        ]
+      }),
       licensed('Financial', { path: 'financial', loadChildren: remoteRoutes('financial'), canActivate: [moduleGuard('Financial')], canActivateChild: [moduleGuard('Financial')] }),
       { path: 'locating', redirectTo: 'tracking-iot/real-time-location', pathMatch: 'full' },
       // Generated Reports was removed; old report links open Standard Reports

@@ -1,0 +1,139 @@
+<section class="cl">
+  <app-mc-breadcrumb current="Current Location" />
+  <header class="cl-head">
+    <div>
+      <h1>Current Location</h1>
+      <p>Real-time and last known location of all assets with custody and status.</p>
+    </div>
+    <div class="cl-actions">
+      <label class="live">Live Tracking
+        <button type="button" class="switch" [class.on]="live()" (click)="live.set(!live())" aria-label="Toggle live tracking"><span></span></button>
+      </label>
+      <button type="button" class="btn">Refresh (10s)</button>
+      <button type="button" class="btn" (click)="view.set('map')">Map View</button>
+      <button type="button" class="btn">Export</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    @for (k of kpis; track k.label) {
+      <div class="kpi" [class]="'kpi ' + k.tone">
+        <strong>{{ k.value }}</strong>
+        <span>{{ k.label }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="filters">
+    <label>Asset Type<select><option>All Types</option></select></label>
+    <label>Category
+      <select [ngModel]="category()" (ngModelChange)="category.set($event)">
+        <option value="">All Categories</option>
+        @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+    </label>
+    <label>Location / Site
+      <select [ngModel]="site()" (ngModelChange)="site.set($event)">
+        <option value="">All Locations</option>
+        @for (s of sites; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </label>
+    <label>Custodian<select><option>All Custodians</option></select></label>
+    <label>Status
+      <select [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option value="">All Status</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </label>
+    <input class="search" type="search" placeholder="Search by Asset ID, Name, Serial, Tag..." [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  </div>
+
+  <div class="grid">
+    <div class="panel table-panel">
+      <h2>Assets ({{ filtered().length === assets.length ? '50,000' : filtered().length }})</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Current Location</th><th>Custodian</th><th>Last Seen</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (a of filtered(); track a.id) {
+              <tr [class.sel]="a.id === selectedId()" (click)="selectedId.set(a.id)">
+                <td class="id">{{ a.id }}</td>
+                <td>{{ a.name }}</td>
+                <td>{{ a.category }}</td>
+                <td><b>{{ a.site }}</b> › {{ a.area }}</td>
+                <td>
+                  @if (a.custodian !== '—') { <span class="av">{{ initials(a.custodian) }}</span> }
+                  {{ a.custodian }}
+                </td>
+                <td>{{ a.lastSeen }}</td>
+                <td><span class="st" [class]="'st ' + statusClass(a.status)">● {{ a.status }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="empty">No assets match the filters.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="pager">
+        <span>Showing 1 – {{ filtered().length }} of 50,000</span>
+        <span class="pages"><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>…</button><button>5,000</button></span>
+        <span>Rows per page: <select><option>10</option><option>25</option><option>50</option></select></span>
+      </footer>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="tabs">
+          <button [class.on]="view() === 'map'" (click)="view.set('map')">Map View</button>
+          <button [class.on]="view() === 'floor'" (click)="view.set('floor')">Floor Plan</button>
+          <select class="floor"><option>Plant A – Shop Floor</option></select>
+        </div>
+        <div class="plan">
+          <div class="z store">Store</div>
+          <div class="z line1">Line-01</div>
+          <div class="z line2">Line-02<i class="pin"></i></div>
+          <div class="z line3">Line-03</div>
+          <div class="z maint">Maintenance</div>
+          <div class="z asm">Assembly</div>
+          <div class="callout"><b>{{ selected().id }}</b><br />{{ selected().area.split('› ').pop() }}</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button [class.on]="tab() === 'details'" (click)="tab.set('details')">Asset Details</button>
+          <button [class.on]="tab() === 'history'" (click)="tab.set('history')">Location History</button>
+        </div>
+        @if (tab() === 'details') {
+          <div class="detail">
+            <div class="d-head">
+              <div>
+                <h3>{{ selected().id }}</h3>
+                <p>{{ selected().name }}</p>
+                <span class="st ok">In Custody</span>
+              </div>
+              <div class="d-btns"><button class="btn">Move Asset</button><button class="btn">Transfer Custody</button></div>
+            </div>
+            <dl>
+              <dt>Category</dt><dd>{{ selected().category }}</dd>
+              <dt>Model</dt><dd>{{ selected().model }}</dd>
+              <dt>Serial No.</dt><dd>{{ selected().serial }}</dd>
+              <dt>Tag ID</dt><dd>{{ selected().tagId }}</dd>
+              <dt>Custodian</dt><dd>{{ selected().custodian }}</dd>
+              <dt>Current Location</dt><dd>{{ selected().site }} › {{ selected().area }}</dd>
+              <dt>Last Seen</dt><dd>{{ selected().lastSeen }}</dd>
+              <dt>Status</dt><dd>{{ selected().status }}</dd>
+              <dt>Movement</dt><dd>{{ selected().movement }}</dd>
+              <dt>Source</dt><dd>{{ selected().source }}</dd>
+              <dt>Condition</dt><dd>{{ selected().condition }}</dd>
+            </dl>
+          </div>
+        } @else {
+          <div class="detail"><p class="empty">Location history for {{ selected().id }} is shown on the Location History page.</p></div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

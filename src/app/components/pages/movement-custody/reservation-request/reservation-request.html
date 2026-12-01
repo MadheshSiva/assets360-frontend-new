@@ -1,0 +1,100 @@
+<section class="rm">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/movement-custody">Movement &amp; Custody</a>
+    <span aria-hidden="true">›</span>
+    <a routerLink="/movement-custody/reservation-management">Reservation Management</a>
+    <span aria-hidden="true">›</span>
+    <strong>Reservation Request</strong>
+  </nav>
+  <nav class="rtabs" aria-label="Reservation pages">
+    <a routerLink="/movement-custody/reservation-management/availability-calendar" routerLinkActive="on">1. Availability Calendar</a>
+    <a routerLink="/movement-custody/reservation-management/reservation-request" routerLinkActive="on">2. Reservation Request</a>
+    <a routerLink="/movement-custody/reservation-management/approval-booking" routerLinkActive="on">3. Approval / Booking</a>
+    <a routerLink="/movement-custody/reservation-management/overdue-assets" routerLinkActive="on">4. Overdue Assets</a>
+  </nav>
+  <header class="head">
+    <div><h1>Reservation Management – Reservation Request</h1><p>Create a new reservation for assets, specify purpose, duration and approval workflow.</p></div>
+    <div class="actions"><a class="btn" routerLink="../availability-calendar">← Back to Calendar</a><a class="btn" routerLink="../approval-booking">📅 Reservation List</a><button class="btn">Export ▾</button></div>
+  </header>
+
+  <div class="stepper">@for (s of steps; track s.n) { <button [class.on]="step() === s.n" (click)="step.set(s.n)"><i>{{ s.n }}</i><div><b>{{ s.t }}</b><span>{{ s.s }}</span></div></button> }</div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="panel card"><h2>📅 Request Details</h2>
+        <div class="form">
+          <label>Reservation No.<input type="text" value="Auto-generated" disabled /></label>
+          <label>Request Type *<select [ngModel]="requestType()" (ngModelChange)="requestType.set($event)"><option>Asset Reservation</option></select></label>
+          <label>Purpose *<select [ngModel]="purpose()" (ngModelChange)="purpose.set($event)">@for (p of purposes; track p) { <option>{{ p }}</option> }</select></label>
+          <label>Requestor *<select [ngModel]="requestor()" (ngModelChange)="setRequestor($event)">@for (p of people; track p.name) { <option>{{ p.name }}</option> }</select></label>
+          <label>Department *<select [ngModel]="dept()" (ngModelChange)="dept.set($event)">@for (p of departments; track p) { <option>{{ p }}</option> }</select></label>
+          <label>Cost Center<input type="text" [ngModel]="costCenter()" (ngModelChange)="costCenter.set($event)" /></label>
+          <label>Project / Reference<input type="text" [ngModel]="project()" (ngModelChange)="project.set($event)" /></label>
+          <label>Remarks<textarea rows="3" maxlength="500" [ngModel]="remarks()" (ngModelChange)="remarks.set($event)"></textarea><small>{{ remarks().length }} / 500</small></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel card"><h2>📅 Reservation Period</h2>
+        <div class="form">
+          <label>Reservation From *<input type="datetime-local" [ngModel]="from()" (ngModelChange)="from.set($event)" /></label>
+          <label>Reservation To *<input type="datetime-local" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
+          <label>Duration<div class="ro" [class.err]="!valid()">{{ durationText() }}</div></label>
+          <label class="chk"><input type="checkbox" [ngModel]="recurring()" (ngModelChange)="recurring.set($event)" />Recurring Reservation</label>
+        </div>
+      </div>
+      <div class="panel card"><h2>📍 Location &amp; Custody</h2>
+        <div class="form">
+          <label>Current Location *<select [ngModel]="location()" (ngModelChange)="location.set($event)">@for (l of locations; track l) { <option>{{ l }}</option> }</select></label>
+          <label>Reserve For (Custodian / User) *<select [ngModel]="reserveFor()" (ngModelChange)="reserveFor.set($event)">@for (p of people; track p.name) { <option>{{ p.name }}</option> }</select></label>
+          <label class="chk"><input type="checkbox" [ngModel]="autoOut()" (ngModelChange)="autoOut.set($event)" />Auto Check-Out at Start Time</label>
+          <label class="chk"><input type="checkbox" [ngModel]="autoIn()" (ngModelChange)="autoIn.set($event)" />Auto Check-In at End Time</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel card"><h2>📦 Selected Assets ({{ assets().length }})
+        <select class="add" (change)="addAsset($any($event.target).value); $any($event.target).value = ''"><option value="">＋ Add Assets</option>@for (a of addable(); track a.id) { <option [value]="a.id">{{ a.id }} – {{ a.name }}</option> }</select></h2>
+        <table><thead><tr><th>#</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+          @for (a of assets(); track a.id; let i = $index) {
+            <tr><td>{{ i + 1 }}</td><td class="id">{{ a.id }}</td><td>{{ a.name }}</td><td>{{ a.category }}</td><td><span [class]="'st ' + (a.status === 'Available' ? 'ok' : 'warn')">{{ a.status }}</span></td><td><button class="ic r" (click)="removeAsset(a.id)">🗑</button></td></tr>
+          } @empty { <tr><td colspan="6" class="empty">No assets selected.</td></tr> }</tbody></table>
+      </div>
+      <div class="panel card"><h2>☺ Approval Workflow</h2>
+        <ol class="steps">
+          <li class="cur"><i></i><div><b>Level 1 – Department Head</b><span>Naveen R. (IT Head)</span></div><em class="w ok">Approved</em></li>
+          <li><i></i><div><b>Level 2 – Asset Manager</b><span>Sami M. (Asset Manager)</span></div><em class="w pend">Pending</em></li>
+          <li><i></i><div><b>Level 3 – Operations (Optional)</b><span>Rakesh P. (Operations)</span></div><em class="w">Not Required</em></li>
+        </ol>
+      </div>
+      <div class="panel card"><h2>📎 Attachments <label class="btn up">＋ Upload<input type="file" multiple hidden (change)="upload($event)" /></label></h2>
+        @for (f of attachments(); track $index; let i = $index) { <div class="att"><span class="file {{ f.type }}">▤</span><span class="id">{{ f.name }}</span><small>({{ f.size }})</small><button class="ic r" (click)="removeAttachment(i)">🗑</button></div> }
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel card"><h2>✓ Availability Check</h2>
+        @if (!assets().length) { <div class="msg warn">No assets selected.</div> }
+        @else if (!valid()) { <div class="msg warn">Invalid reservation period.</div> }
+        @else if (unavailable().length) { <div class="msg warn">Not available: {{ unavailable()[0].id }}{{ unavailable().length > 1 ? ' +' + (unavailable().length - 1) : '' }} for the requested period.</div> }
+        @else { <div class="msg ok">✔ All selected assets are available for the requested period.</div> }
+      </div>
+      <div class="panel card"><h2>✦ Asset Utilization (Selected)</h2>
+        <div class="util"><div class="gauge"><strong>72%</strong><span>Utilization<br />(This Month)</span></div><dl class="mini"><dt>Total Assets</dt><dd>10</dd><dt>Reserved</dt><dd>3</dd><dt>In Use</dt><dd>4</dd><dt>Available</dt><dd>3</dd></dl></div>
+      </div>
+      <div class="panel card"><h2>🗒 Reservation Summary</h2>
+        <dl>
+          <dt>Request Type</dt><dd>{{ requestType() }}</dd><dt>Purpose</dt><dd>{{ purpose() }}</dd><dt>Assets</dt><dd>{{ assets().length }}</dd>
+          <dt>From</dt><dd>{{ fmt(from()) }}</dd><dt>To</dt><dd>{{ fmt(to()) }}</dd><dt>Duration</dt><dd>{{ durationText() }}</dd>
+          <dt>Location</dt><dd>{{ location() }}</dd><dt>Reserve For</dt><dd>{{ reserveFor() }}</dd><dt>Approval</dt><dd>2 Level(s)</dd>
+          <dt>Status</dt><dd><span [class]="'st ' + (status() === 'Draft' ? 'draft' : 'ok')">{{ status() }}</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  @if (toast()) { <div class="toast">{{ toast() }}</div> }
+  <div class="foot"><button class="btn" (click)="cancel()">Cancel</button><button class="btn" (click)="saveDraft()">Save as Draft</button><button class="btn primary" (click)="submit()">➤ Submit for Approval</button></div>
+</section>

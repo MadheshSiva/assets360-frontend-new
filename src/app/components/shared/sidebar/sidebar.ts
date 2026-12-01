@@ -188,7 +188,20 @@ export class Sidebar {
         { label: 'Device Replacement', path: '/tracking-iot/device-replacement' }
       ]
     },
-    { label: 'Movement & Custody', path: '/movement-custody', icon: ArrowLeftRight },
+    {
+      label: 'Movement & Custody',
+      path: '/movement-custody',
+      icon: ArrowLeftRight,
+      children: [
+        { label: 'Current Location', path: '/movement-custody/current-location' },
+        { label: 'Location History', path: '/movement-custody/location-history' },
+        { label: 'Asset Movement', path: '/movement-custody/asset-movement' },
+        { label: 'Assignment / Ownership', path: '/movement-custody/assignment-ownership' },
+        { label: 'Custody Management', path: '/movement-custody/custody-management' },
+        { label: 'Check-Out / Check-In', path: '/movement-custody/check-out-check-in' },
+        { label: 'Reservation Management', path: '/movement-custody/reservation-management' }
+      ]
+    },
     {
       label: 'Maintenance',
       path: '/maintenance',
@@ -226,24 +239,49 @@ export class Sidebar {
       label: 'WIP / Operations',
       path: '/wip-operations',
       icon: Factory,
+      // Process Master has its own sub-items, so the menu expands in place
+      inline: true,
       children: [
-        { label: 'Job Templates', path: '/wip-operations/job-templates' },
-        { label: 'Job Orders', path: '/wip-operations/job-orders' },
-        { label: 'Process & Routing', path: '/wip-operations/process-routing' },
+        { label: 'Job Master (Template)', path: '/wip-operations/job-templates' },
+        { label: 'Job Order (Instance)', path: '/wip-operations/job-orders' },
         { label: 'Task Master', path: '/wip-operations/task-master' },
-        { label: 'Resources', path: '/wip-operations/resources' },
+
+        { label: 'Process Master', path: '/wip-operations/process-master/details' },
+        { label: 'Process Stage / Routing', path: '/wip-operations/process-master/routing' },
+        { label: 'Resource Management', path: '/wip-operations/resources' },
         { label: 'Material Consumption', path: '/wip-operations/material-consumption' },
         { label: 'Location Management', path: '/wip-operations/location-management' },
         { label: 'Asset Linking', path: '/wip-operations/asset-linking' },
-        { label: 'SLA Management', path: '/wip-operations/sla-management' },
+        { label: 'SLA & Performance', path: '/wip-operations/sla-management' },
         { label: 'Issues & Delays', path: '/wip-operations/issues-delays' },
-        { label: 'Permit / Compliance', path: '/wip-operations/permit-compliance' },
+        { label: 'Permits & Compliance', path: '/wip-operations/permit-compliance' },
         { label: 'Progress Log', path: '/wip-operations/progress-log' },
-        { label: 'Product / Output', path: '/wip-operations/product-output' }
+        { label: 'Production / Output', path: '/wip-operations/product-output' },
+        { label: 'Traceability', path: '/wip-operations/traceability' },
+        { label: 'Alerts & Notifications', path: '/wip-operations/alerts-notifications' },
+        { label: 'KPI Configuration', path: '/wip-operations/kpi-configuration' }
       ]
     },
     { label: 'Audit & Compliance', path: '/audit-compliance', icon: ShieldCheck },
-    { label: 'Contracts & Warranty', path: '/contracts-warranty', icon: FilePen },
+    {
+      label: 'Contracts & Warranty',
+      path: '/contracts-warranty',
+      icon: FilePen,
+      inline: true,
+      children: [
+        { label: 'Warranty Management', path: '/contracts-warranty/warranty-management' },
+        { label: 'AMC / Service Contract', path: '/contracts-warranty/amc-service-contract' },
+        { label: 'Contract Details', path: '/contracts-warranty/contract-details' },
+        { label: 'Coverage & Terms', path: '/contracts-warranty/coverage-terms' },
+        { label: 'SLA Management', path: '/contracts-warranty/sla-management' },
+        { label: 'Contract Consumption', path: '/contracts-warranty/contract-consumption' },
+        { label: 'Vendor Management', path: '/contracts-warranty/vendor-management' },
+        { label: 'Claim Management', path: '/contracts-warranty/claim-management' },
+        { label: 'Expiry & Renewal', path: '/contracts-warranty/expiry-renewal' },
+        { label: 'Alerts & Notifications', path: '/contracts-warranty/alerts-notifications' },
+        { label: 'Contract Performance', path: '/contracts-warranty/contract-performance' }
+      ]
+    },
     {
       label: 'Financial',
       path: FINANCIAL_BASE_PATH,

@@ -1,0 +1,82 @@
+<section class="ao">
+  <app-movement-nav current="Dispatch / In Transit" />
+  <header class="head">
+    <div><h1>Asset Movement – Dispatch / In Transit</h1><p>Manage dispatch, shipment and real-time in-transit tracking of asset movements.</p></div>
+    <div class="actions"><button class="btn primary" (click)="dispatchNew()">＋ Dispatch Movement</button><button class="btn">Export ▾</button></div>
+  </header>
+  <div class="kpis">@for (k of kpis; track k.label) { <div [class]="'kpi ' + k.tone"><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div> }</div>
+
+  <div class="filters">
+    <label>Movement Request<select [ngModel]="d().req" (ngModelChange)="upd('req', $event)"><option value="">All Requests</option>@for (c of requests; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Movement Type<select [ngModel]="d().type" (ngModelChange)="upd('type', $event)"><option value="">All Types</option><option>Transfer</option><option>Relocation</option><option>Deployment</option><option>Return</option></select></label>
+    <label>Status<select [ngModel]="d().status" (ngModelChange)="upd('status', $event)"><option value="">All Status</option>@for (s of statuses; track s) { <option>{{ s }}</option> }</select></label>
+    <label>From Location<select [ngModel]="d().from" (ngModelChange)="upd('from', $event)"><option value="">All Locations</option>@for (c of locs; track c) { <option>{{ c }}</option> }</select></label>
+    <label>To Location<select [ngModel]="d().to" (ngModelChange)="upd('to', $event)"><option value="">All Locations</option>@for (c of locs; track c) { <option>{{ c }}</option> }</select></label>
+    <button class="btn primary wide" (click)="apply()">Apply</button><button class="btn" (click)="reset()">⟳ Reset</button>
+  </div>
+
+  <div class="panel list">
+    <div class="bar">
+      <div class="tabs">
+        <button [class.on]="tab() === 'transit'" (click)="setTab('transit')">Dispatch / In Transit</button>
+        <button [class.on]="tab() === 'received'" (click)="setTab('received')">Received</button>
+        <button [class.on]="tab() === 'exception'" (click)="setTab('exception')">Exception</button>
+        <button [class.on]="tab() === 'all'" (click)="setTab('all')">All Movements</button>
+      </div>
+      <input class="search" type="search" placeholder="Search by Request No., Asset ID, Vehicle, Courier..." [ngModel]="search()" (ngModelChange)="search.set($event); page.set(1)" />
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Request No.</th><th>Dispatch No.</th><th>Movement Type</th><th>Assets (Qty)</th><th>From Location</th><th>To Location</th><th>Dispatch Date &amp; Time</th><th>Carrier / Vehicle</th><th>ETA</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        @for (r of visible(); track r.req) {
+          <tr [class.sel]="r.req === selectedReq()" (click)="selectedReq.set(r.req)">
+            <td class="id">{{ r.req }}</td><td>{{ r.dis }}</td><td><span [class]="'mt ' + r.type.toLowerCase()">{{ r.type }}</span></td><td>{{ r.qty }}</td><td>{{ r.from }}</td><td>{{ r.to }}</td>
+            <td class="nowrap">{{ r.out }}</td><td class="nowrap">🚚 {{ r.carrier }}</td><td class="nowrap">{{ r.eta }}</td><td><span [class]="'st ' + statusClass(r.status)">{{ r.status }}</span></td>
+            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" (click)="selectedReq.set(r.req); pane.set('tracking')" title="Track">📍</button><button class="ic" (click)="selectedReq.set(r.req)">👁</button><button class="ic">⋯</button></td>
+          </tr>
+        } @empty { <tr><td colspan="11" class="empty">No movements found.</td></tr> }
+      </tbody>
+    </table></div>
+    <footer class="pager">
+      <span>Showing {{ filtered().length ? (page() - 1) * pageSize() + 1 : 0 }} – {{ (page() - 1) * pageSize() + visible().length }} of {{ filtered().length }} movements</span>
+      <span class="pages"><button (click)="go(page() - 1)" [disabled]="page() === 1">‹</button>@for (p of pageNumbers(); track p) { <button [class.on]="p === page()" (click)="go(p)">{{ p }}</button> }<button (click)="go(page() + 1)" [disabled]="page() === pages()">›</button></span>
+      <span>Rows per page: <select [ngModel]="pageSize()" (ngModelChange)="pageSize.set(+$event); page.set(1)"><option [value]="5">5</option><option [value]="10">10</option></select></span>
+    </footer>
+  </div>
+
+  <div class="lower" style="grid-template-columns: 1fr 1fr 1.4fr">
+    <div class="panel card">
+      <h2>📋 Movement Details ({{ sel().req }})</h2>
+      <dl class="grow">
+        <dt>Request No.</dt><dd>{{ sel().req }}</dd><dt>Dispatch No.</dt><dd>{{ sel().dis }}</dd><dt>Movement Type</dt><dd>{{ sel().type }}</dd><dt>Priority</dt><dd>⚑ {{ sel().priority }}</dd>
+        <dt>Status</dt><dd><span [class]="'st ' + statusClass(sel().status)">{{ sel().status }}</span></dd><dt>Dispatched On</dt><dd>{{ sel().out }}</dd><dt>ETA</dt><dd>{{ sel().eta }}</dd>
+        <dt>From Location</dt><dd>{{ sel().from }}</dd><dt>To Location</dt><dd>{{ sel().to }}</dd><dt>Carrier / Vehicle</dt><dd>{{ sel().carrier }}</dd><dt>Driver</dt><dd>{{ sel().driver }}</dd>
+      </dl>
+    </div>
+    <div class="panel card">
+      <h2>🧭 Movement Progress</h2>
+      <ol class="steps grow">@for (p of progress(); track p.t) { <li [class.cur]="p.done"><i></i><div><b>{{ p.t }}</b><span>{{ p.n }}</span></div></li> }</ol>
+      <div class="foot"><button class="btn primary" [disabled]="sel().status === 'Received'" (click)="advance()">{{ sel().status === 'Dispatched' ? 'Mark In Transit' : 'Mark Received' }}</button></div>
+      @if (toast()) { <div class="toast">{{ toast() }}</div> }
+    </div>
+    <div class="panel card">
+      <div class="mini-tabs" style="margin-top:0">
+        <button [class.on]="pane() === 'tracking'" (click)="pane.set('tracking')">📍 Live Tracking</button>
+        <button [class.on]="pane() === 'assets'" (click)="pane.set('assets')">Assets ({{ sel().qty }})</button>
+        <button [class.on]="pane() === 'docs'" (click)="pane.set('docs')">Documents (2)</button>
+        <button [class.on]="pane() === 'log'" (click)="pane.set('log')">Activity Log</button>
+      </div>
+      <div class="grow">
+        @switch (pane()) {
+          @case ('tracking') {
+            <div class="map"><svg viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M40 140 C120 60 180 150 250 90 S340 60 365 40" fill="none" stroke="#7c3aed" stroke-width="4"/><circle cx="40" cy="140" r="9" fill="#16a34a"/><circle cx="365" cy="40" r="9" fill="#dc2626"/><circle [attr.cx]="sel().status === 'Received' ? 365 : sel().status === 'Dispatched' ? 40 : 210" [attr.cy]="sel().status === 'Received' ? 40 : sel().status === 'Dispatched' ? 140 : 108" r="12" fill="#6d28d9" stroke="#fff" stroke-width="3"/><text x="14" y="168" font-size="11" fill="#211d2b">{{ sel().from }}</text><text x="250" y="28" font-size="11" fill="#211d2b">{{ sel().to }}</text></svg></div>
+            <div class="stats4"><div>Current Location<b>{{ sel().where }}</b></div><div>Speed<b>{{ sel().speed }} km/h</b></div><div>Distance (Remaining)<b>{{ sel().dist }} km</b></div><div>ETA<b>{{ sel().eta }}</b></div></div>
+          }
+          @case ('assets') { <table class="mini-tbl"><thead><tr><th>#</th><th>Asset ID</th><th>Name</th></tr></thead><tbody>@for (n of [1,2,3,4,5]; track n) { @if (n <= sel().qty) { <tr><td>{{ n }}</td><td class="id">CNC-0012{{ n }}</td><td>CNC Machine</td></tr> } }</tbody></table> }
+          @case ('docs') { <ul class="docs"><li>📄 <a>Dispatch_Note_{{ sel().dis }}.pdf</a><small>(180 KB)</small></li><li>📄 <a>Gate_Pass.pdf</a><small>(96 KB)</small></li></ul> }
+          @case ('log') { <ul class="docs">@for (l of sel().log; track $index) { <li>• {{ l }}</li> }</ul> }
+        }
+      </div>
+    </div>
+  </div>
+</section>

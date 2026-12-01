@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { ModulePlaceholder } from 'shared-ui';
 import { JobTemplates } from './job-templates/job-templates';
 import { JobOrders } from './job-orders/job-orders';
 import { Resources } from './resources/resources';
@@ -11,7 +10,12 @@ import { SlaManagement } from './sla-management/sla-management';
 import { AssetLinking } from './asset-linking/asset-linking';
 import { PermitCompliance } from './permit-compliance/permit-compliance';
 import { ProgressLog } from './progress-log/progress-log';
+import { KpiConfiguration } from './kpi-configuration/kpi-configuration';
+import { AlertNotification } from './alert-notification/alert-notification';
+import { Traceability } from './traceability/traceability';
 import { ProductOutput } from './product-output/product-output';
+import { ProcessMaster } from './process-master/process-master';
+import { ProcessStageRouting } from './process-stage-routing/process-stage-routing';
 
 // Mounted by the shell at /wip-operations; paths match the WIP / Operations menu in the shell's sidebar
 export const routes: Routes = [
@@ -20,7 +24,15 @@ export const routes: Routes = [
   { path: 'job-templates', component: JobTemplates },
   // Opens one job order; ?code=JO-2026-00438 picks which
   { path: 'job-orders', component: JobOrders },
-  { path: 'process-routing', component: ModulePlaceholder, data: { title: 'Process & Routing' } },
+  { path: 'job-execution', redirectTo: 'job-orders', pathMatch: 'full' },
+  { path: 'process-master', redirectTo: 'process-master/details', pathMatch: 'full' },
+  { path: 'process-master/details', component: ProcessMaster },
+  // ?process=PRC-003 picks which process's stages to show
+  { path: 'process-master/routing', component: ProcessStageRouting },
+  { path: 'process-routing', redirectTo: 'process-master/routing', pathMatch: 'full' },
+  { path: 'traceability', component: Traceability },
+  { path: 'alerts-notifications', component: AlertNotification },
+  { path: 'kpi-configuration', component: KpiConfiguration },
   // Opens one task; ?code=TM-00056 picks which
   { path: 'task-master', component: TaskMaster },
   { path: 'resources', component: Resources },
