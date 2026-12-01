@@ -14,6 +14,7 @@ import {
   Wrench,
   ClipboardCheck,
   Warehouse,
+  Layers,
   Factory,
   ShieldCheck,
   FilePen,
@@ -25,7 +26,7 @@ import {
 } from 'lucide-angular';
 import { BLOCK_UNLICENSED_MODULES, isModuleLicensed } from '../../../licence/licence.config';
 import { subMenuIcon } from './sub-menu-icons';
-import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU } from 'shared-ui';
+import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU, MAINTENANCE_BASE_PATH, MAINTENANCE_MENU, INVENTORY_BASE_PATH, INVENTORY_MENU, PLATFORM_SERVICES_BASE_PATH, PLATFORM_SERVICES_MENU } from 'shared-ui';
 
 export interface NavItem {
   label: string;
@@ -206,15 +207,14 @@ export class Sidebar {
     },
     {
       label: 'Maintenance',
-      path: '/maintenance',
+      path: MAINTENANCE_BASE_PATH,
       icon: Wrench,
-      children: [
-        { label: 'Maintenance', path: '/maintenance/overview' },
-        { label: 'Predictive Maintenance', path: '/maintenance/predictive' },
-        { label: 'Preventive Maintenance', path: '/maintenance/preventive' },
-        { label: 'Service Requests', path: '/maintenance/service-requests' },
-        { label: 'Work Orders', path: '/maintenance/work-orders' }
-      ]
+      // Expands in place; Work Order and Maintenance Types open their own sub pages
+      inline: true,
+      children: MAINTENANCE_MENU.map((m) => {
+        const path = `${MAINTENANCE_BASE_PATH}/${m.slug}`;
+        return { label: m.label, path, children: m.children?.map((c) => ({ label: c.label, path: `${path}/${c.slug}` })) };
+      })
     },
     {
       label: 'Inspection',
@@ -236,7 +236,17 @@ export class Sidebar {
         { label: 'Calibration Management', path: '/inspection/calibration' }
       ]
     },
-    { label: 'Inventory', path: '/inventory', icon: Warehouse },
+    {
+      label: 'Inventory',
+      path: INVENTORY_BASE_PATH,
+      icon: Warehouse,
+      // Expands in place; Stock Management opens its own sub pages
+      inline: true,
+      children: INVENTORY_MENU.map((m) => {
+        const path = `${INVENTORY_BASE_PATH}/${m.slug}`;
+        return { label: m.label, path, children: m.children?.map((c) => ({ label: c.label, path: `${path}/${c.slug}` })) };
+      })
+    },
     {
       label: 'WIP / Operations',
       path: '/wip-operations',
@@ -290,6 +300,17 @@ export class Sidebar {
       icon: CircleDollarSign,
       // Only expands its submenu; there is no Financial overview page
       children: FINANCIAL_MENU.map((m) => ({ label: m.label, path: `${FINANCIAL_BASE_PATH}/${m.slug}` }))
+    },
+    {
+      label: 'Shared Platform Services',
+      path: PLATFORM_SERVICES_BASE_PATH,
+      icon: Layers,
+      // Expands in place; each engine opens its own sub pages
+      inline: true,
+      children: PLATFORM_SERVICES_MENU.map((m) => {
+        const path = `${PLATFORM_SERVICES_BASE_PATH}/${m.slug}`;
+        return { label: m.label, path, children: m.children?.map((c) => ({ label: c.label, path: `${path}/${c.slug}` })) };
+      })
     },
     {
       label: 'Reports & Analytics',
