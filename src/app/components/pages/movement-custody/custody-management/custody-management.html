@@ -1,0 +1,94 @@
+<section class="ao">
+  <app-mc-breadcrumb current="Custody Management" />
+  <header class="head">
+    <div><h1>Custody Management</h1><p>Manage asset custody, custodianship, handover and accountability throughout the asset lifecycle.</p></div>
+    <div class="actions">
+      <button class="btn primary" (click)="act('Assign Custody')">＋ Assign Custody</button>
+      <button class="btn" (click)="act('Transfer Custody')">⇄ Transfer Custody</button>
+      <button class="btn">Export ▾</button>
+    </div>
+  </header>
+
+  <div class="kpis">@for (k of kpis; track k.label) { <div [class]="'kpi ' + k.tone"><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div> }</div>
+
+  <div class="filters">
+    <label>Asset Category<select [ngModel]="d().category" (ngModelChange)="upd('category', $event)"><option value="">All Categories</option>@for (c of categories; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Asset Type<select [ngModel]="d().type" (ngModelChange)="upd('type', $event)"><option value="">All Types</option>@for (c of types; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Custodian<select [ngModel]="d().custodian" (ngModelChange)="upd('custodian', $event)"><option value="">All Custodians</option>@for (c of custodians; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Custody Status<select [ngModel]="d().status" (ngModelChange)="upd('status', $event)"><option value="">All Status</option><option>In Custody</option><option>Pending Handover</option><option>Overdue</option></select></label>
+    <label>Location<select [ngModel]="d().location" (ngModelChange)="upd('location', $event)"><option value="">All Locations</option>@for (c of locations; track c) { <option>{{ c }}</option> }</select></label>
+    <label>Date<input type="date" [ngModel]="d().range" (ngModelChange)="upd('range', $event)" /></label>
+    <button class="btn primary wide" (click)="apply()">Apply</button>
+    <button class="btn" (click)="reset()">⟳ Reset</button>
+  </div>
+
+  <div class="panel list">
+    <div class="bar">
+      <div class="tabs">
+        <button [class.on]="tab() === 'register'" (click)="setTab('register')">Custody Register ({{ rows().length }})</button>
+        <button [class.on]="tab() === 'handover'" (click)="setTab('handover')">Pending Handover ({{ counts().handover }})</button>
+        <button [class.on]="tab() === 'transfers'" (click)="setTab('transfers')">Custody Transfers ({{ counts().transfers }})</button>
+        <button [class.on]="tab() === 'overdue'" (click)="setTab('overdue')">Overdue ({{ counts().overdue }})</button>
+        <button [class.on]="tab() === 'history'" (click)="setTab('history')">History</button>
+      </div>
+      <input class="search" type="search" placeholder="Search by Asset ID, Name, Custodian..." [ngModel]="search()" (ngModelChange)="search.set($event); page.set(1)" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Model</th><th>Current Custodian</th><th>Custody From</th><th>Expected Until</th><th>Location</th><th>Custody Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (r of visible(); track r.id) {
+            <tr [class.sel]="r.id === selectedId()" (click)="selectedId.set(r.id)">
+              <td class="id">{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.category }}</td><td>{{ r.model }}</td>
+              <td class="nowrap"><span class="av">{{ initials(r.custodian) }}</span>{{ r.custodian }}</td>
+              <td class="nowrap">{{ r.from }}</td><td class="nowrap">{{ r.until }}</td><td>📍 {{ r.location }}</td>
+              <td><span [class]="'st ' + statusClass(r.status)">{{ r.status }}</span></td>
+              <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" (click)="selectedId.set(r.id)">👁</button><button class="ic" (click)="selectedId.set(r.id)">✎</button><button class="ic">⋯</button></td>
+            </tr>
+          } @empty { <tr><td colspan="10" class="empty">No records found.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    <footer class="pager">
+      <span>Showing {{ filtered().length ? (page() - 1) * pageSize() + 1 : 0 }} – {{ (page() - 1) * pageSize() + visible().length }} of {{ filtered().length }} records</span>
+      <span class="pages"><button (click)="go(page() - 1)" [disabled]="page() === 1">‹</button>@for (p of pageNumbers(); track p) { <button [class.on]="p === page()" (click)="go(p)">{{ p }}</button> }<button (click)="go(page() + 1)" [disabled]="page() === pages()">›</button></span>
+      <span>Rows per page: <select [ngModel]="pageSize()" (ngModelChange)="pageSize.set(+$event); page.set(1)"><option [value]="5">5</option><option [value]="10">10</option></select></span>
+    </footer>
+  </div>
+
+  <div class="lower four">
+    <div class="panel card">
+      <h2>📋 Custody Details</h2>
+      <div class="det-top"><div class="photo">💻</div><div><h3>{{ sel().id }}</h3><p>{{ sel().name }}</p><span [class]="'st ' + statusClass(sel().status)">{{ sel().status }}</span></div></div>
+      <dl class="grow">
+        <dt>Category</dt><dd>{{ sel().category }}</dd><dt>Model</dt><dd>{{ sel().model }}</dd><dt>Serial No.</dt><dd>{{ sel().serial }}</dd>
+        <dt>Custody Since</dt><dd>{{ sel().from }}</dd><dt>Expected Until</dt><dd>{{ sel().until }}</dd><dt>Location</dt><dd>{{ sel().location }}</dd>
+        <dt>Purpose</dt><dd>{{ sel().purpose }}</dd><dt>Remarks</dt><dd>{{ sel().remarks }}</dd>
+      </dl>
+    </div>
+    <div class="panel card">
+      <h2>👤 Custodian Information</h2>
+      <div class="det-top"><span class="av lg">{{ initials(sel().custodian) }}</span><div><h3>{{ sel().custodian }}</h3><p>{{ sel().role }}</p></div></div>
+      <dl class="grow">
+        <dt>Employee ID</dt><dd>{{ sel().empId }}</dd><dt>Department</dt><dd>{{ sel().dept }}</dd><dt>Business Unit</dt><dd>{{ sel().unit }}</dd>
+        <dt>Contact</dt><dd>{{ sel().contact }}</dd><dt>Email</dt><dd>{{ sel().email }}</dd>
+      </dl>
+      <button class="btn link-btn" (click)="act('View Custodian Profile')">👤 View Custodian Profile</button>
+    </div>
+    <div class="panel card">
+      <h2>🕘 Custody Timeline</h2>
+      <ol class="steps grow">
+        @for (s of timeline(); track s.title) {
+          <li [class.cur]="s.state === 'done'"><i></i><div><b>{{ s.title }}</b><span>{{ s.when }}</span>@if (s.note) { <span> | {{ s.note }}</span> }</div></li>
+        }
+      </ol>
+    </div>
+    <div class="panel card">
+      <h2>⚙ Custody Actions</h2>
+      <div class="act-grid grow">
+        @for (a of actions; track a[1]) { <button class="act" (click)="act(a[1])"><span>{{ a[0] }}</span>{{ a[1] }}</button> }
+      </div>
+      @if (toast()) { <div class="toast">{{ toast() }}</div> }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,122 @@
+import { Component, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RES_ASSETS, RES_DEPARTMENTS, RES_PEOPLE, initials } from '../reservation.data';
+
+type ResStatus = 'Pending Approval' | 'Approved' | 'Booked' | 'Rejected';
+type Tab = 'requests' | 'booked' | 'rejected' | 'all';
+
+interface Reservation {
+  rv: string; assetId: string; name: string; category: string; requestor: string; dept: string; purpose: string;
+  dateKey: string; from: string; to: string; duration: string; status: ResStatus;
+  location: string; requestType: string; costCenter: string; project: string; approver: string;
+}
+const mk = (rv: string, assetId: string, requestor: string, dept: string, purpose: string, dateKey: string, from: string, to: string, duration: string, status: ResStatus, location: string, costCenter: string, project: string, approver: string): Reservation => {
+  const a = RES_ASSETS.find((x) => x.id === assetId)!;
+  return { rv, assetId, name: a.name, category: a.category, requestor, dept, purpose, dateKey, from, to, duration, status, location, requestType: 'Asset Reservation', costCenter, project, approver };
+};
+
+@Component({
+  selector: 'app-reservation-approval',
+  standalone: true,
+  imports: [FormsModule, RouterLink, RouterLinkActive],
+  templateUrl: './reservation-approval.html',
+  styleUrls: ['./reservation-approval.css']
+})
+export class ReservationApproval {
+  constructor(private router: Router) {}
+
+  readonly rows = signal<Reservation[]>([
+    mk('RV-2026-0146', 'PR-00218', 'Sami M.', 'IT Department', 'Training Session', '2026-11-20', '09:00 AM', '05:00 PM', '8 Hours', 'Pending Approval', 'HQ › Meeting Rm-1', 'CC-IT-002', 'TRN-2026-019', 'Sami M. (Asset Manager)'),
+    mk('RV-2026-0145', 'LT-00341', 'Naveen R.', 'Operations', 'Client Presentation', '2026-11-19', '09:00 AM', '05:30 PM', '8.5 Hours', 'Approved', 'HQ › Floor 5', 'CC-OP-001', 'PRJ-2026-014', 'Sami M. (Asset Manager)'),
+    mk('RV-2026-0144', 'CM-00125', 'Ahmed Khan', 'Marketing', 'Event Coverage', '2026-11-18', '08:30 AM', '06:00 PM', '9.5 Hours', 'Booked', 'HQ › Marketing', 'CC-MK-003', 'EVT-2026-007', 'Sami M. (Asset Manager)'),
+    mk('RV-2026-0143', 'TK-00127', 'Rakesh P.', 'Maintenance', 'Plant Maintenance', '2026-11-17', '09:00 AM', '04:00 PM', '7 Hours', 'Approved', 'Plant A › Store', 'CC-MN-004', 'MNT-2026-031', 'Sami M. (Asset Manager)'),
+    mk('RV-2026-0142', 'AV-00056', 'Mohamed K.', 'IT Department', 'Townhall Meeting', '2026-11-16', '10:00 AM', '04:00 PM', '6 Hours', 'Rejected', 'HQ › Auditorium', 'CC-IT-002', 'TWN-2026-002', 'Sami M. (Asset Manager)')
+  ]);
+  readonly kpis = [
+    { label: 'Total Requests', value: '356', tone: 'lilac' }, { label: 'Approved', value: '248', tone: 'green' }, { label: 'Pending Approval', value: '36', tone: 'blue' },
+    { label: 'Booked', value: '52', tone: 'amber' }, { label: 'Rejected', value: '14', tone: 'red' }, { label: 'On-time Booking', value: '98.2%', tone: 'lilac' }
+  ];
+  readonly categories = [...new Set(RES_ASSETS.map((a) => a.category))];
+  readonly names = RES_ASSETS.map((a) => a.name);
+  readonly requestors = ['All', ...RES_PEOPLE.map((p) => p.name), ...RES_DEPARTMENTS];
+  readonly statuses: ResStatus[] = ['Pending Approval', 'Approved', 'Booked', 'Rejected'];
+  readonly slots = ['09:00 AM – 05:00 PM', '05:00 PM – 06:00 PM', '06:00 PM – 07:00 PM'];
+  readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  d = signal({ category: '', type: '', req: '', rtype: '', status: '' });
+  applied = signal({ category: '', type: '', req: '', rtype: '', status: '' });
+  search = signal('');
+  tab = signal<Tab>('requests');
+  pageSize = signal(5);
+  page = signal(1);
+  selectedRv = signal('RV-2026-0146');
+  month = signal({ y: 2026, m: 10 });
+  selectedDate = signal('2026-11-20');
+  picked = signal<number[]>([]);
+  toast = signal('');
+
+  readonly counts = computed(() => ({
+    req: this.rows().filter((r) => r.status === 'Pending Approval').length,
+    booked: this.rows().filter((r) => r.status === 'Approved' || r.status === 'Booked').length,
+    rej: this.rows().filter((r) => r.status === 'Rejected').length, all: this.rows().length }));
+  readonly filtered = computed(() => {
+    const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
+    return this.rows().filter((r) =>
+      (t === 'all' || (t === 'requests' && r.status === 'Pending Approval') || (t === 'booked' && (r.status === 'Approved' || r.status === 'Booked')) || (t === 'rejected' && r.status === 'Rejected')) &&
+      (!f.category || r.category === f.category) && (!f.type || r.name === f.type) && (!f.req || f.req === 'All' || r.requestor === f.req || r.dept === f.req) &&
+      (!f.rtype || f.rtype === 'All' || r.requestType === f.rtype) && (!f.status || r.status === f.status) &&
+      (!q || [r.rv, r.assetId, r.name, r.requestor].some((v) => v.toLowerCase().includes(q))));
+  });
+  readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
+  readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
+  readonly selected = computed(() => this.rows().find((r) => r.rv === this.selectedRv()) ?? this.rows()[0]);
+  readonly assetInfo = computed(() => RES_ASSETS.find((a) => a.id === this.selected().assetId)!);
+  readonly workflow = computed(() => {
+    const s = this.selected().status;
+    const l1 = 'Approved', l2 = s === 'Pending Approval' ? 'Pending' : s === 'Rejected' ? 'Rejected' : 'Approved';
+    return [
+      { title: 'Level 1 – Department Head', who: 'Naveen R. (IT Head)', when: '19 Nov 2026, 11:30 AM', state: l1 },
+      { title: 'Level 2 – Asset Manager', who: 'Sami M. (Asset Manager)', when: '', state: l2 },
+      { title: 'Level 3 – Operations (Optional)', who: 'Rakesh P. (Operations)', when: '', state: 'Not Required' }
+    ];
+  });
+  readonly monthLabel = computed(() => new Date(this.month().y, this.month().m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+  readonly cells = computed(() => {
+    const { y, m } = this.month();
+    const lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    const reserved = new Set(this.rows().filter((r) => r.status !== 'Rejected').map((r) => r.dateKey));
+    const key = (n: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
+    return [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => ({ n: i + 1, key: key(i + 1), reserved: reserved.has(key(i + 1)) }))];
+  });
+  readonly dateLabel = computed(() => new Date(this.selectedDate()).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }));
+
+  initials = initials;
+  statusClass(s: ResStatus): string { return s === 'Pending Approval' ? 'pend' : s === 'Approved' ? 'ok' : s === 'Booked' ? 'book' : 'rej'; }
+  upd(k: 'category' | 'type' | 'req' | 'rtype' | 'status', v: string): void { this.d.update((x) => ({ ...x, [k]: v })); }
+  apply(): void { this.applied.set(this.d()); this.page.set(1); }
+  reset(): void { const e = { category: '', type: '', req: '', rtype: '', status: '' }; this.d.set(e); this.applied.set(e); this.search.set(''); this.page.set(1); }
+  setTab(t: Tab): void { this.tab.set(t); this.page.set(1); }
+  setPageSize(n: string | number): void { this.pageSize.set(+n); this.page.set(1); }
+  go(p: number): void { this.page.set(Math.min(this.pages(), Math.max(1, p))); }
+  pageNumbers(): number[] { return Array.from({ length: this.pages() }, (_, i) => i + 1); }
+  select(r: Reservation): void { this.selectedRv.set(r.rv); this.selectedDate.set(r.dateKey); this.picked.set([]); }
+  shift(n: number): void { const { y, m } = this.month(); const dt = new Date(y, m + n, 1); this.month.set({ y: dt.getFullYear(), m: dt.getMonth() }); }
+  pickDate(key: string): void { this.selectedDate.set(key); this.picked.set([]); }
+  slotBooked(i: number): boolean { return i === 0 && this.selected().dateKey === this.selectedDate() && this.selected().status !== 'Rejected'; }
+  togglePick(i: number): void { this.picked.update((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i])); }
+
+  private flash(m: string): void { this.toast.set(m); setTimeout(() => this.toast.set(''), 3000); }
+  decide(rv: string, status: 'Approved' | 'Rejected'): void {
+    this.rows.update((l) => l.map((r) => (r.rv === rv && r.status === 'Pending Approval' ? { ...r, status } : r)));
+    this.flash(`${rv} ${status.toLowerCase()}.`);
+    this.page.set(Math.min(this.page(), this.pages()));
+  }
+  confirm(): void {
+    const s = this.selected();
+    if (s.status !== 'Approved') { this.flash(s.status === 'Booked' ? `${s.rv} is already booked.` : `${s.rv} must be approved before booking.`); return; }
+    this.rows.update((l) => l.map((r) => (r.rv === s.rv ? { ...r, status: 'Booked' as const } : r)));
+    this.flash(`${s.rv} booking confirmed.`);
+  }
+  modify(): void { this.router.navigateByUrl('/movement-custody/reservation-management/reservation-request'); }
+}
