@@ -2,7 +2,7 @@ import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { LucideAngularModule, ArrowLeft, ChevronDown, ChevronRight, Network, Plus, Search, Trash2, X } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, Box, CalendarDays, ChevronDown, ChevronRight, Network, Plus, Search, Trash2, X } from 'lucide-angular';
 import { ASSET_RECORDS, AssetRecord, assetLocation, findAsset } from 'shared-ui';
 import { FROM_RELATIONSHIPS, UserRelationship, nowLocal, readUserRelationships, writeUserRelationships } from './user-relationships';
 import { loadAssetDetail } from '../asset-details/asset-details';
@@ -33,9 +33,16 @@ interface AssetPreview {
   asset: AssetRecord;
   subs: SubRow[];
   loading: boolean;
+  /** Other assets ticked in the popup to link as sub assets (by tag), with the relationship type chosen for each. */
+  picks: Map<string, string>;
+  /** Search over the assets offered to link. */
+  search: string;
 }
 
 const CURRENT_USER = 'Rex Kumar';
+
+/** Relationship types offered when linking sub assets from the Related Assets popup. */
+const RELATIONSHIP_TYPES = ['Connected Asset', 'Supporting Asset', 'Component', 'Sub Asset'];
 
 @Component({
   selector: 'app-asset-relationship-list',
@@ -50,7 +57,8 @@ const CURRENT_USER = 'Rex Kumar';
   ],
 })
 export class AssetRelationshipList implements OnDestroy {
-  readonly icons = { ArrowLeft, ChevronDown, ChevronRight, Network, Plus, Search, Trash2, X };
+  readonly icons = { ArrowLeft, Box, CalendarDays, ChevronDown, ChevronRight, Network, Plus, Search, Trash2, X };
+  readonly relationshipTypes = RELATIONSHIP_TYPES;
 
   relationships: UserRelationship[] = readUserRelationships();
   /** Opens the Relationships tab on these links rather than the asset's own data. */
@@ -225,7 +233,7 @@ export class AssetRelationshipList implements OnDestroy {
   nextToSubs(): void {
     const assets = this.selectedMains.map((t) => findAsset(t)).filter((a): a is AssetRecord => !!a);
     if (!assets.length) return;
-    const previews: AssetPreview[] = assets.map((asset) => ({ asset, subs: [], loading: true }));
+    const previews: AssetPreview[] = assets.map((asset) => ({ asset, subs: [], loading: true, picks: new Map(), search: '' }));
     this.previews = previews;
     for (const p of previews) {
       loadAssetDetail(p.asset.tag).then((detail) => {
@@ -253,15 +261,80 @@ export class AssetRelationshipList implements OnDestroy {
     }
   }
 
+  /** Assets the popup offers to link to this asset: every other asset not already among its sub assets. */
+  candidates(p: AssetPreview): AssetRecord[] {
+    const linked = new Set(p.subs.map((s) => s.tag));
+    const q = p.search.trim().toLowerCase();
+    return ASSET_RECORDS.filter(
+      (a) =>
+        a.tag !== p.asset.tag &&
+        !linked.has(a.tag) &&
+        (!q || [a.name, a.tag, a.category, a.type, assetLocation(a), a.custodian, a.status, a.criticality].some((v) => v.toLowerCase().includes(q))),
+    );
+  }
+
+  togglePick(p: AssetPreview, a: AssetRecord): void {
+    if (p.picks.has(a.tag)) p.picks.delete(a.tag);
+    else p.picks.set(a.tag, 'Sub Asset');
+  }
+
+  setPickType(p: AssetPreview, a: AssetRecord, type: string): void {
+    p.picks.set(a.tag, type);
+  }
+
+  allPicked(p: AssetPreview): boolean {
+    const list = this.candidates(p);
+    return list.length > 0 && list.every((a) => p.picks.has(a.tag));
+  }
+
+  togglePickAll(p: AssetPreview, on: boolean): void {
+    for (const a of this.candidates(p)) {
+      if (on && !p.picks.has(a.tag)) p.picks.set(a.tag, 'Sub Asset');
+      if (!on) p.picks.delete(a.tag);
+    }
+  }
+
+  /** Ticked assets across the popup, for the footer. */
+  get pickCount(): number {
+    return (this.previews ?? []).reduce((n, p) => n + p.picks.size, 0);
+  }
+
+  statusClass(status: string): string {
+    return 'st--' + status.toLowerCase().replace(/\s+/g, '-');
+  }
+
+  criticalityClass(c: string): string {
+    return 'crit--' + c.toLowerCase();
+  }
+
   closePreview(): void {
     this.previews = null;
   }
 
-  /** Submit: open the details page with one diagram per selected asset; the most recently selected one is active. */
+  /**
+   * Submit: links the assets ticked in the popup as sub assets, then opens the details page with one diagram per
+   * selected asset; the most recently selected one is active.
+   */
   submitPreview(): void {
-    const tags = (this.previews ?? []).map((p) => p.asset.tag);
+    const list = this.previews ?? [];
+    const tags = list.map((p) => p.asset.tag);
     const last = tags[tags.length - 1];
     if (!last) return;
+    const linked = this.pickCount;
+    if (linked) {
+      let id = Math.max(0, ...this.relationships.map((r) => r.id));
+      const at = nowLocal();
+      const added: UserRelationship[] = [];
+      for (const p of list) {
+        for (const [subTag, relationshipType] of p.picks) {
+          if (this.relationships.some((r) => r.mainTag === p.asset.tag && r.subTag === subTag)) continue;
+          added.push({ id: ++id, mainTag: p.asset.tag, subTag, relationshipType, createdBy: CURRENT_USER, createdAt: at });
+        }
+      }
+      this.relationships = [...added.reverse(), ...this.relationships];
+      this.write();
+      this.showToast(`${linked} sub asset${linked === 1 ? '' : 's'} linked.`);
+    }
     this.previews = null;
     this.selectedMains = [];
     this.router.navigate(['/assets/relationships'], { queryParams: { tag: last, tags: tags.join(','), from: FROM_RELATIONSHIPS } });

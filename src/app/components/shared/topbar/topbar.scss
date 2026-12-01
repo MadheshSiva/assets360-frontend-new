@@ -16,18 +16,20 @@
 }
 
 .topbar-shell {
-  height: 60px;
+  // Floating rounded bar: the layout's .topbar-bar adds the gap from the screen edges
+  height: calc(var(--piq-topbar-h, 64px) - var(--piq-shell-gap, 0px));
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 24px;
+  padding: 0 14px 0 18px;
   background: var(--piq-brand-gradient, linear-gradient(90deg, #2e1065, #4c1d95 55%, #6d28d9));
   color: #fff;
-  box-shadow: 0 10px 28px rgba(46, 16, 101, 0.28);
+  box-shadow: 0 8px 24px rgba(46, 16, 101, 0.22), 0 2px 6px rgba(46, 16, 101, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: box-shadow 0.25s ease, border-radius 0.25s ease;
   animation: topbar-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  position: sticky;
-  top: 0;
-  border-radius: 999px;
+  // Sticky is handled by .topbar-bar in the layout
+  position: relative;
+  border-radius: var(--piq-shell-radius, 18px);
   // Keep the topbar below the sidebar's collapse button (which is z-index 9999)
   z-index: 1500;
 }
@@ -46,12 +48,35 @@
   cursor: pointer;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: 10px;
+  transition: background 0.18s ease, transform 0.18s ease;
 }
 
 .menu-toggle {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+}
+
+/* Logo on the left of the topbar (white on the purple bar), the same in expanded and collapsed sidebar.
+   Never shrinks (the spacer and the user chip give way first); a compact round mark on very narrow screens. */
+.topbar-logo {
+  display: flex;
+  align-items: center;
+  flex: none;
+  // The logo file has wide empty margins, so the image uses the bar's full height (the bar itself stays the same)
+  height: 54px;
+  margin-right: 4px;
+
+  img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    filter: grayscale(1) invert(1) contrast(1.6) brightness(1.5);
+    mix-blend-mode: screen;
+  }
 }
 
 .menu-toggle:hover,
@@ -68,7 +93,7 @@
 }
 
 .brand {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 900;
   color: #fff;
   letter-spacing: 0.02em;
@@ -102,7 +127,7 @@
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   box-shadow: 0 0 0 2px #4c1d95;
 }
@@ -139,7 +164,7 @@
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  font-size: 13px;
+  font-size: 0.813rem;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -157,13 +182,13 @@
   strong {
     max-width: 180px;
     overflow: hidden;
-    font-size: 13px;
+    font-size: 0.813rem;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   span {
-    font-size: 11px;
+    font-size: 0.688rem;
     color: rgba(255, 255, 255, 0.75);
   }
 }
@@ -179,21 +204,38 @@
   }
 }
 
-@media (min-width: 1025px) {
-  .menu-toggle {
-    display: none;
-  }
-}
 
 @media (max-width: 640px) {
   .topbar-shell {
-    height: 60px;
-    padding: 0 14px;
+    padding: 0 10px 0 14px;
+    gap: 8px;
+  }
+
+  .topbar-logo {
+    height: 46px;
   }
 
   .chip-text,
   .chip-chevron {
     display: none;
+  }
+}
+
+/* Very narrow phones: crop the logo to its round mark (as in the collapsed sidebar), aspect ratio kept */
+@media (max-width: 359px) {
+  .topbar-logo {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    overflow: hidden;
+
+    img {
+      position: absolute;
+      left: -1px;
+      top: -2px;
+      height: 38px;
+    }
   }
 }
 
@@ -249,7 +291,7 @@
 
   strong {
     overflow: hidden;
-    font-size: 14.5px;
+    font-size: 0.906rem;
     font-weight: 700;
     color: #1e1b4b;
     white-space: nowrap;
@@ -257,13 +299,13 @@
   }
 
   span {
-    font-size: 12.5px;
+    font-size: 0.781rem;
     color: #6b7280;
   }
 
   .flyout-email {
     overflow: hidden;
-    font-size: 12px;
+    font-size: 0.75rem;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
@@ -290,7 +332,7 @@
   border-bottom: 1px solid #f1f0f6;
   background: none;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 0.844rem;
   color: #1e1b4b;
   text-align: left;
   cursor: pointer;
@@ -320,7 +362,7 @@
 .row-value {
   max-width: 96px;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 0.781rem;
   color: #6b7280;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -366,14 +408,14 @@
   border-radius: 7px;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.813rem;
   color: #374151;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 
   small {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: #9ca3af;
   }
 
@@ -432,7 +474,7 @@
 
   h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: 1.125rem;
     font-weight: 800;
   }
 }
@@ -459,7 +501,7 @@
   gap: 14px;
   padding: 18px 20px 20px;
   overflow-y: auto;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .acct-id {
@@ -469,11 +511,11 @@
 
   strong {
     display: block;
-    font-size: 16px;
+    font-size: 1rem;
   }
 
   span {
-    font-size: 13px;
+    font-size: 0.813rem;
     color: #6b7280;
   }
 }
@@ -483,7 +525,7 @@
   height: 52px;
   flex-basis: 52px;
   place-items: center;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   color: #fff;
 }
@@ -498,7 +540,7 @@
 
   > span,
   legend {
-    font-size: 13px;
+    font-size: 0.813rem;
     font-weight: 600;
   }
 
@@ -510,7 +552,7 @@
     border-radius: 8px;
     background: #fff;
     font: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     color: #111827;
     outline: none;
 
@@ -531,7 +573,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
 
   input {
@@ -549,7 +591,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 0.813rem;
   color: #b91c1c;
 
   li {
@@ -565,7 +607,7 @@
 
 .acct-error {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 0.844rem;
   color: #dc2626;
 }
 
@@ -590,7 +632,7 @@
   }
 
   small {
-    font-size: 12px;
+    font-size: 0.75rem;
     color: #6b7280;
   }
 
@@ -626,7 +668,7 @@
   }
 
   span span {
-    font-size: 13px;
+    font-size: 0.813rem;
     color: #6b7280;
   }
 
@@ -649,7 +691,7 @@
   border-radius: 8px;
   background: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #1e1b4b;
   cursor: pointer;
@@ -671,7 +713,7 @@
   border-radius: 8px;
   background: #1f2937;
   color: #fff;
-  font-size: 13.5px;
+  font-size: 0.844rem;
 }
 
 .notifications-flyout {
@@ -696,7 +738,7 @@
 }
 
 .notifications-header strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #0f172a;
 }
 
@@ -704,7 +746,7 @@
   border: none;
   background: transparent;
   color: #7c3aed;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -757,22 +799,31 @@
 }
 
 .notification-message {
-  font-size: 13px;
+  font-size: 0.813rem;
   color: #0f172a;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .notification-time {
-  font-size: 11px;
+  font-size: 0.688rem;
   color: #94a3b8;
 }
 
 .notifications-empty {
   padding: 24px 16px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.813rem;
   color: #94a3b8;
+}
+
+// Desktop (push) notifications on / off for this browser
+.notifications-desktop {
+  padding: 10px 16px;
+  border-top: 1px solid #eef0f5;
+  font-size: 0.75rem;
+  color: #64748b;
+  text-align: center;
 }
 
 @keyframes topbar-in {
@@ -788,4 +839,221 @@
 
 @media (prefers-reduced-motion: reduce) {
   .topbar-shell { animation: none; }
+}
+
+/* =====================================================================
+   Brand refresh (2026-11): deep Asset360 purple with a soft glow,
+   glass controls, page search. Layout rules above are kept.
+   ===================================================================== */
+.topbar-shell {
+  gap: 12px;
+  background:
+    radial-gradient(60% 140% at 85% 0%, rgba(167, 139, 250, 0.35) 0%, transparent 60%),
+    linear-gradient(90deg, #24094f 0%, #331173 35%, #4c1d95 70%, #6d28d9 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(36, 9, 79, 0.28);
+}
+
+.menu-toggle,
+.notification-btn,
+.email-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.notification-btn {
+  position: relative;
+}
+
+.admin-chip {
+  height: 44px;
+  padding: 0 12px 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+
+  &:hover,
+  &.is-open {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.26);
+  }
+
+  .avatar {
+    background: linear-gradient(135deg, #f0abfc, #a78bfa);
+    color: #2e1065;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Page search */
+.topbar-search {
+  position: relative;
+  flex: 0 1 380px;
+  min-width: 160px;
+  height: 40px;
+  margin-left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+
+  &:focus-within {
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 0 0 4px rgba(167, 139, 250, 0.25);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 0.844rem;
+
+    &::placeholder {
+      color: rgba(237, 233, 254, 0.7);
+    }
+
+    &::-webkit-search-cancel-button {
+      filter: invert(1);
+    }
+  }
+}
+
+.topbar-search__icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: rgba(237, 233, 254, 0.8);
+}
+
+.topbar-search__kbd {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(237, 233, 254, 0.85);
+  font: 600 0.656rem/1.4 inherit;
+  letter-spacing: 0.03em;
+}
+
+.topbar-search__results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #ede9fe;
+  box-shadow: 0 18px 50px rgba(46, 16, 101, 0.25);
+  max-height: 360px;
+  overflow-y: auto;
+
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #1f2937;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &.is-active {
+      background: #f3edfb;
+    }
+
+    b {
+      display: block;
+      font-size: 0.844rem;
+      font-weight: 600;
+      color: #1f1147;
+    }
+
+    small {
+      display: block;
+      font-size: 0.719rem;
+      color: #6b7280;
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+
+.topbar-search__lock {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.688rem;
+  font-weight: 600;
+}
+
+.topbar-search__empty {
+  padding: 10px 12px;
+  color: #6b7280;
+  font-size: 0.813rem;
+}
+
+@media (max-width: 900px) {
+  .topbar-search__kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar-search {
+    display: none;
+  }
+}
+
+/* ===== Dark theme (moon button; ThemeService sets data-theme on <html>) =====
+   Only the header bar changes; page content and menus stay light. */
+:host-context([data-theme='dark']) .topbar-shell {
+  background:
+    radial-gradient(60% 140% at 85% 0%, rgba(139, 92, 246, 0.18) 0%, transparent 60%),
+    linear-gradient(90deg, #110c20 0%, #181130 45%, #221842 100%);
+  box-shadow: 0 1px 0 rgba(167, 139, 250, 0.14), 0 8px 24px rgba(0, 0, 0, 0.4);
 }

@@ -1,4 +1,4 @@
-import { ADMIN_DEPARTMENTS, ADMIN_LOCATIONS, todayIso } from '../shared/admin-common';
+import { ADMIN_DEPARTMENTS, ADMIN_LOCATIONS, ASSET_CATEGORIES, todayIso } from '../shared/admin-common';
 
 // Static demo data for Role & Access Control: option lists, defaults and the seeded roles (role-access.service.ts keeps them in memory)
 
@@ -83,7 +83,8 @@ export const DATA_SCOPES: { id: DataScope; hint: string }[] = [
   { id: 'Own Department', hint: "Records owned by the user's department" },
   { id: 'Own Records', hint: 'Only records the user created or holds' }
 ];
-export const ASSET_CATEGORIES = ['IT Equipment', 'Vehicles', 'Furniture', 'Machinery', 'Medical Equipment', 'HVAC', 'Tools', 'Facilities'];
+/** Asset categories shared with the other Administration pages (static demo list in admin-common). */
+export { ASSET_CATEGORIES };
 export const SESSION_TIMEOUTS = ['30 minutes', '1 hour', '2 hours', '4 hours', '8 hours', '12 hours'];
 export const APPROVAL_LEVELS = ['Level 1', 'Level 2', 'Level 3', 'Final'];
 

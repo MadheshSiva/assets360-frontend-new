@@ -6,6 +6,8 @@ export interface AdminUser {
   /** Internal key; stays the same when the email or employee ID changes. */
   id: string;
   name: string;
+  /** Sign-in name (login); new users default to their email address. */
+  username: string;
   email: string;
   employeeId: string;
   department: string;
@@ -27,6 +29,8 @@ export interface AdminUser {
   created: string;
   invitedAt: string | null;
   modules: string[];
+  /** Sign-in account id in the UserAccount service (password reset); null when the user has no password yet. */
+  loginAccountId?: string | null;
 }
 
 export interface UserRole {

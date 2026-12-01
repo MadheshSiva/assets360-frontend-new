@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -22,9 +22,12 @@ import {
   Flame,
   Forklift,
   Funnel,
+  GitBranch,
   History,
   Inbox,
   Laptop,
+  Lightbulb,
+  LocateFixed,
   LayoutGrid,
   List,
   Pencil,
@@ -39,6 +42,9 @@ import {
   Zap,
 } from 'lucide-angular';
 import { ASSET_RECORDS, AssetRecord, AssetStatus, Criticality, TODAY, toIsoDate } from 'shared-ui';
+import { HierarchySubItem, hierarchySubAssets } from '../asset-hierarchy/asset-hierarchy.data';
+import { RegistrationDraft, deleteDraft as removeDraft, listDrafts } from '../asset-registration/registration-drafts';
+import { TagLinkService } from '../services/tag-link.service';
 
 type SortKey = 'name' | 'tag' | 'category' | 'location' | 'custodian' | 'status' | 'criticality' | 'nextMaintenance';
 type MaintenanceDue = '' | 'overdue' | '30' | '90' | 'none';
@@ -90,12 +96,12 @@ const AVATAR_COLORS = ['#6d4aff', '#2563eb', '#0891b2', '#db2777', '#7c3aed', '#
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './asset-list.html',
-  styleUrl: './asset-list.css',
+  styleUrls: ['./asset-list.css', './asset-list-drafts.css'],
 })
-export class AssetList {
+export class AssetList implements OnDestroy {
   readonly icons = {
     Box, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown,
-    Download, EllipsisVertical, Eye, Funnel, History, Inbox, LayoutGrid, List, Pencil, Plus,
+    Download, EllipsisVertical, Eye, Funnel, GitBranch, History, Inbox, LayoutGrid, Lightbulb, List, LocateFixed, Pencil, Plus,
     Printer, Search, Trash2, UserRound, Wrench, X,
   };
 
@@ -146,9 +152,46 @@ export class AssetList {
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
 
+  private readonly tagLinks = inject(TagLinkService);
+
   constructor(private readonly router: Router) {
     this.statusCards = this.buildStatusCards();
+    this.loadDrafts();
+    this.loadSubAssets();
     this.refresh();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.toastTimer);
+    clearTimeout(this.blinkTimer);
+    clearInterval(this.liveTimer);
+  }
+
+  // ===== Drafts (Save as Draft in Register Asset; kept in memory for the session) =====
+
+  drafts: RegistrationDraft[] = [];
+  draftsOpen = false;
+  deletingDraftId: string | null = null;
+
+  private loadDrafts(): void {
+    this.drafts = listDrafts();
+  }
+
+  toggleDrafts(): void {
+    this.draftsOpen = !this.draftsOpen;
+    if (this.draftsOpen) this.loadDrafts();
+  }
+
+  /** Opens the registration wizard on this draft (/assets/registration?draft=AR000021). */
+  continueDraft(draft: RegistrationDraft): void {
+    this.router.navigate(['/assets/registration'], { queryParams: { draft: draft.assetRegistrationId } });
+  }
+
+  deleteDraft(draft: RegistrationDraft): void {
+    const name = draft.basicInformation?.assetName || draft.assetRegistrationId;
+    if (!confirm(`Delete draft ${draft.assetRegistrationId} (${name})? This cannot be undone.`)) return;
+    removeDraft(draft.assetRegistrationId);
+    this.loadDrafts();
   }
 
   // ===== Filters =====
@@ -402,6 +445,147 @@ export class AssetList {
   viewAsset(asset: AssetRow): void {
     this.openMenuId = null;
     this.router.navigate(['/assets/overview'], { queryParams: { tag: asset.tag } });
+  }
+
+  /** Opens Asset Registration for this asset. */
+  editAsset(asset: AssetRow): void {
+    this.openAssetModule('/assets/registration', asset);
+  }
+
+  /** Removes the asset from the register (static demo: for this session), after confirmation. */
+  deleteAsset(asset: AssetRow): void {
+    this.openMenuId = null;
+    if (!window.confirm(`Delete ${asset.name} (${asset.tag})? It will be removed from the asset list.`)) return;
+    const index = ASSET_RECORDS.indexOf(asset);
+    if (index !== -1) ASSET_RECORDS.splice(index, 1);
+    this.selected.delete(asset.id);
+    this.expanded.delete(asset.id);
+    this.statusCards = this.buildStatusCards();
+    this.refresh();
+    this.showToast(`${asset.name} deleted.`);
+  }
+
+  // ===== Sub assets (the items under an asset in Asset Hierarchy) =====
+
+  /** Children per asset tag (upper case): the hierarchy items directly under the hierarchy asset with that tag. */
+  private subAssetsByTag = new Map<string, HierarchySubItem[]>();
+  /** Parent asset name per child asset tag (upper case), for the "Sub asset of" note. */
+  private parentByTag = new Map<string, string>();
+  /** Rows whose sub assets are shown (closed by default). */
+  readonly expanded = new Set<number>();
+  /** Search text per expanded row. */
+  subSearch: Record<number, string> = {};
+
+  private loadSubAssets(): void {
+    const { byTag, parentByTag } = hierarchySubAssets();
+    this.subAssetsByTag = byTag;
+    this.parentByTag = parentByTag;
+  }
+
+  subAssetsOf(row: AssetRow): HierarchySubItem[] {
+    return this.subAssetsByTag.get(row.tag.trim().toUpperCase()) ?? [];
+  }
+
+  /** The asset this row sits under in Asset Hierarchy. */
+  mainAssetsOf(row: AssetRow): string {
+    return this.parentByTag.get(row.tag.trim().toUpperCase()) ?? '';
+  }
+
+  toggleSubAssets(row: AssetRow): void {
+    if (this.expanded.has(row.id)) this.expanded.delete(row.id);
+    else this.expanded.add(row.id);
+  }
+
+  /** The row's sub assets matching its search (name, tag, kind, type or status). */
+  filteredSubAssets(row: AssetRow): HierarchySubItem[] {
+    const subs = this.subAssetsOf(row);
+    const q = (this.subSearch[row.id] ?? '').trim().toLowerCase();
+    if (!q) return subs;
+    return subs.filter((s) => [s.name, s.tag, s.kind, s.type, s.status].some((v) => v.toLowerCase().includes(q)));
+  }
+
+  /** Sub assets live in Asset Hierarchy: open it there. */
+  openSubAsset(): void {
+    this.router.navigateByUrl('/assets/hierarchy');
+  }
+
+  trackSub(_: number, sub: HierarchySubItem): string {
+    return sub.id;
+  }
+
+  // ===== Locate a sub asset (same two actions as Real-Time Location › Locate asset) =====
+
+  /** Sub asset whose tag link is being checked. */
+  checkingSubId: string | null = null;
+  /** Sub asset with no tag linked: shown in the "not linked" popup. */
+  noTagFor: HierarchySubItem | null = null;
+  /** Sub asset whose tag is blinking its LED / sounding its buzzer (static demo: for a few seconds). */
+  blinkingSubId: string | null = null;
+  /** Sub asset tracked live (static demo: simulated positions). */
+  liveSub: { id: string; name: string; tagId: string; position: string; updated: string } | null = null;
+  private blinkTimer?: ReturnType<typeof setTimeout>;
+  private liveTimer?: ReturnType<typeof setInterval>;
+
+  /**
+   * Bulb (blink LED / buzzer) or location (live tracking) button: checks Tag Management for a tag linked to the
+   * asset first; without one, a popup explains it has no tag. Static demo: the blink and the live position are simulated.
+   */
+  locateSub(sub: HierarchySubItem, action: 'signal' | 'live'): void {
+    if (this.checkingSubId) return;
+    this.checkingSubId = sub.id;
+    this.tagLinks.linkedTags().subscribe((tags) => {
+      this.checkingSubId = null;
+      const link = TagLinkService.findFor(tags, sub);
+      if (!link?.assetRegistrationId) {
+        this.noTagFor = sub;
+        return;
+      }
+      if (action === 'signal') this.blinkSub(sub, link.tagId);
+      else this.trackSubLive(sub, link.tagId);
+    });
+  }
+
+  private blinkSub(sub: HierarchySubItem, tagId: string): void {
+    this.blinkingSubId = sub.id;
+    clearTimeout(this.blinkTimer);
+    this.blinkTimer = setTimeout(() => (this.blinkingSubId = null), 6000);
+    this.showToast(`Blink LED / buzzer sent to ${sub.name} (tag ${tagId}).`);
+  }
+
+  private trackSubLive(sub: HierarchySubItem, tagId: string): void {
+    clearInterval(this.liveTimer);
+    if (this.liveSub?.id === sub.id) {
+      this.liveSub = null;
+      this.showToast(`Live tracking of ${sub.name} stopped.`);
+      return;
+    }
+    const zones = ['Zone 1', 'Zone 2', 'Zone 3', 'Corridor', 'Zone 2'];
+    let step = 0;
+    const update = () => {
+      const x = (12.4 + step * 1.7).toFixed(1);
+      const y = (8.2 + (step % 3) * 2.3).toFixed(1);
+      this.liveSub = {
+        id: sub.id,
+        name: sub.name,
+        tagId,
+        position: `${zones[step % zones.length]} · x ${x} m, y ${y} m`,
+        updated: new Date().toLocaleTimeString(),
+      };
+      step++;
+    };
+    update();
+    this.liveTimer = setInterval(update, 3000);
+    this.showToast(`Tracking ${sub.name} live (tag ${tagId}).`);
+  }
+
+  stopLive(): void {
+    clearInterval(this.liveTimer);
+    this.liveSub = null;
+  }
+
+  openTagManagement(): void {
+    this.noTagFor = null;
+    this.router.navigateByUrl('/tracking-iot/tag-ids');
   }
 
   // ===== Export / print =====

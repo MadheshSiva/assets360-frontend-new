@@ -308,11 +308,23 @@ export interface IoTDeviceDto {
   lastSeenAt: string | null;
 }
 
+/** One row of GET api/master-data/zones: a zone on a floor (or on a whole building when it has no floor). */
+export interface MdmZoneDto {
+  id: string;
+  name: string;
+  code: string;
+  buildingId?: string | null;
+  floorId?: string | null;
+  status?: string | null;
+  isDeleted?: boolean;
+}
+
 export interface LocationSources {
   organizationName: string;
   sites: MdmSiteDto[];
   buildings: MdmBuildingDto[];
   floors: MdmFloorDto[];
+  zones: MdmZoneDto[];
 }
 
 /* ===== Mappers ===== */

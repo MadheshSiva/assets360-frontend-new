@@ -48,27 +48,12 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { ASSET_RECORDS, AssetRecord } from 'shared-ui';
+import {
+  HIERARCHY_ROOT, HierarchyNode, HierarchyStatus, NodeKind, group, registeredAsset,
+} from './asset-hierarchy.data';
 
-/** Grouping levels plus the assets themselves. Assets can also parent other assets (sub-components). */
-type NodeKind = 'root' | 'site' | 'building' | 'area' | 'floor' | 'system' | 'asset';
-type AssetStatus = 'Active' | 'Under Maintenance' | 'In Repair' | 'Inactive';
-
-interface HierarchyNode {
-  id: number;
-  kind: NodeKind;
-  name: string;
-  /** Asset tag for assets, short code for grouping levels. */
-  tag: string;
-  type: string;
-  model: string;
-  manufacturer: string;
-  status: AssetStatus;
-  description: string;
-  icon: keyof AssetHierarchy['assetIcons'];
-  /** Created with "Create Hierarchy Node" in this session: shown with a "New" badge. */
-  isNew?: boolean;
-  children: HierarchyNode[];
-}
+type AssetStatus = HierarchyStatus;
 
 interface NodeForm {
   kind: Exclude<NodeKind, 'root'>;
@@ -92,96 +77,6 @@ interface HierarchyNodeForm {
   status: 'Active' | 'Inactive';
 }
 
-let nextId = 1;
-
-function group(kind: NodeKind, name: string, tag: string, children: HierarchyNode[] = []): HierarchyNode {
-  return { id: nextId++, kind, name, tag, type: '', model: '', manufacturer: '', status: 'Active', description: '', icon: 'generic', children };
-}
-
-function asset(
-  name: string,
-  tag: string,
-  type: string,
-  model: string,
-  manufacturer: string,
-  icon: HierarchyNode['icon'],
-  status: AssetStatus = 'Active',
-  children: HierarchyNode[] = [],
-): HierarchyNode {
-  return { id: nextId++, kind: 'asset', name, tag, type, model, manufacturer, status, description: '', icon, children };
-}
-
-function buildMockTree(): HierarchyNode {
-  return group('root', 'All Assets', 'ALL', [
-    group('site', 'Head Office', 'HO', [
-      group('building', 'Building A', 'HO-BA', [
-        group('floor', 'Floor 1', 'HO-BA-F1', [
-          group('system', 'HVAC System', 'HO-BA-F1-HVAC', [
-            asset('Chiller-01', 'CH-001', 'Chiller', 'TR-350', 'Trane', 'chiller', 'Active', [
-              asset('Compressor CH1-A', 'CMP-101', 'Compressor', 'ZR-190', 'Copeland', 'compressor'),
-              asset('Chilled Water Pump', 'CHWP-01', 'Pump', 'NBG-125', 'Grundfos', 'pump'),
-              asset('Chiller Control Panel', 'CP-CH1', 'Control Panel', 'TS-8', 'Rittal', 'panel'),
-            ]),
-            asset('Chiller-02', 'CH-002', 'Chiller', 'TR-350', 'Trane', 'chiller', 'Under Maintenance'),
-            asset('AHU-01', 'AHU-001', 'AHU', 'AH-200', 'Daikin', 'ahu'),
-          ]),
-          group('system', 'Electrical System', 'HO-BA-F1-ELEC', [
-            asset('Main Switchgear', 'SWG-001', 'Switchgear', 'MNS-3', 'ABB', 'switchgear'),
-            asset('Transformer-01', 'TRF-001', 'Transformer', 'TX-500', 'ABB', 'transformer'),
-          ]),
-          group('system', 'Fire System', 'HO-BA-F1-FIRE', [
-            asset('Fire Pump-01', 'FP-001', 'Fire Pump', 'FP-750', 'Grundfos', 'fire'),
-            asset('Fire Alarm Panel', 'FAP-001', 'Fire Alarm Panel', 'NFS2-3030', 'Honeywell', 'alarm'),
-          ]),
-        ]),
-        group('floor', 'Floor 2', 'HO-BA-F2', [
-          group('system', 'IT Room', 'HO-BA-F2-IT', [
-            asset('Server-01', 'SRV-001', 'Server', 'R750', 'Dell', 'server'),
-            asset('Core Switch-01', 'NSW-001', 'Network Switch', 'C9300', 'Cisco', 'server'),
-            asset('UPS-01', 'UPS-001', 'UPS', 'SRT10K', 'APC', 'ups'),
-          ]),
-        ]),
-      ]),
-      group('building', 'Building B', 'HO-BB', [
-        group('floor', 'Ground Floor', 'HO-BB-GF', [
-          asset('Generator-01', 'GEN-001', 'Generator', 'C250D5', 'Caterpillar', 'generator'),
-          asset('UPS-02', 'UPS-002', 'UPS', 'SRT10K', 'APC', 'ups', 'In Repair'),
-        ]),
-        group('floor', 'Roof', 'HO-BB-RF', [
-          asset('Solar Array-01', 'SOL-001', 'Solar Panel', 'JKM550', 'Jinko Solar', 'solar'),
-          asset('Chiller-03', 'CH-003', 'Chiller', 'TR-500', 'Trane', 'chiller'),
-        ]),
-      ]),
-    ]),
-    group('site', 'Warehouse', 'WH', [
-      group('area', 'Production Line 1', 'WH-PL1', [
-        asset('Conveyor-01', 'CNV-001', 'Conveyor', 'RM-8000', 'Interroll', 'conveyor'),
-        asset('Forklift-01', 'FLT-001', 'Forklift', '8FBE20', 'Toyota', 'forklift'),
-        asset('Forklift-02', 'FLT-002', 'Forklift', '8FBE20', 'Toyota', 'forklift', 'Under Maintenance'),
-      ]),
-      group('area', 'Production Line 2', 'WH-PL2', [
-        asset('Conveyor-02', 'CNV-002', 'Conveyor', 'RM-8000', 'Interroll', 'conveyor'),
-        asset('Pallet Jack-01', 'PJK-001', 'Pallet Jack', 'EJE 120', 'Jungheinrich', 'pallet'),
-      ]),
-      group('area', 'Utilities', 'WH-UTL', [
-        asset('Air Compressor-01', 'CMP-001', 'Compressor', 'GA 37', 'Atlas Copco', 'compressor'),
-        asset('Generator-02', 'GEN-002', 'Generator', 'QSX15', 'Cummins', 'generator'),
-      ]),
-    ]),
-    group('site', 'Remote Sites', 'RS', [
-      group('area', 'Plant 1', 'RS-P1', [
-        asset('Generator-03', 'GEN-003', 'Generator', 'C250D5', 'Caterpillar', 'generator'),
-        asset('Transformer-02', 'TRF-002', 'Transformer', 'TX-1000', 'Siemens', 'transformer'),
-      ]),
-      group('area', 'Plant 2', 'RS-P2', [
-        group('system', 'Pump Station', 'RS-P2-PS', [
-          asset('Pump-01', 'PMP-001', 'Pump', 'CR-64', 'Grundfos', 'pump'),
-          asset('Pump-02', 'PMP-002', 'Pump', 'CR-64', 'Grundfos', 'pump', 'Inactive'),
-        ]),
-      ]),
-    ]),
-  ]);
-}
 
 const KIND_LABELS: Record<NodeKind, string> = {
   root: 'Root',
@@ -243,7 +138,8 @@ export class AssetHierarchy {
   readonly statusOptions: AssetStatus[] = ['Active', 'Under Maintenance', 'In Repair', 'Inactive'];
   readonly diagramRowLimit = DIAGRAM_ROW_LIMIT;
 
-  root: HierarchyNode = buildMockTree();
+  // Shared with Asset List (sub assets), kept for the session
+  root: HierarchyNode = HIERARCHY_ROOT;
   expanded = new Set<number>();
   selectedId: number;
   treeSearch = '';
@@ -279,11 +175,11 @@ export class AssetHierarchy {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly router: Router) {
-    const chiller = this.findBy((n) => n.tag === 'CH-001') ?? this.root;
+    const chiller = this.findBy((n) => n.tag === 'HVAC-00112') ?? this.root;
     this.selectedId = chiller.id;
-    // Match the design: open the path to Chiller-01 plus the neighbouring branches.
+    // Match the design: open the path to the HVAC Chiller plus the neighbouring branches.
     this.lineage(chiller.id).slice(0, -1).forEach((n) => this.expanded.add(n.id));
-    ['HO-BA-F1-ELEC', 'WH', 'RS'].forEach((tag) => {
+    ['HO-BA', 'WH', 'MS'].forEach((tag) => {
       const n = this.findBy((x) => x.tag === tag);
       if (n) this.expanded.add(n.id);
     });
@@ -741,7 +637,28 @@ export class AssetHierarchy {
     return checked.some((c) => c.id === t.id) ? checked : [t];
   }
 
+  /**
+   * Registered assets (asset register) not in the hierarchy yet, as Move destinations:
+   * "HVAC Chiller (HVAC-00112) · HVAC · Chiller". Their option id is the negative register id.
+   */
+  get registeredMoveOptions(): { id: number; label: string }[] {
+    return ASSET_RECORDS.filter((a) => !this.hierarchyNodeForAsset(a))
+      .map((a) => ({ id: -a.id, label: [`${a.name} (${a.tag})`, a.category, a.type].filter(Boolean).join(' · ') }))
+      .sort((x, y) => x.label.localeCompare(y.label));
+  }
+
+  /** The hierarchy asset with the registered asset's tag, if it is already in the hierarchy. */
+  private hierarchyNodeForAsset(a: AssetRecord): HierarchyNode | null {
+    const tag = a.tag.trim().toUpperCase();
+    return this.findBy((n) => n.kind === 'asset' && n.tag.toUpperCase() === tag);
+  }
+
   confirmMove(): void {
+    const reg = this.moveParentId !== null && this.moveParentId < 0 ? ASSET_RECORDS.find((a) => a.id === -this.moveParentId!) : undefined;
+    if (reg) {
+      this.moveUnderRegistered(reg);
+      return;
+    }
     const dest = this.find(this.moveParentId);
     if (!dest) return;
     const nodes = this.movingNodes;
@@ -750,6 +667,19 @@ export class AssetHierarchy {
     this.checkedChildren.clear();
     this.moveTarget = null;
     this.showToast(nodes.length === 1 ? `${nodes[0].name} moved to ${dest.name}.` : `${nodes.length} items moved to ${dest.name}.`);
+  }
+
+  /** Adds the registered asset to the hierarchy (top level, as an asset), then moves the items under it. */
+  private moveUnderRegistered(reg: AssetRecord): void {
+    const nodes = this.movingNodes;
+    this.moveTarget = null;
+    this.checkedChildren.clear();
+    if (!nodes.length) return;
+    const created: HierarchyNode = { ...registeredAsset(reg), isNew: true };
+    this.root.children.push(created);
+    nodes.forEach((n) => this.reparent(n, created));
+    this.expanded.add(created.id);
+    this.showToast(nodes.length === 1 ? `${nodes[0].name} moved to ${reg.name}.` : `${nodes.length} items moved to ${reg.name}.`);
   }
 
   private reparent(n: HierarchyNode, dest: HierarchyNode): void {

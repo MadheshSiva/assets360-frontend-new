@@ -25,6 +25,9 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-angular';
+import { combineLatest } from 'rxjs';
+import { AuthService } from 'shared-ui';
+import { CriticalityApiService } from './criticality-api.service';
 import {
   ASSET_RECORDS,
   ASSET_TYPE_ICONS,
@@ -96,6 +99,20 @@ const RADAR = { cx: 210, cy: 120, r: 78, labelR: 104 };
 /** Criticality of each asset, kept in memory so edits survive moving between tabs (DEMO MODE). */
 const CRITICALITY = new Map<string, CriticalityData>();
 
+/** A re-assessment submitted by a user who cannot approve it: the current criticality stays until it is approved. */
+export interface PendingAssessment {
+  date: string;
+  score: number;
+  level: CriticalityLevel;
+  assessedBy: string;
+}
+
+/** Pending re-assessment per asset tag (DEMO MODE, in memory). */
+const PENDING = new Map<string, PendingAssessment>();
+
+/** Roles whose re-assessments apply at once; anyone else's wait for approval. */
+const APPROVER_ROLES = ['Administrator', 'Asset Manager'];
+
 export function criticalityLevel(score: number): CriticalityLevel {
   return score >= 80 ? 'Critical' : score >= 60 ? 'High' : score >= 40 ? 'Medium' : 'Low';
 }
@@ -142,6 +159,8 @@ export class AssetCriticality implements OnDestroy {
   @ViewChild('subtabsEl') private subtabsEl?: ElementRef<HTMLElement>;
 
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly critApi = inject(CriticalityApiService);
 
   /** The asset named by ?tag=; when it is missing or unknown the page shows a "not found" message. */
   asset: AssetHeader = assetHeader(ASSET_RECORDS[0]);
@@ -193,9 +212,15 @@ export class AssetCriticality implements OnDestroy {
   readonly today = toIsoDate(new Date());
 
   constructor() {
-    inject(ActivatedRoute)
-      .queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe((params) => this.load(params.get('tag')));
+    // /assets/criticality/asset/:tag (old ?tag= links are redirected here); ?assess=1 opens the Re-assess dialog.
+    const route = inject(ActivatedRoute);
+    combineLatest([route.paramMap, route.queryParamMap])
+      .pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .subscribe(([params, query]) => {
+        const tag = params.get('tag') ?? query.get('tag');
+        if (query.get('assess') === '1' && tag) this.assessOnLoad = tag;
+        this.load(tag);
+      });
     this.loadList();
   }
 
@@ -259,6 +284,11 @@ export class AssetCriticality implements OnDestroy {
   }
 
   // ===== Header helpers =====
+
+  /** Re-assessment of this asset waiting for approval, if any. */
+  get pending(): PendingAssessment | null {
+    return PENDING.get(this.record.tag) ?? null;
+  }
 
   get headerLevel(): CriticalityLevel {
     return this.crit?.level ?? this.asset.criticality;
@@ -389,8 +419,8 @@ export class AssetCriticality implements OnDestroy {
   viewAsset(tag: string, assess = false): void {
     this.closeMenus();
     if (assess) this.assessOnLoad = tag;
-    this.router.navigate(['/assets/criticality'], { queryParams: { tag } }).then(() => {
-      if (tag === this.record.tag && assess) {
+    this.router.navigate(['/assets/criticality/asset', tag]).then(() => {
+      if (tag === this.record.tag && assess && !this.loading) {
         this.assessOnLoad = null;
         this.openAssessment();
       }
@@ -435,6 +465,25 @@ export class AssetCriticality implements OnDestroy {
       this.formError = 'Give a justification for every criterion.';
       return;
     }
+    const months = crit.reviewFrequency === 'Every 3 Months' ? 3 : crit.reviewFrequency === 'Every 12 Months' ? 12 : 6;
+    const approved = APPROVER_ROLES.includes(this.auth.getUser()?.roleName ?? 'Administrator');
+    const status = this.critApi.recordAssessment(this.record.tag, {
+      date: f.date,
+      score: this.formScore,
+      level: this.formLevel,
+      assessedBy: f.assessedBy.trim(),
+      approvedBy: f.approvedBy.trim(),
+      nextReview: addMonths(f.date, months),
+      approved,
+    });
+    // Saved for approval: the asset keeps its current criticality until it is approved.
+    if (status === 'PendingApproval') {
+      PENDING.set(this.record.tag, { date: f.date, score: this.formScore, level: this.formLevel, assessedBy: f.assessedBy.trim() });
+      this.assessForm = null;
+      this.showToast(`Assessment submitted for approval: ${this.formScore} / 100 (${this.formLevel}). The current criticality stays until it is approved.`);
+      return;
+    }
+    PENDING.delete(this.record.tag);
     // The current assessment moves into the review history
     crit.history = [
       {
@@ -444,7 +493,6 @@ export class AssetCriticality implements OnDestroy {
       ...crit.history,
     ];
     const previous = crit.level;
-    const months = crit.reviewFrequency === 'Every 3 Months' ? 3 : crit.reviewFrequency === 'Every 12 Months' ? 12 : 6;
     Object.assign(crit, {
       score: this.formScore,
       level: this.formLevel,

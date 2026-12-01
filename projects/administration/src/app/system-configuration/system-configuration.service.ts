@@ -1,9 +1,41 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { CURRENT_USER } from '../shared/admin-common';
 import { ConfigChange, ConfigSection, ConfigSetting, ConfigValue, SEED_CHANGES, buildSections } from './system-configuration.data';
 
 export type ConfigValues = Record<string, ConfigValue>;
+
+/** General Settings (platform identity, regional defaults, user experience, data & records). */
+export const API_SETTING_KEYS = new Set([
+  'platformName', 'organizationName', 'logo', 'defaultLandingPage',
+  'country', 'timeZone', 'dateFormat', 'currency', 'language',
+  'theme', 'itemsPerPage', 'enableTooltips', 'sidebarCollapsed',
+  'defaultStatus', 'autoSaveInterval', 'confirmBeforeDelete'
+]);
+
+/** Organization Profile settings (the tenant's organization). */
+export const ORG_SETTING_KEYS = new Set(['legalName', 'tradeLicense', 'headquarters', 'contactEmail', 'contactPhone', 'website']);
+
+/** Code Prefixes & Sequences settings (the system numbering sequences). */
+export const SEQUENCE_SETTING_KEYS = new Set(['assetPrefix', 'workOrderPrefix', 'inventoryPrefix', 'sequenceDigits', 'sequenceReset']);
+
+/** Settings the full-stack build stores on the server; in the static demo every setting lives in memory. */
+export const STORED_SETTING_KEYS = new Set([...API_SETTING_KEYS, ...ORG_SETTING_KEYS, ...SEQUENCE_SETTING_KEYS]);
+
+/** "AST-" -> { prefix: "AST", separator: "-" }; a prefix without separator gets "-". */
+export function splitPrefix(value: ConfigValue): { prefix: string; separator: string } | null {
+  const m = /^([A-Za-z0-9]+)([^A-Za-z0-9]{0,3})$/.exec(String(value ?? '').trim());
+  return m ? { prefix: m[1], separator: m[2] || '-' } : null;
+}
+
+const PREFIX_KEYS = ['assetPrefix', 'workOrderPrefix', 'inventoryPrefix'];
+
+/** History label by area: Organization Profile and Code Prefixes saves name their area (as the audit trail does). */
+function historyLabel(key: string, label: string): string {
+  if (ORG_SETTING_KEYS.has(key)) return `Organization profile: ${label}`;
+  if (SEQUENCE_SETTING_KEYS.has(key)) return `Code prefix: ${label}`;
+  return label;
+}
 
 // DEMO MODE: settings, the review queue and the change history are held in memory (static demo data)
 @Injectable({ providedIn: 'root' })
@@ -17,7 +49,7 @@ export class SystemConfigurationService {
   /** Changes newest first. */
   readonly history = computed(() => [...this.changes()].sort((a, b) => b.date.localeCompare(a.date)));
 
-  private nextChange = 108;
+  private nextChange = 111;
 
   allSettings(): ConfigSetting[] {
     return this.sections().flatMap((s) => s.groups.flatMap((g) => g.settings));
@@ -53,10 +85,15 @@ export class SystemConfigurationService {
 
   /**
    * Saves changed settings. Settings in a section that requires approval are queued as "Pending";
-   * everything else is applied straight away.
+   * everything else is applied straight away. Code prefixes must be letters / digits followed by up to 3 symbols.
    */
   submit(entries: { key: string; value: ConfigValue }[], reason: string): Observable<ConfigChange[]> {
     const user = CURRENT_USER.name;
+    for (const { key, value } of entries) {
+      if (PREFIX_KEYS.includes(key) && !splitPrefix(value)) {
+        return throwError(() => new Error(`${this.setting(key)?.label ?? key}: use letters / digits followed by up to 3 symbols, e.g. AST-`));
+      }
+    }
     const changes: ConfigChange[] = [];
     for (const { key, value } of entries) {
       const s = this.setting(key);
@@ -65,7 +102,7 @@ export class SystemConfigurationService {
       changes.push({
         id: `CHG-${String(this.nextChange++).padStart(4, '0')}`,
         key,
-        setting: s.label,
+        setting: historyLabel(key, s.label),
         section: section.title,
         oldValue: s.value,
         newValue: value,

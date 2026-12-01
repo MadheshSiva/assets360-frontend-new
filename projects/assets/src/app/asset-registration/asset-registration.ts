@@ -1,8 +1,9 @@
 import { Component, ElementRef, HostListener, ViewChild, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { Coords, HierarchyNode, Project, SiteHierarchyService } from 'shared-ui';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ASSET_RECORDS, AssetIconKey, AssetRecord, AssetStatus, Coords, Criticality, HierarchyNode, Project, SiteHierarchyService, SuccessDialog, SuccessDialogAction } from 'shared-ui';
+import { getDraft, nextRegistrationId, saveDraft as storeDraft } from './registration-drafts';
 import {
   LucideAngularModule,
   ArrowLeft,
@@ -370,7 +371,7 @@ function buildLocationModel(projects: Project[]): LocationModel {
 @Component({
   standalone: true,
   selector: 'app-asset-registration',
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, OptionMenu, ScanPrintDialog],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, OptionMenu, ScanPrintDialog, SuccessDialog],
   templateUrl: './asset-registration.html',
   // Split by step, in cascade order, to keep each stylesheet under the anyComponentStyle budget (20 kB)
   styleUrls: [
@@ -916,6 +917,56 @@ export class AssetRegistration {
     this.generateQr();
     this.ensureLocationSelection();
     this.loadLocations();
+    // Asset List > Drafts > Continue opens /assets/registration?draft=AR000021
+    const draft = inject(ActivatedRoute).snapshot.queryParamMap.get('draft');
+    if (draft) this.loadDraft(draft);
+  }
+
+  // ===== Drafts (kept in memory for the session, listed in Asset List > Drafts) =====
+
+  /** Draft being continued or saved by Save as Draft; empty until the first save. */
+  private draftId = '';
+
+  private loadDraft(draftId: string): void {
+    const draft = getDraft<{ form: AssetForm; customFields: CustomField[] }>(draftId);
+    if (!draft) {
+      this.showToast(`Draft ${draftId} was not found.`);
+      return;
+    }
+    this.draftId = draft.assetRegistrationId;
+    this.form = { ...this.form, ...draft.form.form };
+    if (draft.form.customFields) this.customFields = draft.form.customFields;
+    this.currentStep = Math.min(draft.step, this.steps.length - 1);
+    this.generateQr();
+    this.ensureLocationSelection();
+    this.touched = false;
+  }
+
+  // ===== Unsaved changes =====
+
+  /** Set by any edit in the wizard; cleared by Save as Draft, Register and loading a draft. */
+  private touched = false;
+
+  @HostListener('input')
+  @HostListener('change')
+  markTouched(): void {
+    this.touched = true;
+  }
+
+  get hasUnsavedChanges(): boolean {
+    return this.touched;
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.hasUnsavedChanges) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }
+
+  /** Route guard (canDeactivate): asks before leaving with entered data that was neither saved as draft nor registered. */
+  canLeave(): boolean {
+    return !this.hasUnsavedChanges || confirm('You have unsaved changes. Leave without saving? Nothing will be stored.');
   }
 
   // ===== Lookups for the template =====
@@ -1469,11 +1520,91 @@ export class AssetRegistration {
       this.goToStep(this.steps.length);
       return;
     }
-    this.showToast(`${this.form.assetName} (${this.form.assetTag}) registered.`);
+    const id = this.draftId || nextRegistrationId();
+    this.addToRegister();
+    this.draftId = '';
+    this.touched = false;
+    this.toastMessage = '';
+    this.registered = { id, name: this.form.assetName, tag: this.form.assetTag };
   }
 
+  /** Adds the registered asset to the shared static register (Asset List and detail pages); a known tag is left as is. */
+  private addToRegister(): void {
+    const tag = this.form.assetTag.trim();
+    if (!tag || ASSET_RECORDS.some((a) => a.tag.toLowerCase() === tag.toLowerCase())) return;
+    const label = (options: Option[], value: string) => options.find((o) => o.value === value)?.label ?? '';
+    const typeLabel = label(this.assetTypes, this.form.assetType);
+    const path = this.locationPath.map((n) => n.label);
+    const status = label(this.statuses, this.form.status);
+    const criticality = label(this.criticalities, this.form.criticality);
+    const kind = `${typeLabel} ${label(this.subCategories, this.form.subCategory)}`.toLowerCase();
+    const icon = (
+      [['generator', 'generator'], ['ups', 'ups'], ['transformer', 'transformer'], ['chiller', 'chiller'], ['hvac', 'chiller'],
+        ['forklift', 'forklift'], ['fire', 'fire'], ['air con', 'ac'], ['laptop', 'laptop'], ['computer', 'laptop'],
+        ['cctv', 'cctv'], ['camera', 'cctv'], ['solar', 'solar']] as [string, AssetIconKey][]
+    ).find(([word]) => kind.includes(word))?.[1] ?? 'generator';
+    const record: AssetRecord = {
+      id: Math.max(0, ...ASSET_RECORDS.map((a) => a.id)) + 1,
+      name: this.form.assetName.trim() || tag,
+      tag,
+      category: label(this.subCategories, this.form.subCategory) || label(this.categories, this.form.category),
+      type: typeLabel,
+      site: path[1] ?? path[0] ?? '',
+      area: path.slice(2).join(' - '),
+      custodian: label(this.people, this.form.assignedTo),
+      department: label(this.departments, this.form.department),
+      status: (['Active', 'Under Maintenance', 'In Repair', 'Disposed', 'In Storage', 'Checked Out'].includes(status) ? status : 'Active') as AssetStatus,
+      criticality: (criticality || 'Medium') as Criticality,
+      manufacturer: label(this.manufacturers, this.form.manufacturer),
+      model: this.form.model,
+      nextMaintenance: null,
+      icon,
+      image: this.images[0]?.src ?? '',
+      serialNumber: this.form.serialNumber || undefined,
+      purchaseDate: this.form.purchaseDate || undefined,
+    };
+    ASSET_RECORDS.push(record);
+  }
+
+  /** Saves the wizard as a draft (required fields are not enforced); Asset List > Drafts continues it. */
   saveDraft(): void {
-    this.showToast('Draft saved.');
+    this.draftId = storeDraft(this.draftId, this.form.assetName, this.form.assetTag, this.currentStep, {
+      form: this.form,
+      customFields: this.customFields,
+    });
+    this.touched = false;
+    this.showToast(`Draft saved (${this.draftId}).`);
+  }
+
+  // ===== Success popup after Register =====
+
+  /** The asset the last Register created; shows the success popup until the user picks an action or closes it. */
+  registered: { id: string; name: string; tag: string } | null = null;
+
+  readonly registeredActions: SuccessDialogAction[] = [
+    { key: 'view', label: 'View Asset', primary: true },
+    { key: 'another', label: 'Register Another' },
+    { key: 'list', label: 'Go to Asset List' },
+  ];
+
+  get registeredMessage(): string {
+    return this.registered ? `${this.registered.name} (${this.registered.id}) created successfully` : '';
+  }
+
+  onRegisteredAction(key: string): void {
+    const asset = this.registered;
+    this.registered = null;
+    if (!asset) return;
+    if (key === 'view') {
+      this.router.navigate(['/assets/overview'], { queryParams: { tag: asset.tag } });
+    } else if (key === 'list') {
+      this.router.navigateByUrl('/assets/list');
+    } else if (key === 'another') {
+      // Re-create the page so every step, list and upload starts empty
+      this.router
+        .navigateByUrl('/assets/list', { skipLocationChange: true })
+        .then(() => this.router.navigateByUrl('/assets/registration'));
+    }
   }
 
   backToList(): void {

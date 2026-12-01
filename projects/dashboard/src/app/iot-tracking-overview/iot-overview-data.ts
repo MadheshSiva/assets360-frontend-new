@@ -1,8 +1,7 @@
 /**
- * STATIC DEMO: the connected-asset fleet behind the IoT & Tracking Overview: the tracked assets of the dashboard's
- * demo register (services/dashboard/dashboard.data.ts), so the fleet, alerts and the Dashboard service's KPIs agree.
+ * Types, display config (colours, series) and helpers for the IoT & Tracking Overview.
+ * Figures come from the Dashboard service (STATIC DEMO: services/dashboard/dashboard.data.ts); nothing here is data.
  */
-import { DEMO_ALERTS, DEMO_ASSETS, DEMO_SITES, LATEST_FIRMWARE_VERSION, demoEventHistory, demoLastSeen, siteOf } from '../services/dashboard/dashboard.data';
 
 export type DeviceStatus = 'Online' | 'Idle' | 'Offline' | 'Unknown';
 export type HealthBand = 'Healthy' | 'Warning' | 'Critical' | 'Unknown';
@@ -10,53 +9,23 @@ export type Severity = 'Critical' | 'Warning' | 'Info';
 export type AlertStatus = 'Open' | 'Acknowledged' | 'In Progress' | 'Resolved';
 export type EventSeries = 'telemetry' | 'location' | 'geofence' | 'alerts';
 
-export interface Site {
-  name: string;
-  /** Zone outline on the map, [lat, lng] corners. */
-  zone: [number, number][];
-  color: string;
-  image: string;
-}
-
-export interface Device {
+/** A registered asset on the map, from GET api/asset-dashboard/sites. */
+export interface MapAsset {
+  /** Asset registration id. */
   id: string;
-  assetId: string;
+  tag: string;
   name: string;
   type: string;
-  manufacturer: string;
-  model: string;
-  serial: string;
   site: string;
+  siteId: string;
+  /** Network status of the asset's tag. */
   status: DeviceStatus;
-  /** 0-100, or null when the device has not reported. */
-  health: number | null;
-  /** 0-100 share of the period the asset was running. */
-  utilization: number;
-  firmwareLatest: boolean;
-  firmware: string;
-  /** A sensor is outside its normal band. */
-  abnormal: boolean;
-  lat: number;
-  lng: number;
-  commissioned: string;
-  /** yyyy-MM-ddTHH:mm */
-  lastUpdate: string;
-  battery: number;
-  signal: number;
-  temperature: number;
-  vibration: number;
-  lastService: string;
-  nextService: string;
-}
-
-export interface IotAlert {
-  id: string;
-  /** yyyy-MM-ddTHH:mm */
-  at: string;
-  deviceId: string;
-  event: string;
-  severity: Severity;
-  status: AlertStatus;
+  assetStatus: string | null;
+  lat: number | null;
+  lng: number | null;
+  location: string | null;
+  gateway: string | null;
+  lastSeen: string | null;
 }
 
 export interface EventDay {
@@ -67,8 +36,6 @@ export interface EventDay {
   alerts: number;
 }
 
-/** Asset types of the tracked assets (utilization rows). */
-export const ASSET_TYPES: string[] = [...new Set(DEMO_ASSETS.filter((a) => !!a.device).map((a) => a.type))];
 export const STATUSES: DeviceStatus[] = ['Online', 'Idle', 'Offline', 'Unknown'];
 export const STATUS_COLORS: Record<DeviceStatus, string> = { Online: '#16a34a', Idle: '#2563eb', Offline: '#dc2626', Unknown: '#cbd5e1' };
 export const HEALTH_COLORS: Record<HealthBand, string> = { Healthy: '#16a34a', Warning: '#f5b324', Critical: '#dc2626', Unknown: '#cbd5e1' };
@@ -78,39 +45,6 @@ export const SERIES: { key: EventSeries; label: string; color: string }[] = [
   { key: 'geofence', label: 'Geofence Events', color: '#f5b324' },
   { key: 'alerts', label: 'Alerts', color: '#dc2626' },
 ];
-/** Firmware every device should run; others count as pending updates. */
-export const LATEST_FIRMWARE = LATEST_FIRMWARE_VERSION;
-
-/** One zone per site: a small square around the site's position. */
-export const SITES: Site[] = DEMO_SITES.map((s): Site => {
-  const d = 0.0022;
-  return { name: s.name, color: s.color, image: s.image, zone: [[s.lat + d, s.lng - d], [s.lat + d, s.lng + d], [s.lat - d, s.lng + d], [s.lat - d, s.lng - d]] };
-});
-
-export const DEVICES: Device[] = DEMO_ASSETS.filter((a) => !!a.device).map((a, i): Device => {
-  const d = a.device!;
-  return {
-    id: `DEV-${String(i + 1).padStart(5, '0')}`,
-    assetId: a.tag, name: a.name, type: a.type, manufacturer: a.manufacturer, model: a.model, serial: a.serial,
-    site: siteOf(a).name, status: d.network, health: a.health,
-    utilization: d.network === 'Online' ? a.utilization : d.network === 'Idle' ? Math.min(a.utilization, 12) : 0,
-    firmwareLatest: d.firmware === LATEST_FIRMWARE_VERSION, firmware: d.firmware,
-    abnormal: a.health < 65 || d.vibration > 7,
-    lat: a.lat, lng: a.lng, commissioned: a.purchaseDate, lastUpdate: demoLastSeen(a),
-    battery: d.battery, signal: d.signal, temperature: d.temperature, vibration: d.vibration,
-    lastService: a.lastService, nextService: a.nextService,
-  };
-});
-
-const DEVICE_BY_TAG = new Map(DEVICES.map((d) => [d.assetId, d.id]));
-export const ALERTS: IotAlert[] = DEMO_ALERTS.filter((a) => DEVICE_BY_TAG.has(a.tag)).map((a) => ({
-  id: a.id, at: a.at, deviceId: DEVICE_BY_TAG.get(a.tag)!, event: a.event, severity: a.severity, status: a.status,
-}));
-export const EVENT_HISTORY: EventDay[] = demoEventHistory();
-
-/** Figures for the previous period, so the KPIs can show a change. */
-export const PREVIOUS: { connected: number; coverage: number; freshness: number } | null = { connected: 15, coverage: 85.7, freshness: 92.3 };
-
 export function healthBand(h: number | null): HealthBand {
   return h === null ? 'Unknown' : h >= 70 ? 'Healthy' : h >= 40 ? 'Warning' : 'Critical';
 }

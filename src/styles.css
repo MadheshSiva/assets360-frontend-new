@@ -17,6 +17,15 @@ body {
   min-width: 0;
 }
 
+/*
+ * Adaptive type: font sizes are in rem (1rem = 16px at the design width). The root grows linearly from 16px at
+ * 1366px wide to 20px at 1920px and above, so text is unchanged on laptops and ~25% larger on full-HD screens
+ * (14px body text -> 17.5px). Below 1366px (and when printing) it stays 16px.
+ */
+html {
+  font-size: clamp(16px, calc(16px + 4 * (100vw - 1366px) / 554), 20px);
+}
+
 /* ===== Brand gradient (sidebar + header) ===== */
 :root {
   --piq-brand-gradient: linear-gradient(90deg, #2e1065, #4c1d95 55%, #6d28d9);
@@ -57,12 +66,84 @@ body {
   .piq-reveal-pending, .piq-reveal-play { opacity: 1 !important; animation: none !important; }
 }
 
-/* Hide scrollbar visuals app-wide; scrolling (wheel, touch, keyboard) still works */
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+/*
+ * Themed scrollbars app-wide (one shared stylesheet; remotes render inside the shell, so this covers
+ * main content, tables, drawers and dialogs). Thin, rounded, theme-purple thumb on a light track.
+ * Chrome/Edge/Safari use ::-webkit-scrollbar; Firefox uses scrollbar-width/scrollbar-color. The
+ * standard properties are only set where ::-webkit-scrollbar is unsupported, because Chrome 121+
+ * ignores the ::-webkit-scrollbar rules on any element that has scrollbar-width/-color set.
+ * The track is inset (--piq-scroll-inset) so the bar floats inside the panel; Firefox cannot inset
+ * the track and keeps its thin native bar.
+ * Use the .piq-scroll-on-dark class (or the --piq-scroll-* tokens) on dark/purple surfaces.
+ */
+:root {
+  --piq-scroll-size: 6px;
+  /* Track inset from the ends of the scroll area: the bar floats inside the panel and the thumb is shorter */
+  --piq-scroll-inset: 12px;
+  --piq-scroll-thumb-min: 36px;
+  --piq-scroll-track: #f3f0fb;
+  --piq-scroll-thumb: rgba(109, 40, 217, 0.45); /* #6d28d9 brand purple */
+  --piq-scroll-thumb-hover: rgba(76, 29, 149, 0.8); /* #4c1d95 */
+  --piq-scroll-dark-track: transparent;
+  --piq-scroll-dark-thumb: rgba(237, 233, 254, 0.32); /* lavender #ede9fe on purple */
+  --piq-scroll-dark-thumb-hover: rgba(237, 233, 254, 0.62);
 }
 
-*::-webkit-scrollbar {
-  display: none;
+.piq-scroll-on-dark {
+  --piq-scroll-track: var(--piq-scroll-dark-track);
+  --piq-scroll-thumb: var(--piq-scroll-dark-thumb);
+  --piq-scroll-thumb-hover: var(--piq-scroll-dark-thumb-hover);
+}
+
+::-webkit-scrollbar {
+  width: var(--piq-scroll-size);
+  height: var(--piq-scroll-size);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--piq-scroll-track);
+  border-radius: 999px;
+}
+
+/* Shorter visible track: top/bottom (vertical) and left/right (horizontal) insets */
+::-webkit-scrollbar-track:vertical {
+  margin-block: var(--piq-scroll-inset);
+}
+
+::-webkit-scrollbar-track:horizontal {
+  margin-inline: var(--piq-scroll-inset);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--piq-scroll-thumb);
+  border-radius: 999px;
+}
+
+/* Still easy to grab when the content is very long */
+::-webkit-scrollbar-thumb:vertical {
+  min-height: var(--piq-scroll-thumb-min);
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  min-width: var(--piq-scroll-thumb-min);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--piq-scroll-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--piq-scroll-thumb) var(--piq-scroll-track);
+  }
+
+  *:hover {
+    scrollbar-color: var(--piq-scroll-thumb-hover) var(--piq-scroll-track);
+  }
 }

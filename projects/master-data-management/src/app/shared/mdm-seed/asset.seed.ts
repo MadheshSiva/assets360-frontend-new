@@ -168,6 +168,19 @@ export const ASSET_SEED: Record<string, () => SeedRow[]> = {
       disposalApproval: r.disposalApproval
     })),
 
+  /** The Asset service's asset types (Asset Registration's list), keyed to their category; Asset Model form picks from these. */
+  'asset-category-types': () =>
+    types()
+      .map((r) => ({ r, category: refByName('asset-categories', categories(), r.category) }))
+      .filter(({ category }) => !!category)
+      .map(({ r, category }) => ({
+        ...audit('asset-category-types', r.code, r),
+        typeName: r.name,
+        code: r.code,
+        categoryId: category!.id,
+        categoryName: category!.name
+      })),
+
   'asset-models': () =>
     initialAssetModels().map((r) => ({
       ...audit('asset-models', r.code, r),

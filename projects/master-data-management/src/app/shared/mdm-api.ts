@@ -1,7 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, concat, forkJoin, of, throwError, toArray } from 'rxjs';
-import { AuthService, environment } from 'shared-ui';
+import { AuthService } from 'shared-ui';
 import { MDM_SEED } from './mdm-seed/mdm-seed';
+
+/** Client / tenant every demo record belongs to. */
+const DEMO_TENANT = { clientId: 'CLT-1001', tenantId: 'TENANT-DEFAULT' };
 
 /** Fields every master data entity carries. */
 export interface MdmAudit {
@@ -75,7 +78,7 @@ export class MdmApi {
 
   /** Fields a created record gets alongside the body. */
   createStamp(): { createdBy: string; clientId: string; tenantId: string } {
-    return { createdBy: this.actor(), clientId: environment.clientId, tenantId: environment.tenantId };
+    return { createdBy: this.actor(), clientId: DEMO_TENANT.clientId, tenantId: DEMO_TENANT.tenantId };
   }
 
   updateStamp(): { updatedBy: string } {

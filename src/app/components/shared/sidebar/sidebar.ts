@@ -1,4 +1,5 @@
-import { Component, ElementRef, HostListener, Output, EventEmitter, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, Output, EventEmitter, inject, Input } from '@angular/core';
+import { NavSearchService } from './nav-search.service';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,8 +20,10 @@ import {
   CircleDollarSign,
   ChartColumn,
   Settings,
-  Database
+  Database,
+  Lock
 } from 'lucide-angular';
+import { BLOCK_UNLICENSED_MODULES, isModuleLicensed } from '../../../licence/licence.config';
 import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU } from 'shared-ui';
 
 export interface NavItem {
@@ -37,6 +40,8 @@ export interface NavItem {
   inline?: boolean;
   // Small pill shown after the label (e.g. 'New')
   badge?: string;
+  // Not part of the licence: shown with a lock icon, its pages show "Module not activated" (see licence.config.ts)
+  locked?: boolean;
 }
 
 @Component({
@@ -51,7 +56,8 @@ export interface NavItem {
 })
 export class Sidebar {
   @Output() collapsedChange = new EventEmitter<boolean>();
-  collapsed = false;
+  /** Set by the layout (topbar menu button); toggleCollapse() still reports changes made here. */
+  @Input() collapsed = false;
   isCollapsing = false;
 
   // label of the top-level item whose flyout is open (e.g. 'Administration')
@@ -64,6 +70,14 @@ export class Sidebar {
   flyoutPosition: { top: number; left: number } | null = null;
 
   private readonly access = inject(AccessService);
+  private readonly navSearch = inject(NavSearchService);
+
+  /** 01, 02, 03 … in front of each main module. */
+  moduleNumber(index: number): string {
+    return String(index + 1).padStart(2, '0');
+  }
+
+  readonly lockIcon = Lock;
 
   /** Sections the signed-in user may open (role-based access); none until their access has loaded. */
   get navItems(): NavItem[] {
@@ -78,9 +92,35 @@ export class Sidebar {
           item.children && !this.access.can(item.label, 'create')
             ? { ...item, children: item.children.filter((child) => !isCreatePath(child.path)) }
             : item
+        )
+        // Locked modules show a lock badge. When they are blocked, clicking opens the lock page (the module path) as well
+        // as expanding the submenu; in the static demo they are not blocked and work like any other item.
+        .map((item) =>
+          isModuleLicensed(item.label)
+            ? item
+            : BLOCK_UNLICENSED_MODULES
+              ? { ...item, locked: true, hasPage: true, landing: undefined }
+              : { ...item, locked: true }
         );
+      this.publishPages(this.menu);
     }
     return this.menu;
+  }
+
+  /** Every page of the menu, flattened for the topbar search. */
+  private publishPages(menu: NavItem[]): void {
+    const pages: { label: string; path: string; section: string; locked: boolean }[] = [];
+    const walk = (items: NavItem[], section: string, locked: boolean) => {
+      for (const i of items) {
+        if (i.children?.length) {
+          if (i.hasPage && i.path) pages.push({ label: i.label, path: i.path, section, locked });
+          walk(i.children, section ? `${section} › ${i.label}` : i.label, locked);
+        } else if (i.path) pages.push({ label: i.label, path: i.path, section, locked });
+      }
+    };
+    for (const top of menu) walk([top], '', !!top.locked);
+    // Queue it: the menu is rebuilt inside a getter during change detection
+    queueMicrotask(() => this.navSearch.pages.set(pages));
   }
 
   private menuFor: object | null = null;
@@ -95,6 +135,8 @@ export class Sidebar {
       children: [
         { label: 'IoT & Tracking Overview', path: '/dashboard/iot-tracking-overview' },
         { label: 'Asset Overview', path: '/dashboard/asset-overview' },
+        // Hidden for now: the Reports dashboard's APIs are not ready
+        // { label: 'Reports', path: '/dashboard/reports' },
       ],
     },
     {
@@ -111,12 +153,12 @@ export class Sidebar {
         { label: 'Location History', path: '/assets/location-history' },
         { label: 'Assignment', path: '/assets/assignment' },
         // { label: 'Maintenance', path: '/assets/maintenance' },
-        { label: 'Asset Relationships', path: '/assets/asset-relationships' },
+        { label: 'Asset Relationship', path: '/assets/asset-relationships' },
         { label: 'Custom Fields', path: '/assets/custom-fields' },
         { label: 'Asset Documents', path: '/assets/all-documents' },
         { label: 'Asset Images', path: '/assets/all-images' },
-        { label: 'Asset Status & Condition', path: '/assets/all-status-condition' },
-        { label: 'Asset Criticality', path: '/assets/all-criticality' },
+        { label: 'Asset Status & Condition', path: '/assets/asset-status-condition' },
+        { label: 'Asset Criticality', path: '/assets/criticality' },
         { label: 'Asset Health Score', path: '/assets/all-health-score' },
         { label: 'Asset Lifecycle', path: '/assets/lifecycle' },
         { label: 'Bulk Import / Export', path: '/assets/bulk-import-export' },
@@ -213,7 +255,8 @@ export class Sidebar {
       label: 'Reports & Analytics',
       path: REPORTS_ANALYTICS_BASE_PATH,
       icon: ChartColumn,
-      // Only expands its submenu; there is no Reports & Analytics overview page
+      // no overview page: the section opens on its first page
+      landing: `${REPORTS_ANALYTICS_BASE_PATH}/standard-reports`,
       children: REPORTS_ANALYTICS_MENU.map((m) => ({ label: m.label, path: `${REPORTS_ANALYTICS_BASE_PATH}/${m.slug}` }))
     },
     // { label: 'Locating', path: '/locating', icon: this.assetUrl('trackingpurple.png') },

@@ -250,6 +250,8 @@ export class AssetMerge implements OnDestroy {
   rulesError = '';
 
   toast = '';
+  /** Dismissals made by the last "Not a Duplicate", offered as Undo on the toast. */
+  undoIds: string[] = [];
   private toastTimer?: ReturnType<typeof setTimeout>;
   private scanTimer?: ReturnType<typeof setTimeout>;
 
@@ -415,14 +417,25 @@ export class AssetMerge implements OnDestroy {
       this.showToast('Select records first.');
       return;
     }
-    groups.forEach((g) => g.members.forEach((m) => DISMISSED.add(pairKey(g.primary.tag, m.rec.tag))));
+    const keys = groups.flatMap((g) => g.members.map((m) => pairKey(g.primary.tag, m.rec.tag))).filter((k) => !DISMISSED.has(k));
+    keys.forEach((k) => DISMISSED.add(k));
     tags.forEach((t) => this.checked.delete(t));
     this.rescan();
-    this.showToast(groups.length === 1 ? `${groups[0].primary.tag} marked as not a duplicate.` : `${groups.length} groups marked as not duplicates.`);
+    this.showToast(groups.length === 1 ? `${groups[0].primary.tag} marked as not a duplicate.` : `${groups.length} groups marked as not duplicates.`, keys);
   }
 
   dismissSelected(): void {
     this.dismiss([...this.checked]);
+  }
+
+  /** Undo on the toast: deletes the dismissals just made, so the groups show again. */
+  undoDismiss(): void {
+    const keys = this.undoIds;
+    if (!keys.length) return;
+    this.undoIds = [];
+    keys.forEach((k) => DISMISSED.delete(k));
+    this.rescan();
+    this.showToast('Dismissal undone.');
   }
 
   exportCsv(): void {
@@ -652,9 +665,13 @@ export class AssetMerge implements OnDestroy {
     this.confirmOpen = false;
   }
 
-  private showToast(message: string): void {
+  private showToast(message: string, undoIds: string[] = []): void {
     this.toast = message;
+    this.undoIds = undoIds;
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => (this.toast = ''), 3500);
+    this.toastTimer = setTimeout(() => {
+      this.toast = '';
+      this.undoIds = [];
+    }, undoIds.length ? 8000 : 3500);
   }
 }

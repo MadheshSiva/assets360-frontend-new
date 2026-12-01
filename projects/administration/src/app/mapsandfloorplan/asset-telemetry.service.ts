@@ -21,7 +21,7 @@ export interface TagTelemetry {
   rssi: number | null;
 }
 
-/** GET /api/dashboards/network-status/assets/{id} and each message of its /live WebSocket. */
+/** GET /api/dashboards/network-status/assets/{id} and each message of its /live feed (simulated in the static demo). */
 export interface AssetTelemetry {
   assetRegistrationId: string;
   assetTag: string | null;
@@ -66,7 +66,7 @@ export interface GatewayAssets {
 /**
  * DEMO MODE: live sensor readings of asset tags, simulated from static data (maps.seed.ts). A "connection" opens
  * after a short delay, then a new message is pushed every few seconds with fresh timestamps and slightly moving
- * RSSI / battery values, as the real WebSocket feed would. Unsubscribing stops the timers.
+ * RSSI / battery values, as the real live feed would. Unsubscribing stops the timers.
  */
 @Injectable({ providedIn: 'root' })
 export class AssetTelemetryService {
