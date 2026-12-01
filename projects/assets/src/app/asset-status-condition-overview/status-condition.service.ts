@@ -3,9 +3,115 @@ import { Observable, defer, delay, of, throwError } from 'rxjs';
 import { AuthService } from 'shared-ui';
 import { APPROVAL_LEVELS, STATUS_CONDITION_ASSETS, STATUS_CONDITION_CHANGES, lookupsFor } from './status-condition.data';
 
-/** Statuses an asset can be given on the Asset Status & Condition pages. */
-export const OPERATIONAL_STATUSES = ['Active', 'Under Maintenance', 'Out of Service'] as const;
+/** Operational Status Master (Administration › Master Data › Asset Status & Condition). */
+export interface StatusMasterRow {
+  code: string;
+  name: string;
+  meaning: string;
+  color: string;
+  sortOrder: number;
+  /** Counts as available for operation (Operational Assets KPI). */
+  operational: boolean;
+}
+
+export const STATUS_MASTER: StatusMasterRow[] = [
+  { code: 'ACT', name: 'Active', meaning: 'Available for intended operation', color: '#16a34a', sortOrder: 1, operational: true },
+  { code: 'IDL', name: 'Idle', meaning: 'Available but not currently being used', color: '#0891b2', sortOrder: 2, operational: true },
+  { code: 'UMT', name: 'Under Maintenance', meaning: 'Temporarily unavailable due to maintenance', color: '#d97706', sortOrder: 3, operational: false },
+  { code: 'OOS', name: 'Out of Service', meaning: 'Unavailable for operation', color: '#dc2626', sortOrder: 4, operational: false },
+  { code: 'STR', name: 'In Storage', meaning: 'Not deployed for active use', color: '#6b7280', sortOrder: 5, operational: false },
+  { code: 'PCM', name: 'Pending Commissioning', meaning: 'Installed or acquired but not released for operation', color: '#7c3aed', sortOrder: 6, operational: false },
+];
+
+/** Condition Master: score ranges are illustrative and configurable; they are not Health Score ranges. */
+export const CONDITION_MASTER: { name: string; min: number; max: number; meaning: string; color: string }[] = [
+  { name: 'Excellent', min: 90, max: 100, meaning: 'Near-new or exceptionally good condition', color: '#15803d' },
+  { name: 'Good', min: 75, max: 89, meaning: 'Normal operating condition', color: '#16a34a' },
+  { name: 'Fair', min: 50, max: 74, meaning: 'Some deterioration', color: '#d97706' },
+  { name: 'Poor', min: 25, max: 49, meaning: 'Significant deterioration', color: '#ea580c' },
+  { name: 'Critical', min: 0, max: 24, meaning: 'Severe deterioration or immediate attention required', color: '#dc2626' },
+];
+
+/** Statuses an asset can be given on the Asset Status & Condition pages (Retired / Disposed are lifecycle states). */
+export const OPERATIONAL_STATUSES = STATUS_MASTER.map((s) => s.name);
 export const PHYSICAL_CONDITIONS = ['Excellent', 'Good', 'Fair', 'Poor', 'Critical'] as const;
+
+/** Status Transition Rules: the statuses each status may change to. */
+export const STATUS_TRANSITIONS: Record<string, string[]> = {
+  Active: ['Idle', 'Under Maintenance', 'Out of Service', 'In Storage'],
+  Idle: ['Active', 'Under Maintenance', 'Out of Service', 'In Storage'],
+  'Under Maintenance': ['Active', 'Idle', 'Out of Service'],
+  'Out of Service': ['Under Maintenance', 'Active', 'In Storage'],
+  'In Storage': ['Active', 'Idle', 'Under Maintenance', 'Out of Service'],
+  'Pending Commissioning': ['Active', 'Idle', 'In Storage'],
+};
+
+/** Asset lifecycle state, kept apart from the operational status (Asset Lifecycle owns retirement and disposal). */
+export type LifecycleState = 'In Service' | 'Retired' | 'Disposed';
+
+/** What a submitted change must satisfy (the same rules show in the Update form and are enforced on save). */
+export interface ChangeRuleInput {
+  newStatus: string | null;
+  newCondition: string | null;
+  reasonCode: string | null;
+  remarks: string | null;
+  assessmentMethod: string | null;
+  assessmentSource: string | null;
+  assessedBy: string | null;
+  conditionAssessmentDate: string | null;
+  evidenceCount: number;
+}
+
+/**
+ * Status and condition are updated independently: either or both. Returns blocking errors and, when the change is
+ * high impact, why it needs approval (otherwise it is applied directly).
+ */
+export function changeRules(asset: StatusConditionAsset, c: ChangeRuleInput): { errors: string[]; approvalReasons: string[] } {
+  const errors: string[] = [];
+  const approvalReasons: string[] = [];
+  const statusChange = !!c.newStatus && c.newStatus !== asset.status;
+  const conditionGiven = !!c.newCondition;
+  if (!c.newStatus && !conditionGiven) errors.push('Choose a new operational status, a new condition, or both.');
+  if (statusChange && asset.lifecycleState !== 'In Service') {
+    errors.push(`The asset is ${asset.lifecycleState.toLowerCase()} (a lifecycle state); its operational status can't be changed here.`);
+  }
+  const allowed = STATUS_TRANSITIONS[asset.status ?? ''] ?? [];
+  if (statusChange && asset.status && !allowed.includes(c.newStatus!)) {
+    errors.push(`${asset.status} can't change to ${c.newStatus}. Allowed: ${allowed.join(', ') || 'none'}.`);
+  }
+  if (statusChange && !c.reasonCode) errors.push('Choose the reason / failure code for the status change.');
+  if (conditionGiven) {
+    if (!c.assessmentMethod) errors.push('Choose the assessment method for the condition assessment.');
+    if (!c.assessmentSource) errors.push('Choose the assessment source.');
+    if (!c.assessedBy && c.assessmentSource !== 'IoT Alert') errors.push('Enter who assessed the condition (needed for manual assessments).');
+    // An older IoT reading must not replace a newer assessment
+    if (c.assessmentSource === 'IoT Alert' && c.conditionAssessmentDate && asset.lastAssessmentDate && c.conditionAssessmentDate < asset.lastAssessmentDate) {
+      errors.push(`This IoT reading (${c.conditionAssessmentDate.replace('T', ' ').slice(0, 16)}) is older than the current assessment (${asset.lastAssessmentDate.replace('T', ' ').slice(0, 16)}).`);
+    }
+  }
+  const critical = asset.criticality === 'Critical' || asset.criticality === 'High';
+  if (statusChange && c.newStatus === 'Out of Service' && critical) approvalReasons.push(`${asset.criticality} asset taken out of service`);
+  if (statusChange && asset.status === 'Out of Service' && c.newStatus === 'Active') approvalReasons.push('Return to service needs verification');
+  if (statusChange && asset.status === 'Pending Commissioning' && c.newStatus === 'Active') approvalReasons.push('Release for operation after commissioning');
+  if (c.newCondition === 'Critical' && asset.condition !== 'Critical') approvalReasons.push('Condition downgraded to Critical');
+  if (approvalReasons.length) {
+    if (!c.evidenceCount) errors.push('Add evidence (photo, document or inspection report) for this high-impact change.');
+    if (!(c.remarks ?? '').trim()) errors.push('Enter the justification for this high-impact change.');
+  }
+  return { errors, approvalReasons };
+}
+
+export type DueState = 'Overdue' | 'Due Soon' | 'Not Due' | 'Not Scheduled';
+
+/** Assessment due status: overdue, due within 30 days, not due, or not scheduled. */
+export function dueState(a: StatusConditionAsset): DueState {
+  if (!a.nextAssessmentDue || a.lifecycleState !== 'In Service') return 'Not Scheduled';
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 30);
+  const due = a.nextAssessmentDue.slice(0, 10);
+  return due < today ? 'Overdue' : due <= soon.toISOString().slice(0, 10) ? 'Due Soon' : 'Not Due';
+}
 
 export type ChangeState = 'Draft' | 'Pending Approval' | 'Approved' | 'Rejected';
 export type ApprovalStatus = 'Not Started' | 'Pending' | 'Approved' | 'Rejected';
@@ -69,6 +175,12 @@ export interface StatusConditionAsset {
   nextAssessmentDue: string | null;
   pendingChangeId: string | null;
   pendingChangeNumber: string | null;
+  /** Lifecycle state (In Service, Retired, Disposed), separate from the operational status. */
+  lifecycleState: LifecycleState;
+  /** User or system that made the latest applied change. */
+  lastUpdatedBy: string | null;
+  /** Unresolved problems and open work orders. */
+  openIssues: number;
 }
 
 export interface Evidence {
@@ -158,6 +270,18 @@ export interface Paged<T> {
 
 export interface ListFilters {
   search?: string;
+  site?: string;
+  category?: string;
+  assetType?: string;
+  criticality?: string;
+  source?: string;
+  /** Overdue | Due Soon | Not Due | Not Scheduled */
+  due?: string;
+  /** Last assessment / change date range (yyyy-mm-dd). */
+  from?: string;
+  to?: string;
+  /** Change history: status changes or condition assessments. */
+  kind?: 'status' | 'condition';
   status?: string;
   condition?: string;
   state?: string;
@@ -193,11 +317,17 @@ const OPTIONS: StatusConditionOptions = {
     Active: ['Repair Completed', 'Overhaul Completed', 'Preventive Maintenance', 'Routine Assessment', 'Inspection Finding', 'Calibration Due', 'Wear and Tear', 'Performance Degradation', 'Other'],
     'Under Maintenance': ['Scheduled Maintenance', 'Preventive Maintenance', 'Performance Degradation', 'Abnormal Vibration', 'Overheating', 'Leakage', 'Wear and Tear', 'Calibration Due', 'Inspection Finding', 'Mechanical Failure', 'Electrical Fault', 'Other'],
     'Out of Service': ['Mechanical Failure', 'Electrical Fault', 'Damage / Accident', 'Safety Concern', 'Leakage', 'Overheating', 'Abnormal Vibration', 'Inspection Finding', 'Other'],
+    Idle: ['No Current Demand', 'Standby Duty', 'Shift Pattern', 'Other'],
+    'In Storage': ['Surplus', 'Seasonal Use', 'Awaiting Redeployment', 'Replaced by Upgrade', 'Other'],
+    'Pending Commissioning': ['Awaiting Installation', 'Awaiting Acceptance Test', 'Other'],
   },
   impactsByStatus: {
     Active: ['No Impact', 'Reduced Capacity'],
     'Under Maintenance': ['Reduced Capacity', 'Partial Shutdown', 'Full Shutdown', 'Safety Risk'],
     'Out of Service': ['Full Shutdown', 'Partial Shutdown', 'Safety Risk'],
+    Idle: ['No Impact', 'Reduced Capacity'],
+    'In Storage': ['No Impact', 'Reduced Capacity'],
+    'Pending Commissioning': ['No Impact'],
   },
   methodsBySource: {
     Inspection: ['Visual Inspection', 'Functional Test', 'Thermography', 'Ultrasonic Test', 'Vibration Analysis', 'Oil Analysis', 'Other'],
@@ -261,13 +391,18 @@ function nextChangeNumber(): string {
 function applyToAsset(change: StatusConditionChange): void {
   const asset = findAssetRow(change.assetRegistrationId);
   if (!asset) return;
-  asset.status = change.newStatus;
-  asset.condition = change.newCondition;
-  asset.lastAssessmentDate = change.conditionAssessmentDate ?? change.appliedAt;
-  asset.lastAssessmentSource = change.assessmentSource;
-  if (change.nextAssessmentDue) asset.nextAssessmentDue = change.nextAssessmentDue;
-  const score: Record<string, number> = { Excellent: 95, Good: 86, Fair: 74, Poor: 58, Critical: 35 };
-  asset.healthScore = score[change.newCondition] ?? asset.healthScore;
+  // Status and condition are independent: only what the change contains is applied
+  if (change.newStatus) asset.status = change.newStatus;
+  if (change.newCondition) {
+    asset.condition = change.newCondition;
+    asset.lastAssessmentDate = change.conditionAssessmentDate ?? change.appliedAt;
+    asset.lastAssessmentSource = change.assessmentSource;
+    if (change.nextAssessmentDue) asset.nextAssessmentDue = change.nextAssessmentDue;
+    // Condition is one input of the calculated Health Score (not the same measure)
+    const score: Record<string, number> = { Excellent: 95, Good: 86, Fair: 74, Poor: 58, Critical: 35 };
+    asset.healthScore = score[change.newCondition] ?? asset.healthScore;
+  }
+  asset.lastUpdatedBy = change.submittedBy ?? change.updatedBy;
   clearPending(change);
 }
 
@@ -300,11 +435,11 @@ export class StatusConditionService {
       const dueIso = dueBy.toISOString().slice(0, 10);
       return {
         totalAssets: assets.length,
-        operationalAssets: assets.filter((a) => a.status === 'Active').length,
+        operationalAssets: assets.filter((a) => a.lifecycleState === 'In Service' && STATUS_MASTER.some((m) => m.name === a.status && m.operational)).length,
         underMaintenance: assets.filter((a) => a.status === 'Under Maintenance').length,
         outOfService: assets.filter((a) => a.status === 'Out of Service').length,
         poorOrCritical: assets.filter((a) => a.condition === 'Poor' || a.condition === 'Critical').length,
-        assessmentsDue: assets.filter((a) => a.status !== 'Disposed' && !!a.nextAssessmentDue && a.nextAssessmentDue.slice(0, 10) <= dueIso).length,
+        assessmentsDue: assets.filter((a) => a.lifecycleState === 'In Service' && !!a.nextAssessmentDue && a.nextAssessmentDue.slice(0, 10) <= dueIso).length,
         pendingApprovals: STATUS_CONDITION_CHANGES.filter((c) => c.state === 'Pending Approval').length,
         assessmentDueWithinDays: DUE_WITHIN_DAYS,
       };
@@ -320,6 +455,14 @@ export class StatusConditionService {
           matches([a.assetTag, a.assetName, a.category, a.assetType, a.siteName, a.locationPath, a.manufacturer, a.model], filters.search) &&
           (!statuses.length || statuses.includes(a.status ?? '')) &&
           (!conditions.length || conditions.includes(a.condition ?? '')) &&
+          (!filters.site || a.siteName === filters.site) &&
+          (!filters.category || a.category === filters.category) &&
+          (!filters.assetType || a.assetType === filters.assetType) &&
+          (!filters.criticality || a.criticality === filters.criticality) &&
+          (!filters.source || a.lastAssessmentSource === filters.source) &&
+          (!filters.due || dueState(a) === filters.due) &&
+          (!filters.from || (a.lastAssessmentDate ?? '').slice(0, 10) >= filters.from) &&
+          (!filters.to || (!!a.lastAssessmentDate && a.lastAssessmentDate.slice(0, 10) <= filters.to)) &&
           (!filters.assetRegistrationId || a.assetRegistrationId === filters.assetRegistrationId),
       );
       return paged(rows, filters);
@@ -353,6 +496,11 @@ export class StatusConditionService {
           (!statuses.length || statuses.includes(c.newStatus)) &&
           (!conditions.length || conditions.includes(c.newCondition)) &&
           (!filters.state || c.state === filters.state) &&
+          (filters.kind !== 'status' || (!!c.newStatus && c.newStatus !== c.previousStatus)) &&
+          (filters.kind !== 'condition' || !!c.newCondition) &&
+          (!filters.site || c.siteName === filters.site) &&
+          (!filters.from || (c.updatedAt ?? '').slice(0, 10) >= filters.from) &&
+          (!filters.to || (c.updatedAt ?? '').slice(0, 10) <= filters.to) &&
           (!filters.assetRegistrationId || c.assetRegistrationId === filters.assetRegistrationId),
       ).sort((x, y) => (y.updatedAt ?? y.createdAt ?? '').localeCompare(x.updatedAt ?? x.createdAt ?? ''));
       return paged(rows, filters);
@@ -375,7 +523,8 @@ export class StatusConditionService {
       if (body.submit && asset.pendingChangeId && asset.pendingChangeId !== existing?.id) {
         throw new Error(`Change ${asset.pendingChangeNumber} is already waiting for approval.`);
       }
-      if (body.submit && (!body.newStatus || !body.newCondition)) throw new Error('Select the new status and condition.');
+      const rules = changeRules(asset, { ...body, evidenceCount: body.evidence.length });
+      if (body.submit && rules.errors.length) throw new Error(rules.errors[0]);
 
       const now = new Date().toISOString();
       const user = this.user;
@@ -441,7 +590,8 @@ export class StatusConditionService {
       if (body.submit) {
         change.submittedBy = user;
         change.submittedAt = now;
-        const needsApproval = change.newStatus !== asset.status || change.newCondition !== asset.condition;
+        // Only configured high-impact changes go through approval; other updates apply directly
+        const needsApproval = rules.approvalReasons.length > 0;
         if (needsApproval) {
           change.state = 'Pending Approval';
           change.approvals = APPROVAL_LEVELS.map((l, i) => ({
@@ -456,7 +606,7 @@ export class StatusConditionService {
           asset.pendingChangeId = change.id;
           asset.pendingChangeNumber = change.changeNumber;
         } else {
-          // Re-assessment only: applied without approval.
+          // Not high impact: applied directly.
           change.state = 'Approved';
           change.approvals = [];
           change.appliedAt = now;
@@ -524,7 +674,8 @@ export class StatusConditionService {
 
 /** Pill colour class (from the Status & Condition stylesheet) of a status. */
 export function statusTone(status: string | null | undefined): string {
-  if (status === 'Active') return 'pill--good';
+  if (status === 'Active' || status === 'Idle') return 'pill--good';
+  if (status === 'In Storage' || status === 'Pending Commissioning') return '';
   if (status === 'Under Maintenance') return 'pill--warn';
   if (status === 'Out of Service' || status === 'Disposed') return 'pill--critical';
   return 'pill--serious';

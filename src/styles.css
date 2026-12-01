@@ -5,11 +5,21 @@
   --piq-sidebar-collapsed-width: 72px;
   --piq-font: 'Red Hat Display', sans-serif;
   --piq-card-border: 1px solid #d4d6da;
+  /* Sidebar background (deep purple, top to bottom) */
+  --kb-2b0f63: #2b0f63;
+  --kb-22094f: #22094f;
+  --kb-1a0740: #1a0740;
+  /* Selected sub menu item */
+  --kb-7c3aed: #7c3aed;
+  --kb-6d28d9: #6d28d9;
 }
 
 * {
   box-sizing: border-box;
 }
+
+/* Dark theme for every page: app/components/services/dark-contrast.ts (ThemeService sets data-theme on <html>).
+   The header bar and the sidebar have their own dark styles. */
 
 html,
 body {

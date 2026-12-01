@@ -386,26 +386,20 @@
       <ul class="sub-list" *ngIf="filteredSubAssets(a) as subs">
         <li *ngFor="let s of subs; trackBy: trackSub">
           <div class="sub-row-item">
-          <button type="button" class="sub-item" (click)="openSubAsset()" [title]="s.name + (s.type ? ' · ' + s.type : '') + (s.status ? ' · ' + s.status : '') + (s.childCount ? ' · ' + s.childCount + ' under it' : '') + ' – open in Asset Hierarchy'">
+          <button type="button" class="sub-item" [disabled]="checkingSubId === s.id" (click)="locateSub(s, a, 'zoom')" [title]="s.name + (s.type ? ' · ' + s.type : '') + (s.status ? ' · ' + s.status : '') + (s.childCount ? ' · ' + s.childCount + ' under it' : '') + ' – show in Real-Time Location'">
             <span class="sub-item__icon"><lucide-icon [img]="icons.Box" [size]="14"></lucide-icon></span>
             <span class="sub-item__main">
               <b>{{ s.name || s.tag }}</b>
               <small class="mono">{{ s.tag || '–' }} · {{ s.kind }}</small>
             </span>
           </button>
-          <!-- same two actions as Real-Time Location › Locate asset -->
-          <button type="button" class="sub-act" [class.is-blinking]="blinkingSubId === s.id" [disabled]="checkingSubId === s.id" (click)="locateSub(s, 'signal')"
-            [title]="'Blink LED / buzzer on ' + s.name" [attr.aria-label]="'Blink LED or buzzer on ' + s.name">
+          <!-- same two actions as Real-Time Location › Locate Asset; both open that page on this sub asset -->
+          <button type="button" class="sub-act" [disabled]="checkingSubId === s.id" (click)="locateSub(s, a, 'signal')"
+            [title]="'Blink LED and sound buzzer on ' + s.name + ' (in Real-Time Location)'" [attr.aria-label]="'Blink LED and sound buzzer on ' + s.name">
             <lucide-icon [img]="icons.Lightbulb" [size]="15"></lucide-icon></button>
-          <button type="button" class="sub-act" [class.is-live]="liveSub?.id === s.id" [disabled]="checkingSubId === s.id" (click)="locateSub(s, 'live')"
-            [title]="(liveSub?.id === s.id ? 'Stop live tracking of ' : 'Show live position of ') + s.name" [attr.aria-label]="'Show ' + s.name + ' live'">
+          <button type="button" class="sub-act" [disabled]="checkingSubId === s.id" (click)="locateSub(s, a, 'zoom')"
+            [title]="'Show ' + s.name + ' in Real-Time Location'" [attr.aria-label]="'Show ' + s.name + ' in Real-Time Location'">
             <lucide-icon [img]="icons.LocateFixed" [size]="15"></lucide-icon></button>
-          </div>
-          <!-- static demo: simulated live position from the linked tag -->
-          <div *ngIf="liveSub?.id === s.id" class="sub-live" role="status">
-            <span class="sub-live__dot" aria-hidden="true"></span>
-            <span>Live · {{ liveSub!.position }} · tag {{ liveSub!.tagId }} · {{ liveSub!.updated }}</span>
-            <button type="button" class="sub-live__stop" (click)="stopLive()">Stop</button>
           </div>
         </li>
         <li *ngIf="!subs.length" class="sub-empty">No sub asset matches &ldquo;{{ subSearch[a.id] }}&rdquo;.</li>

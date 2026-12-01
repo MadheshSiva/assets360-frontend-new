@@ -1,18 +1,10 @@
 <!-- live IoT alert pop-ups (Acknowledge / Remind me) -->
 <app-alert-popups></app-alert-popups>
 <div class="topbar-shell">
-  <!-- Asset360 logo: always shown in full, whatever the sidebar state -->
+  <!-- Asset360 logo: always shown in full, whatever the sidebar state (the menu button is at the top of the sidebar) -->
   <a class="topbar-logo" routerLink="/" aria-label="Asset360 home">
     <img src="/purple360-logo.jpeg" alt="Asset360 by Purple IQ" />
   </a>
-  <button class="menu-toggle" type="button" (click)="toggleMenu()" [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-    [attr.aria-expanded]="!sidebarCollapsed" [title]="sidebarCollapsed ? 'Expand menu' : 'Collapse menu'">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <line x1="3" y1="12" x2="21" y2="12" />
-      <line x1="3" y1="18" x2="21" y2="18" />
-    </svg>
-  </button>
 
   <!-- <div class="brand"><p class="brand-text">Asset<span class="brand-highlight">360</span></p></div> -->
 
@@ -37,7 +29,7 @@
 
   <div class="topbar-spacer"></div>
 
-  <!-- Light / dark theme for the header and sidebar -->
+  <!-- Light / dark theme for the whole app (follows the browser theme until clicked) -->
   <button class="email-btn theme-btn" type="button" (click)="toggleTheme()"
     [attr.aria-label]="isDark ? 'Switch to light theme' : 'Switch to dark theme'" [title]="isDark ? 'Light theme' : 'Dark theme'">
     <svg *ngIf="!isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

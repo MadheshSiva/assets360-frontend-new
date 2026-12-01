@@ -7,7 +7,7 @@ import { AssetHierarchy } from './asset-hierarchy/asset-hierarchy';
 import { AssetComponents } from './asset-components/asset-components';
 import { AssetCustomFields } from './asset-custom-fields/asset-custom-fields';
 import { AssetRelationship } from './asset-relationship/asset-relationship';
-import { AssetRelationshipList } from './asset-relationship-list/asset-relationship-list';
+import { RelationshipsPage } from './asset-relationships/relationships-page';
 import { AssetDocuments } from './asset-documents/asset-documents';
 import { AssetImages } from './asset-images/asset-images';
 import { AssetStatusCondition } from './asset-status-condition/asset-status-condition';
@@ -45,8 +45,8 @@ export const routes: Routes = [
   { path: 'field-values', component: AssetDetailTab, data: { view: 'fields' } },
   { path: 'history', component: AssetDetailTab, data: { view: 'history' } },
   { path: 'relationships', component: AssetRelationship },
-  // Menu page: relationships users create between a main asset and a sub asset
-  { path: 'asset-relationships', component: AssetRelationshipList },
+  // Menu page: every relationship between registered assets (list, diagram, impact analysis, history); ?asset= filters on one asset
+  { path: 'asset-relationships', component: RelationshipsPage },
   // Warns before leaving with entered data that was neither saved as draft nor registered
   { path: 'registration', component: AssetRegistration, canDeactivate: [(page: AssetRegistration) => page.canLeave()] },
   { path: 'list', component: AssetList },

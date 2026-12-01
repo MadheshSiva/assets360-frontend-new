@@ -1,10 +1,11 @@
 import { Component, HostListener, OnDestroy, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   LucideAngularModule,
   Bell,
+  BellRing,
   Box,
   Building2,
   ChevronDown,
@@ -30,6 +31,7 @@ import {
   TriangleAlert,
   Wifi,
   X,
+  ZoomIn,
 } from 'lucide-angular';
 import {
   ASSETS, AssetState, LEVELS, LocEvent, SITE, TrackedAsset, ZONES, buildEvents, distanceM, isAlert, isLowConfidence, placeOf, trailFL008,
@@ -39,6 +41,8 @@ import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { LivePosition, MapLayers, RlMap, stateColor } from './rl-map';
 
 type StatusFilter = '' | AssetState | 'alerts';
+/** Locate actions: zoom in on the asset, or blink its tag's LED and sound its buzzer. */
+type LocateAction = 'zoom' | 'signal';
 interface AlertForm { assetId: string; rule: 'enter' | 'exit' | 'dwell' | 'boundary'; zone: string; minutes: number; notify: string }
 
 const SITES = ['Dubai Plant', 'Abu Dhabi', 'Sharjah Warehouse'];
@@ -52,7 +56,7 @@ const RULE_LABEL: Record<AlertForm['rule'], string> = { enter: 'Enters zone', ex
   styleUrls: ['./real-time-location.css', './real-time-location-panels.css'],
 })
 export class RealTimeLocation implements OnDestroy {
-  readonly icons = { Bell, Box, Building2, ChevronDown, Clock, Crosshair, Eye, Forklift, Info, Layers, LocateFixed, MapPin, Minus, Package, Pause, Play, Plus, Route, Search, Settings, ShieldAlert, Signal, Tag, TriangleAlert, Wifi, X };
+  readonly icons = { Bell, BellRing, ZoomIn, Box, Building2, ChevronDown, Clock, Crosshair, Eye, Forklift, Info, Layers, LocateFixed, MapPin, Minus, Package, Pause, Play, Plus, Route, Search, Settings, ShieldAlert, Signal, Tag, TriangleAlert, Wifi, X };
   readonly levels = LEVELS;
   readonly sites = SITES;
   readonly zones = ZONES;
@@ -93,6 +97,19 @@ export class RealTimeLocation implements OnDestroy {
   readonly trail = trailFL008(this.openedAt);
   private timer = setInterval(() => this.tick++, 1000);
   private toastTimer?: ReturnType<typeof setTimeout>;
+  /** Locate action asked for in the link (?asset=…&action=…), run once the map is ready. */
+  private pending: { id: string; action: LocateAction } | null = null;
+
+  constructor() {
+    // Opened from Assets › Asset List (a sub asset): ?asset=ALT-00045&name=Alternator&tag=BLE-4500&parent=Diesel Generator&action=zoom|signal
+    const q = inject(ActivatedRoute).snapshot.queryParamMap;
+    const id = (q.get('asset') ?? '').trim();
+    if (id) {
+      const a = this.ensureTracked(id, q.get('name') ?? id, q.get('tag') ?? '', q.get('parent') ?? '');
+      this.selectedId = a.id;
+      this.pending = { id: a.id, action: q.get('action') === 'signal' ? 'signal' : 'zoom' };
+    }
+  }
 
   ngOnDestroy(): void {
     clearInterval(this.timer);
@@ -283,6 +300,61 @@ export class RealTimeLocation implements OnDestroy {
   openLocate(): void {
     this.locateOpen = true;
     this.locateQuery = '';
+  }
+
+  /** Locate Asset › zoom icon: selects the asset and flies in close on it. */
+  zoomToAsset(a: TrackedAsset): void {
+    this.runLocate(a.id, 'zoom');
+  }
+
+  /** Locate Asset › bell icon: blinks the tag's LED and sounds its buzzer (static demo: shown flashing on the map). */
+  signalAsset(a: TrackedAsset): void {
+    this.runLocate(a.id, 'signal');
+  }
+
+  onMapReady(map: Leaflet.Map): void {
+    this.drawMap = map;
+    const p = this.pending;
+    this.pending = null;
+    if (p) setTimeout(() => this.runLocate(p.id, p.action), 400);
+  }
+
+  private runLocate(id: string, action: LocateAction): void {
+    const a = ASSETS.find((x) => x.id === id);
+    if (!a) return;
+    this.select(id);
+    // after the selection has re-centred the map
+    setTimeout(() => {
+      if (action === 'zoom') {
+        this.mapRef?.zoomTo(id);
+        this.showToast(`Zoomed in to ${a.id} · ${a.name} (${this.place(a)}).`);
+      } else {
+        // centre on it (the selection may not have changed) so the flashing is in view
+        this.mapRef?.locate();
+        this.mapRef?.signal(id);
+        this.showToast(`LED blink and buzzer sent to ${a.id} · ${a.name} (tag ${a.device}).`);
+      }
+    });
+  }
+
+  /**
+   * A sub asset opened from the Asset List is not one of the tracked assets on this demo floor yet: add it, fixed
+   * near a stationary asset chosen from its ID, so it can be shown, zoomed and signalled like the others.
+   */
+  private ensureTracked(id: string, name: string, tag: string, parent: string): TrackedAsset {
+    const found = ASSETS.find((x) => x.id.toUpperCase() === id.toUpperCase());
+    if (found) return found;
+    const spots = ASSETS.filter((x) => !x.featured && x.state === 'stationary' && !isAlert(x));
+    let h = 0;
+    for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const at = spots[h % spots.length];
+    const a: TrackedAsset = {
+      id, name, type: parent ? `Sub asset of ${parent}` : 'Sub asset', state: 'stationary',
+      lng: at.lng + 0.000015, lat: at.lat + 0.00001, device: tag || 'BLE tag', source: 'BLE', accuracy: 2.4,
+      seenSec: 6, speed: 0, featured: true, path: null,
+    };
+    ASSETS.push(a);
+    return a;
   }
 
   configureGeofences(): void {
