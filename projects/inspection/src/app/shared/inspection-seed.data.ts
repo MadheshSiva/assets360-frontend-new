@@ -494,7 +494,16 @@ export const INSPECTION_FINDINGS: InspectionFinding[] = FINDING_SEEDS.map((f) =>
     workOrder: f.wo,
     workOrderStatus: f.woStatus,
     workflowStep: f.step,
-    activity
+    activity,
+    inspectorName: ins.assignedTo,
+    inspectorRole: 'Inspector',
+    inspectorSignedAt: f.step === 'Open' ? null : at(Math.min(-1, f.dueOffset - 2), '15:45'),
+    verifierName: f.step === 'Closed' ? AHMED : '',
+    verifierRole: f.step === 'Closed' ? 'Maintenance Manager' : '',
+    verifierSignedAt: f.step === 'Closed' ? at(f.dueOffset, '10:30') : null,
+    stampName: f.step === 'Closed' ? 'Facilities Management' : '',
+    stampedAt: f.step === 'Closed' ? at(f.dueOffset, '10:35') : null,
+    signRemarks: f.step === 'Closed' ? 'Corrective action verified and closed. Finding resolved as per procedure.' : ''
   };
 });
 
@@ -519,16 +528,32 @@ function addMonths(offsetDays: number, months: number): number {
   return Math.round((target.getTime() - Date.now()) / 86400000);
 }
 
+const CAL_META: Record<string, [category: string, manufacturer: string, model: string, department: string, asset: string]> = {
+  'PG-001': ['Pressure', 'WIKA', 'CPG1500', 'Maintenance', 'AST-ME-001021'],
+  'MM-002': ['Electrical', 'Fluke', '87V', 'Maintenance', 'AST-EL-002345'],
+  'TC-003': ['Temperature', 'FLIR', 'E8', 'Reliability', 'AST-EL-002410'],
+  'VA-004': ['Vibration', 'SKF', 'Microlog CMXA', 'Reliability', 'AST-ME-001388'],
+  'IR-005': ['Electrical', 'Megger', 'MIT525', 'Maintenance', 'AST-EL-002199'],
+  'BA-006': ['Electrical', 'Hioki', 'BT3554', 'Data Center', 'AST-EL-002871'],
+  'TP-007': ['Temperature', 'Fluke', 'PT100', 'Reliability', 'AST-ME-001502']
+};
+
 export const CALIBRATION_INSTRUMENTS: CalibrationInstrument[] = INSTRUMENT_SEEDS.map(
   ([code, name, serial, location, range, unit, tolerance, months, provider, providerType, assignedTo, lastOffset, result, refs], i) => {
     const nextOffset = addMonths(lastOffset, months);
-    const status = result === 'Fail' ? 'Out of Tolerance' : nextOffset < 0 ? 'Overdue' : nextOffset <= 30 ? 'Due Soon' : 'Valid';
+    const status = code === 'TP-007' ? 'Under Calibration' : result === 'Fail' ? 'Out of Tolerance' : nextOffset < 0 ? 'Overdue' : nextOffset <= 30 ? 'Due Soon' : 'Valid';
+    const meta = CAL_META[code] ?? ['General', '', '', '', ''];
     const cert = `CAL-${YEAR}-${String(310 + i * 7).padStart(4, '0')}`;
     const drift = (r: number, k: number) => Math.round((r + (r || 1) * 0.004 * (k % 2 ? 1 : -1)) * 1000) / 1000;
     return {
       ...audit(`cal-${i + 1}`, status, 400, AHMED, -lastOffset),
       instrumentCode: code,
       instrumentName: name,
+      category: meta[0],
+      manufacturer: meta[1],
+      model: meta[2],
+      department: meta[3],
+      linkedAsset: meta[4],
       serialNumber: serial,
       location,
       range: `${range} ${unit}`,
@@ -730,6 +755,21 @@ const UAE_HOLIDAYS: [string, string][] = [
   [`${YEAR + 1}-01-01`, "New Year's Day"]
 ];
 
+const HO_HOLIDAYS: [string, string, string][] = [
+  [`${YEAR}-01-01`, "New Year's Day", 'Public'],
+  [`${YEAR}-03-23`, 'Ramadan Start', 'Religious'],
+  [`${YEAR}-04-20`, 'Eid al-Fitr (Day 1)', 'Public'],
+  [`${YEAR}-04-21`, 'Eid al-Fitr (Day 2)', 'Public'],
+  [`${YEAR}-04-22`, 'Eid al-Fitr (Day 3)', 'Public'],
+  [`${YEAR}-05-27`, 'Arafat Day', 'Religious'],
+  [`${YEAR}-05-28`, 'Eid al-Adha', 'Public'],
+  [`${YEAR}-05-29`, 'Eid al-Adha (Day 2)', 'Public'],
+  [`${YEAR}-05-30`, 'Eid al-Adha (Day 3)', 'Public'],
+  [`${YEAR}-12-01`, 'UAE Commemoration Day', 'National'],
+  [`${YEAR}-12-02`, 'UAE National Day', 'National'],
+  [`${YEAR}-12-03`, 'UAE National Day (Observed)', 'National']
+];
+
 export const WORKING_CALENDARS: WorkingCalendar[] = [
   {
     ...audit('cal-ho', 'Active', 260, AHMED, 6),
@@ -741,7 +781,7 @@ export const WORKING_CALENDARS: WorkingCalendar[] = [
     workingWeek: week(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '08:00', '17:00'),
     breakPeriod: '13:00 - 14:00',
     exceptions: [
-      ...UAE_HOLIDAYS.map(([date, description]) => ({ date, description, duration: 'Full day', type: 'Holiday' })),
+      ...HO_HOLIDAYS.map(([date, description, category]) => ({ date, description, duration: 'Full day', type: 'Holiday', category })),
       { date: day(10), description: 'Fire drill - inspections paused', duration: '09:00 - 11:00', type: 'Site exception' },
       { date: day(4), description: 'Saturday shutdown inspections', duration: 'Full day', type: 'Working override' }
     ],
@@ -754,6 +794,7 @@ export const WORKING_CALENDARS: WorkingCalendar[] = [
     assignedPlans: 4,
     assignedInspectors: 5,
     assignedSites: 1,
+    appliesTo: 'All Inspections',
     isActive: true
   },
   {
@@ -786,7 +827,7 @@ export const WORKING_CALENDARS: WorkingCalendar[] = [
     effectiveFrom: `${YEAR}-03-01`,
     workingWeek: week(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], '06:00', '22:00'),
     breakPeriod: '12:30 - 13:00',
-    exceptions: UAE_HOLIDAYS.map(([date, description]) => ({ date, description, duration: 'Full day', type: 'Holiday' })),
+    exceptions: UAE_HOLIDAYS.map(([date, description]) => ({ date, description, duration: 'Full day', type: 'Holiday', category: 'National' })),
     nonWorkingDayRule: 'Move to previous working day',
     dueDateCalculation: 'Working days',
     slaCalendar: 'Standard SLA',

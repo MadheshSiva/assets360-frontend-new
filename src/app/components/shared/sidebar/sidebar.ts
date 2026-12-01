@@ -220,14 +220,27 @@ export class Sidebar {
       label: 'Inspection',
       path: '/inspection',
       icon: ClipboardCheck,
+      // Inspection Findings has its own sub-items, so the menu expands in place
+      inline: true,
       children: [
-        { label: 'Overview', path: '/inspection/overview' },
+        // { label: 'Overview', path: '/inspection/overview' },
         { label: 'Inspection Type', path: '/inspection/inspection-types' },
         { label: 'Inspection Plan & Schedule', path: '/inspection/plans-schedules' },
         { label: 'Inspection Task', path: '/inspection/tasks' },
         { label: 'Checklist (Central)', path: '/inspection/checklists' },
-        { label: 'Inspection Execution', path: '/inspection/execution' },
-        { label: 'Inspection Findings', path: '/inspection/findings' },
+        // { label: 'Inspection Execution', path: '/inspection/execution' },
+        {
+          label: 'Inspection Findings',
+          path: '/inspection/findings',
+          landing: '/inspection/findings/defects',
+          children: [
+            { label: 'Defects', path: '/inspection/findings/defects' },
+            { label: 'Severity / Priority', path: '/inspection/findings/severity' },
+            { label: 'Evidence (Photo/Video)', path: '/inspection/findings/evidence' },
+            { label: 'Corrective Action', path: '/inspection/findings/corrective-action' },
+            { label: 'Verification', path: '/inspection/findings/verification' }
+          ]
+        },
         { label: 'Signature & Stamp', path: '/inspection/signatures-stamps' },
         { label: 'Notification Template', path: '/inspection/notification-templates' },
         { label: 'Report Template', path: '/inspection/report-templates' },
@@ -430,6 +443,12 @@ export class Sidebar {
   // Second-level groups (e.g. Master Data Management > Asset): one open at a time. Clicking only
   // expands or collapses the group; navigation happens only from its leaf items.
   toggleInlineGroup(group: NavItem): void {
+    // Groups with a landing page open it when clicked from outside the group
+    if (group.landing && !this.isSectionActive(group)) {
+      this.openInlineGroup = group.path;
+      this.router.navigateByUrl(group.landing);
+      return;
+    }
     this.openInlineGroup = this.isInlineGroupOpen(group) ? null : group.path;
   }
 
