@@ -20,6 +20,8 @@ const REMOTES = {
   locating: 'locating',
   trackingIot: 'tracking-iot',
   wipOperations: 'wip-operations',
+  inspection: 'inspection',
+  maintenance: 'maintenance',
   reports: 'reports',
   administration: 'administration',
   masterDataManagement: 'master-data-management',
