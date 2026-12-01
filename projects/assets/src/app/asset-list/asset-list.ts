@@ -163,8 +163,6 @@ export class AssetList implements OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.toastTimer);
-    clearTimeout(this.blinkTimer);
-    clearInterval(this.liveTimer);
   }
 
   // ===== Drafts (Save as Draft in Register Asset; kept in memory for the session) =====
@@ -504,33 +502,23 @@ export class AssetList implements OnDestroy {
     return subs.filter((s) => [s.name, s.tag, s.kind, s.type, s.status].some((v) => v.toLowerCase().includes(q)));
   }
 
-  /** Sub assets live in Asset Hierarchy: open it there. */
-  openSubAsset(): void {
-    this.router.navigateByUrl('/assets/hierarchy');
-  }
-
   trackSub(_: number, sub: HierarchySubItem): string {
     return sub.id;
   }
 
-  // ===== Locate a sub asset (same two actions as Real-Time Location › Locate asset) =====
+  // ===== Locate a sub asset: opens Tracking & IoT › Real-Time Location on it =====
 
   /** Sub asset whose tag link is being checked. */
   checkingSubId: string | null = null;
   /** Sub asset with no tag linked: shown in the "not linked" popup. */
   noTagFor: HierarchySubItem | null = null;
-  /** Sub asset whose tag is blinking its LED / sounding its buzzer (static demo: for a few seconds). */
-  blinkingSubId: string | null = null;
-  /** Sub asset tracked live (static demo: simulated positions). */
-  liveSub: { id: string; name: string; tagId: string; position: string; updated: string } | null = null;
-  private blinkTimer?: ReturnType<typeof setTimeout>;
-  private liveTimer?: ReturnType<typeof setInterval>;
 
   /**
-   * Bulb (blink LED / buzzer) or location (live tracking) button: checks Tag Management for a tag linked to the
-   * asset first; without one, a popup explains it has no tag. Static demo: the blink and the live position are simulated.
+   * Sub asset row or locate button (zoom in on it) and bulb button (blink its tag's LED and sound its buzzer): checks
+   * Tag Management for a tag linked to the asset first, then opens Real-Time Location, which does the action on the
+   * map. Without a tag, a popup explains it can't be located.
    */
-  locateSub(sub: HierarchySubItem, action: 'signal' | 'live'): void {
+  locateSub(sub: HierarchySubItem, parent: AssetRow, action: 'zoom' | 'signal'): void {
     if (this.checkingSubId) return;
     this.checkingSubId = sub.id;
     this.tagLinks.linkedTags().subscribe((tags) => {
@@ -540,47 +528,10 @@ export class AssetList implements OnDestroy {
         this.noTagFor = sub;
         return;
       }
-      if (action === 'signal') this.blinkSub(sub, link.tagId);
-      else this.trackSubLive(sub, link.tagId);
+      this.router.navigate(['/tracking-iot/real-time-location'], {
+        queryParams: { asset: sub.tag || sub.name, name: sub.name, tag: link.tagId, parent: parent.name, action },
+      });
     });
-  }
-
-  private blinkSub(sub: HierarchySubItem, tagId: string): void {
-    this.blinkingSubId = sub.id;
-    clearTimeout(this.blinkTimer);
-    this.blinkTimer = setTimeout(() => (this.blinkingSubId = null), 6000);
-    this.showToast(`Blink LED / buzzer sent to ${sub.name} (tag ${tagId}).`);
-  }
-
-  private trackSubLive(sub: HierarchySubItem, tagId: string): void {
-    clearInterval(this.liveTimer);
-    if (this.liveSub?.id === sub.id) {
-      this.liveSub = null;
-      this.showToast(`Live tracking of ${sub.name} stopped.`);
-      return;
-    }
-    const zones = ['Zone 1', 'Zone 2', 'Zone 3', 'Corridor', 'Zone 2'];
-    let step = 0;
-    const update = () => {
-      const x = (12.4 + step * 1.7).toFixed(1);
-      const y = (8.2 + (step % 3) * 2.3).toFixed(1);
-      this.liveSub = {
-        id: sub.id,
-        name: sub.name,
-        tagId,
-        position: `${zones[step % zones.length]} · x ${x} m, y ${y} m`,
-        updated: new Date().toLocaleTimeString(),
-      };
-      step++;
-    };
-    update();
-    this.liveTimer = setInterval(update, 3000);
-    this.showToast(`Tracking ${sub.name} live (tag ${tagId}).`);
-  }
-
-  stopLive(): void {
-    clearInterval(this.liveTimer);
-    this.liveSub = null;
   }
 
   openTagManagement(): void {

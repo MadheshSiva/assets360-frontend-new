@@ -35,8 +35,9 @@ const STATUS_SEED: Record<string, StatusSeed> = {
   'FP-00061': { status: 'Active', condition: 'Good', healthScore: 87, lastAssessmentDate: '2026-05-25T09:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-11-25' },
   'UPS-00081': { status: 'Active', condition: 'Good', healthScore: 88, lastAssessmentDate: '2026-10-10T10:30:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-04-10' },
   'TRF-00072': { status: 'Active', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-06-30T08:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-12-30' },
-  'AC-00318': { status: 'Out of Service', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-05-08T12:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2026-11-08' },
-  'SOL-00462': { status: 'Disposed', condition: 'Poor', healthScore: 67, lastAssessmentDate: '2026-05-08T10:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: null },
+  'AC-00318': { status: 'In Storage', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-05-08T12:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2026-11-08' },
+  // Disposed is a lifecycle state: the panel is Out of Service and its lifecycle is Disposed
+  'SOL-00462': { status: 'Out of Service', condition: 'Poor', healthScore: 67, lastAssessmentDate: '2026-05-08T10:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: null },
 };
 
 /** Business id of a register record, e.g. AR000001. */
@@ -66,7 +67,20 @@ function toAsset(record: AssetRecord): StatusConditionAsset {
     nextAssessmentDue: seed?.nextAssessmentDue ?? null,
     pendingChangeId: null,
     pendingChangeNumber: null,
+    lifecycleState: record.status === 'Disposed' ? 'Disposed' : 'In Service',
+    lastUpdatedBy: seed?.lastAssessmentSource === 'IoT Alert' ? 'System (IoT)' : record.custodian,
+    openIssues: openIssuesOf(record, seed),
   };
+}
+
+/** Open problems and work orders: maintenance or out-of-service assets have open work, poor condition raises an issue. */
+function openIssuesOf(record: AssetRecord, seed: StatusSeed | undefined): number {
+  if (record.status === 'Disposed') return 0;
+  let n = 0;
+  if (seed?.status === 'Under Maintenance' || seed?.status === 'Out of Service') n += 1;
+  if (seed?.condition === 'Poor' || seed?.condition === 'Critical') n += 1;
+  if (seed?.condition === 'Fair') n += 1;
+  return n + (record.id % 4 === 0 ? 1 : 0);
 }
 
 /** Every registered asset with its current status and condition (mutated in memory when changes are applied). */
@@ -177,6 +191,13 @@ export const STATUS_CONDITION_CHANGES: StatusConditionChange[] = [
     appliedAt: null, createdBy: 'Rashid Ali', createdAt: '2026-11-25T16:00:00', updatedBy: 'Rashid Ali', updatedAt: '2026-11-25T16:00:00',
   },
 ];
+
+// Last applied change: who updated the asset
+for (const c of [...STATUS_CONDITION_CHANGES].reverse()) {
+  if (c.state !== 'Approved' || !c.submittedBy) continue;
+  const a = STATUS_CONDITION_ASSETS.find((x) => x.assetRegistrationId === c.assetRegistrationId);
+  if (a) a.lastUpdatedBy = c.submittedBy;
+}
 
 // The pending change is shown on its asset row.
 for (const c of STATUS_CONDITION_CHANGES) {

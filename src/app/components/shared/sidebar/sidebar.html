@@ -1,5 +1,16 @@
 <aside class="sidebar" [class.collapsed]="collapsed">
-  <!-- The logo and the expand / collapse button are in the topbar -->
+  <!-- Purple IQ brand and the collapse button; collapsed, only the expand button shows -->
+  <div class="side-brand">
+    <span *ngIf="!collapsed" class="side-brand__mark"><img src="/PurpleIQ-white.png" alt="" /></span>
+    <span class="side-brand__name" *ngIf="!collapsed">Purple IQ</span>
+    <button type="button" class="side-brand__toggle" (click)="toggleCollapse()" [attr.aria-label]="collapsed ? 'Expand menu' : 'Collapse menu'"
+      [title]="collapsed ? 'Expand menu' : 'Collapse menu'" [attr.aria-expanded]="!collapsed">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path *ngIf="!collapsed" d="M3 6h11M3 12h8M3 18h11M21 8l-4 4 4 4" />
+        <path *ngIf="collapsed" d="M3 6h11M3 12h8M3 18h11M17 8l4 4-4 4" />
+      </svg>
+    </button>
+  </div>
   <div class="nav-card">
     <nav class="nav" aria-label="Primary navigation">
       <ng-container *ngFor="let item of navItems; let i = index">
@@ -51,7 +62,7 @@
                 [routerLinkActiveOptions]="{ exact: false }"
                 class="nav-dropdown-item"
               >
-                {{ child.label }}
+                <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ child.label }}</span>
               </a>
 
               <!-- Second level (Master Data Management > Asset > ...) expands under its group -->
@@ -66,6 +77,7 @@
                   (click)="toggleInlineGroup(child)"
                   (keydown.enter)="toggleInlineGroup(child)"
                 >
+                  <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon>
                   <span class="nav-dropdown-group__label">
                     {{ child.label }}
                     <span class="nav-badge" *ngIf="child.badge">{{ child.badge }}</span>
@@ -85,7 +97,7 @@
                     [routerLinkActiveOptions]="{ exact: false }"
                     class="nav-dropdown-item nav-dropdown-item--nested"
                   >
-                    {{ leaf.label }}
+                    <lucide-icon class="nav-sub-icon" [img]="subIcon(leaf.label)" [size]="14" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ leaf.label }}</span>
                   </a>
                 </div>
               </ng-container>
@@ -145,7 +157,7 @@
         class="nav-flyout-item"
         (click)="navigateAndClose(child.path); $event.preventDefault()"
       >
-        <span class="nav-flyout-item__label">{{ child.label }}</span>
+        <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon><span class="nav-flyout-item__label">{{ child.label }}</span>
       </a>
 
       <!-- Parent item: expands a nested sub-list instead of navigating -->
@@ -155,6 +167,7 @@
           [class.open]="isSubDropdownOpen(child.label)"
           (click)="toggleSubDropdown(child.label)"
         >
+          <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon>
           <span class="nav-flyout-item__label">
             {{ child.label }}
             <span class="nav-badge" *ngIf="child.badge">{{ child.badge }}</span>
@@ -178,7 +191,7 @@
               class="nav-flyout-sublist-item"
               (click)="navigateAndClose(grandchild.path); $event.preventDefault()"
             >
-              {{ grandchild.label }}
+              <lucide-icon class="nav-sub-icon" [img]="subIcon(grandchild.label)" [size]="14" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ grandchild.label }}</span>
             </a>
 
             <!-- Parent grandchild: expands a third-level list instead of navigating -->
@@ -188,7 +201,7 @@
                 [class.open]="isSubSubDropdownOpen(grandchild.label)"
                 (click)="toggleSubSubDropdown(grandchild.label)"
               >
-                <span>{{ grandchild.label }}</span>
+                <lucide-icon class="nav-sub-icon" [img]="subIcon(grandchild.label)" [size]="14" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ grandchild.label }}</span>
                 <span class="nav-flyout-item__arrow">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 18 15 12 9 6"></polyline>
@@ -205,7 +218,7 @@
                   class="nav-flyout-subsublist-item"
                   (click)="navigateAndClose(leaf.path); $event.preventDefault()"
                 >
-                  {{ leaf.label }}
+                  <lucide-icon class="nav-sub-icon" [img]="subIcon(leaf.label)" [size]="14" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ leaf.label }}</span>
                 </a>
               </div>
             </div>

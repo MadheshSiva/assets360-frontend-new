@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import type * as Leaflet from 'leaflet';
-import { Forklift, LucideIconData, Package, Tag, TriangleAlert, Wifi, Wrench, Zap, Droplets } from 'lucide-angular';
+import { BellRing, Forklift, LucideIconData, Package, Tag, TriangleAlert, Wifi, Wrench, Zap, Droplets } from 'lucide-angular';
 import {
   ASSETS, FACILITY_GEO, FacilityFeature, HISTORY_FL008, LngLat, ROUTE_FL008, TrackedAsset,
   distanceM, isLowConfidence, placeOf, pointAlong,
@@ -79,6 +79,8 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
   private trailPts: Leaflet.LatLng[] = [];
   private arrow?: Leaflet.Marker;
   private accuracy?: Leaflet.Circle;
+  /** LED / buzzer signal drawn on an asset (flashing rings), cleared after a few seconds. */
+  private buzz?: { id: string; marker: Leaflet.Marker; timer: ReturnType<typeof setTimeout> };
   private replay?: { line: Leaflet.Polyline; ghost: Leaflet.Marker; path: Leaflet.LatLng[]; cum: number[]; total: number; start: number };
   private frame = 0;
   private last = 0;
@@ -113,6 +115,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     cancelAnimationFrame(this.frame);
+    if (this.buzz) clearTimeout(this.buzz.timer);
     this.resize?.disconnect();
     this.map?.remove();
   }
@@ -131,6 +134,41 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
   locate(): void {
     if (this.selectedId) this.focus(this.selectedId, 21.5);
     else this.fitPlan(true);
+  }
+
+  /** Flies in close on the asset so it fills the view, then shows its details tooltip. */
+  zoomTo(id: string): void {
+    const m = this.markers.get(id);
+    const map = this.map;
+    if (!m || !map) return;
+    this.zone.runOutsideAngular(() => {
+      map.once('moveend', () => m.openTooltip());
+      map.flyTo(m.getLatLng(), 22.75, { duration: 0.9 });
+    });
+  }
+
+  /** Static demo of the tag's LED blink and buzzer: flashing amber rings and a ringing bell on the asset. */
+  signal(id: string, seconds = 8): void {
+    const L = this.L;
+    const m = this.markers.get(id);
+    if (!L || !m) return;
+    this.zone.runOutsideAngular(() => {
+      this.stopSignal();
+      const marker = L.marker(m.getLatLng(), {
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 900,
+        icon: L.divIcon({ className: 'rl-wrap', html: `<span class="rl-buzz"><i></i><i></i><b>${svgOf(BellRing, 2.4)}</b></span>`, iconSize: [0, 0] }),
+      }).addTo(this.groups.focus);
+      this.buzz = { id, marker, timer: setTimeout(() => this.stopSignal(), seconds * 1000) };
+    });
+  }
+
+  private stopSignal(): void {
+    if (!this.buzz) return;
+    clearTimeout(this.buzz.timer);
+    this.groups.focus.removeLayer(this.buzz.marker);
+    this.buzz = undefined;
   }
 
   fitPlan(animate: boolean): void {
@@ -415,6 +453,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
       mv.marker.setLatLng(pos);
       mv.label?.setLatLng(pos);
       if (mv.id === this.selectedId) this.accuracy?.setLatLng(pos);
+      if (mv.id === this.buzz?.id) this.buzz.marker.setLatLng(pos);
       if (mv.id === 'FL-008') this.trackFl008(L, mv, pos, a, b, t);
     }
     if (this.replay) {

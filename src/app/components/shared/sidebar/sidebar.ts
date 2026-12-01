@@ -25,6 +25,7 @@ import {
   Lock
 } from 'lucide-angular';
 import { BLOCK_UNLICENSED_MODULES, isModuleLicensed } from '../../../licence/licence.config';
+import { subMenuIcon } from './sub-menu-icons';
 import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU, MAINTENANCE_BASE_PATH, MAINTENANCE_MENU, INVENTORY_BASE_PATH, INVENTORY_MENU, PLATFORM_SERVICES_BASE_PATH, PLATFORM_SERVICES_MENU } from 'shared-ui';
 
 export interface NavItem {
@@ -79,6 +80,8 @@ export class Sidebar {
   }
 
   readonly lockIcon = Lock;
+  /** Icon of a sub menu item (from its label). */
+  readonly subIcon = subMenuIcon;
 
   /** Sections the signed-in user may open (role-based access); none until their access has loaded. */
   get navItems(): NavItem[] {
@@ -94,14 +97,13 @@ export class Sidebar {
             ? { ...item, children: item.children.filter((child) => !isCreatePath(child.path)) }
             : item
         )
-        // Locked modules show a lock badge. When they are blocked, clicking opens the lock page (the module path) as well
-        // as expanding the submenu; in the static demo they are not blocked and work like any other item.
+        // Unlicensed modules are only marked (lock badge) when they are blocked: clicking then opens the lock page (the
+        // module path) as well as expanding the submenu. In the static demo they are not blocked, so they show and work
+        // like any other item, with no lock badge.
         .map((item) =>
-          isModuleLicensed(item.label)
+          isModuleLicensed(item.label) || !BLOCK_UNLICENSED_MODULES
             ? item
-            : BLOCK_UNLICENSED_MODULES
-              ? { ...item, locked: true, hasPage: true, landing: undefined }
-              : { ...item, locked: true }
+            : { ...item, locked: true, hasPage: true, landing: undefined }
         );
       this.publishPages(this.menu);
     }

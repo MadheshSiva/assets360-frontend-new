@@ -1,0 +1,313 @@
+import { ASSET_RECORDS, AssetRecord, TODAY, findAsset, toIsoDate } from 'shared-ui';
+
+/**
+ * Asset Relationships: operational, functional and dependency connections between registered assets
+ * (Generator → Supplies Power To → UPS). Parent-child structure stays in Asset Hierarchy and parts in Asset
+ * Components; relationships only reference registered assets.
+ *
+ * DEMO MODE: relationship types and records are kept in memory until the relationships API is available.
+ */
+
+// ===== Relationship Type Master (Administration › Master Data Management) =====
+
+export interface RelationshipType {
+  code: string;
+  name: string;
+  /** Label read from the target's side, e.g. "Receives Power From". Same as the name for bidirectional types. */
+  inverse: string;
+  directional: boolean;
+  /** Allowed source / target asset types; empty = any registered asset. */
+  sourceTypes: string[];
+  targetTypes: string[];
+  /** Source and target must be the same asset type (e.g. a backup generator for a generator). */
+  sameType?: boolean;
+  cyclesAllowed: boolean;
+  /** Considered by impact analysis: a failure of the source affects the target (Depends On: the other way round). */
+  impact: boolean;
+  /** Dependency Type (hard / soft / redundant) is asked for this type. */
+  dependency: boolean;
+  example: string;
+}
+
+const POWER = ['Generator', 'UPS', 'Transformer', 'Solar Panel'];
+const COOLING = ['Chiller', 'AHU', 'Air Conditioner'];
+
+export const RELATIONSHIP_TYPES: RelationshipType[] = [
+  { code: 'SUPPLIES_POWER', name: 'Supplies Power To', inverse: 'Receives Power From', directional: true, sourceTypes: POWER, targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Generator → UPS' },
+  { code: 'BACKUP_FOR', name: 'Backup For', inverse: 'Backed Up By', directional: true, sourceTypes: [], targetTypes: [], sameType: true, cyclesAllowed: false, impact: false, dependency: true, example: 'Generator B → Generator A' },
+  { code: 'FEEDS', name: 'Feeds', inverse: 'Fed By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Pump → Water Tank' },
+  { code: 'CONNECTED_TO', name: 'Connected To', inverse: 'Connected To', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Network Switch ↔ Server' },
+  { code: 'COMMUNICATES_WITH', name: 'Communicates With', inverse: 'Communicates With', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'PLC ↔ SCADA Server' },
+  { code: 'CONTROLS', name: 'Controls', inverse: 'Controlled By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Controller → Motor' },
+  { code: 'MONITORS', name: 'Monitors', inverse: 'Monitored By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Sensor → Equipment' },
+  { code: 'COOLS', name: 'Cools', inverse: 'Cooled By', directional: true, sourceTypes: COOLING, targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Chiller → Server Room Equipment' },
+  { code: 'SUPPORTS', name: 'Supports', inverse: 'Supported By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Hydraulic Unit → Production Machine' },
+  { code: 'OPERATES_WITH', name: 'Operates With', inverse: 'Operates With', directional: false, sourceTypes: ['Forklift', 'Pallet Jack'], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Forklift ↔ Attachment' },
+  { code: 'SHARES_INFRA', name: 'Shares Infrastructure With', inverse: 'Shares Infrastructure With', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Equipment A ↔ Equipment B' },
+  { code: 'DEPENDS_ON', name: 'Depends On', inverse: 'Required By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Server → UPS' },
+];
+
+export function relType(code: string): RelationshipType {
+  return RELATIONSHIP_TYPES.find((t) => t.code === code) ?? RELATIONSHIP_TYPES[0];
+}
+
+// ===== Records =====
+
+export type RelStatus = 'Active' | 'Inactive' | 'Pending';
+export type Criticality = 'Critical' | 'High' | 'Medium' | 'Low';
+export type DependencyType = 'Hard Dependency' | 'Soft Dependency' | 'Redundant / Backup Dependency' | '';
+
+export const STATUSES: RelStatus[] = ['Active', 'Inactive', 'Pending'];
+export const CRITICALITIES: Criticality[] = ['Critical', 'High', 'Medium', 'Low'];
+export const DEPENDENCY_TYPES: Exclude<DependencyType, ''>[] = ['Hard Dependency', 'Soft Dependency', 'Redundant / Backup Dependency'];
+export const DEPARTMENTS = ['Facilities', 'Engineering', 'IT', 'Operations', 'Safety', 'Security', 'Logistics', 'Maintenance'];
+export const OWNERS = ['Ahmed Basim', 'Sara Ahmed', 'Mohan Kumar', 'Hamad Lateef', 'Noura Saeed', 'Rashid Ali', 'Ibrahim Khan', 'Rex Kumar'];
+export const CURRENT_USER = 'Rex Kumar';
+
+export interface AuditEntry {
+  /** yyyy-mm-ddTHH:mm */
+  at: string;
+  by: string;
+  action: 'Created' | 'Modified' | 'Activated' | 'Deactivated' | 'Imported';
+  details: string;
+}
+
+export interface Relationship {
+  id: number;
+  /** REL-000001 */
+  code: string;
+  source: string;
+  type: string;
+  target: string;
+  description: string;
+  status: RelStatus;
+  criticality: Criticality | '';
+  dependency: DependencyType;
+  impactNote: string;
+  /** yyyy-mm-dd */
+  effectiveFrom: string;
+  effectiveTo: string;
+  department: string;
+  owner: string;
+  documents: string[];
+  drawing: string;
+  remarks: string;
+  createdBy: string;
+  createdAt: string;
+  modifiedBy: string;
+  modifiedAt: string;
+  history: AuditEntry[];
+}
+
+type Seed = [string, string, string, RelStatus, Criticality, DependencyType, string, string, string, string];
+
+// source, type, target, status, criticality, dependency, effective from, effective to, department, description
+const SEED: Seed[] = [
+  ['GEN-00045', 'SUPPLIES_POWER', 'UPS-00078', 'Active', 'Critical', 'Hard Dependency', '2021-06-15', '', 'Facilities', 'Standby power to the data-centre UPS during mains failure.'],
+  ['GEN-00045', 'SUPPLIES_POWER', 'UPS-00081', 'Active', 'High', 'Hard Dependency', '2021-06-15', '', 'Facilities', 'Standby power to the server-room UPS.'],
+  ['GEN-00052', 'BACKUP_FOR', 'GEN-00045', 'Active', 'Critical', 'Redundant / Backup Dependency', '2026-11-01', '', 'Engineering', 'Takes over the Head Office load if GEN-00045 is unavailable.'],
+  ['TRF-00067', 'SUPPLIES_POWER', 'UPS-00078', 'Active', 'Critical', 'Hard Dependency', '2020-09-01', '', 'Engineering', 'Mains supply to the data-centre UPS.'],
+  ['TRF-00072', 'SUPPLIES_POWER', 'AC-00311', 'Active', 'Medium', 'Hard Dependency', '2022-03-01', '', 'Engineering', 'Supplies the Building C split units.'],
+  ['UPS-00078', 'SUPPLIES_POWER', 'CCTV-00234', 'Active', 'High', 'Hard Dependency', '2021-06-21', '', 'Security', 'Uninterrupted power to the dome cameras.'],
+  ['UPS-00081', 'SUPPLIES_POWER', 'CCTV-00241', 'Active', 'Medium', 'Hard Dependency', '2023-01-23', '', 'Security', 'Uninterrupted power to the loading-bay cameras.'],
+  ['UPS-00081', 'SUPPLIES_POWER', 'FP-00061', 'Active', 'Critical', 'Hard Dependency', '2021-06-15', '', 'Safety', 'Fire alarm panel battery-backed supply.'],
+  ['UPS-00081', 'BACKUP_FOR', 'UPS-00078', 'Active', 'High', 'Redundant / Backup Dependency', '2022-01-10', '', 'IT', 'N+1 redundancy for the data-centre load.'],
+  ['HVAC-00112', 'COOLS', 'UPS-00078', 'Active', 'High', 'Soft Dependency', '2020-09-01', '', 'Facilities', 'Keeps the UPS room below 25 °C.'],
+  ['HVAC-00118', 'SUPPORTS', 'HVAC-00112', 'Active', 'Medium', 'Soft Dependency', '2015-03-10', '', 'Facilities', 'Air handling for the chilled-water circuit.'],
+  ['HVAC-00112', 'DEPENDS_ON', 'TRF-00067', 'Active', 'High', 'Hard Dependency', '2015-03-10', '', 'Engineering', 'Chiller compressors run on the substation feed.'],
+  ['FP-00061', 'CONTROLS', 'FP-00056', 'Active', 'Critical', 'Hard Dependency', '2016-09-01', '', 'Safety', 'Alarm panel starts the fire pump on detection.'],
+  ['FP-00061', 'MONITORS', 'HVAC-00118', 'Active', 'Medium', '', '2016-09-01', '', 'Safety', 'Smoke detection in the AHU plant room; shuts the AHU down on alarm.'],
+  ['SOL-00456', 'SUPPLIES_POWER', 'TRF-00072', 'Active', 'Low', 'Soft Dependency', '2019-04-15', '', 'Engineering', 'Rooftop PV export to the Building C transformer.'],
+  ['SOL-00462', 'SUPPLIES_POWER', 'TRF-00072', 'Inactive', 'Low', 'Soft Dependency', '2019-04-15', '2026-09-02', 'Engineering', 'Panel disposed; relationship kept for history.'],
+  ['FLT-00021', 'OPERATES_WITH', 'FLT-00033', 'Active', 'Low', '', '2019-04-20', '', 'Logistics', 'Shared charging bay and attachment set.'],
+  ['CCTV-00234', 'COMMUNICATES_WITH', 'IT-00189', 'Active', 'Low', '', '2023-09-18', '', 'IT', 'Viewing station for the dome cameras.'],
+  ['CCTV-00241', 'CONNECTED_TO', 'IT-00204', 'Active', 'Low', '', '2023-01-23', '', 'IT', 'Recorder export client.'],
+  ['AC-00318', 'BACKUP_FOR', 'AC-00311', 'Inactive', 'Low', 'Redundant / Backup Dependency', '2016-05-16', '2026-06-30', 'Facilities', 'Spare unit moved to storage.'],
+  ['IT-00189', 'DEPENDS_ON', 'UPS-00078', 'Active', 'Medium', 'Soft Dependency', '2023-09-18', '', 'IT', 'Docking station on the protected circuit.'],
+  ['TRF-00067', 'SHARES_INFRA', 'TRF-00072', 'Active', 'Medium', '', '2017-05-15', '', 'Engineering', 'Shared 11 kV ring main unit.'],
+  ['GEN-00052', 'SUPPLIES_POWER', 'FP-00056', 'Pending', 'Critical', 'Hard Dependency', '2026-12-15', '', 'Safety', 'Dedicated supply to the fire pump after commissioning.'],
+];
+
+const stampOf = (date: string, time = '09:00') => `${date}T${time}`;
+const nowStamp = () => {
+  const d = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+export const RELATIONSHIPS: Relationship[] = SEED.map(([source, type, target, status, criticality, dependency, from, to, department, description], i) => {
+  const owner = OWNERS[i % OWNERS.length];
+  const created = stampOf(from);
+  const history: AuditEntry[] = [{ at: created, by: owner, action: 'Created', details: `${source} ${relType(type).name} ${target}` }];
+  if (status === 'Inactive') history.push({ at: stampOf(to, '16:30'), by: 'Rex Kumar', action: 'Deactivated', details: description });
+  const last = history[history.length - 1];
+  return {
+    id: i + 1, code: `REL-${String(i + 1).padStart(6, '0')}`, source, type, target, description, status, criticality, dependency,
+    impactNote: relType(type).impact ? `Loss of ${source} affects ${target}.` : '', effectiveFrom: from, effectiveTo: to, department, owner,
+    documents: i % 3 === 0 ? ['Single Line Diagram.pdf'] : [], drawing: i % 4 === 0 ? 'SLD-HO-01 rev C' : '', remarks: '',
+    createdBy: owner, createdAt: created, modifiedBy: last.by, modifiedAt: last.at, history,
+  };
+});
+
+export function nextCode(): string {
+  return `REL-${String(Math.max(0, ...RELATIONSHIPS.map((r) => r.id)) + 1).padStart(6, '0')}`;
+}
+
+// ===== Reading =====
+
+/** "GEN-00045 Supplies Power To UPS-00078" and, from the target's side, "UPS-00078 Receives Power From GEN-00045". */
+export function sentence(r: Relationship, from: 'source' | 'target' = 'source'): string {
+  const t = relType(r.type);
+  return from === 'source' ? `${r.source} ${t.name} ${r.target}` : `${r.target} ${t.inverse} ${r.source}`;
+}
+
+/** Site of the relationship: the assets' site, or both when they differ. */
+export function siteOf(r: { source: string; target: string }): string {
+  const a = findAsset(r.source)?.site ?? '';
+  const b = findAsset(r.target)?.site ?? '';
+  return !a || !b || a === b ? a || b : `${a} / ${b}`;
+}
+
+/** Relationships effective today (active and within their dates). */
+export function isEffective(r: Relationship): boolean {
+  const today = toIsoDate(TODAY);
+  return r.status === 'Active' && (!r.effectiveFrom || r.effectiveFrom <= today) && (!r.effectiveTo || r.effectiveTo >= today);
+}
+
+// ===== Validation (business rules) =====
+
+export type RelationshipInput = Omit<Relationship, 'id' | 'code' | 'createdBy' | 'createdAt' | 'modifiedBy' | 'modifiedAt' | 'history'>;
+
+function overlaps(a: { effectiveFrom: string; effectiveTo: string }, b: { effectiveFrom: string; effectiveTo: string }): boolean {
+  const aFrom = a.effectiveFrom || '0000-01-01';
+  const aTo = a.effectiveTo || '9999-12-31';
+  const bFrom = b.effectiveFrom || '0000-01-01';
+  const bTo = b.effectiveTo || '9999-12-31';
+  return aFrom <= bTo && bFrom <= aTo;
+}
+
+/** Same source, target and type (either way round for bidirectional types). */
+function sameLink(a: { source: string; target: string; type: string }, b: { source: string; target: string; type: string }): boolean {
+  if (a.type !== b.type) return false;
+  if (a.source === b.source && a.target === b.target) return true;
+  return !relType(a.type).directional && a.source === b.target && a.target === b.source;
+}
+
+/** True when target already reaches source through active relationships of the same type (a new link would close a loop). */
+function closesCycle(input: { source: string; target: string; type: string }, ignoreId: number | null): boolean {
+  const seen = new Set<string>();
+  const stack = [input.target];
+  while (stack.length) {
+    const tag = stack.pop()!;
+    if (tag === input.source) return true;
+    if (seen.has(tag)) continue;
+    seen.add(tag);
+    for (const r of RELATIONSHIPS) {
+      if (r.id !== ignoreId && r.type === input.type && r.status !== 'Inactive' && r.source === tag) stack.push(r.target);
+    }
+  }
+  return false;
+}
+
+/** Why the relationship can't be saved, or '' when it is valid. `id` is the record being edited (null: new). */
+export function validate(input: RelationshipInput, id: number | null): string {
+  const src = findAsset(input.source);
+  const tgt = findAsset(input.target);
+  const t = relType(input.type);
+  if (!src) return 'Choose a registered source asset.';
+  if (!input.type) return 'Choose the relationship type.';
+  if (!tgt) return 'Choose a registered target asset.';
+  if (src.tag === tgt.tag) return 'An asset can\'t have a relationship with itself.';
+  if (!input.status) return 'Choose the status.';
+  if (t.sourceTypes.length && !t.sourceTypes.includes(src.type)) return `${t.name} can only start from: ${t.sourceTypes.join(', ')} (${src.tag} is a ${src.type}).`;
+  if (t.targetTypes.length && !t.targetTypes.includes(tgt.type)) return `${t.name} can only point to: ${t.targetTypes.join(', ')}.`;
+  if (t.sameType && src.type !== tgt.type) return `${t.name} needs two assets of the same type (${src.type} / ${tgt.type}).`;
+  if (t.impact && !input.criticality) return 'Choose the relationship criticality (needed for dependency types).';
+  if (t.dependency && !input.dependency) return 'Choose the dependency type.';
+  if (input.effectiveFrom && input.effectiveTo && input.effectiveTo < input.effectiveFrom) return 'Effective To can\'t be before Effective From.';
+  for (const r of RELATIONSHIPS) {
+    if (r.id === id || !sameLink(r, input)) continue;
+    if (r.status !== 'Inactive' && input.status !== 'Inactive') return `${r.code} already links these assets with ${t.name} (${r.status.toLowerCase()}).`;
+    if (overlaps(r, input)) return `${r.code} links these assets with ${t.name} for an overlapping period (${r.effectiveFrom || '…'} – ${r.effectiveTo || 'open'}).`;
+  }
+  if (!t.cyclesAllowed && input.status !== 'Inactive' && closesCycle(input, id)) return `This would create a circular ${t.name} chain (${tgt.tag} already leads back to ${src.tag}).`;
+  return '';
+}
+
+/** Saves a new or edited relationship with its audit entry; returns the error when it isn't valid. */
+export function saveRelationship(input: RelationshipInput, id: number | null, by = CURRENT_USER): { error: string; record?: Relationship } {
+  const error = validate(input, id);
+  if (error) return { error };
+  const at = nowStamp();
+  if (id === null) {
+    const record: Relationship = {
+      ...input, id: Math.max(0, ...RELATIONSHIPS.map((r) => r.id)) + 1, code: nextCode(), createdBy: by, createdAt: at, modifiedBy: by, modifiedAt: at,
+      history: [{ at, by, action: 'Created', details: sentence({ ...input } as Relationship) }],
+    };
+    RELATIONSHIPS.unshift(record);
+    return { error: '', record };
+  }
+  const r = RELATIONSHIPS.find((x) => x.id === id)!;
+  const changed = (Object.keys(input) as (keyof RelationshipInput)[]).filter((k) => JSON.stringify(r[k]) !== JSON.stringify(input[k]));
+  const statusChange = r.status !== input.status;
+  Object.assign(r, input, { modifiedBy: by, modifiedAt: at });
+  r.history.push({
+    at, by, action: statusChange ? (input.status === 'Active' ? 'Activated' : input.status === 'Inactive' ? 'Deactivated' : 'Modified') : 'Modified',
+    details: changed.length ? `Changed: ${changed.join(', ')}` : 'Saved without changes',
+  });
+  return { error: '', record: r };
+}
+
+/** Deactivate (kept for history, never deleted) or activate again after the same checks as a save. */
+export function setActive(r: Relationship, active: boolean, by = CURRENT_USER): string {
+  const input: RelationshipInput = { ...r, status: active ? 'Active' : 'Inactive', effectiveTo: active ? (r.effectiveTo && r.effectiveTo < toIsoDate(TODAY) ? '' : r.effectiveTo) : r.effectiveTo || toIsoDate(TODAY) };
+  return saveRelationship(input, r.id, by).error;
+}
+
+// ===== Impact analysis =====
+
+export interface ImpactRow {
+  tag: string;
+  depth: number;
+  /** How it is affected, e.g. "Receives Power From GEN-00045". */
+  via: string;
+  through: Relationship;
+  /** Active backups that can take over its supply. */
+  backups: string[];
+}
+
+/** Assets that may be affected when `tag` is shut down: followed through impact-relevant, effective relationships. */
+export function impactOf(tag: string): ImpactRow[] {
+  const out: ImpactRow[] = [];
+  const seen = new Set<string>([tag]);
+  let frontier = [tag];
+  for (let depth = 1; frontier.length && depth <= 6; depth++) {
+    const next: string[] = [];
+    for (const from of frontier) {
+      for (const r of RELATIONSHIPS) {
+        const t = relType(r.type);
+        if (!t.impact || !isEffective(r)) continue;
+        // Depends On: the source needs the target, so a target failure affects the source
+        const affected = t.code === 'DEPENDS_ON' ? (r.target === from ? r.source : '') : r.source === from ? r.target : '';
+        if (!affected || seen.has(affected)) continue;
+        seen.add(affected);
+        next.push(affected);
+        out.push({
+          tag: affected, depth, through: r, via: t.code === 'DEPENDS_ON' ? `${t.name} ${from}` : `${t.inverse} ${from}`,
+          backups: RELATIONSHIPS.filter((b) => b.type === 'BACKUP_FOR' && isEffective(b) && (b.target === from || b.target === affected) && b.source !== tag).map((b) => b.source),
+        });
+      }
+    }
+    frontier = next;
+  }
+  // A backup that is itself affected can't take over
+  for (const row of out) row.backups = row.backups.filter((b) => !seen.has(b));
+  return out;
+}
+
+export function assetLabel(tag: string): string {
+  const a = findAsset(tag);
+  return a ? `${a.tag} · ${a.name}` : tag;
+}
+
+export const REGISTER: AssetRecord[] = ASSET_RECORDS;

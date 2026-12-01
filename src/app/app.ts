@@ -2,6 +2,7 @@ import { Component, NgZone, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { installMenuViewportGuard } from 'shared-ui';
+import { ThemeService } from './components/services/theme.service';
 
 @Component({
   standalone: true,
@@ -14,6 +15,8 @@ export class App {
   protected readonly title = signal('frontend');
 
   constructor() {
+    // Light / dark theme from the first screen (sign-in too), following the browser theme
+    inject(ThemeService);
     // One guard for every module: action menus (⋮) stay inside the visible screen.
     // Outside the Angular zone: its observer/listeners/frames must not trigger app-wide change detection.
     if (isPlatformBrowser(inject(PLATFORM_ID))) inject(NgZone).runOutsideAngular(() => installMenuViewportGuard());

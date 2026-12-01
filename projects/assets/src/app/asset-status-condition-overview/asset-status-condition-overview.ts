@@ -20,9 +20,14 @@ import {
 } from 'lucide-angular';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { apiErrorMessage } from '../services/asset-api';
+import { ASSET_RECORDS } from 'shared-ui';
 import {
+  CONDITION_MASTER,
   OPERATIONAL_STATUSES,
   PHYSICAL_CONDITIONS,
+  STATUS_MASTER,
+  STATUS_TRANSITIONS,
+  dueState,
   StatusConditionAsset,
   StatusConditionChange,
   StatusConditionService,
@@ -34,7 +39,9 @@ import {
   statusTone,
 } from './status-condition.service';
 
-type View = 'assets' | 'history';
+/** Asset Summary, Status Change History, Condition Assessment History. */
+type View = 'assets' | 'status' | 'condition';
+type ColumnKey = 'category' | 'site' | 'criticality' | 'health' | 'assessed' | 'source' | 'due' | 'issues' | 'updatedBy' | 'lifecycle';
 
 interface Kpi {
   label: string;
@@ -76,6 +83,27 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   readonly stateTone = stateTone;
   readonly formatDate = formatDate;
   readonly formatDateTime = formatDateTime;
+  readonly dueState = dueState;
+  readonly statusMaster = STATUS_MASTER;
+  readonly conditionMaster = CONDITION_MASTER;
+  readonly transitions = STATUS_TRANSITIONS;
+  readonly sources = ['Inspection', 'Maintenance', 'Manual', 'IoT Alert', 'Audit', 'Operator Report'];
+  readonly sites = [...new Set(ASSET_RECORDS.map((a) => a.site))].sort();
+  readonly categories = [...new Set(ASSET_RECORDS.map((a) => a.category))].sort();
+  readonly criticalities = ['Critical', 'High', 'Medium', 'Low'];
+  /** About 10 columns by default; the rest can be switched on. */
+  readonly columns: { key: ColumnKey; label: string; on: boolean }[] = [
+    { key: 'category', label: 'Category / Type', on: true },
+    { key: 'site', label: 'Site / Location', on: true },
+    { key: 'criticality', label: 'Criticality', on: true },
+    { key: 'health', label: 'Health Score', on: true },
+    { key: 'assessed', label: 'Last Assessment', on: true },
+    { key: 'source', label: 'Assessment Source', on: false },
+    { key: 'due', label: 'Next Assessment Due', on: true },
+    { key: 'issues', label: 'Open Issues / WOs', on: false },
+    { key: 'updatedBy', label: 'Last Updated By', on: false },
+    { key: 'lifecycle', label: 'Lifecycle State', on: false },
+  ];
 
   private readonly api = inject(StatusConditionService);
   private readonly router = inject(Router);
@@ -87,8 +115,24 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   search = '';
   status = '';
   condition = '';
-  /** Change History only: Draft, Pending Approval, Approved or Rejected. */
+  /** Change histories only: Draft, Pending Approval, Approved or Rejected. */
   state = '';
+  site = '';
+  category = '';
+  assetType = '';
+  criticality = '';
+  source = '';
+  due = '';
+  /** Date range: last assessment (summary) or change date (histories). */
+  from = '';
+  to = '';
+  /** History of one asset (from the details panel). */
+  historyAsset: StatusConditionAsset | null = null;
+  /** Asset shown in the right-side details panel. */
+  detail: StatusConditionAsset | null = null;
+  detailChanges: StatusConditionChange[] = [];
+  colsOpen = false;
+  mastersOpen = false;
   page = 1;
   readonly pageSize = PAGE_SIZE;
 
@@ -148,7 +192,10 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
     this.loading = true;
     this.loadError = '';
     this.listSub?.unsubscribe();
-    const filters = { search: this.search, status: this.status, condition: this.condition, page, pageSize: PAGE_SIZE };
+    const filters = {
+      search: this.search, status: this.status, condition: this.condition, site: this.site, category: this.category, assetType: this.assetType,
+      criticality: this.criticality, source: this.source, due: this.due, from: this.from, to: this.to, page, pageSize: PAGE_SIZE,
+    };
     if (this.view === 'assets') {
       this.listSub = this.api.assets(filters).subscribe({
         next: (res) => {
@@ -159,7 +206,7 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
         error: (err) => this.fail(err),
       });
     } else {
-      this.listSub = this.api.changes({ ...filters, state: this.state }).subscribe({
+      this.listSub = this.api.changes({ ...filters, state: this.state, kind: this.view, assetRegistrationId: this.historyAsset?.assetRegistrationId }).subscribe({
         next: (res) => {
           this.changes = res.items;
           this.total = res.totalCount;
@@ -189,7 +236,65 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   setView(view: View): void {
     if (this.view === view) return;
     this.view = view;
+    if (view === 'assets') this.historyAsset = null;
     this.reload();
+  }
+
+  get typeOptions(): string[] {
+    return [...new Set(ASSET_RECORDS.filter((a) => !this.category || a.category === this.category).map((a) => a.type))].sort();
+  }
+
+  get filtersActive(): boolean {
+    return !!(this.search || this.status || this.condition || this.site || this.category || this.assetType || this.criticality || this.source || this.due || this.from || this.to || this.state || this.historyAsset);
+  }
+
+  resetFilters(): void {
+    this.search = this.status = this.condition = this.site = this.category = this.assetType = this.criticality = this.source = this.due = this.from = this.to = this.state = '';
+    this.historyAsset = null;
+    this.reload();
+  }
+
+  onCategory(): void {
+    if (this.assetType && !this.typeOptions.includes(this.assetType)) this.assetType = '';
+    this.reload();
+  }
+
+  col(key: ColumnKey): boolean {
+    return this.columns.find((c) => c.key === key)!.on;
+  }
+
+  get colCount(): number {
+    return 5 + this.columns.filter((c) => c.on).length;
+  }
+
+  dueClass(a: StatusConditionAsset): string {
+    const d = dueState(a);
+    return d === 'Overdue' ? 'pill--critical' : d === 'Due Soon' ? 'pill--warn' : '';
+  }
+
+  // ===== Details panel =====
+
+  showDetail(a: StatusConditionAsset): void {
+    if (this.detail?.assetRegistrationId === a.assetRegistrationId) {
+      this.detail = null;
+      return;
+    }
+    this.detail = a;
+    this.detailChanges = [];
+    this.subs.push(this.api.changes({ assetRegistrationId: a.assetRegistrationId, page: 1, pageSize: 5 }).subscribe((res) => (this.detailChanges = res.items)));
+  }
+
+  /** Status Change History / Condition Assessment History of one asset. */
+  viewHistory(a: StatusConditionAsset, view: 'status' | 'condition' = 'condition'): void {
+    this.historyAsset = a;
+    this.detail = null;
+    this.view = view;
+    this.reload();
+  }
+
+  /** "Active → Under Maintenance" or "No change" for a history row. */
+  statusLine(c: StatusConditionChange): string {
+    return c.newStatus && c.newStatus !== c.previousStatus ? `${c.previousStatus || '-'} → ${c.newStatus}` : 'Status unchanged';
   }
 
   pickKpi(k: Kpi): void {
@@ -271,7 +376,7 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
           this.comments = '';
           this.showToast(
             updated.state === 'Approved'
-              ? `${updated.changeNumber} approved. ${updated.assetTag} is now ${updated.newStatus} / ${updated.newCondition}.`
+              ? `${updated.changeNumber} approved. ${updated.assetTag} is now ${updated.newStatus || updated.previousStatus} / ${updated.newCondition || updated.previousCondition}.`
               : updated.state === 'Rejected'
                 ? `${updated.changeNumber} rejected.`
                 : `${updated.changeNumber} approved at this level; waiting for the next approver.`,
