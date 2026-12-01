@@ -24,6 +24,8 @@ const REMOTES = {
   administration: 'administration',
   masterDataManagement: 'master-data-management',
   financial: 'financial',
+  inventory: 'inventory',
+  platformServices: 'platform-services',
 };
 
 const root = process.cwd();

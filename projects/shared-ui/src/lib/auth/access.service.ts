@@ -38,6 +38,7 @@ export const SECTION_HOME: { module: string; path: string }[] = [
   { module: 'Audit & Compliance', path: '/audit-compliance' },
   { module: 'Contracts & Warranty', path: '/contracts-warranty' },
   { module: 'Financial', path: '/financial' },
+  { module: 'Shared Platform Services', path: '/platform-services' },
   { module: 'Reports & Analytics', path: '/reports-analytics' },
   { module: 'Administration', path: '/administration' },
   { module: 'Master Data Management', path: '/master-data-management' }

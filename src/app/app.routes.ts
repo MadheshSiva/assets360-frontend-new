@@ -102,7 +102,7 @@ export const routes: Routes = [
           { path: 'transfer-handover', component: ModulePlaceholder, data: { title: 'Transfer / Handover' } }
         ]
       }),
-      licensed('Inventory', { path: 'inventory', component: ModulePlaceholder, data: { title: 'Inventory' }, canActivate: [moduleGuard('Inventory')], canActivateChild: [moduleGuard('Inventory')] }),
+      licensed('Inventory', { path: 'inventory', loadChildren: remoteRoutes('inventory'), canActivate: [moduleGuard('Inventory')], canActivateChild: [moduleGuard('Inventory')] }),
       licensed('Audit & Compliance', { path: 'audit-compliance', component: ModulePlaceholder, data: { title: 'Audit & Compliance' }, canActivate: [moduleGuard('Audit & Compliance')], canActivateChild: [moduleGuard('Audit & Compliance')] }),
       licensed('Contracts & Warranty', {
         path: 'contracts-warranty',
@@ -124,6 +124,7 @@ export const routes: Routes = [
         ]
       }),
       licensed('Financial', { path: 'financial', loadChildren: remoteRoutes('financial'), canActivate: [moduleGuard('Financial')], canActivateChild: [moduleGuard('Financial')] }),
+      licensed('Shared Platform Services', { path: 'platform-services', loadChildren: remoteRoutes('platformServices'), canActivate: [moduleGuard('Shared Platform Services')], canActivateChild: [moduleGuard('Shared Platform Services')] }),
       { path: 'locating', redirectTo: 'tracking-iot/real-time-location', pathMatch: 'full' },
       // Generated Reports was removed; old report links open Standard Reports
       { path: 'report', redirectTo: 'reports-analytics/standard-reports', pathMatch: 'full' },

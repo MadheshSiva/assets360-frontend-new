@@ -26,3 +26,6 @@ export * from './lib/financial/financial-menu';
 export * from './lib/success-dialog/success-dialog';
 export * from './lib/menu-viewport/menu-viewport';
 export * from './lib/map-controls/map-controls';
+export * from './lib/maintenance/maintenance-menu';
+export * from './lib/inventory/inventory-menu';
+export * from './lib/platform-services/platform-services-menu';
