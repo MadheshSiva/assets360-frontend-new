@@ -32,6 +32,7 @@ import {
   ASSET_TYPE_ICONS,
   AssetHeader,
   AssetTabLink,
+  SiteScopeService,
   assetHeader,
   assetLocation,
   assetTabs,
@@ -203,6 +204,8 @@ export class AssetImages implements OnDestroy {
 
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
     const route = inject(ActivatedRoute);
@@ -278,6 +281,15 @@ export class AssetImages implements OnDestroy {
 
   // ===== Lookups =====
 
+  /** The all-assets page lists the images of the header site's assets; one asset's tab shows all of its images. */
+  get siteImages(): AssetImage[] {
+    if (!this.allAssets) return this.images;
+    return this.images.filter((i) => {
+      const site = i.assetTag ? findAsset(i.assetTag)?.site : undefined;
+      return !site || this.siteScope.matches(site);
+    });
+  }
+
   /** The chosen asset photo, else the asset's default picture, else null (the header shows the type icon). */
   get headerImage(): string | null {
     return this.images.find((i) => i.id === this.headerImageId)?.src ?? this.asset.image;
@@ -309,7 +321,7 @@ export class AssetImages implements OnDestroy {
 
   get filtered(): AssetImage[] {
     const q = this.search.trim().toLowerCase();
-    return this.images.filter(
+    return this.siteImages.filter(
       (i) =>
         (!this.assetFilter || i.assetTag === this.assetFilter) &&
         (!this.typeFilter || i.type === this.typeFilter) &&
@@ -542,7 +554,7 @@ export class AssetImages implements OnDestroy {
   // ===== Preview =====
 
   get previewImage(): AssetImage | undefined {
-    return this.images.find((i) => i.id === this.previewId);
+    return this.siteImages.find((i) => i.id === this.previewId);
   }
 
   /** Position of the previewed image within the filtered list, e.g. "1 / 24". */

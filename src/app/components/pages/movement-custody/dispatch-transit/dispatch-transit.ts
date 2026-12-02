@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -19,6 +20,9 @@ interface Dis {
   styleUrls: ['../mc-shared.css']
 })
 export class DispatchTransit {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly rows = signal<Dis[]>([
     { req: 'MR-2026-0118', dis: 'DIS-000456', type: 'Transfer', qty: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', out: '18 Nov 2026, 10:45 AM', carrier: 'DCS-VAN-01', eta: '18 Nov, 01:30 PM', status: 'In Transit', priority: 'Normal', driver: 'Ali Hassan | +971 50 123 4567', where: 'E311, Dubai', speed: 62, dist: 14.8, log: ['Request approved – Ahmed Khan', 'Dispatched – Operations Head', 'In transit – E311, Dubai'] },
     { req: 'MR-2026-0117', dis: 'DIS-000455', type: 'Relocation', qty: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', out: '18 Nov 2026, 09:20 AM', carrier: '3PL - Aramex', eta: '18 Nov, 02:00 PM', status: 'In Transit', priority: 'High', driver: 'Omar S. | +971 50 777 1212', where: 'HQ › Lift Lobby', speed: 12, dist: 0.2, log: ['Dispatched', 'In transit'] },
@@ -38,17 +42,24 @@ export class DispatchTransit {
   applied = signal({ req: '', type: '', status: '', from: '', to: '' });
   tab = signal<Tab>('transit'); pane = signal<Pane>('tracking'); search = signal(''); pageSize = signal(5); page = signal(1); selectedReq = signal('MR-2026-0118'); toast = signal('');
 
-  readonly counts = computed(() => ({ transit: this.rows().filter((r) => ['Dispatched', 'In Transit', 'Delayed'].includes(r.status)).length }));
+  /** Records in the header site: either end names it (records naming no known site stay visible). */
+  readonly siteRows = computed(() => this.rows().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
+
+  readonly counts = computed(() => ({ transit: this.siteRows().filter((r) => ['Dispatched', 'In Transit', 'Delayed'].includes(r.status)).length }));
   readonly filtered = computed(() => {
     const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.rows().filter((r) =>
+    return this.siteRows().filter((r) =>
       (t === 'all' || (t === 'transit' && ['Dispatched', 'In Transit', 'Delayed'].includes(r.status)) || (t === 'received' && r.status === 'Received') || (t === 'exception' && r.status === 'Exception')) &&
       (!f.req || r.req === f.req) && (!f.type || r.type === f.type) && (!f.status || r.status === f.status) && (!f.from || r.from === f.from) && (!f.to || r.to === f.to) &&
       (!q || [r.req, r.dis, r.carrier].some((v) => v.toLowerCase().includes(q))));
   });
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly sel = computed(() => this.rows().find((r) => r.req === this.selectedReq()) ?? this.rows()[0]);
+  readonly sel = computed(() => this.siteRows().find((r) => r.req === this.selectedReq()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly progress = computed(() => {
     const r = this.sel(), s = r.status, rank = s === 'Dispatched' ? 1 : s === 'Received' ? 3 : 2;
     return [

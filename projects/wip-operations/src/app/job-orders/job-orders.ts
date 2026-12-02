@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -30,6 +30,7 @@ import {
   Wrench,
   X,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { JobOrder, OrderStatus, Priority } from './job-order.model';
 
 type DetailTab = 'overview' | 'tasks' | 'resources' | 'materials' | 'progress' | 'issues' | 'permits' | 'attachments' | 'costs' | 'history';
@@ -130,13 +131,24 @@ export class JobOrders implements OnDestroy {
   }
 
   // ===== Counts =====
-  get total(): number { return this.orders.length; }
-  countOf(s: OrderStatus): number { return this.orders.filter((o) => o.status === s).length; }
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get siteOrders(): JobOrder[] {
+    return this.orders.filter((o) => !siteIdOf(o.location) || this.siteScope.matches(o.location));
+  }
+  /** Close an open order that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openCode && !this.siteOrders.some((o) => o.code === this.openCode)) this.closeDetail(); });
+  });
+
+  get total(): number { return this.siteOrders.length; }
+  countOf(s: OrderStatus): number { return this.siteOrders.filter((o) => o.status === s).length; }
 
   // ===== Filtering =====
   get filtered(): JobOrder[] {
     const q = this.search.trim().toLowerCase();
-    return this.orders.filter((o) => {
+    return this.siteOrders.filter((o) => {
       const day = o.plannedStart.slice(0, 10);
       return (
         (!q || [o.code, o.name, o.assetCode, o.templateCode, o.location].some((x) => x.toLowerCase().includes(q))) &&
@@ -267,7 +279,7 @@ export class JobOrders implements OnDestroy {
   }
 
   exportCsv(): void {
-    const rows = this.selected.size ? this.orders.filter((o) => this.selected.has(o.code)) : this.filtered;
+    const rows = this.selected.size ? this.siteOrders.filter((o) => this.selected.has(o.code)) : this.filtered;
     const head = ['Job Order No.', 'Job Name', 'Template', 'Asset', 'Location', 'Priority', 'Planned Start', 'Due Date', 'Progress %', 'Status'];
     const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const csv = [head, ...rows.map((o) => [o.code, o.name, o.templateCode, o.assetCode, o.location, o.priority, o.plannedStart, o.plannedEnd, o.progress, o.status])]

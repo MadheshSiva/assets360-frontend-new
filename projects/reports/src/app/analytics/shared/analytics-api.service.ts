@@ -1,9 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { RA_PERIODS } from './analytics-common';
 import { DEMO_TECHNICIANS } from './analytics-demo';
 import { ANALYTICS_STATIC } from './analytics-static';
+import { SiteScopeService } from 'shared-ui';
 
 // Report Analytics endpoint shapes shared by the analytics pages (options / filters / views / overview / export).
 // STATIC DEMO: no backend. AnalyticsApiService answers every call from the static data in analytics-static.ts
@@ -268,6 +269,14 @@ let workOrderSeq = 140;
  */
 @Injectable({ providedIn: 'root' })
 export class AnalyticsApiService {
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** The query plus the header's site (siteScope = its id; left out for All Sites). */
+  private scoped(query: AnalyticsQuery): AnalyticsQuery {
+    return this.siteScope.isAll() ? query : { ...query, siteScope: this.siteScope.selected() };
+  }
+
   private source(group: AnalyticsGroup) {
     return ANALYTICS_STATIC[group];
   }
@@ -276,7 +285,8 @@ export class AnalyticsApiService {
   get<T>(group: AnalyticsGroup, path: string, query: AnalyticsQuery = {}): Observable<T> {
     return defer(() => {
       const src = this.source(group);
-      const body = path === 'overview' ? src.overview(query) : path === 'filters' ? src.filters() : src.get(path, query);
+      const q = this.scoped(query);
+      const body = path === 'overview' ? src.overview(q) : path === 'filters' ? src.filters() : src.get(path, q);
       return body === undefined ? throwError(() => new Error('This information is not available in the demo.')) : of(body as T);
     }).pipe(delay(120));
   }
@@ -329,7 +339,7 @@ export class AnalyticsApiService {
     return defer(() => {
       const workbook = XLSX.utils.book_new();
       const used = new Set<string>();
-      for (const sheet of overviewSheets(this.source(group).overview(query))) {
+      for (const sheet of overviewSheets(this.source(group).overview(this.scoped(query)))) {
         if (!sheet.rows.length) continue;
         let name = sheet.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Sheet';
         for (let i = 2; used.has(name); i++) name = `${sheet.name.slice(0, 28)} ${i}`;

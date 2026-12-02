@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -25,7 +25,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { findAsset } from 'shared-ui';
+import { SiteScopeService, findAsset } from 'shared-ui';
 import { RelationshipDiagram } from './relationship-diagram';
 import { RelationshipForm } from './relationship-form';
 import {
@@ -108,6 +108,8 @@ export class RelationshipsPage {
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
   private readonly router = inject(Router);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
     const tag = findAsset(inject(ActivatedRoute).snapshot.queryParamMap.get('asset'))?.tag;
@@ -116,6 +118,14 @@ export class RelationshipsPage {
       this.impactTag = tag;
       this.focusTag = tag;
     }
+    // New header site: back to the first page; a selected relationship outside it is cleared
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page = 0;
+        if (this.selected && !this.siteRelationships.includes(this.selected)) this.selectedId = null;
+      });
+    });
   }
 
   // ===== Data =====
@@ -124,9 +134,17 @@ export class RelationshipsPage {
     return RELATIONSHIPS;
   }
 
+  /** Relationships with an asset at the header site (either end). */
+  get siteRelationships(): Relationship[] {
+    return RELATIONSHIPS.filter((r) => {
+      const sites = siteOf(r).split(' / ').filter(Boolean);
+      return !sites.length || sites.some((s) => this.siteScope.matches(s));
+    });
+  }
+
   get rows(): Relationship[] {
     const q = this.search.trim().toLowerCase();
-    return RELATIONSHIPS.filter((r) => {
+    return this.siteRelationships.filter((r) => {
       const t = relType(r.type);
       return (
         (!this.assetFilter || r.source === this.assetFilter || r.target === this.assetFilter) &&
@@ -143,13 +161,14 @@ export class RelationshipsPage {
   }
 
   get kpis() {
-    const active = RELATIONSHIPS.filter((r) => r.status === 'Active');
+    const all = this.siteRelationships;
+    const active = all.filter((r) => r.status === 'Active');
     return {
-      total: RELATIONSHIPS.length,
+      total: all.length,
       connected: new Set(active.flatMap((r) => [r.source, r.target])).size,
       critical: active.filter((r) => r.criticality === 'Critical').length,
-      inactive: RELATIONSHIPS.filter((r) => r.status === 'Inactive').length,
-      pending: RELATIONSHIPS.filter((r) => r.status === 'Pending').length,
+      inactive: all.filter((r) => r.status === 'Inactive').length,
+      pending: all.filter((r) => r.status === 'Pending').length,
     };
   }
 

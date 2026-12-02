@@ -23,10 +23,11 @@ import {
 } from 'lucide-angular';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
-import { AccessService, AuthService, DesktopAlertsService } from 'shared-ui';
+import { AccessService, AuthService, DesktopAlertsService, SiteScopeService } from 'shared-ui';
 import { environment } from '../../../../environments/environment';
 import { NotificationService, AppNotification } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
+import { Accent } from '../../services/dark-contrast';
 import { AlertPopups } from '../alert-popups/alert-popups';
 
 type ProfileSection = '' | 'language' | 'site' | 'help';
@@ -89,8 +90,38 @@ export class Topbar {
     return this.theme.isDark;
   }
 
+  // Appearance panel (palette button)
+  appearanceOpen = false;
+
+  get appearance(): 'light' | 'dark' | 'system' {
+    return this.theme.appearance();
+  }
+
+  setAppearance(choice: 'light' | 'dark' | 'system'): void {
+    this.theme.setAppearance(choice);
+  }
+
+  readonly accents = this.theme.accents;
+
+  get accent(): Accent {
+    return this.theme.accent();
+  }
+
+  setAccent(accent: Accent): void {
+    this.theme.setAccent(accent);
+  }
+
   toggleTheme(): void {
     this.theme.toggle();
+  }
+
+  // ---- site for the whole app (header Site selector)
+  readonly siteScope = inject(SiteScopeService);
+  siteOpen = false;
+
+  chooseSite(id: string): void {
+    this.siteScope.select(id);
+    this.siteOpen = false;
   }
 
   // ---- page search (Ctrl+K): the pages of the sidebar menu
@@ -239,10 +270,13 @@ export class Topbar {
   toggleNotifications(triggerEl: EventTarget | null): void {
     this.isNotificationsOpen = !this.isNotificationsOpen;
     if (this.isNotificationsOpen && triggerEl instanceof HTMLElement) {
+      // The flyout is position: fixed, so it uses viewport coordinates (no scroll offset): it always opens right under
+      // the bell, however far the page is scrolled. Its right edge lines up with the bell, kept on screen.
       const rect = triggerEl.getBoundingClientRect();
+      const width = Math.min(340, window.innerWidth - 24);
       this.notificationsFlyoutPosition = {
-        top: rect.bottom + window.scrollY + 4,
-        left: rect.right - 340 + window.scrollX
+        top: rect.bottom + 8,
+        left: Math.max(12, rect.right - width)
       };
     } else {
       this.notificationsFlyoutPosition = null;

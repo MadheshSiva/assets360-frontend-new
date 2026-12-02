@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -20,7 +20,7 @@ import {
 } from 'lucide-angular';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { apiErrorMessage } from '../services/asset-api';
-import { ASSET_RECORDS } from 'shared-ui';
+import { ASSET_RECORDS, SiteScopeService } from 'shared-ui';
 import {
   CONDITION_MASTER,
   OPERATIONAL_STATUSES,
@@ -108,6 +108,8 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   private readonly api = inject(StatusConditionService);
   private readonly router = inject(Router);
   private readonly search$ = new Subject<void>();
+  /** Site chosen in the header (KPIs and lists cover that site) */
+  private readonly siteScope = inject(SiteScopeService);
   private subs: Subscription[] = [];
   private listSub?: Subscription;
 
@@ -154,6 +156,21 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
 
+  constructor() {
+    // Header site changed: recount and reload from page 1 (the first run is the initial load in ngOnInit)
+    let first = true;
+    effect(() => {
+      this.siteScope.selected();
+      if (first) return void (first = false);
+      untracked(() => {
+        if (this.detail && this.detail.siteName && !this.siteScope.matches(this.detail.siteName)) this.detail = null;
+        if (this.historyAsset?.siteName && !this.siteScope.matches(this.historyAsset.siteName)) this.historyAsset = null;
+        this.loadSummary();
+        this.reload();
+      });
+    });
+  }
+
   ngOnInit(): void {
     this.subs.push(this.search$.pipe(debounceTime(300)).subscribe(() => this.reload()));
     this.loadSummary();
@@ -170,7 +187,7 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
 
   loadSummary(): void {
     this.subs.push(
-      this.api.summary().subscribe({
+      this.api.summary(true).subscribe({
         next: (s) => {
           this.summary = s;
           this.kpis = [
@@ -194,7 +211,7 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
     this.listSub?.unsubscribe();
     const filters = {
       search: this.search, status: this.status, condition: this.condition, site: this.site, category: this.category, assetType: this.assetType,
-      criticality: this.criticality, source: this.source, due: this.due, from: this.from, to: this.to, page, pageSize: PAGE_SIZE,
+      criticality: this.criticality, source: this.source, due: this.due, from: this.from, to: this.to, page, pageSize: PAGE_SIZE, siteScoped: true,
     };
     if (this.view === 'assets') {
       this.listSub = this.api.assets(filters).subscribe({

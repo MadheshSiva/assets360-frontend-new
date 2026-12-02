@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
-import { AuthService } from 'shared-ui';
+import { AuthService, SiteScopeService } from 'shared-ui';
 import { APPROVAL_LEVELS, STATUS_CONDITION_ASSETS, STATUS_CONDITION_CHANGES, lookupsFor } from './status-condition.data';
 
 /** Operational Status Master (Administration › Master Data › Asset Status & Condition). */
@@ -286,6 +286,8 @@ export interface ListFilters {
   condition?: string;
   state?: string;
   assetRegistrationId?: string;
+  /** Only the site chosen in the header (the list pages); pickers search every site. */
+  siteScoped?: boolean;
   page?: number;
   pageSize?: number;
 }
@@ -418,6 +420,12 @@ function clearPending(change: StatusConditionChange): void {
 @Injectable({ providedIn: 'root' })
 export class StatusConditionService {
   private readonly auth = inject(AuthService);
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** True when a record of this site is in the header site (records without a site always are). */
+  private inSite(site: string | null | undefined): boolean {
+    return !site || this.siteScope.matches(site);
+  }
 
   private get user(): string {
     return this.auth.getUser()?.userName || this.auth.getUserEmail() || 'Demo User';
@@ -427,9 +435,10 @@ export class StatusConditionService {
     return reply(OPTIONS);
   }
 
-  summary(): Observable<StatusConditionSummary> {
+  /** siteScoped: count only the site chosen in the header. */
+  summary(siteScoped = false): Observable<StatusConditionSummary> {
     return run(() => {
-      const assets = STATUS_CONDITION_ASSETS;
+      const assets = STATUS_CONDITION_ASSETS.filter((a) => !siteScoped || this.inSite(a.siteName));
       const dueBy = new Date();
       dueBy.setDate(dueBy.getDate() + DUE_WITHIN_DAYS);
       const dueIso = dueBy.toISOString().slice(0, 10);
@@ -440,7 +449,7 @@ export class StatusConditionService {
         outOfService: assets.filter((a) => a.status === 'Out of Service').length,
         poorOrCritical: assets.filter((a) => a.condition === 'Poor' || a.condition === 'Critical').length,
         assessmentsDue: assets.filter((a) => a.lifecycleState === 'In Service' && !!a.nextAssessmentDue && a.nextAssessmentDue.slice(0, 10) <= dueIso).length,
-        pendingApprovals: STATUS_CONDITION_CHANGES.filter((c) => c.state === 'Pending Approval').length,
+        pendingApprovals: STATUS_CONDITION_CHANGES.filter((c) => c.state === 'Pending Approval' && (!siteScoped || this.inSite(c.siteName))).length,
         assessmentDueWithinDays: DUE_WITHIN_DAYS,
       };
     });
@@ -456,6 +465,7 @@ export class StatusConditionService {
           (!statuses.length || statuses.includes(a.status ?? '')) &&
           (!conditions.length || conditions.includes(a.condition ?? '')) &&
           (!filters.site || a.siteName === filters.site) &&
+          (!filters.siteScoped || this.inSite(a.siteName)) &&
           (!filters.category || a.category === filters.category) &&
           (!filters.assetType || a.assetType === filters.assetType) &&
           (!filters.criticality || a.criticality === filters.criticality) &&
@@ -499,6 +509,7 @@ export class StatusConditionService {
           (filters.kind !== 'status' || (!!c.newStatus && c.newStatus !== c.previousStatus)) &&
           (filters.kind !== 'condition' || !!c.newCondition) &&
           (!filters.site || c.siteName === filters.site) &&
+          (!filters.siteScoped || this.inSite(c.siteName)) &&
           (!filters.from || (c.updatedAt ?? '').slice(0, 10) >= filters.from) &&
           (!filters.to || (c.updatedAt ?? '').slice(0, 10) <= filters.to) &&
           (!filters.assetRegistrationId || c.assetRegistrationId === filters.assetRegistrationId),

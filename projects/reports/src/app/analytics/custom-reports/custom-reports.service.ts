@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { SiteScopeService } from 'shared-ui';
 import { Observable, delay, of, throwError } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { DATA_SOURCES, FIELD_GROUPS, RA_MODULES, SCHEDULES, VISIBILITIES, blankDefinition } from './custom-reports.data';
@@ -8,7 +9,7 @@ import {
 import { COUNT_KEY, fieldOf, groupsOf, isNumeric, outputColumns, runReport, sourceOf } from './custom-reports.engine';
 import {
   Aggregate, CalcOperator, CustomReport, DataSource, FieldDef, FieldGroup, FieldKind, FilterOperator, PreviewResult,
-  ReportDefinition, ReportVisibility, VizType
+  ReportDefinition, ReportRow, ReportVisibility, VizType
 } from './custom-reports.model';
 
 // Custom reports for the static demo (no backend). Reports live in memory (seeded from custom-reports.demo-data.ts) and run in
@@ -114,6 +115,14 @@ function reply<T>(value: T): Observable<T> {
 
 @Injectable({ providedIn: 'root' })
 export class CustomReportsService {
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Demo rows at the header's site (rows without a location are kept). */
+  private get siteRows(): ReportRow[] {
+    return ASSET_ROWS.filter((r) => !r['location'] || this.siteScope.matches(String(r['location'])));
+  }
+
   /** Every saved report (the in-memory store, full definitions) */
   private store: CustomReport[] = seedReports();
   private nextId = Math.max(1000, ...this.store.map((r) => Number(r.id.replace(/\D/g, '')) || 0)) + 1;
@@ -337,7 +346,7 @@ export class CustomReportsService {
     }
     if (!source.sourceKey || !groupsOf(source.sourceKey).length) return fail(400, 'Select a data source.', 'dataSources');
     if (!outputColumns(source).length) return fail(400, 'Select at least one field.', 'selectedFields');
-    const run = runReport(source, ASSET_ROWS, DEFAULT_ROW_LIMIT);
+    const run = runReport(source, this.siteRows, DEFAULT_ROW_LIMIT);
     const result: PreviewResult = {
       columns: run.columns,
       rows: run.rows.slice(0, Math.max(0, limit)),
@@ -355,7 +364,7 @@ export class CustomReportsService {
     const r = this.find(id);
     if (!r) return fail(404, 'The report no longer exists.');
     if (!r.sourceKey || !outputColumns(r).length) return fail(400, 'Select at least one field before exporting the report.', 'selectedFields');
-    const run = runReport(r, ASSET_ROWS, DEFAULT_ROW_LIMIT);
+    const run = runReport(r, this.siteRows, DEFAULT_ROW_LIMIT);
     const table: (string | number)[][] = [run.columns.map((c) => c.label), ...run.rows.map((row) => run.columns.map((c) => row[c.key] ?? ''))];
     if (format === 'csv') {
       const csv = table.map((line) => line.map(csvCell).join(',')).join('\r\n');

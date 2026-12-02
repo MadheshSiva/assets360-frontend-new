@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -41,6 +41,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { apiErrorMessage } from '../shared/tracking-api';
 import {
   CAL_WINDOW_DAYS, INTERVALS, NOW, PARAMETERS, POINTS_BY_TYPE, Parameter, SENSORS, STATUSES, Sensor, SensorEvent, SensorStatus, SensorType,
@@ -163,6 +164,31 @@ export class SensorManagement implements OnInit, OnDestroy {
 
   private toastTimer?: ReturnType<typeof setTimeout>;
   private version = 0;
+  /** Site chosen in the header: lists, KPIs, calibration and parameter counts and export show only its sensors. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Sensors with no site stay visible; the site code names the common site better than the master-data name. */
+  private inScope(s: Sensor): boolean {
+    const site = s.siteId || s.site;
+    return !site || this.siteScope.matches(site);
+  }
+
+  private get siteSensors(): Sensor[] {
+    return this.siteScope.isAll() ? SENSORS : SENSORS.filter((s) => this.inScope(s));
+  }
+
+  constructor() {
+    // Header site changed: back to page 1, drop ticks and a sensor outside the site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page = 0;
+        this.checked.clear();
+        const s = this.selected;
+        if (s && !this.inScope(s)) this.selectedId = null;
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.loadOptions();
@@ -284,12 +310,13 @@ export class SensorManagement implements OnInit, OnDestroy {
 
   get kpi() {
     let active = 0, due = 0, fault = 0;
-    for (const s of SENSORS) {
+    const sensors = this.siteSensors;
+    for (const s of sensors) {
       if (s.status === 'Active') active++;
       if (s.status === 'Offline') fault++;
       if (isCalDue(s)) due++;
     }
-    const total = SENSORS.length;
+    const total = sensors.length;
     return { total, active, due, fault, activePct: this.pct(active, total), duePct: this.pct(due, total), faultPct: this.pct(fault, total) };
   }
 
@@ -316,10 +343,10 @@ export class SensorManagement implements OnInit, OnDestroy {
 
   /** Sensors matching the filters (newest first, as the API lists them). */
   get filtered(): Sensor[] {
-    const key = JSON.stringify([this.search, this.typeFilter, this.kindFilter, this.siteFilter, this.statusFilter, this.version]);
+    const key = JSON.stringify([this.search, this.typeFilter, this.kindFilter, this.siteFilter, this.statusFilter, this.version, this.siteScope.selected()]);
     if (key === this.cacheKey) return this.cacheRows;
     const q = this.search.trim().toLowerCase();
-    this.cacheRows = SENSORS.filter((s) =>
+    this.cacheRows = this.siteSensors.filter((s) =>
       (!this.typeFilter || s.type === this.typeFilter) && (!this.kindFilter || s.assetName === this.kindFilter) &&
       (!this.siteFilter || s.site === this.siteFilter) && (!this.statusFilter || s.status === this.statusFilter) &&
       (!q || `${s.id} ${s.name} ${s.type} ${s.param.label} ${s.deviceId} ${s.assetName} ${s.point} ${s.serial}`.toLowerCase().includes(q)));
@@ -403,7 +430,7 @@ export class SensorManagement implements OnInit, OnDestroy {
 
   get paramRows() {
     return PARAMETERS.map((p) => {
-      const list = SENSORS.filter((s) => s.type === p.type);
+      const list = this.siteSensors.filter((s) => s.type === p.type);
       return {
         p, total: list.length, active: list.filter((s) => s.status === 'Active').length,
         alerts: list.filter((s) => s.status === 'Attention').length, offline: list.filter((s) => s.status === 'Offline').length,

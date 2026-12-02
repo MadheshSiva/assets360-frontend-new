@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -24,7 +24,7 @@ import {
   CircleDot,
   X,
 } from 'lucide-angular';
-import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetIconKey, AssetRecord, AssetStatus, assetLocation } from 'shared-ui';
+import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetIconKey, AssetRecord, AssetStatus, SiteScopeService, assetLocation } from 'shared-ui';
 import DEDUP_DATA from './dedup-data.json';
 import { Comparable, DEFAULT_RULES, DedupRules, MATCH_FIELDS, MatchField, confidence, matchScore } from './dedup-match';
 
@@ -254,9 +254,23 @@ export class AssetMerge implements OnDestroy {
   undoIds: string[] = [];
   private toastTimer?: ReturnType<typeof setTimeout>;
   private scanTimer?: ReturnType<typeof setTimeout>;
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
     if (this.groups.length) this.review(this.groups[0]);
+    // New header site: back to the first page, and the merge panel moves off a group outside it
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page = 1;
+        const groups = this.siteGroups;
+        if (!groups.some((g) => g.primary.tag === this.reviewKey)) {
+          if (groups.length) this.review(groups[0]);
+          else this.reviewKey = null;
+        }
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -271,7 +285,7 @@ export class AssetMerge implements OnDestroy {
   }
 
   get allMembers(): Member[] {
-    return this.groups.flatMap((g) => g.members);
+    return this.siteGroups.flatMap((g) => g.members);
   }
 
   memberCount(level: Confidence): number {
@@ -279,7 +293,7 @@ export class AssetMerge implements OnDestroy {
   }
 
   groupCount(level: Confidence | ''): number {
-    return level ? this.groups.filter((g) => this.confidenceOf(g.maxScore) === level).length : this.groups.length;
+    return level ? this.siteGroups.filter((g) => this.confidenceOf(g.maxScore) === level).length : this.siteGroups.length;
   }
 
   get matchFieldLabels(): string {
@@ -310,6 +324,11 @@ export class AssetMerge implements OnDestroy {
 
   // ===== Table =====
 
+  /** Duplicate groups whose primary record is at the header site. */
+  get siteGroups(): DuplicateGroup[] {
+    return this.groups.filter((g) => !this.locationSite(g.primary.location) || this.siteScope.matches(this.locationSite(g.primary.location)));
+  }
+
   locationSite(location: string): string {
     return location.split(' - ')[0];
   }
@@ -328,7 +347,7 @@ export class AssetMerge implements OnDestroy {
 
   get filtered(): DuplicateGroup[] {
     const q = this.search.trim().toLowerCase();
-    return this.groups.filter(
+    return this.siteGroups.filter(
       (g) =>
         (!this.level || this.confidenceOf(g.maxScore) === this.level) &&
         (!this.categoryFilter || g.primary.category === this.categoryFilter) &&

@@ -1,7 +1,7 @@
 /* ===== WIP Dashboard ===== */
 :host {
   display: block;
-  font-family: 'Red Hat Display', sans-serif;
+  font-family: var(--piq-font, 'Inter', sans-serif);
 }
 
 .wip-page {

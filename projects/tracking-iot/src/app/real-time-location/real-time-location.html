@@ -56,7 +56,7 @@
           <button type="button" class="tool" (click)="zoomOut()" title="Zoom out" aria-label="Zoom out"><lucide-icon [img]="icons.Minus" [size]="17"></lucide-icon></button>
         </div>
         <div class="map-box">
-          <app-rl-map [selectedId]="selectedId" [layers]="layers" [imagery]="imagery" (select)="select($event)" (live)="onLive($event)" (replayDone)="onReplayDone()" (ready)="onMapReady($event)"></app-rl-map>
+          <app-rl-map [selectedId]="selectedId" [visibleIds]="visibleIds()" [layers]="layers" [imagery]="imagery" (select)="select($event)" (live)="onLive($event)" (replayDone)="onReplayDone()" (ready)="onMapReady($event)"></app-rl-map>
           <app-map-draw-tools [map]="drawMap" storageKey="real-time-location"></app-map-draw-tools>
           <span *ngIf="replaying" class="replay-chip"><lucide-icon [img]="icons.Route" [size]="14"></lucide-icon>Replaying last 30 min</span>
         </div>

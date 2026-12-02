@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { SiteScopeService } from 'shared-ui';
 import { Observable, delay, of, throwError } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { money, percent } from '../shared/analytics-common';
@@ -78,6 +79,8 @@ function fillMetrics(): void {
 /** Dashboards, widgets and widget data (static, in memory). */
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
+  /** Site chosen in the header: widgets answer for its sites only (All Sites: every site). */
+  private readonly siteScope = inject(SiteScopeService);
   /** Full records with their widgets */
   private records: Dashboard[] = seedDashboards(nowText);
   private dashSeq = this.records.length + 1;
@@ -257,7 +260,7 @@ export class DashboardStore {
   data(d: Dashboard, f: DashFilters): Observable<Record<string, WidgetData>> {
     const r = this.record(d.id);
     if (!r) return fail('This dashboard no longer exists.');
-    const scope = scopeOf(f, r.defaultFilters);
+    const scope = scopeOf(f, r.defaultFilters, this.siteScope.selected());
     return of(this.toDataMap(d.widgets, scope)).pipe(delay(LATENCY_MS));
   }
 
@@ -265,12 +268,12 @@ export class DashboardStore {
   widgetData(d: Dashboard, w: WidgetConfig, f: DashFilters): Observable<Record<string, WidgetData>> {
     const r = this.record(d.id);
     if (!r) return fail('This dashboard no longer exists.');
-    return of(this.toDataMap([w], scopeOf(f, r.defaultFilters))).pipe(delay(LATENCY_MS));
+    return of(this.toDataMap([w], scopeOf(f, r.defaultFilters, this.siteScope.selected()))).pipe(delay(LATENCY_MS));
   }
 
   /** Data for a widget before it is added. */
   preview(type: WidgetType, metric: string, title: string, f: DashFilters): Observable<WidgetData> {
-    const payload: WidgetPayload = { widgetId: 'preview', metric, title, ...metricPayload(metric, scopeOf(f, null)) };
+    const payload: WidgetPayload = { widgetId: 'preview', metric, title, ...metricPayload(metric, scopeOf(f, null, this.siteScope.selected())) };
     return of(toWidgetData(type, payload)).pipe(delay(LATENCY_MS));
   }
 
@@ -278,7 +281,7 @@ export class DashboardStore {
   export(d: Dashboard, f: DashFilters): Observable<Blob> {
     const r = this.record(d.id);
     if (!r) return fail('This dashboard no longer exists.');
-    const scope = scopeOf(f, r.defaultFilters);
+    const scope = scopeOf(f, r.defaultFilters, this.siteScope.selected());
     const data = this.toDataMap(d.widgets, scope);
     const wb = XLSX.utils.book_new();
     const summary: (string | number)[][] = [

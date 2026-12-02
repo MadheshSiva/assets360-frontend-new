@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RES_ASSETS, RES_DEPARTMENTS, RES_PEOPLE, initials } from '../reservation.data';
 
@@ -24,7 +25,12 @@ const mk = (rv: string, assetId: string, requestor: string, dept: string, purpos
   styleUrls: ['./reservation-approval.css']
 })
 export class ReservationApproval {
-  constructor(private router: Router) {}
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  constructor(private router: Router) {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
 
   readonly rows = signal<Reservation[]>([
     mk('RV-2026-0146', 'PR-00218', 'Sami M.', 'IT Department', 'Training Session', '2026-11-20', '09:00 AM', '05:00 PM', '8 Hours', 'Pending Approval', 'HQ › Meeting Rm-1', 'CC-IT-002', 'TRN-2026-019', 'Sami M. (Asset Manager)'),
@@ -56,13 +62,15 @@ export class ReservationApproval {
   picked = signal<number[]>([]);
   toast = signal('');
 
+  readonly siteRows = computed(() => this.rows().filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location)));
+
   readonly counts = computed(() => ({
-    req: this.rows().filter((r) => r.status === 'Pending Approval').length,
-    booked: this.rows().filter((r) => r.status === 'Approved' || r.status === 'Booked').length,
-    rej: this.rows().filter((r) => r.status === 'Rejected').length, all: this.rows().length }));
+    req: this.siteRows().filter((r) => r.status === 'Pending Approval').length,
+    booked: this.siteRows().filter((r) => r.status === 'Approved' || r.status === 'Booked').length,
+    rej: this.siteRows().filter((r) => r.status === 'Rejected').length, all: this.siteRows().length }));
   readonly filtered = computed(() => {
     const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.rows().filter((r) =>
+    return this.siteRows().filter((r) =>
       (t === 'all' || (t === 'requests' && r.status === 'Pending Approval') || (t === 'booked' && (r.status === 'Approved' || r.status === 'Booked')) || (t === 'rejected' && r.status === 'Rejected')) &&
       (!f.category || r.category === f.category) && (!f.type || r.name === f.type) && (!f.req || f.req === 'All' || r.requestor === f.req || r.dept === f.req) &&
       (!f.rtype || f.rtype === 'All' || r.requestType === f.rtype) && (!f.status || r.status === f.status) &&
@@ -70,7 +78,7 @@ export class ReservationApproval {
   });
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly selected = computed(() => this.rows().find((r) => r.rv === this.selectedRv()) ?? this.rows()[0]);
+  readonly selected = computed(() => this.siteRows().find((r) => r.rv === this.selectedRv()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly assetInfo = computed(() => RES_ASSETS.find((a) => a.id === this.selected().assetId)!);
   readonly workflow = computed(() => {
     const s = this.selected().status;

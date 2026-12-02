@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -30,6 +30,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Permit, PermitStatus } from './permit.model';
 
 type DetailTab = 'details' | 'checklist' | 'approvals' | 'linked' | 'documents' | 'activity';
@@ -129,9 +130,20 @@ export class PermitCompliance implements OnDestroy {
 
   // ===== Filtering =====
 
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get sitePermits(): Permit[] {
+    return this.permits.filter((p) => !siteIdOf(p.location) || this.siteScope.matches(p.location));
+  }
+  /** Close an open permit that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openId && !this.sitePermits.some((p) => p.id === this.openId)) this.closeDetail(); });
+  });
+
   get filtered(): Permit[] {
     const q = this.search.trim().toLowerCase();
-    return this.permits.filter(
+    return this.sitePermits.filter(
       (p) =>
         (!this.fType || p.type === this.fType) && (!this.fCategory || p.category === this.fCategory) && (!this.fLocation || p.location === this.fLocation) &&
         (!this.fStatus || p.status === this.fStatus) && (!q || `${p.id} ${p.title} ${p.job} ${p.location}`.toLowerCase().includes(q)),
@@ -142,13 +154,13 @@ export class PermitCompliance implements OnDestroy {
     this.search = this.fType = this.fCategory = this.fLocation = this.fStatus = '';
   }
 
-  get total(): number { return this.permits.length; }
-  countOf(s: PermitStatus): number { return this.permits.filter((p) => p.status === s).length; }
+  get total(): number { return this.sitePermits.length; }
+  countOf(s: PermitStatus): number { return this.sitePermits.filter((p) => p.status === s).length; }
   /** Active permits, counting those in progress. */
-  get activeCount(): number { return this.permits.filter((p) => p.status === 'Active' || p.status === 'In Progress').length; }
-  get expiringCount(): number { return this.permits.filter((p) => p.status === 'Expiring Soon').length; }
+  get activeCount(): number { return this.sitePermits.filter((p) => p.status === 'Active' || p.status === 'In Progress').length; }
+  get expiringCount(): number { return this.sitePermits.filter((p) => p.status === 'Expiring Soon').length; }
   get compliance(): number {
-    const all = this.permits.flatMap((p) => p.checklist);
+    const all = this.sitePermits.flatMap((p) => p.checklist);
     return all.length ? Math.round((all.filter((c) => c.done).length / all.length) * 100) : 0;
   }
 

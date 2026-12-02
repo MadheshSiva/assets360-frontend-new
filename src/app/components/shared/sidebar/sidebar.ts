@@ -503,7 +503,7 @@ export class Sidebar {
     this.collapsedChange.emit(this.collapsed);
     setTimeout(() => {
       this.isCollapsing = false;
-    }, 200);
+    }, 320);
   }
 
   // Opens/closes the top-level flyout (e.g. clicking "Administration")

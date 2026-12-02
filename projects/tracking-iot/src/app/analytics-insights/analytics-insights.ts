@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -21,6 +21,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { ASSET_TYPES, Analytics, Conn, Filters, HEALTHS, Health, IotDevice, Param, SITES, TECHS, TODAY, VIBRATION_BASELINE, analyze, isoOf } from './analytics-data';
 
 type RangePreset = '7' | '30' | '90' | 'month' | 'custom';
@@ -117,8 +118,18 @@ export class AnalyticsInsights implements OnDestroy {
   private cacheKey = '';
   private cache!: Analytics;
 
+  /** Site chosen in the header: every KPI, chart, site table and export covers only its sites. */
+  private readonly siteScope = inject(SiteScopeService);
+
   constructor() {
     this.setPreset('30');
+    // Header site changed: drop the page's site filter when it is outside the header's site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        if (this.site && !this.siteScope.matches(this.site)) this.site = '';
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -160,7 +171,9 @@ export class AnalyticsInsights implements OnDestroy {
   }
 
   get filters(): Filters {
-    return { site: this.site, from: this.from, to: this.to, assetType: this.assetType, tech: this.tech };
+    const f: Filters = { site: this.site, from: this.from, to: this.to, assetType: this.assetType, tech: this.tech };
+    if (!this.siteScope.isAll()) f.sites = this.sites.filter((s) => this.siteScope.matches(s));
+    return f;
   }
 
   /** Aggregated figures for the current filters (recomputed only when a filter changes). */

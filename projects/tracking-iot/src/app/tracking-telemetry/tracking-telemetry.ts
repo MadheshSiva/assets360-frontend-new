@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
@@ -35,6 +35,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import type * as Leaflet from 'leaflet';
 import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { MapLayers, MapPosition, TtMap } from './tt-map';
@@ -108,7 +109,19 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   readonly buildings = BUILDINGS;
   readonly sites = SITE_OPTIONS;
   readonly campus = CAMPUS_NAME;
-  readonly kpis = KPIS;
+  /** Site chosen in the header: every tracked asset here is on the campus, so another site shows none of them. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  get siteInScope(): boolean {
+    return this.siteScope.matches(CAMPUS_NAME);
+  }
+
+  private readonly emptyKpis = KPIS.map((k) => ({ ...k, value: '0', note: '', delta: '0' }));
+
+  /** Campus KPIs; zero when the campus is outside the header's site. */
+  get kpis(): readonly { key: string; label: string; value: string; note: string; delta: string; good: boolean; color: string }[] {
+    return this.siteInScope ? KPIS : this.emptyKpis;
+  }
   readonly ranges = Object.entries(RANGE_SPEC).map(([key, v]) => ({ key: key as Range, label: v.label }));
   readonly metricMeta = METRIC_META;
   readonly metrics: Metric[] = ['temp', 'vib', 'battery'];
@@ -173,6 +186,14 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
     this.tickClock();
     this.timers.push(setInterval(() => this.tickClock(), 1000));
     this.timers.push(setInterval(() => this.liveTick(), 3000));
+    // Header site changed: drop the chart hover and close the alert dialog when the campus is outside the site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.hoverIdx = null;
+        if (!this.siteInScope) this.config = null;
+      });
+    });
   }
 
   ngAfterViewInit(): void {
@@ -434,6 +455,7 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   }
 
   onChartMove(ev: MouseEvent): void {
+    if (!this.siteInScope) return;
     const tr = this.trend;
     if (!tr.mins.length) return;
     const box = (ev.currentTarget as HTMLElement).getBoundingClientRect();
@@ -478,7 +500,9 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
 
   // ===== events table =====
 
-  readonly events = EVENTS;
+  get events(): TelemetryEvent[] {
+    return this.siteInScope ? EVENTS : [];
+  }
 
   eventTime(e: TelemetryEvent): string {
     return this.fmtStamp(new Date(this.t0.getTime() - e.secsAgo * 1000), true);
@@ -552,6 +576,7 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   // ===== export =====
 
   exportData(): void {
+    if (!this.siteInScope) return this.showToast('Nothing to export: the campus is not in the site chosen in the header.');
     const book = XLSX.utils.book_new();
     const assets = ASSETS.map((a) => ({
       Asset: a.name, 'Asset ID': a.id, Type: a.type, Status: this.statusLabel(a.status), Health: a.health, Building: buildingName(a.building),

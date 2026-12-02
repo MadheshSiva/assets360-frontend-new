@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import type { AssetRegistrationDetail, AssetRegistrationList } from '../../shared/asset-quick-view/quick-view';
 import {
+  DEMO_SITES,
   demoAging,
   demoAllSiteAssets,
   demoAssetTypes,
@@ -26,6 +27,7 @@ import {
   demoStatusCounts,
   demoUtilization,
 } from './dashboard.data';
+import { SiteScopeService } from 'shared-ui';
 
 /** One tag in GET api/asset-dashboard/location-updates: how often it moved between gateways in the window. */
 export interface LocationUpdateTag {
@@ -259,6 +261,8 @@ export interface DashboardFilters {
   siteId?: string;
   assetType?: string;
   status?: string;
+  /** Sites in the header's site scope (set by the service; omitted for All Sites). */
+  siteIds?: string[];
 }
 
 /** Response of GET api/asset-dashboard/health-scores (same donut shape as device-connectivity). */
@@ -382,19 +386,28 @@ export interface AssetAging {
   providedIn: 'root',
 })
 export class Dashboard {
+  /** Site chosen in the header: every widget answers for the demo sites that belong to it (All Sites: every site). */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** The filters plus the demo sites in the header's site scope (unchanged for All Sites). */
+  private scoped(filters: DashboardFilters = {}): DashboardFilters {
+    if (this.siteScope.isAll()) return filters;
+    return { ...filters, siteIds: DEMO_SITES.filter((s) => this.siteScope.matches(s.name)).map((s) => s.id) };
+  }
+
   /** KPI cards for the last `days` days (7 | 30 | 90). */
   getKpis(days: number): Observable<AssetDashboardKpis> {
-    return of(demoKpis(days));
+    return of(demoKpis(days, this.scoped()));
   }
 
   /** Total assets and average health score vs. the previous period. */
   getAssetPerformanceSummary(datePreset = 'Last 30 days'): Observable<AssetPerformanceSummary> {
-    return of(demoPerformanceSummary(datePreset));
+    return of(demoPerformanceSummary(datePreset, this.scoped()));
   }
 
   /** Assets per status (one status when given); assets listed unless includeAssets is false. */
   getStatusCounts(status?: string, includeAssets = true): Observable<AssetStatusCounts> {
-    return of(demoStatusCounts(status, includeAssets));
+    return of(demoStatusCounts(status, includeAssets, this.scoped()));
   }
 
   /** Asset types of the register. */
@@ -410,7 +423,7 @@ export class Dashboard {
 
   /** Sites ranked by asset count (top omitted or 0: every site). */
   getLocations(top?: number): Observable<AssetDashboardLocations> {
-    return of(demoLocations(top));
+    return of(demoLocations(top, this.scoped()));
   }
 
   /**
@@ -418,7 +431,7 @@ export class Dashboard {
    * counts from several windows, see dailyLocationUpdates() in iot-overview-data.ts.
    */
   getLocationUpdates(days: number, filters: DashboardFilters = {}): Observable<LocationUpdates> {
-    return of(demoLocationUpdates(days, filters));
+    return of(demoLocationUpdates(days, this.scoped(filters)));
   }
 
   /** One site with its assets grouped by network status. */
@@ -429,7 +442,7 @@ export class Dashboard {
 
   /** Quick Insights lists: critical-assets | assets-without-custodian | assets-without-documents. */
   getInsightAssets(endpoint: InsightEndpoint): Observable<InsightAssetList> {
-    return of(demoInsightAssets(endpoint));
+    return of(demoInsightAssets(endpoint, this.scoped()));
   }
 
   /** Assets with criticality Critical; feeds the "Critical" health band and Quick Insights. */
@@ -439,42 +452,42 @@ export class Dashboard {
 
   /** Asset counts per category and sub-category. */
   getCategories(): Observable<AssetDashboardCategories> {
-    return of(demoCategories());
+    return of(demoCategories(this.scoped()));
   }
 
   /** Device connectivity donut for the last `days` days. */
   getDeviceConnectivity(days: number): Observable<DeviceConnectivity> {
-    return of(demoDeviceConnectivity(days));
+    return of(demoDeviceConnectivity(days, this.scoped()));
   }
 
   /** Latest condition-assessment score per asset, as Healthy / Warning / Critical / Unknown. */
   getHealthScores(filters: DashboardFilters = {}): Observable<HealthScores> {
-    return of(demoHealthScores(filters));
+    return of(demoHealthScores(this.scoped(filters)));
   }
 
   /** Tracker firmware per device model against its latest release. */
   getFirmware(filters: DashboardFilters = {}): Observable<FirmwareStatus> {
-    return of(demoFirmware(filters));
+    return of(demoFirmware(this.scoped(filters)));
   }
 
   /** Running / idle share per asset type for the last `days` days. */
   getUtilization(days: number, filters: DashboardFilters = {}): Observable<UtilizationByType> {
-    return of(demoUtilization(days, filters));
+    return of(demoUtilization(days, this.scoped(filters)));
   }
 
   /** Telemetry, location, geofence and alert counts per day for the last `days` days. */
   getEventsTimeline(days: number, filters: DashboardFilters = {}): Observable<EventsTimeline> {
-    return of(demoEventsTimeline(days, filters));
+    return of(demoEventsTimeline(days, this.scoped(filters)));
   }
 
   /** Sensors with a reading outside their normal band. */
   getSensorsAttention(filters: DashboardFilters = {}): Observable<SensorsAttention> {
-    return of(demoSensorsAttention(filters));
+    return of(demoSensorsAttention(this.scoped(filters)));
   }
 
   /** Alerts on registered assets in the last `days` days, newest first. */
   getAlerts(days: number, limit: number, filters: DashboardFilters = {}): Observable<DashboardAlert[]> {
-    return of(demoDashboardAlerts(days, limit, filters));
+    return of(demoDashboardAlerts(days, limit, this.scoped(filters)));
   }
 
   /** Changes an alert's status (kept in memory for the session). */
@@ -484,22 +497,22 @@ export class Dashboard {
 
   /** Every site with its assets, positions and network status. */
   getAllSiteAssets(filters: DashboardFilters = {}): Observable<AllSitesAssets> {
-    return of(demoAllSiteAssets(filters));
+    return of(demoAllSiteAssets(this.scoped(filters)));
   }
 
   /** Assets due for maintenance in the next `days` days (overdue included). */
   getMaintenanceDue(days: number): Observable<MaintenanceDue> {
-    return of(demoMaintenanceDue(days));
+    return of(demoMaintenanceDue(days, this.scoped()));
   }
 
   /** Assets per age band (years since purchase). */
   getAging(): Observable<AssetAging> {
-    return of(demoAging());
+    return of(demoAging(this.scoped()));
   }
 
   /** Registered assets, newest first (pageSize 1-200). */
   getAssetRegistrations(pageSize = 200, search?: string): Observable<AssetRegistrationList> {
-    return of(demoRegistrations(pageSize, search));
+    return of(demoRegistrations(pageSize, search, this.scoped()));
   }
 
   /** The full registration of one asset. */

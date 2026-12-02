@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +23,7 @@ import {
   Table,
   X,
 } from 'lucide-angular';
-import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, TODAY, findAsset } from 'shared-ui';
+import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, SiteScopeService, TODAY, findAsset } from 'shared-ui';
 import { LocationHistory } from './location-history';
 import { GEOFENCE, LOCATION_SOURCES, Movement, MovementType, PLACES, Place, findPlace, historyOf, parseLocal, recordMovement, sourceShort, stamp } from './location-history.data';
 
@@ -158,6 +158,8 @@ export class LocationHistoryOverview {
 
   private readonly router = inject(Router);
   private readonly today = isoDay(TODAY);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
     inject(ActivatedRoute)
@@ -166,6 +168,11 @@ export class LocationHistoryOverview {
         this.tag = findAsset(p.get('tag'))?.tag ?? '';
         this.version++;
       });
+    // New header site: back to the first page
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => (this.page = 0));
+    });
   }
 
   // ===== Data =====
@@ -210,7 +217,7 @@ export class LocationHistoryOverview {
   }
 
   private placeMatches(e: LocationEvent): boolean {
-    return (!this.siteFilter || e.place.site === this.siteFilter) && (!this.zoneFilter || e.place.name === this.zoneFilter) && (!this.sourceFilter || e.m.source === this.sourceFilter);
+    return (e.place.site === '—' || this.siteScope.matches(e.place.site)) && (!this.siteFilter || e.place.site === this.siteFilter) && (!this.zoneFilter || e.place.name === this.zoneFilter) && (!this.sourceFilter || e.m.source === this.sourceFilter);
   }
 
   /** Changes matching every filter except the date range. */

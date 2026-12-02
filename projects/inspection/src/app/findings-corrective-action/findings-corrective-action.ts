@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -30,6 +30,7 @@ import {
   Wrench,
   X
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { downloadCsv, fmtDate, fmtDateTime, initials, isoDay } from '../shared/insp-utils';
@@ -65,6 +66,8 @@ export function actionStatus(f: InspectionFinding): ActionStatus {
 })
 export class FindingCorrectiveActionPage {
   private readonly api = inject(InspectionApi);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   readonly icons = {
     Calendar, CalendarDays, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleDot, ClipboardList, Clock, Funnel,
     Info, Layers, List, MessageSquare, Paperclip, Plus, Search, Settings, Target, Upload, User, Wrench, X
@@ -93,6 +96,8 @@ export class FindingCorrectiveActionPage {
   ];
 
   readonly findings = this.api.findings;
+  /** Findings at the site chosen in the header */
+  readonly scoped = this.api.scopedFindings;
   readonly tab = signal<ListTab>('actions');
   readonly panelTab = signal<PanelTab>('action');
   readonly search = signal('');
@@ -118,10 +123,18 @@ export class FindingCorrectiveActionPage {
 
   constructor() {
     this.api.findings.load();
+    // a new header site resets paging and the bulk selection
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        this.checked.set(new Set());
+      });
+    });
     effect(() => {
       const rows = this.filtered();
       const id = this.selectedId();
-      if (this.tab() !== 'tracker' && rows.length && (!id || !this.findings.items().some((f) => f.id === id))) this.selectedId.set(rows[0]!.id);
+      if (this.tab() !== 'tracker' && rows.length && (!id || !this.scoped().some((f) => f.id === id))) this.selectedId.set(rows[0]!.id);
     });
   }
 
@@ -146,7 +159,7 @@ export class FindingCorrectiveActionPage {
     return f.status !== 'Closed' && !!f.dueDate && f.dueDate.slice(0, 10) < this.today;
   }
 
-  readonly withAction = computed(() => this.findings.items().filter((f) => !!f.correctiveAction));
+  readonly withAction = computed(() => this.scoped().filter((f) => !!f.correctiveAction));
 
   readonly kpis = computed(() => {
     const acts = this.withAction();
@@ -155,7 +168,7 @@ export class FindingCorrectiveActionPage {
     const days = done.map((f) => (Date.parse(f.updatedAt!) - Date.parse(f.createdAt!)) / 86400000).filter((d) => d >= 0);
     const onTime = done.filter((f) => f.dueDate && f.updatedAt!.slice(0, 10) <= f.dueDate.slice(0, 10)).length;
     return {
-      total: this.findings.items().length,
+      total: this.scoped().length,
       open: st('Open'),
       progress: st('In Progress'),
       completed: st('Completed'),
@@ -164,7 +177,7 @@ export class FindingCorrectiveActionPage {
     };
   });
 
-  readonly base = computed(() => (this.tab() === 'findings' ? this.findings.items() : this.withAction()));
+  readonly base = computed(() => (this.tab() === 'findings' ? this.scoped() : this.withAction()));
 
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
@@ -212,7 +225,7 @@ export class FindingCorrectiveActionPage {
     return `Showing ${(p - 1) * this.pageSize() + 1} – ${Math.min(p * this.pageSize(), total)} of ${total} records`;
   });
 
-  readonly selected = computed(() => this.findings.items().find((f) => f.id === this.selectedId()) ?? null);
+  readonly selected = computed(() => this.scoped().find((f) => f.id === this.selectedId()) ?? null);
   readonly allChecked = computed(() => this.rows().length > 0 && this.rows().every((f) => this.checked().has(f.id)));
   readonly history = computed(() => [...(this.selected()?.activity ?? [])].sort((a, b) => b.at.localeCompare(a.at)));
   readonly people = computed(() => {

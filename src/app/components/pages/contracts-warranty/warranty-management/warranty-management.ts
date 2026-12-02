@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,6 +6,7 @@ import {
   Pencil, EllipsisVertical, List, LayoutGrid, Search, ChevronLeft, ChevronRight, RefreshCw, CalendarClock, ChartColumn, ClipboardCheck
 } from 'lucide-angular';
 import { WARRANTIES, Warranty, statusClass } from '../cw.data';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type Tab = 'register' | 'claims' | 'expiry' | 'coverage' | 'reports';
 type SubTab = 'details' | 'claims' | 'history' | 'documents';
@@ -19,9 +20,16 @@ type SubTab = 'details' | 'claims' | 'history' | 'documents';
 })
 export class WarrantyManagement {
   private router = inject(Router);
+  /** Site chosen in the header; rows whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
   readonly I = { ShieldCheck, CircleCheck, Clock, TriangleAlert, FileText, Wrench, Plus, Upload, Download, Settings, Pencil, EllipsisVertical, List, LayoutGrid, Search, ChevronLeft, ChevronRight, RefreshCw, CalendarClock, ChartColumn, ClipboardCheck };
   readonly cls = statusClass;
   readonly rows = signal<Warranty[]>(WARRANTIES);
+  readonly siteRows = computed(() => this.rows().filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location)));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => { this.page.set(1); this.checked.set(new Set()); }); });
+  }
 
   readonly kpis = [
     { label: 'Total Warranties', value: '1,842', sub: '', tone: 'purple', icon: ShieldCheck },
@@ -47,7 +55,7 @@ export class WarrantyManagement {
 
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.rows().filter((w) =>
+    return this.siteRows().filter((w) =>
       (t !== 'claims' || w.claims > 0) && (t !== 'expiry' || w.status !== 'Active') &&
       (!this.status() || w.status === this.status()) && (!this.category() || w.category === this.category()) &&
       (!this.manufacturer() || w.manufacturer === this.manufacturer()) && (!this.location() || w.location === this.location()) &&
@@ -56,13 +64,13 @@ export class WarrantyManagement {
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly pageList = computed(() => Array.from({ length: this.pages() }, (_, i) => i + 1));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly sel = computed(() => this.rows().find((w) => w.id === this.selectedId()) ?? this.rows()[0]);
+  readonly sel = computed(() => this.siteRows().find((w) => w.id === this.selectedId()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly allChecked = computed(() => this.visible().length > 0 && this.visible().every((w) => this.checked().has(w.id)));
   readonly from = computed(() => (this.filtered().length ? (this.page() - 1) * this.pageSize() + 1 : 0));
   readonly to = computed(() => Math.min(this.page() * this.pageSize(), this.filtered().length));
   readonly stats = computed(() => ({
-    active: this.rows().filter((w) => w.status === 'Active').length, expiring: this.rows().filter((w) => w.status === 'Expiring').length,
-    expired: this.rows().filter((w) => w.status === 'Expired').length, claims: this.rows().reduce((n, w) => n + w.claims, 0)
+    active: this.siteRows().filter((w) => w.status === 'Active').length, expiring: this.siteRows().filter((w) => w.status === 'Expiring').length,
+    expired: this.siteRows().filter((w) => w.status === 'Expired').length, claims: this.siteRows().reduce((n, w) => n + w.claims, 0)
   }));
 
   setTab(t: Tab) { this.tab.set(t); this.page.set(1); }

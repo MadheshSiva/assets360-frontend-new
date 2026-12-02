@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -41,6 +41,7 @@ import {
   ACTIVITY, ActivityDay, CHANNELS, CURRENT_USER, FILE_TYPES, FileType, LIBRARY, LibraryReport, MODULES, OWNERS, PREVIEW_STATS, RECENT, SCHEDULES, SERIES, SITES,
   ScheduledReport, isoDate,
 } from './report-data';
+import { SiteScopeService } from 'shared-ui';
 import { DrillDialog } from '../shared/drill-dialog/drill-dialog';
 import { Drill, DrillColumn, DrillRow, DrillValue, pct } from '../shared/drill-dialog/drill';
 
@@ -76,7 +77,10 @@ export class Report implements AfterViewInit, OnDestroy {
   readonly previewIcons = { blue: Box, green: Heart, red: TriangleAlert };
   readonly modules = MODULES;
   readonly moduleColor: Record<string, string> = Object.fromEntries(MODULES.map((m) => [m.name, m.color]));
-  readonly sites = SITES;
+  /** "Site" dropdown: the sites within the header's site. */
+  get sites(): string[] {
+    return SITES.filter((s) => this.siteScope.matches(s));
+  }
   readonly owners = OWNERS;
   readonly fileTypes = FILE_TYPES;
   readonly series = SERIES;
@@ -123,9 +127,20 @@ export class Report implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
   private readonly today = new Date();
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
     this.selectedId = [...this.library].sort((a, b) => b.views - a.views)[0]?.id ?? '';
+    // header site changed: drop a page site outside it and preview the site's most viewed report
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        if (this.site && !this.siteScope.matches(this.site)) this.site = '';
+        this.page = 0;
+        if (!this.reports.some((r) => r.id === this.selectedId)) this.selectedId = this.topViewed[0]?.id ?? this.selectedId;
+      });
+    });
   }
 
   /** Redraws the activity chart at its card's width as the grid columns change (window, breakpoints, sidebar). */
@@ -158,10 +173,10 @@ export class Report implements AfterViewInit, OnDestroy {
     this.hoverDay = null;
   }
 
-  /** Reports that pass the page filters. */
+  /** Reports that pass the page filters and the site chosen in the header. */
   get reports(): LibraryReport[] {
     return this.library.filter((r) => (!this.module || r.module === this.module) && (!this.fileType || r.type === this.fileType)
-      && (!this.site || r.site === this.site) && (!this.owner || r.owner === this.owner));
+      && this.siteScope.matches(r.site) && (!this.site || r.site === this.site) && (!this.owner || r.owner === this.owner));
   }
 
   /** Share of the catalogue the filters keep; scales the activity and delivery figures. */

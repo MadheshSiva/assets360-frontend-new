@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -32,6 +32,7 @@ import {
   Upload,
   X,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 
 /**
  * DEMO MODE: asset disposal sample data until the Asset Disposal API returns requests, workflow steps, attachments and notes.
@@ -212,6 +213,14 @@ export class AssetDisposal implements OnDestroy {
   /** DEMO MODE: shared in-memory list until the Asset Disposal API is available. */
   readonly requests: DisposalRequest[] = DISPOSALS;
 
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Requests at the header site. */
+  get siteRequests(): DisposalRequest[] {
+    return this.requests.filter((r) => !r.location || this.siteScope.matches(r.location));
+  }
+
   // Filters
   search = '';
   statusFilter: DisposalStatus | '' = '';
@@ -238,6 +247,17 @@ export class AssetDisposal implements OnDestroy {
   deleteTarget: DisposalRequest | null = null;
   rejectTarget: DisposalRequest | null = null;
   rejectReason = '';
+
+  constructor() {
+    // New header site: back to the first page, and the side panel moves off a request outside it
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page = 0;
+        if (this.selected && !this.siteRequests.includes(this.selected)) this.selected = this.siteRequests[0] ?? null;
+      });
+    });
+  }
   formError = '';
 
   toast = '';
@@ -250,7 +270,7 @@ export class AssetDisposal implements OnDestroy {
   // ===== Summary =====
 
   countOf(status: DisposalStatus): number {
-    return this.requests.filter((r) => r.status === status).length;
+    return this.siteRequests.filter((r) => r.status === status).length;
   }
 
   /** Summary cards double as a quick status filter. */
@@ -263,7 +283,7 @@ export class AssetDisposal implements OnDestroy {
 
   get filtered(): DisposalRequest[] {
     const q = this.search.trim().toLowerCase();
-    return this.requests.filter(
+    return this.siteRequests.filter(
       (r) =>
         (!this.statusFilter || r.status === this.statusFilter) &&
         (!this.methodFilter || r.method === this.methodFilter) &&

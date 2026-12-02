@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -29,6 +29,7 @@ import {
   Cpu,
   Package,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { ConsumptionLine, ConsumptionRecord, ConsumptionStatus, IssueType } from './material.model';
 
 type DetailTab = 'details' | 'lines' | 'inventory' | 'cost' | 'attachments' | 'approvals';
@@ -130,8 +131,19 @@ export class MaterialConsumption implements OnDestroy {
   }
 
   // ===== Derived values =====
-  get total(): number { return this.records.length; }
-  countOf(s: ConsumptionStatus): number { return this.records.filter((r) => r.status === s).length; }
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get siteRecords(): ConsumptionRecord[] {
+    return this.records.filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location));
+  }
+  /** Close an open record that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openRef && !this.siteRecords.some((r) => r.ref === this.openRef)) this.closeDetail(); });
+  });
+
+  get total(): number { return this.siteRecords.length; }
+  countOf(s: ConsumptionStatus): number { return this.siteRecords.filter((r) => r.status === s).length; }
   get open(): ConsumptionRecord | undefined { return this.records.find((r) => r.ref === this.openRef); }
   get jobs(): string[] { return [...new Set(this.records.map((r) => r.jobCode))]; }
 
@@ -145,7 +157,7 @@ export class MaterialConsumption implements OnDestroy {
   // ===== Filtering =====
   get filtered(): ConsumptionRecord[] {
     const q = this.search.trim().toLowerCase();
-    const rows = this.records.filter((r) => {
+    const rows = this.siteRecords.filter((r) => {
       const day = r.consumedAt.slice(0, 10);
       return (!q || `${r.ref} ${r.jobCode} ${r.jobName} ${r.linkedAsset} ${r.lines.map((l) => l.description).join(' ')}`.toLowerCase().includes(q)) && (!this.fJob || r.jobCode === this.fJob) &&
         (!this.fProcess || r.process === this.fProcess) && (!this.fLocation || r.location === this.fLocation) && (!this.fStatus || r.status === this.fStatus) &&

@@ -1,10 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   Bell, CalendarCheck, ChartColumn, ChartNoAxesColumn, CircleCheck, CircleX, ClipboardCheck, Download, Gauge, LayoutDashboard, Layers, LucideAngularModule,
   MapPin, Plus, RefreshCw, Search, Settings, Target, Trash2, TriangleAlert, UsersRound, X
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import {
   CartesianChart, ChartSeries, ChartSlice, DonutChart, Kpi, MkKpis, MkPageHead, MkToast, Toast, dateLabel, downloadCsv, nextId, num, sumBy
 } from '../../../kit';
@@ -32,6 +33,8 @@ const defaultAccess = (dashboards: Dashboard[]): Record<string, Record<string, P
 })
 export class DashboardsPage {
   private readonly toast = inject(Toast);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   protected readonly icons = {
     Plus, ChartNoAxesColumn, ChartColumn, UsersRound, Bell, Target, MapPin, CircleCheck, CircleX, X, Search, Download, Trash2, LayoutDashboard, RefreshCw
@@ -64,8 +67,13 @@ export class DashboardsPage {
   // ===== Widget data =====
   readonly alerts = signal<AlertItem[]>(ALERTS.map((a) => ({ ...a })));
   readonly kpiDefs = signal<KpiDef[]>(KPI_DEFS.map((k) => ({ ...k })));
-  readonly sites = SITES_INFO;
+  /** Map pins / list of the header site (all four for All Sites) */
+  get sites() {
+    return SITES_INFO.filter((s) => this.siteScope.matches(s.name));
+  }
   readonly selectedSite = signal<string | null>(null);
+  /** Open alerts at the header site */
+  readonly siteAlerts = computed(() => this.siteScope.filter(this.alerts(), (a) => a.site));
   readonly drillCategory = signal<string | null>(null);
 
   readonly openWorkOrders = sumBy(WORK_ORDER_STATUS.filter((s) => s.name !== 'Completed'), (s) => s.value);
@@ -76,12 +84,23 @@ export class DashboardsPage {
   }));
 
   readonly alertBars = computed(() => {
-    const list = this.alerts();
+    const list = this.siteAlerts();
     return ALERT_CATEGORIES.map((c) => ({ ...c, count: list.filter((a) => a.category === c.name).length }));
   });
   readonly alertMax = computed(() => Math.max(10, ...this.alertBars().map((b) => b.count)));
   readonly alertTicks = computed(() => Array.from({ length: 6 }, (_, i) => Math.round((this.alertMax() / 5) * i)));
-  readonly drillAlerts = computed(() => this.alerts().filter((a) => a.category === this.drillCategory()));
+  readonly drillAlerts = computed(() => this.siteAlerts().filter((a) => a.category === this.drillCategory()));
+
+  constructor() {
+    // A pin of another site is no longer selected when the header site changes
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        const pin = this.selectedSite();
+        if (pin && !this.siteScope.matches(pin)) this.selectedSite.set(null);
+      });
+    });
+  }
 
   readonly kpiRows = computed(() =>
     this.kpiDefs()
@@ -94,7 +113,7 @@ export class DashboardsPage {
     { label: 'Registered People', value: num(HEADLINE.people), icon: UsersRound, tone: 'white', delta: HEADLINE.peopleDelta, deltaGood: true },
     { label: 'Open Work Orders', value: num(this.openWorkOrders), icon: ClipboardCheck, tone: 'white', delta: HEADLINE.workOrdersDelta, deltaGood: false },
     { label: 'Scheduled Inspections', value: num(HEADLINE.inspections), icon: CalendarCheck, tone: 'white', delta: HEADLINE.inspectionsDelta, deltaGood: true },
-    { label: 'Active Alerts', value: num(this.alerts().length), icon: TriangleAlert, tone: 'white', delta: HEADLINE.alertsDelta, deltaGood: false }
+    { label: 'Active Alerts', value: num(this.siteAlerts().length), icon: TriangleAlert, tone: 'white', delta: HEADLINE.alertsDelta, deltaGood: false }
   ]);
 
   /** Widgets shown for the selected module ("All" widgets always show) */

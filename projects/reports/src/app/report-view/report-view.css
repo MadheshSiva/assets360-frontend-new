@@ -2,7 +2,7 @@
   --purple: #4f2bd8;
   display: block;
   width: 100%;
-  font-family: 'Red Hat Display', sans-serif;
+  font-family: var(--piq-font, 'Inter', sans-serif);
 }
 
 .rv-page {

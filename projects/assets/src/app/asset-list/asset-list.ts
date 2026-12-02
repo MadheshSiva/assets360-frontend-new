@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -41,7 +41,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { ASSET_RECORDS, AssetRecord, AssetStatus, Criticality, TODAY, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, AssetStatus, Criticality, SiteScopeService, TODAY, toIsoDate } from 'shared-ui';
 import { HierarchySubItem, hierarchySubAssets } from '../asset-hierarchy/asset-hierarchy.data';
 import { RegistrationDraft, deleteDraft as removeDraft, listDrafts } from '../asset-registration/registration-drafts';
 import { TagLinkService } from '../services/tag-link.service';
@@ -120,6 +120,13 @@ export class AssetList implements OnDestroy {
 
   readonly assets: AssetRow[] = ASSET_RECORDS;
 
+  /** Site chosen in the header: the list, status counts and export show only its assets. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  get siteAssets(): AssetRow[] {
+    return this.siteScope.filter(this.assets, (a) => a.site);
+  }
+
   readonly categoryOptions = uniqueSorted(this.assets.map((a) => a.category));
   readonly statusOptions: AssetStatus[] = ['Active', 'Under Maintenance', 'In Repair', 'Disposed', 'In Storage', 'Checked Out'];
   readonly locationOptions = uniqueSorted(this.assets.map((a) => a.site));
@@ -159,6 +166,15 @@ export class AssetList implements OnDestroy {
     this.loadDrafts();
     this.loadSubAssets();
     this.refresh();
+    // Header site changed: recount and refilter
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.statusCards = this.buildStatusCards();
+        this.page = 1;
+        this.refresh();
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -265,7 +281,7 @@ export class AssetList implements OnDestroy {
   }
 
   private buildStatusCards(): StatusCard[] {
-    const count = (fn: (a: AssetRow) => boolean) => this.assets.filter(fn).length;
+    const count = (fn: (a: AssetRow) => boolean) => this.siteAssets.filter(fn).length;
     return [
       { label: 'Active', value: 'Active', dot: '#22a95b', count: count((a) => a.status === 'Active') },
       { label: 'Under Maintenance', value: 'Under Maintenance', dot: '#f59e0b', count: count((a) => a.status === 'Under Maintenance') },
@@ -318,7 +334,7 @@ export class AssetList implements OnDestroy {
     const q = this.search.trim().toLowerCase();
     const f = this.applied;
 
-    let rows = this.assets.filter(
+    let rows = this.siteAssets.filter(
       (a) =>
         (!q ||
           [a.name, a.tag, a.category, a.type, a.site, a.area, a.custodian, a.manufacturer].some((v) =>

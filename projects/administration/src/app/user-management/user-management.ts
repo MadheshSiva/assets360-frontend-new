@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, effect, inject, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EMPTY, catchError, concatMap, finalize, from, tap } from 'rxjs';
+import { SiteScopeService } from 'shared-ui';
 import {
   ArrowDown,
   ArrowUp,
@@ -56,6 +57,8 @@ export class UserManagementPage extends AdminPage {
   @ViewChild('importInput') importInput?: ElementRef<HTMLInputElement>;
 
   readonly service = inject(UserAdminService);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   private readonly roleService = inject(RoleAccessService);
   readonly icons = { ArrowDown, ArrowUp, Ban, ChevronLeft, ChevronRight, Clock, Download, Ellipsis, Mail, Pencil, Plus, Search, Trash2, Upload, User, UserCog, Users };
   readonly departments = ADMIN_DEPARTMENTS;
@@ -85,16 +88,30 @@ export class UserManagementPage extends AdminPage {
       next: (roles) => setUserRoles(roles),
       error: (err) => this.notify(`Couldn't load roles: ${adminApiError(err, 'roles')}`, 'error')
     });
+    // A new header site: back to the first page, and untick users of other sites
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        const inScope = new Set(this.siteUsers.map((u) => u.id));
+        [...this.checked].filter((id) => !inScope.has(id)).forEach((id) => this.checked.delete(id));
+        this.page = 0;
+      });
+    });
+  }
+
+  /** Users at the header site; users without a location stay visible. */
+  private get siteUsers(): AdminUser[] {
+    return this.service.all().filter((u) => !u.location || this.siteScope.matches(u.location));
   }
 
   /* ===== Stats ===== */
 
   get total(): number {
-    return this.service.count();
+    return this.siteScope.isAll() ? this.service.count() : this.siteUsers.length;
   }
 
   countOf(status: UserStatus): number {
-    return this.service.count(status);
+    return this.siteScope.isAll() ? this.service.count(status) : this.siteUsers.filter((u) => u.status === status).length;
   }
 
   /** Change against last month's count, in whole percent. */
@@ -112,8 +129,7 @@ export class UserManagementPage extends AdminPage {
 
   get rows(): AdminUser[] {
     const term = this.search.trim().toLowerCase();
-    return this.service
-      .all()
+    return this.siteUsers
       .filter(
         (u) =>
           (!this.department || u.department === this.department) &&

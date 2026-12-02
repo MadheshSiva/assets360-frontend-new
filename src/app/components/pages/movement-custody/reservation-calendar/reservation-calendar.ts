@@ -1,7 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RES_ASSETS, initials } from '../reservation.data';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type Kind = 'reserved' | 'inuse' | 'maint' | 'multi';
 type View = 'day' | 'week' | 'month';
@@ -23,6 +24,9 @@ const add = (k: string, n: number) => { const d = parse(k); d.setDate(d.getDate(
 })
 export class ReservationCalendar {
   constructor(private router: Router) {}
+
+  /** Site chosen in the header; assets whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
 
   readonly assets: CalAsset[] = [
     { id: 'LT-00341', name: 'Laptop (ThinkPad T14)', location: 'HQ › IT Dept.', icon: '💻', category: 'IT Equipment', owner: 'IT Department', custodian: 'Ahmed Khan' },
@@ -70,9 +74,11 @@ export class ReservationCalendar {
   selectedAsset = signal('LT-00341');
   toast = signal('');
 
+  readonly siteAssets = computed(() => this.assets.filter((a) => !siteIdOf(a.location) || this.siteScope.matches(a.location)));
+
   readonly filteredAssets = computed(() => {
     const x = this.f();
-    return this.assets.filter((a) => (!x.category || a.category === x.category) && (!x.type || a.name === x.type) && (!x.location || a.location === x.location) && (!x.owner || a.owner === x.owner));
+    return this.siteAssets().filter((a) => (!x.category || a.category === x.category) && (!x.type || a.name === x.type) && (!x.location || a.location === x.location) && (!x.owner || a.owner === x.owner));
   });
   readonly days = computed(() => {
     const a = this.anchor();
@@ -98,9 +104,9 @@ export class ReservationCalendar {
     const ids = new Set(this.filteredAssets().map((x) => x.id));
     return this.events().filter((e) => ids.has(e.assetId)).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   });
-  readonly sel = computed(() => this.assets.find((a) => a.id === this.selectedAsset()) ?? this.assets[0]);
+  readonly sel = computed(() => this.siteAssets().find((a) => a.id === this.selectedAsset()) ?? this.siteAssets()[0] ?? this.assets[0]);
   readonly selAvailable = computed(() => !this.events().some((e) => e.assetId === this.selectedAsset() && e.date === '2026-11-19' && e.kind === 'inuse'));
-  readonly upcoming = computed(() => this.reservations().map((r) => ({ ...r, name: this.assets.find((a) => a.id === r.assetId)!.name })));
+  readonly upcoming = computed(() => this.reservations().filter((r) => this.siteAssets().some((a) => a.id === r.assetId)).map((r) => ({ ...r, name: this.assets.find((a) => a.id === r.assetId)!.name })));
 
   initials = initials;
   asset(id: string): CalAsset { return this.assets.find((a) => a.id === id)!; }

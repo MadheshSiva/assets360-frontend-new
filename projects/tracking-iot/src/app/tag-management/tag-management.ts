@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription, catchError, concatMap, from, map, of, switchMap, toArray } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -53,6 +53,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { DEFAULT_TYPE, LinkedAsset, lastActivity, PREFIX, SITES, STATUSES, TAGS, TECHS, TYPES, TagEvent, TagId, TagRead, TagStatus, TagType, Tech, Validation, ensureSite, formatError, knownAssets, tagIdFromNumber } from './tag-data';
 import { TagAuditOptionsDto, TagEventDto, TagIdApiService, TagSummary, apiType, pageType } from './tag-id-api.service';
 
@@ -126,6 +127,20 @@ const TOAST_MS = 4000;
 })
 export class TagManagement implements OnInit, OnDestroy {
   private readonly api = inject(TagIdApiService);
+  /** Site chosen in the header: lists, KPI counts and export show only its tags (tags with no site stay visible). */
+  private readonly siteScope = inject(SiteScopeService);
+
+  private inScope(t: TagId): boolean {
+    // the site code (SITE-CHN-01) names the common site; the master-data name may not
+    const site = t.siteId || t.site;
+    return !site || this.siteScope.matches(site);
+  }
+
+  /** The loaded tags in the header's site scope. */
+  private get siteTags(): TagId[] {
+    return this.siteScope.isAll() ? TAGS : TAGS.filter((t) => this.inScope(t));
+  }
+
   readonly icons = { ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Ban, Box, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleSlash, Download, Ellipsis, ExternalLink, FileText, History, House, Info, Link2, MapPin, Pencil, Plus, Replace, Search, ShieldCheck, Tag, Unlink, Upload, X };
   techs: Tech[] = TECHS;
   readonly types = TYPES;
@@ -195,6 +210,19 @@ export class TagManagement implements OnInit, OnDestroy {
     // ?view=ids|assignments|audit wins; the old /tag-ids route opens on the Tag IDs tab
     const v = route.snapshot.queryParamMap.get('view') ?? route.snapshot.data['view'];
     if (this.views.some((x) => x.key === v)) this.view = v as View;
+    // Header site changed: back to page 1, drop ticks and a selected tag outside the site
+    let lastSite = this.siteScope.selected();
+    effect(() => {
+      const site = this.siteScope.selected();
+      if (site === lastSite) return;
+      lastSite = site;
+      untracked(() => {
+        this.page = 0;
+        this.checked.clear();
+        const sel = this.selected;
+        if (sel && !this.inScope(sel)) this.selectedId = null;
+      });
+    });
   }
 
   private changedSub?: Subscription;
@@ -318,23 +346,26 @@ export class TagManagement implements OnInit, OnDestroy {
   }
 
   viewCount(v: View): number {
-    if (v === 'ids') return TAGS.length;
+    if (v === 'ids') return this.siteTags.length;
     if (v === 'assignments') return this.counts.Assigned;
-    return this.audit.length;
+    return this.siteScope.isAll() ? this.audit.length : this.audit.filter((r) => this.inScope(r.tag)).length;
   }
 
   // ===== KPIs =====
 
   /** KPI counts from GET /api/tag-ids/summary; counted from the loaded list until it answers (or when it fails). */
   get counts(): Record<TagStatus | 'Total', number> {
-    if (this.summary) return this.summary.counts;
-    const c = { Total: TAGS.length, Assigned: 0, Available: 0, Inactive: 0 };
-    for (const t of TAGS) c[t.status]++;
+    // the summary covers every site: with a site chosen in the header, count its tags
+    if (this.summary && this.siteScope.isAll()) return this.summary.counts;
+    const tags = this.siteTags;
+    const c = { Total: tags.length, Assigned: 0, Available: 0, Inactive: 0 };
+    for (const t of tags) c[t.status]++;
     return c;
   }
 
   /** Change vs last month in % for a KPI card (null: not shown). */
   kpiChange(key: TagStatus | 'Total'): number | null {
+    if (!this.siteScope.isAll()) return null;
     return this.summary?.change[key] ?? null;
   }
 
@@ -370,10 +401,11 @@ export class TagManagement implements OnInit, OnDestroy {
     return `${this.codeLabel(t)} format and uniqueness OK`;
   }
 
-  private issues = { version: -1, count: 0 };
+  private issues = { version: -1, site: '', count: 0 };
 
   get issueCount(): number {
-    if (this.issues.version !== this.version) this.issues = { version: this.version, count: TAGS.filter((t) => ['Invalid', 'Invalid format', 'Duplicate'].includes(this.validation(t))).length };
+    const site = this.siteScope.selected();
+    if (this.issues.version !== this.version || this.issues.site !== site) this.issues = { version: this.version, site, count: this.siteTags.filter((t) => ['Invalid', 'Invalid format', 'Duplicate'].includes(this.validation(t))).length };
     return this.issues.count;
   }
 
@@ -404,10 +436,10 @@ export class TagManagement implements OnInit, OnDestroy {
   // ===== Tag tables =====
 
   get rows(): TagId[] {
-    const key = JSON.stringify([this.view, this.search, this.techFilter, this.statusFilter, this.siteFilter, this.typeFilter, this.validFilter, this.sortKey, this.sortDesc, this.version]);
+    const key = JSON.stringify([this.view, this.search, this.techFilter, this.statusFilter, this.siteFilter, this.typeFilter, this.validFilter, this.sortKey, this.sortDesc, this.version, this.siteScope.selected()]);
     if (key === this.cacheKey) return this.cacheRows;
     const q = this.search.trim().toLowerCase();
-    const rows = TAGS.filter((t) =>
+    const rows = this.siteTags.filter((t) =>
       (!this.techFilter || t.tech === this.techFilter) && (!this.statusFilter || t.status === this.statusFilter) &&
       (!this.typeFilter || this.typeLabel(t) === this.typeFilter) &&
       (this.view !== 'assignments' || !this.siteFilter || t.site === this.siteFilter) &&
@@ -480,11 +512,11 @@ export class TagManagement implements OnInit, OnDestroy {
   private auditRows: AuditRow[] = [];
 
   get filteredAudit(): AuditRow[] {
-    const key = JSON.stringify([this.search, this.techFilter, this.eventFilter, this.userFilter, this.periodFilter, this.version]);
+    const key = JSON.stringify([this.search, this.techFilter, this.eventFilter, this.userFilter, this.periodFilter, this.version, this.siteScope.selected()]);
     if (key === this.auditKey) return this.auditRows;
     const q = this.search.trim().toLowerCase();
     const since = this.periodFilter ? Date.now() - Number(this.periodFilter) * DAY : 0;
-    this.auditRows = this.audit.filter((r) =>
+    this.auditRows = this.audit.filter((r) => this.inScope(r.tag) &&
       (!this.techFilter || r.tag.tech === this.techFilter) && (!this.eventFilter || r.kind === this.eventFilter) &&
       (!this.userFilter || r.by === this.userFilter) && r.at >= since &&
       (!q || `${r.tag.id} ${r.text} ${r.by}`.toLowerCase().includes(q)));

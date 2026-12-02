@@ -58,7 +58,14 @@ export class InteractiveDashboardsPage extends AnalyticsPage implements OnInit {
   /** Filter bar values (DashboardStore.loadOptions) */
   datePresets: string[] = [];
   orgOptions: { value: string; label: string }[] = [];
-  locationOptions: { value: string; label: string }[] = [];
+  private allLocationOptions: { value: string; label: string }[] = [];
+  /** "Location" dropdown: the locations within the header's site. */
+  get locationOptions(): { value: string; label: string }[] {
+    return this.allLocationOptions.filter((o) => this.siteScope.matches(o.value));
+  }
+  set locationOptions(list: { value: string; label: string }[]) {
+    this.allLocationOptions = list;
+  }
   categoryOptions: { value: string; label: string }[] = [];
   private defaultPreset = '';
 
@@ -200,6 +207,12 @@ export class InteractiveDashboardsPage extends AnalyticsPage implements OnInit {
         this.notify(apiMessage(err, 'Could not load the dashboard data.'));
       }
     });
+  }
+
+  /** The header's site changed: reload the widgets for it. */
+  protected override onSiteScopeChange(): void {
+    this.filters = this.buildFilters();
+    this.loadData();
   }
 
   onFilterChange(): void {

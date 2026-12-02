@@ -25,7 +25,7 @@
   <div class="panel list">
     <div class="bar">
       <div class="tabs">
-        <button [class.on]="tab() === 'register'" (click)="setTab('register')">Custody Register ({{ rows().length }})</button>
+        <button [class.on]="tab() === 'register'" (click)="setTab('register')">Custody Register ({{ siteRows().length }})</button>
         <button [class.on]="tab() === 'handover'" (click)="setTab('handover')">Pending Handover ({{ counts().handover }})</button>
         <button [class.on]="tab() === 'transfers'" (click)="setTab('transfers')">Custody Transfers ({{ counts().transfers }})</button>
         <button [class.on]="tab() === 'overdue'" (click)="setTab('overdue')">Overdue ({{ counts().overdue }})</button>

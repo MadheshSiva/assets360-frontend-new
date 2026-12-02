@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -57,6 +57,7 @@ import {
   AssetAging, AssetDashboardCategories, AssetDashboardKpis, AssetPerformanceSummary, AssetStatusCounts, AssetTypeOption, ConnectedAssetDetail, Dashboard,
   HealthScores, InsightAsset, InsightAssetList, InsightEndpoint, LocationUpdateTag, LocationUpdates, MaintenanceDue, MaintenanceDueAsset, SiteOption, TopSite,
 } from '../services/dashboard/dashboard';
+import { SiteScopeService } from 'shared-ui';
 
 /** KPI window: "Last 30 days" for api/asset-performance/summary (vs. previous 30 days) and days=30 for api/asset-dashboard/kpis. */
 const KPI_DAYS = 30;
@@ -235,7 +236,33 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
     this.loadMaintenanceDue();
     this.qv.load();
     this.apply();
+    // the Dashboard service answers for the header's site: refetch every widget when it changes
+    let first = true;
+    effect(() => {
+      this.siteScope.selected();
+      if (first) {
+        first = false;
+        return;
+      }
+      untracked(() => {
+        if (this.site && !this.siteScope.matches(this.site)) this.site = '';
+        // force the site map and health donut to refetch on the next apply()
+        this.siteMapType = null;
+        this.healthKey = null;
+        this.loadConnected();
+        this.loadCategories();
+        this.loadInsights();
+        this.loadAging();
+        this.loadMaintenanceDue();
+        this.loadKpiSources();
+        this.apply();
+        this.qv.load(this.qv.asset?.registrationId);
+      });
+    });
   }
+
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   ngAfterViewInit(): void {
     this.initMap();
@@ -253,9 +280,9 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
   /** Only "today" exists: no API keeps the portfolio's history, so the earlier dates are disabled in the menu. */
   readonly asOfLabel = 'As of Today';
 
-  /** Site dropdown: master-data sites plus any site the registered assets are mapped to. */
+  /** Site dropdown: master-data sites plus any site the registered assets are mapped to, within the header's site. */
   get siteOptions(): string[] {
-    const names = [...this.sites, ...this.portfolio.map((a) => a.siteName ?? '')].filter(Boolean);
+    const names = [...this.sites, ...this.portfolio.map((a) => a.siteName ?? '')].filter((n) => !!n && this.siteScope.matches(n));
     return [...new Set(names)].sort((a, b) => a.localeCompare(b));
   }
 

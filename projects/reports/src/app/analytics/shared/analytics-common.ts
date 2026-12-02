@@ -1,4 +1,5 @@
-import { Directive, OnDestroy } from '@angular/core';
+import { Directive, OnDestroy, effect, inject, untracked } from '@angular/core';
+import { SiteScopeService } from 'shared-ui';
 import { ADMIN_LOCATIONS, ADMIN_PEOPLE, CURRENT_USER, ORGANIZATIONS } from './admin-common';
 
 // Entity lists (organizations, locations, categories, people) and figures come from the APIs (not wired yet).
@@ -61,12 +62,40 @@ export function downloadCsv(fileName: string, header: string[], rows: (string | 
 export abstract class AnalyticsPage implements OnDestroy {
   readonly basePath = RA_BASE_PATH;
   organizations: string[] = RA_ORGANIZATIONS;
-  locations: string[] = RA_LOCATIONS;
+  /** Site chosen in the header */
+  protected readonly siteScope = inject(SiteScopeService);
+  private allLocations: string[] = RA_LOCATIONS;
+  /** "Location" dropdown: its "All …" entry plus the locations within the header's site. */
+  get locations(): string[] {
+    return this.allLocations.filter((l) => /^all /i.test(l) || this.siteScope.matches(l));
+  }
+  set locations(list: string[]) {
+    this.allLocations = list;
+  }
   readonly periods = RA_PERIODS;
   /** Filter values start empty ('' = no filter; an empty period reads as the default, Year to date). */
   period = '';
   organization = '';
   location = '';
+
+  constructor() {
+    // header site changed: drop a location outside it, then let the page reload / rebuild what it shows
+    let first = true;
+    effect(() => {
+      this.siteScope.selected();
+      if (first) {
+        first = false;
+        return;
+      }
+      untracked(() => {
+        if (this.location && !/^all /i.test(this.location) && !this.siteScope.matches(this.location)) this.location = '';
+        this.onSiteScopeChange();
+      });
+    });
+  }
+
+  /** Called when the header's site changes. Pages that cache what they show rebuild it here; getter-based pages need nothing. */
+  protected onSiteScopeChange(): void {}
 
   /** Period used for captions and exports: the selected one, or the default when none is picked. */
   get periodLabel(): string {

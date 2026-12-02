@@ -1,10 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   LucideAngularModule, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, Database, Download, Ellipsis, FileText,
   Image, LayoutGrid, List, MapPin, Pencil, Play, Plus, Search, Settings, Share2, SquareCheckBig, Tag, User, Video, X, Camera
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, fmtDateTime, isoDay, pillClass } from '../shared/insp-utils';
@@ -69,6 +70,8 @@ type PanelTab = 'details' | 'evidence' | 'action' | 'history';
 })
 export class FindingEvidencePage {
   private readonly api = inject(InspectionApi);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   readonly icons = {
     ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, Database, Download, Ellipsis, FileText, Image, LayoutGrid, List, MapPin,
     Pencil, Play, Plus, Search, Settings, Share2, SquareCheckBig, Tag, User, Video, X, Camera
@@ -100,9 +103,9 @@ export class FindingEvidencePage {
   /** Evidence added in this session (local state only). */
   readonly uploads = signal<Record<string, EvItem[]>>({});
 
-  /** Findings + their evidence items (stored + local uploads). */
+  /** Findings at the header's site + their evidence items (stored + local uploads). */
   readonly entries = computed(() =>
-    this.api.findings.items().map((f) => {
+    this.api.scopedFindings().map((f) => {
       const items = [...f.evidence.map(toEvidence), ...(this.uploads()[f.id] ?? [])];
       return { f, items, photos: items.filter((i) => i.kind === 'photo').length, videos: items.filter((i) => i.kind === 'video').length };
     })
@@ -156,6 +159,14 @@ export class FindingEvidencePage {
 
   constructor() {
     this.api.findings.load();
+    // a new header site starts on page 1 with no finding selected
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        this.selectedId.set(null);
+      });
+    });
   }
 
   select(id: string): void {

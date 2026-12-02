@@ -49,6 +49,8 @@ export interface Filters {
   to: string;
   assetType: string;
   tech: string;
+  /** Site names in the header's site scope (undefined: every site). */
+  sites?: string[];
 }
 
 export const SITES: Site[] = [
@@ -240,7 +242,7 @@ function siteDay(site: Site, iso: string): SiteDay {
 const sum = (xs: number[]) => xs.reduce((t, x) => t + x, 0);
 
 export function analyze(f: Filters): Analytics {
-  const devices = DEVICES.filter((d) => (!f.site || d.site === f.site) && (!f.assetType || d.assetType === f.assetType) && (!f.tech || d.tech === f.tech));
+  const devices = DEVICES.filter((d) => (!f.sites || f.sites.includes(d.site)) && (!f.site || d.site === f.site) && (!f.assetType || d.assetType === f.assetType) && (!f.tech || d.tech === f.tech));
   const days = daysBetween(f.from, f.to);
   const len = days.length;
   const prevTo = new Date(f.from + 'T00:00');
@@ -248,7 +250,7 @@ export function analyze(f: Filters): Analytics {
   const prevFrom = new Date(prevTo);
   prevFrom.setDate(prevFrom.getDate() - (len - 1));
   const prevDays = daysBetween(isoOf(prevFrom), isoOf(prevTo));
-  const sites = SITES.filter((s) => !f.site || s.name === f.site);
+  const sites = SITES.filter((s) => (!f.sites || f.sites.includes(s.name)) && (!f.site || s.name === f.site));
   const ofSite = new Map(sites.map((s) => [s.name, devices.filter((d) => d.site === s.name)]));
   const total = devices.length;
 

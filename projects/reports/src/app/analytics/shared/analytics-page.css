@@ -4,7 +4,7 @@
  */
 :host {
   display: block;
-  font-family: 'Red Hat Display', sans-serif;
+  font-family: var(--piq-font, 'Inter', sans-serif);
   font-size: 0.813rem;
   color: #0f172a;
   --ra-purple: #5b2aa8;

@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { catchError, concatMap, from, map, of, toArray } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,6 +45,7 @@ import {
   bucketOf, ensureSite, isCellular, knownAssets,
 } from './device-data';
 import { IoTDeviceApiService, connOf } from './iot-device-api.service';
+import { SiteScopeService } from 'shared-ui';
 
 type Kpi = '' | 'online' | 'offline' | 'attention';
 type Tab = 'overview' | 'telemetry' | 'events' | 'settings';
@@ -152,7 +153,30 @@ export class DeviceManagement implements OnInit, OnDestroy {
   private toastTimer?: ReturnType<typeof setTimeout>;
   private version = 0;
 
-  constructor(private router: Router) {}
+  /** Site chosen in the header: the table and KPI counts show only its devices (devices with no site stay visible). */
+  private readonly siteScope = inject(SiteScopeService);
+
+  private inScope(d: Device): boolean {
+    // the site code (SITE-CHN-01) names the common site; the master-data name may not
+    const site = d.api?.siteId || d.site;
+    return !site || this.siteScope.matches(site);
+  }
+
+  private get siteDevices(): Device[] {
+    return this.siteScope.isAll() ? DEVICES : DEVICES.filter((d) => this.inScope(d));
+  }
+
+  constructor(private router: Router) {
+    // Header site changed: back to page 1, close a device outside the site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page = 0;
+        const d = this.selected;
+        if (d && !this.inScope(d)) this.selectedId = null;
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -230,8 +254,9 @@ export class DeviceManagement implements OnInit, OnDestroy {
   // ===== KPIs =====
 
   get counts() {
-    const c = { total: DEVICES.length, online: 0, offline: 0, attention: 0 };
-    for (const d of DEVICES) {
+    const devices = this.siteDevices;
+    const c = { total: devices.length, online: 0, offline: 0, attention: 0 };
+    for (const d of devices) {
       const b = bucketOf(d);
       if (b !== 'pending') c[b]++;
     }
@@ -239,7 +264,7 @@ export class DeviceManagement implements OnInit, OnDestroy {
   }
 
   pct(n: number): string {
-    const t = DEVICES.length;
+    const t = this.siteDevices.length;
     return t ? ((n / t) * 100).toFixed(1) + '%' : '0%';
   }
 
@@ -253,10 +278,10 @@ export class DeviceManagement implements OnInit, OnDestroy {
   private cache = { key: '', rows: [] as Device[] };
 
   get rows(): Device[] {
-    const key = [this.search, this.typeFilter, this.connFilter, this.siteFilter, this.healthFilter, this.kpi, this.version].join('|');
+    const key = [this.search, this.typeFilter, this.connFilter, this.siteFilter, this.healthFilter, this.kpi, this.version, this.siteScope.selected()].join('|');
     if (key === this.cache.key) return this.cache.rows;
     const q = this.search.trim().toLowerCase();
-    const rows = DEVICES.filter((d) =>
+    const rows = this.siteDevices.filter((d) =>
       (!this.typeFilter || d.type === this.typeFilter) && (!this.connFilter || d.protocol.toLowerCase() === this.connFilter.toLowerCase()) && (!this.siteFilter || d.site === this.siteFilter) &&
       (!this.healthFilter || d.health === this.healthFilter) && (!this.kpi || bucketOf(d) === this.kpi) &&
       (!q || `${d.id} ${d.name} ${d.serial} ${d.imei} ${d.model} ${d.asset ? d.asset.name : ''} ${d.gateway} ${d.site}`.toLowerCase().includes(q)));

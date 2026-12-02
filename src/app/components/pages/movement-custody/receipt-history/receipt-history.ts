@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -23,6 +24,9 @@ const trail = (to: string, by: string) => [
   styleUrls: ['../mc-shared.css']
 })
 export class ReceiptHistory {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly rows = signal<Rc[]>([
     { no: 'RC-2026-0098', req: 'MR-2026-0118', type: 'Transfer', from: 'Plant A › Store', to: 'Plant A › Line-02', qty: 5, date: '18 Nov 2026, 01:45 PM', by: 'Oday Aljundi', status: 'Received', remarks: 'Received in good condition with complete accessories.', docs: [{ name: 'GRN_RC-2026-0098.pdf', size: '256 KB' }, { name: 'Delivery_Note.pdf', size: '420 KB' }, { name: 'Inspection_Report.pdf', size: '510 KB' }], inspection: true, verified: true, discrepancy: false, trail: trail('Line-02', 'Oday Aljundi') },
     { no: 'RC-2026-0097', req: 'MR-2026-0117', type: 'Relocation', from: 'HQ › Floor 3', to: 'HQ › Floor 5', qty: 12, date: '18 Nov 2026, 11:20 AM', by: 'Naveen R.', status: 'Received', remarks: 'All desks set up.', docs: [{ name: 'GRN_RC-2026-0097.pdf', size: '210 KB' }], inspection: true, verified: true, discrepancy: false, trail: trail('Floor 5', 'Naveen R.') },
@@ -41,15 +45,22 @@ export class ReceiptHistory {
   applied = signal({ type: '', status: '', from: '', to: '' });
   tab = signal<Tab>('receipt'); search = signal(''); pageSize = signal(5); page = signal(1); selectedNo = signal('RC-2026-0098'); toast = signal('');
 
+  /** Records in the header site: either end names it (records naming no known site stay visible). */
+  readonly siteRows = computed(() => this.rows().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
+
   readonly filtered = computed(() => {
     const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.rows().filter((r) =>
+    return this.siteRows().filter((r) =>
       (t === 'history' || r.status === 'Received') && (!f.type || r.type === f.type) && (!f.status || r.status === f.status) && (!f.from || r.from === f.from) && (!f.to || r.to === f.to) &&
       (!q || [r.no, r.req, r.by].some((v) => v.toLowerCase().includes(q))));
   });
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly sel = computed(() => this.rows().find((r) => r.no === this.selectedNo()) ?? this.rows()[0]);
+  readonly sel = computed(() => this.siteRows().find((r) => r.no === this.selectedNo()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly assetList = computed(() => Array.from({ length: Math.min(this.sel().qty, 5) }, (_, i) => ({ id: `CNC-0012${3 + i}`, name: 'CNC Machine', category: 'Production Eq.', condition: 'Good' })));
 
   upd(k: 'type' | 'status' | 'from' | 'to' | 'date', v: string): void { this.d.update((x) => ({ ...x, [k]: v })); }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,6 +6,7 @@ import {
   EllipsisVertical, List, LayoutGrid, Search, ChevronLeft, ChevronRight, ListChecks, Gauge, Ticket, Database, ChartColumn, CalendarClock
 } from 'lucide-angular';
 import { AMCS, Amc, aed, statusClass } from '../cw.data';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type Tab = 'register' | 'schedule' | 'sla' | 'tickets' | 'cost' | 'reports';
 type SubTab = 'details' | 'sla' | 'history' | 'documents';
@@ -19,9 +20,16 @@ type SubTab = 'details' | 'sla' | 'history' | 'documents';
 })
 export class AmcServiceContract {
   private router = inject(Router);
+  /** Site chosen in the header; rows whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
   readonly I = { FileText, CircleCheck, Clock, TriangleAlert, Wrench, CalendarDays, Plus, Upload, Download, Settings, Pencil, EllipsisVertical, List, LayoutGrid, Search, ChevronLeft, ChevronRight, CalendarClock };
   readonly cls = statusClass; readonly aed = aed;
   readonly rows = signal<Amc[]>(AMCS);
+  readonly siteRows = computed(() => this.rows().filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location)));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => { this.page.set(1); this.checked.set(new Set()); }); });
+  }
 
   readonly kpis = [
     { label: 'Total AMC Contracts', value: '318', sub: '', tone: 'purple', icon: FileText },
@@ -47,7 +55,7 @@ export class AmcServiceContract {
 
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.rows().filter((a) =>
+    return this.siteRows().filter((a) =>
       (!this.status() || a.status === this.status()) && (!this.assetType() || a.assetType === this.assetType()) &&
       (!this.vendor() || a.vendor === this.vendor()) && (!this.location() || a.location === this.location()) &&
       (!q || [a.no, a.name, a.vendor, a.scope].some((v) => v.toLowerCase().includes(q))));
@@ -55,7 +63,7 @@ export class AmcServiceContract {
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly pageList = computed(() => Array.from({ length: this.pages() }, (_, i) => i + 1));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly sel = computed(() => this.rows().find((a) => a.id === this.selectedId()) ?? this.rows()[0]);
+  readonly sel = computed(() => this.siteRows().find((a) => a.id === this.selectedId()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly allChecked = computed(() => this.visible().length > 0 && this.visible().every((a) => this.checked().has(a.id)));
   readonly from = computed(() => (this.filtered().length ? (this.page() - 1) * this.pageSize() + 1 : 0));
   readonly to = computed(() => Math.min(this.page() * this.pageSize(), this.filtered().length));

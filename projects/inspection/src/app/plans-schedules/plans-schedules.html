@@ -125,7 +125,7 @@
           <button type="button" aria-label="Next page" [disabled]="pager.page >= pager.pages(filtered().length)" (click)="pager.page = pager.page + 1"><lucide-icon [img]="icons.ChevronRight" [size]="15"></lucide-icon></button>
         </div>
       } @else {
-        <app-insp-schedule-calendar [inspections]="inspections.items()" [loading]="inspections.loading()"></app-insp-schedule-calendar>
+        <app-insp-schedule-calendar [inspections]="scopedInspections()" [loading]="inspections.loading()"></app-insp-schedule-calendar>
       }
     </section>
 

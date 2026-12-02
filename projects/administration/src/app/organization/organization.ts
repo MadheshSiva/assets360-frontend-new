@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, ViewChild, effect, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, effect, inject, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EMPTY, catchError, concatMap, finalize, from, tap } from 'rxjs';
@@ -31,6 +31,7 @@ import {
   Users,
   Wrench
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { AdminPage } from '../shared/admin-common';
 import { CHILD_TYPE, LOCATION_TYPES, PARENT_TYPE, TYPE_TONES } from './organization.data';
 import { downloadCsv, parseCsv } from './organization-csv';
@@ -106,6 +107,29 @@ export class OrganizationPage extends AdminPage {
       const error = this.service.error();
       if (error) this.notify(error);
     });
+    // A new header site: back to the first page; a selected node of another site gives way to the organization
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        if (this.selectedNode && !this.inSite(this.selectedNode)) this.selectedNode = null;
+        this.checked.clear();
+        this.page = 0;
+      });
+    });
+  }
+
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Codes of the header site's branch (its top-level locations and everything below them); null for All Sites. */
+  private siteCodes(): Set<string> | null {
+    if (this.siteScope.isAll()) return null;
+    const tops = this.service.childrenOf(null).filter((l) => this.siteScope.matches(l.name));
+    return new Set(tops.flatMap((l) => [l.code, ...this.service.descendantsOf(l.code)]));
+  }
+
+  private inSite(code: string): boolean {
+    return this.siteCodes()?.has(code) ?? true;
   }
 
   /* ===== Tabs ===== */
@@ -122,7 +146,8 @@ export class OrganizationPage extends AdminPage {
   /* ===== Stats ===== */
 
   countOf(type: LocationType): number {
-    return this.service.ofType(type).length;
+    const codes = this.siteCodes();
+    return this.service.ofType(type).filter((l) => !codes || codes.has(l.code)).length;
   }
 
   // A stat card narrows the table to its type across the whole organization
@@ -148,10 +173,12 @@ export class OrganizationPage extends AdminPage {
 
   /** The selected node with the branch above it and everything below it. */
   private scope(): OrgLocation[] {
+    const site = this.siteCodes();
+    const all = site ? this.service.all().filter((l) => site.has(l.code)) : this.service.all();
     const node = this.selectedLocation;
-    if (!node) return this.service.all();
+    if (!node) return all;
     const codes = new Set([...this.service.ancestorsOf(node.code).map((a) => a.code), node.code, ...this.service.descendantsOf(node.code)]);
-    return this.service.all().filter((l) => codes.has(l.code));
+    return all.filter((l) => codes.has(l.code));
   }
 
   /* ===== Table ===== */

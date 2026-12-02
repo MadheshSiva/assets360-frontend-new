@@ -103,6 +103,8 @@ export interface FinancialFilters {
   period: string;
   organization: string;
   location: string;
+  /** Site chosen in the header (its id) */
+  siteScope?: string;
   category: string;
   costCenter: string;
 }
@@ -157,7 +159,7 @@ export interface FinancialView {
 
 export function buildFinancialView(f: FinancialFilters): FinancialView {
   const w = periodWindow(f.period);
-  const sites = SITES.filter((s) => siteInScope(s.site, f.organization, f.location));
+  const sites = SITES.filter((s) => siteInScope(s.site, f.organization, f.location, f.siteScope));
   const siteShare = sumOf(sites.map((s) => s.share));
   const c = RA_CATEGORIES.indexOf(f.category);
 

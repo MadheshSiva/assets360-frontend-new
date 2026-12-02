@@ -150,7 +150,7 @@
               </ng-container>
               <ng-template #groupFacts>
                 <div><dt>Total Assets</dt><dd>{{ assetCount(selected) | number }}</dd></div>
-                <div><dt>Direct Children</dt><dd>{{ selected.children.length }}</dd></div>
+                <div><dt>Direct Children</dt><dd>{{ children.length }}</dd></div>
                 <div *ngIf="selected.kind !== 'root'">
                   <dt>Status</dt>
                   <dd><span class="pill" [ngClass]="statusClass(selected.status)"><span class="dot"></span>{{ selected.status }}</span></dd>

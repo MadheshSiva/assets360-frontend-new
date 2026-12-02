@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +20,7 @@ import {
   Upload,
   X,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 /**
  * DEMO MODE: asset audit sample data (DEMO MODE) until the Asset Audit API returns audit type, location, status, auditor and findings.
  * The first ten rows match the design; the rest fill out the list so filters and paging have something to work with.
@@ -138,6 +139,14 @@ export class AssetAudit implements OnDestroy {
   /** DEMO MODE: shared in-memory list until the Asset Audit API carries these fields, so audits made on the New Audit page show here. */
   readonly audits: AssetAuditRecord[] = AUDITS;
 
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Audits at the header site ("All Locations" audits belong to every site). */
+  get siteAudits(): AssetAuditRecord[] {
+    return this.audits.filter((a) => !a.location || a.location === 'All Locations' || this.siteScope.matches(a.location));
+  }
+
   // Filters
   search = '';
   typeFilter: AuditType | '' = '';
@@ -170,6 +179,11 @@ export class AssetAudit implements OnDestroy {
     // Message handed over by the New Audit page after saving
     const message = this.router.getCurrentNavigation()?.extras.state?.['toast'];
     if (typeof message === 'string') this.showToast(message);
+    // New header site: back to the first page
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => (this.page = 0));
+    });
   }
 
   ngOnDestroy(): void {
@@ -179,7 +193,7 @@ export class AssetAudit implements OnDestroy {
   // ===== Summary =====
 
   countOf(status: AuditStatus): number {
-    return this.audits.filter((a) => a.status === status).length;
+    return this.siteAudits.filter((a) => a.status === status).length;
   }
 
   /** Summary cards double as a quick status filter. */
@@ -192,7 +206,7 @@ export class AssetAudit implements OnDestroy {
 
   get filtered(): AssetAuditRecord[] {
     const q = this.search.trim().toLowerCase();
-    return this.audits.filter(
+    return this.siteAudits.filter(
       (a) =>
         (!this.typeFilter || a.type === this.typeFilter) &&
         (!this.statusFilter || a.status === this.statusFilter) &&

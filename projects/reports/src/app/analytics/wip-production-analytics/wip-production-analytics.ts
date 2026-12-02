@@ -40,7 +40,14 @@ export class WipProductionAnalyticsPage extends RaDashboardPage implements OnIni
   private readonly api = inject(AnalyticsApiService);
   protected readonly slug = 'wip-production-analytics';
 
-  plants = [ALL_PLANTS];
+  private allPlants = [ALL_PLANTS];
+  /** "Plant" dropdown: "All plants" plus the plants within the header's site. */
+  get plants(): string[] {
+    return this.allPlants.filter((p) => p === ALL_PLANTS || this.siteScope.matches(p));
+  }
+  set plants(list: string[]) {
+    this.allPlants = list;
+  }
   workCenters = [ALL_WORK_CENTERS];
   products = [ALL_PRODUCTS];
   plant = '';
@@ -101,6 +108,12 @@ export class WipProductionAnalyticsPage extends RaDashboardPage implements OnIni
       workCenter: filterValue(this.workCenter),
       product: filterValue(this.product)
     };
+  }
+
+  /** The header's site changed: drop a plant outside it and reload for the site. */
+  protected override onSiteScopeChange(): void {
+    if (this.plant && this.plant !== ALL_PLANTS && !this.siteScope.matches(this.plant)) this.plant = '';
+    this.apply();
   }
 
   /** Reloads every widget from GET api/production-analytics/overview (plus the previous period when comparing). */

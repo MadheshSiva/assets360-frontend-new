@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -15,6 +16,9 @@ interface Req { no: string; date: string; type: MType; assets: number; from: str
   styleUrls: ['../mc-shared.css']
 })
 export class MovementRequest {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly me = 'Rex Kumar';
   readonly rows = signal<Req[]>([
     { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', assets: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', by: 'Ahmed Khan', status: 'Pending Approval', priority: 'Normal', title: 'Transfer CNC machines to Line-02', unit: 'Manufacturing', reason: 'Production capacity increase at Line-02.' },
@@ -40,13 +44,20 @@ export class MovementRequest {
   fReason = signal('Production capacity increase at Line-02.'); fAssets = signal<string[]>(['CNC-00123', 'CNC-00124', 'CNC-00125', 'CNC-00126', 'CNC-00127']);
   fFrom = signal('Plant A › Store'); fTo = signal('Plant A › Line-02'); fDate = signal('2026-11-20');
 
+  /** Records in the header site: either end names it (records naming no known site stay visible). */
+  readonly siteRows = computed(() => this.rows().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
+
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.rows().filter((r) => (t === 'requests' || (t === 'mine' && r.by === this.me) || (t === 'awaiting' && r.status === 'Pending Approval')) && (!q || [r.no, r.from, r.to, r.title, r.by].some((v) => v.toLowerCase().includes(q))));
+    return this.siteRows().filter((r) => (t === 'requests' || (t === 'mine' && r.by === this.me) || (t === 'awaiting' && r.status === 'Pending Approval')) && (!q || [r.no, r.from, r.to, r.title, r.by].some((v) => v.toLowerCase().includes(q))));
   });
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly sel = computed(() => this.rows().find((r) => r.no === this.selectedNo()) ?? this.rows()[0]);
+  readonly sel = computed(() => this.siteRows().find((r) => r.no === this.selectedNo()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly flow = computed(() => {
     const s = this.sel().status;
     const idx = s === 'Pending Approval' ? 1 : s === 'Rejected' ? 1 : s === 'Approved' || s === 'In Progress' ? 2 : 3;
