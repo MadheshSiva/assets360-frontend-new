@@ -103,7 +103,7 @@ export const routes: Routes = [
         ]
       }),
       licensed('Inventory', { path: 'inventory', loadChildren: remoteRoutes('inventory'), canActivate: [moduleGuard('Inventory')], canActivateChild: [moduleGuard('Inventory')] }),
-      licensed('Audit & Compliance', { path: 'audit-compliance', component: ModulePlaceholder, data: { title: 'Audit & Compliance' }, canActivate: [moduleGuard('Audit & Compliance')], canActivateChild: [moduleGuard('Audit & Compliance')] }),
+      licensed('Audit & Compliance', { path: 'audit-compliance', loadChildren: remoteRoutes('auditCompliance'), canActivate: [moduleGuard('Audit & Compliance')], canActivateChild: [moduleGuard('Audit & Compliance')] }),
       licensed('Contracts & Warranty', {
         path: 'contracts-warranty',
         canActivate: [moduleGuard('Contracts & Warranty')],
