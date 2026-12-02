@@ -13,5 +13,6 @@
 	"maintenance": "https://assets360-maintenance.madheshsiva28.workers.dev/remoteEntry.json",
 	"financial": "https://assets360-financial.madheshsiva28.workers.dev/remoteEntry.json",
 	"inventory": "https://assets360-inventory.madheshsiva28.workers.dev/remoteEntry.json",
-	"platformServices": "https://assets360-platform-services.madheshsiva28.workers.dev/remoteEntry.json"
+	"platformServices": "https://assets360-platform-services.madheshsiva28.workers.dev/remoteEntry.json",
+	"auditCompliance": "https://assets360-audit-compliance.madheshsiva28.workers.dev/remoteEntry.json"
 }

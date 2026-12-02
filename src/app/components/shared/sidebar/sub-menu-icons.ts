@@ -16,6 +16,23 @@ import {
  * to a neutral icon.
  */
 const RULES: [RegExp, LucideIconData][] = [
+  // Audit & compliance (exact labels, ahead of the broader rules below)
+  [/^asset audit$/i, ClipboardCheck],
+  [/^audit campaign$/i, Flag],
+  [/^physical verification$/i, ScanLine],
+  [/^reconciliation$/i, ArrowLeftRight],
+  [/^approval \/ closure$/i, BadgeCheck],
+  [/^compliance management$/i, ShieldCheck],
+  [/^regulatory authority$/i, Building2],
+  [/^regulation \/ standard$/i, BookOpen],
+  [/^certification$/i, FileBadge],
+  [/^non-conformance$/i, ShieldAlert],
+  [/^capa management$/i, Target],
+  [/^corrective action$/i, Wrench],
+  [/^preventive action$/i, Shield],
+  [/^inspection compliance$/i, FileSearch],
+  [/^audit trail$/i, History],
+  [/^reports$/i, FileText],
   // Dashboards & overviews
   [/iot & tracking overview/i, Radar],
   [/asset overview|^overview$/i, LayoutDashboard],
