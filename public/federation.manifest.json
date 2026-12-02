@@ -13,5 +13,6 @@
 	"maintenance": "http://localhost:4212/remoteEntry.json",
 	"financial": "http://localhost:4213/remoteEntry.json",
 	"inventory": "http://localhost:4214/remoteEntry.json",
-	"platformServices": "http://localhost:4215/remoteEntry.json"
+	"platformServices": "http://localhost:4215/remoteEntry.json",
+	"auditCompliance": "http://localhost:4216/remoteEntry.json"
 }

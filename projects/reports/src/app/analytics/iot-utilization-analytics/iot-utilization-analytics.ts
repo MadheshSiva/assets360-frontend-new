@@ -201,6 +201,11 @@ export class IotUtilizationAnalyticsPage extends AnalyticsPage implements OnInit
     this.recompute();
   }
 
+  /** The header's site changed: recompute for it. */
+  protected override onSiteScopeChange(): void {
+    this.recompute();
+  }
+
   onFilterChange(): void {
     this.recompute();
   }
@@ -220,9 +225,10 @@ export class IotUtilizationAnalyticsPage extends AnalyticsPage implements OnInit
     this.recompute();
   }
 
-  // Asset matches every active filter
+  // Asset matches every active filter and the site chosen in the header
   private matches(a: IotAsset): boolean {
-    return (!this.organization || this.organization === this.organizations[0] || a.org === this.organization)
+    return this.siteScope.matches(a.site)
+      && (!this.organization || this.organization === this.organizations[0] || a.org === this.organization)
       && (!this.location || this.location === this.locations[0] || a.site === this.location)
       && (!this.category || this.category === this.categories[0] || a.category === this.category)
       && (!this.deviceType || this.deviceType === this.deviceTypes[0] || a.deviceType === this.deviceType)

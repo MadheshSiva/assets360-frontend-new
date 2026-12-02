@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { AuthService } from 'shared-ui';
+import { AuthService, SiteScopeService } from 'shared-ui';
 import {
   CalibrationInstrument,
   Checklist,
@@ -107,6 +107,26 @@ export class InspectionApi {
   readonly reportTemplates = this.store<ReportTemplate>('report-templates');
   readonly sequences = this.store<NumberingSequence>('numbering-sequences');
   readonly calendars = this.store<WorkingCalendar>('holiday-and-working-calendars');
+
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Inspections at the header's site (those without a site stay visible). */
+  readonly scopedInspections = computed(() =>
+    this.inspections.items().filter((i) => !i.siteName || this.siteScope.matches(i.siteName))
+  );
+
+  /** Findings whose inspection is at the header's site; findings not linked to a placed inspection stay visible. */
+  readonly scopedFindings = computed(() => {
+    if (this.siteScope.isAll()) return this.findings.items();
+    const out = new Set(
+      this.inspections
+        .items()
+        .filter((i) => !!i.siteName && !this.siteScope.matches(i.siteName))
+        .map((i) => i.inspectionCode)
+    );
+    return this.findings.items().filter((f) => !out.has(f.inspectionCode));
+  });
 
   private store<T extends InspectionAudit>(resource: string): ResourceStore<T> {
     return new ResourceStore<T>(this.auth, resource);

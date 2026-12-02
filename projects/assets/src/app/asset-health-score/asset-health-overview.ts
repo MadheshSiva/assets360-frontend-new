@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { LucideAngularModule, Activity, CalendarClock, Eye, HeartPulse, Inbox, Search, TriangleAlert, Wrench, X } from 'lucide-angular';
-import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetIconKey, TODAY, assetLocation, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetIconKey, SiteScopeService, TODAY, assetLocation, toIsoDate } from 'shared-ui';
 import { loadAssetDetail } from '../asset-details/asset-details';
 
 const STATUS_ORDER = ['Healthy', 'Good', 'Fair', 'Poor', 'Critical'];
@@ -13,6 +13,8 @@ interface HealthRow {
   tag: string;
   name: string;
   category: string;
+  /** Register site, for the header site scope. */
+  site: string;
   location: string;
   icon: AssetIconKey;
   /** 0-100, or null when the asset has no health assessment. */
@@ -48,6 +50,8 @@ export class AssetHealthOverview {
   readonly typeIcons = ASSET_TYPE_ICONS;
   readonly statuses = STATUS_ORDER;
   private readonly today = toIsoDate(TODAY);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   rows: HealthRow[] = [];
   loading = true;
@@ -68,6 +72,7 @@ export class AssetHealthOverview {
           tag: asset.tag,
           name: asset.name,
           category: asset.category,
+          site: asset.site,
           location: assetLocation(asset),
           icon: asset.icon,
           score: h?.score ?? null,
@@ -89,7 +94,7 @@ export class AssetHealthOverview {
 
   get filtered(): HealthRow[] {
     const term = this.search.trim().toLowerCase();
-    return this.rows.filter(
+    return this.siteScope.filter(this.rows, (r) => r.site).filter(
       (r) =>
         (!term || [r.tag, r.name, r.category, r.location].some((v) => v.toLowerCase().includes(term))) &&
         (!this.statusFilter || r.status === this.statusFilter),

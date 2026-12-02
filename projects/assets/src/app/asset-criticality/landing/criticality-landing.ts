@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-angular';
 import { Subject, Subscription, debounceTime, forkJoin } from 'rxjs';
+import { SiteScopeService } from 'shared-ui';
 import { apiErrorMessage } from '../../services/asset-api';
 import { FilterSelect, FilterSelectOption } from '../../shared/filter-select/filter-select';
 import {
@@ -123,6 +124,8 @@ export class CriticalityLanding implements OnInit, OnDestroy {
   private readonly api = inject(CriticalityApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  /** Site chosen in the header (applied by the service) */
+  private readonly siteScope = inject(SiteScopeService);
   private readonly search$ = new Subject<void>();
   private subs: Subscription[] = [];
   private listSub?: Subscription;
@@ -156,6 +159,19 @@ export class CriticalityLanding implements OnInit, OnDestroy {
 
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    // Header site changed: reload from page 1 (the first run is the initial load in ngOnInit)
+    let first = true;
+    effect(() => {
+      this.siteScope.selected();
+      if (first) return void (first = false);
+      untracked(() => {
+        this.selected = null;
+        this.reload();
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.hidden = loadHiddenColumns();

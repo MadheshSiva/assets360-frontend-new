@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -25,6 +25,7 @@ import {
   Waypoints,
   X,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { AssetLinkRecord, LinkedAsset, LinkStatus, RegisterAsset, RelationshipType } from './asset-link.model';
 
 type DetailTab = 'details' | 'linked' | 'hierarchy' | 'impact' | 'documents' | 'history';
@@ -152,9 +153,20 @@ export class AssetLinking implements OnDestroy {
   }
 
   // ===== Counts & lookups =====
-  get totalLinks(): number { return this.links.length; }
-  get activeCount(): number { return this.links.filter((l) => l.status === 'Active').length; }
-  get inactiveCount(): number { return this.links.filter((l) => l.status === 'Inactive').length; }
+  /** Site chosen in the header (by the primary asset's location); locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get siteLinks(): AssetLinkRecord[] {
+    return this.links.filter((l) => !siteIdOf(l.primary.location) || this.siteScope.matches(l.primary.location));
+  }
+  /** Close an open link that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openId && !this.siteLinks.some((l) => l.id === this.openId)) this.closeDetail(); });
+  });
+
+  get totalLinks(): number { return this.siteLinks.length; }
+  get activeCount(): number { return this.siteLinks.filter((l) => l.status === 'Active').length; }
+  get inactiveCount(): number { return this.siteLinks.filter((l) => l.status === 'Inactive').length; }
   get locations(): string[] { return [...new Set(this.register.map((a) => a.location))]; }
   get open(): AssetLinkRecord | undefined { return this.links.find((l) => l.id === this.openId); }
 
@@ -168,7 +180,7 @@ export class AssetLinking implements OnDestroy {
   // ===== Filtering =====
   get filtered(): AssetLinkRecord[] {
     const q = this.search.trim().toLowerCase();
-    const rows = this.links.filter((l) =>
+    const rows = this.siteLinks.filter((l) =>
       (!q || `${l.id} ${l.primary.code} ${l.primary.name} ${l.linked.map((a) => `${a.code} ${a.name}`).join(' ')}`.toLowerCase().includes(q)) &&
       (!this.fRel || l.relationship === this.fRel) &&
       (!this.fType || l.primary.type === this.fType) &&

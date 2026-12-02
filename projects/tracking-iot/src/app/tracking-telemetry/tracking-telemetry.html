@@ -35,7 +35,7 @@
   <div class="tt-grid">
     <!-- Map -->
     <section class="card map-card" aria-label="Campus map">
-      <app-tt-map [selectedId]="selectedId" [layers]="layers" [statuses]="statuses" [satellite]="satellite" (select)="selectAsset($event)" (moved)="onMoved($event)" (ready)="drawMap = $event"></app-tt-map>
+      <app-tt-map [selectedId]="selectedId" [hideTracked]="!siteInScope" [layers]="layers" [statuses]="statuses" [satellite]="satellite" (select)="selectAsset($event)" (moved)="onMoved($event)" (ready)="drawMap = $event"></app-tt-map>
       <app-map-draw-tools [map]="drawMap" storageKey="tracking-telemetry" [top]="54" [inset]="52"></app-map-draw-tools>
 
       <div class="mo mo-top">
@@ -66,7 +66,7 @@
     </section>
 
     <!-- Selected asset -->
-    <section class="card sel-card" *ngIf="selected as a" aria-labelledby="tt-sel">
+    <section class="card sel-card" *ngIf="(siteInScope ? selected : null) as a" aria-labelledby="tt-sel">
       <div class="sel-head">
         <span class="sel-ic" [ngClass]="'mk--' + a.icon"><lucide-icon [img]="markerIcon(a)" [size]="30"></lucide-icon></span>
         <div class="grow min0">
@@ -163,13 +163,13 @@
   <!-- Trend -->
   <section class="card trend-card" aria-label="Telemetry trend">
     <div class="trend-head">
-      <h2>Telemetry Trend ({{ ranges[range === '1h' ? 0 : range === '24h' ? 1 : 2].label }})<span class="muted"> · {{ selected.name }}</span></h2>
+      <h2>Telemetry Trend ({{ ranges[range === '1h' ? 0 : range === '24h' ? 1 : 2].label }})<span *ngIf="siteInScope" class="muted"> · {{ selected.name }}</span></h2>
       <label *ngFor="let m of metrics" class="ck"><input type="checkbox" [checked]="show[m]" (change)="toggleMetric(m)" [style.accent-color]="metricMeta[m].color" />{{ metricMeta[m].label }}</label>
       <span class="grow"></span>
       <select class="control control-sm" [(ngModel)]="range" aria-label="Trend range"><option *ngFor="let r of ranges" [value]="r.key">{{ r.label }}</option></select>
     </div>
     <div class="chart-box" #chartBox (mousemove)="onChartMove($event)" (mouseleave)="hoverIdx = null">
-      <svg *ngIf="trend as tr" class="chart" [attr.width]="chartW" [attr.height]="tr.height" [attr.viewBox]="'0 0 ' + chartW + ' ' + tr.height" role="img" [attr.aria-label]="'Telemetry for ' + selected.name">
+      <svg *ngIf="(siteInScope ? trend : null) as tr" class="chart" [attr.width]="chartW" [attr.height]="tr.height" [attr.viewBox]="'0 0 ' + chartW + ' ' + tr.height" role="img" [attr.aria-label]="'Telemetry for ' + selected.name">
         <g *ngFor="let b of tr.bands">
           <g class="grid"><line *ngFor="let t of b.ticks" [attr.x1]="chartLeft" [attr.x2]="chartW - 18" [attr.y1]="t.y" [attr.y2]="t.y"></line></g>
           <g class="axis"><text *ngFor="let t of b.ticks" [attr.x]="chartLeft - 8" [attr.y]="t.y + 3.5" text-anchor="end">{{ t.label }}</text></g>

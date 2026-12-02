@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, ViewChild, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, ViewChild, computed, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -36,6 +36,7 @@ import {
 import {
   ASSETS, AssetState, LEVELS, LocEvent, SITE, TrackedAsset, ZONES, buildEvents, distanceM, isAlert, isLowConfidence, placeOf, trailFL008,
 } from './location-data';
+import { SiteScopeService } from 'shared-ui';
 import type * as Leaflet from 'leaflet';
 import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { LivePosition, MapLayers, RlMap, stateColor } from './rl-map';
@@ -65,6 +66,23 @@ export class RealTimeLocation implements OnDestroy {
 
   @ViewChild(RlMap) private mapRef?: RlMap;
   private readonly router = inject(Router);
+
+  /** Site chosen in the header: the tracked assets here are all at SITE, so another site shows none of them. */
+  private readonly siteScope = inject(SiteScopeService);
+  /** Asset asked for in the link (?asset=…): found and shown whatever the header's site. */
+  private linkedId = '';
+
+  private inScope(a: TrackedAsset): boolean {
+    return a.id === this.linkedId || this.siteScope.matches(SITE);
+  }
+
+  /** The tracked assets in the header's site scope. */
+  private get scoped(): TrackedAsset[] {
+    return this.siteScope.matches(SITE) ? ASSETS : ASSETS.filter((a) => this.inScope(a));
+  }
+
+  /** Map markers to show (null: all). */
+  readonly visibleIds = computed<ReadonlySet<string> | null>(() => (this.siteScope.matches(SITE) ? null : new Set(this.linkedId ? [this.linkedId] : [])));
 
   site = SITE;
   level = LEVELS[0].id;
@@ -107,8 +125,17 @@ export class RealTimeLocation implements OnDestroy {
     if (id) {
       const a = this.ensureTracked(id, q.get('name') ?? id, q.get('tag') ?? '', q.get('parent') ?? '');
       this.selectedId = a.id;
+      this.linkedId = a.id;
       this.pending = { id: a.id, action: q.get('action') === 'signal' ? 'signal' : 'zoom' };
     }
+    // Header site changed: close the selected asset's details when it is outside the site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        const a = this.selected;
+        if (a && !this.inScope(a)) this.selectedId = '';
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -120,12 +147,12 @@ export class RealTimeLocation implements OnDestroy {
 
   get kpi() {
     let moving = 0, stationary = 0, alerts = 0;
-    for (const a of ASSETS) {
+    for (const a of this.scoped) {
       if (a.state === 'moving') moving++;
       else if (a.state === 'stationary') stationary++;
       if (isAlert(a)) alerts++;
     }
-    return { total: ASSETS.length, moving, stationary, alerts };
+    return { total: this.scoped.length, moving, stationary, alerts };
   }
 
   setStatus(s: StatusFilter): void {
@@ -174,7 +201,7 @@ export class RealTimeLocation implements OnDestroy {
 
   get rows(): TrackedAsset[] {
     const q = this.search.trim().toLowerCase();
-    return ASSETS.filter((a) =>
+    return this.scoped.filter((a) =>
       (!this.typeFilter || a.type === this.typeFilter) &&
       (!this.statusFilter || (this.statusFilter === 'alerts' ? isAlert(a) : a.state === this.statusFilter)) &&
       (!this.zoneFilter || this.zoneName(a) === this.zoneFilter) &&
@@ -293,7 +320,7 @@ export class RealTimeLocation implements OnDestroy {
 
   get locateResults(): TrackedAsset[] {
     const q = this.locateQuery.trim().toLowerCase();
-    const list = q ? ASSETS.filter((a) => `${a.id} ${a.name} ${a.device}`.toLowerCase().includes(q)) : ASSETS.filter((a) => a.featured);
+    const list = q ? this.scoped.filter((a) => `${a.id} ${a.name} ${a.device}`.toLowerCase().includes(q)) : this.scoped.filter((a) => a.featured);
     return list.slice(0, 8);
   }
 
@@ -399,12 +426,17 @@ export class RealTimeLocation implements OnDestroy {
 
   // ===== events =====
 
+  /** Events of the assets in the header's site scope. */
+  private get scopedEvents(): LocEvent[] {
+    return this.siteScope.matches(SITE) ? this.events : this.events.filter((e) => e.assetId === this.linkedId);
+  }
+
   get shownEvents(): LocEvent[] {
-    return this.eventsAll ? this.events : this.events.slice(0, 3);
+    return this.eventsAll ? this.scopedEvents : this.scopedEvents.slice(0, 3);
   }
 
   get eventCount(): number {
-    return this.events.length;
+    return this.scopedEvents.length;
   }
 
   eventIcon(e: LocEvent) {

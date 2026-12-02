@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -29,6 +29,7 @@ import {
   Wrench,
   X,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Evidence, LogStatus, ProgressEntry, ProgressJob } from './progress-log.model';
 
 type DetailTab = 'overview' | 'entries' | 'stages' | 'tasks' | 'resources' | 'issues' | 'attachments' | 'history';
@@ -134,16 +135,28 @@ export class ProgressLog implements OnDestroy {
   }
 
   // ===== Counts =====
-  get total(): number { return this.jobs.length; }
-  countOf(s: LogStatus): number { return this.jobs.filter((j) => j.status === s).length; }
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get siteJobs(): ProgressJob[] {
+    return this.jobs.filter((j) => !siteIdOf(j.location) || this.siteScope.matches(j.location));
+  }
+  /** Close an open job that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openCode && !this.siteJobs.some((j) => j.code === this.openCode)) this.closeDetail(); });
+  });
+
+  get total(): number { return this.siteJobs.length; }
+  countOf(s: LogStatus): number { return this.siteJobs.filter((j) => j.status === s).length; }
   get overall(): number {
-    return this.jobs.length ? Math.round(this.jobs.reduce((a, j) => a + j.progress, 0) / this.jobs.length) : 0;
+    const jobs = this.siteJobs;
+    return jobs.length ? Math.round(jobs.reduce((a, j) => a + j.progress, 0) / jobs.length) : 0;
   }
 
   // ===== Filtering =====
   get filtered(): ProgressJob[] {
     const q = this.search.trim().toLowerCase();
-    return this.jobs.filter(
+    return this.siteJobs.filter(
       (j) =>
         (!q || [j.code, j.title, j.asset, j.location].some((x) => x.toLowerCase().includes(q))) &&
         (!this.fJob || j.code === this.fJob) &&
@@ -295,7 +308,7 @@ export class ProgressLog implements OnDestroy {
   shortDay(s: string): string { return this.fmtDate(s).slice(0, 6); }
 
   exportCsv(): void {
-    const rows = this.selected.size ? this.jobs.filter((j) => this.selected.has(j.code)) : this.filtered;
+    const rows = this.selected.size ? this.siteJobs.filter((j) => this.selected.has(j.code)) : this.filtered;
     const head = ['Job Order No.', 'Job Title', 'Process', 'Stage', 'Planned Start', 'Planned End', 'Progress %', 'Status', 'Last Update'];
     const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const csv = [head, ...rows.map((j) => [j.code, j.title, j.process, STAGES[j.stage], j.plannedStart, j.plannedEnd, j.progress, j.status, j.lastUpdate])]

@@ -7,7 +7,7 @@
   --piq-shell-gap: 0px;
   --piq-shell-radius: 0px;
   /* Current sidebar width: the header and the page start right of it */
-  --piq-side-w: var(--piq-sidebar-width, 230px);
+  --piq-side-w: var(--piq-sidebar-width, 270px);
   display: flex;
   flex-direction: column;
   min-height: 100vh;

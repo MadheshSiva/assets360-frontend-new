@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -23,6 +23,7 @@ import {
   Search,
   Wrench
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { Inspection, InspectionFinding } from '../shared/inspection.models';
 import { OverviewCalendar, inspectionDay } from './overview-calendar';
@@ -48,6 +49,8 @@ function uniq(values: (string | null | undefined)[]): string[] {
 export class OverviewPage {
   private readonly api = inject(InspectionApi);
   private readonly router = inject(Router);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   readonly icons = {
     Box, Calendar, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePlay, ClipboardList, Download,
@@ -79,6 +82,11 @@ export class OverviewPage {
     this.inspections.load();
     this.findings.load();
     this.api.plans.load();
+    // a new header site can leave the register on a page past its end
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => (this.pager.page = 1));
+    });
   }
 
   /** Status shown in the register: scheduled inspections past their due date read as Overdue. */
@@ -94,17 +102,21 @@ export class OverviewPage {
     return i.typeShort || i.inspectionTypeName || '';
   }
 
+  /** Inspections / findings at the site chosen in the header */
+  readonly scoped = this.api.scopedInspections;
+  readonly scopedFindings = this.api.scopedFindings;
+
   readonly sites = computed(() => uniq(this.inspections.items().map((i) => i.siteName)));
   readonly types = computed(() => uniq(this.inspections.items().map((i) => this.typeLabel(i))));
 
   readonly kpi = computed(() => {
-    const rows = this.inspections.items();
+    const rows = this.scoped();
     const count = (s: string) => rows.filter((i) => this.statusOf(i) === s).length;
     return {
       scheduled: count('Scheduled'),
       inProgress: count('In Progress'),
       overdue: count('Overdue'),
-      openFindings: this.findings.items().filter((f) => f.status !== 'Closed').length
+      openFindings: this.scopedFindings().filter((f) => f.status !== 'Closed').length
     };
   });
 
@@ -112,8 +124,7 @@ export class OverviewPage {
     const q = this.search().trim().toLowerCase();
     const from = this.from();
     const to = this.to();
-    return this.inspections
-      .items()
+    return this.scoped()
       .filter((i) => {
         if (this.site() && i.siteName !== this.site()) return false;
         if (this.type() && this.typeLabel(i) !== this.type()) return false;
@@ -131,7 +142,7 @@ export class OverviewPage {
 
   /** Today's inspections, or those of the next day that has any. */
   readonly schedule = computed(() => {
-    const open = this.inspections.items().filter((i) => !['Cancelled', 'Draft'].includes(i.status ?? '') && !!inspectionDay(i));
+    const open = this.scoped().filter((i) => !['Cancelled', 'Draft'].includes(i.status ?? '') && !!inspectionDay(i));
     let day = this.today;
     let items = open.filter((i) => inspectionDay(i) === day);
     if (!items.length) {
@@ -147,15 +158,14 @@ export class OverviewPage {
   });
 
   readonly actions = computed(() =>
-    this.findings
-      .items()
+    this.scopedFindings()
       .filter((f) => f.status !== 'Closed')
       .sort((a, b) => (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9))
       .slice(0, 5)
   );
 
   readonly lifecycle = computed(() => {
-    const f = this.findings.items();
+    const f = this.scopedFindings();
     const k = this.kpi();
     return [
       { label: 'Plan', hint: 'Define scope and frequency', icon: this.icons.ClipboardList, count: this.api.plans.items().length },

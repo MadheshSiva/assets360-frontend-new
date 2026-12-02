@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -6,6 +6,7 @@ import {
   FileText, Info, Layers, Plus, Search, Settings, ShieldCheck, Upload, Wrench, X
 } from 'lucide-angular';
 import { AuthService } from 'shared-ui';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, fmtDateTime, initials, isoDay } from '../shared/insp-utils';
@@ -23,6 +24,8 @@ type Outcome = 'verified' | 'not' | 'partial';
 })
 export class FindingVerificationPage {
   private readonly api = inject(InspectionApi);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   private readonly auth = inject(AuthService);
   readonly icons = {
     CalendarDays, Check, CheckCircle, ChevronLeft, ChevronRight, CircleCheck, Clock, ClipboardCheck, Download, Eye, FileText, Info,
@@ -35,6 +38,8 @@ export class FindingVerificationPage {
   readonly severities = ['Critical', 'High', 'Medium', 'Low'];
 
   readonly findings = this.api.findings;
+  /** Findings at the site chosen in the header */
+  readonly scoped = this.api.scopedFindings;
   pager = new Pager(5);
   readonly pageSize = signal(5);
 
@@ -57,11 +62,11 @@ export class FindingVerificationPage {
   remarks = '';
   readonly addedEvidence = signal<string[]>([]);
 
-  readonly pending = computed(() => this.findings.items().filter((f) => f.status === 'Pending Verification'));
-  readonly closedList = computed(() => this.findings.items().filter((f) => f.status === 'Closed'));
+  readonly pending = computed(() => this.scoped().filter((f) => f.status === 'Pending Verification'));
+  readonly closedList = computed(() => this.scoped().filter((f) => f.status === 'Closed'));
 
   readonly kpis = computed(() => {
-    const all = this.findings.items();
+    const all = this.scoped();
     const closed = all.filter((f) => f.status === 'Closed').length;
     const pend = this.pending().length;
     const done = closed + pend;
@@ -110,17 +115,25 @@ export class FindingVerificationPage {
   });
 
   readonly history = computed(() =>
-    this.findings.items()
+    this.scoped()
       .flatMap((f) => (f.activity ?? []).filter((a) => /verif|reopen|sent back|closed/i.test(a.text)).map((a) => ({ ...a, code: f.findingCode })))
       .sort((a, b) => b.at.localeCompare(a.at))
   );
 
-  readonly selected = computed(() => this.findings.items().find((f) => f.id === this.selectedId()) ?? null);
+  readonly selected = computed(() => this.scoped().find((f) => f.id === this.selectedId()) ?? null);
   readonly selectedActivity = computed(() => [...(this.selected()?.activity ?? [])].sort((a, b) => b.at.localeCompare(a.at)));
   readonly canVerify = computed(() => this.selected()?.status === 'Pending Verification');
 
   constructor() {
     this.api.findings.load();
+    // a new header site resets paging and the bulk selection
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        this.checked.set(new Set());
+      });
+    });
     effect(() => {
       const rows = this.filtered();
       const id = this.selectedId();

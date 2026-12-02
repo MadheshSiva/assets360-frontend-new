@@ -1,4 +1,4 @@
-<aside class="sidebar" [class.collapsed]="collapsed">
+<aside class="sidebar" [class.collapsed]="collapsed" [class.animating]="isCollapsing">
   <!-- Menu search and the collapse button (to its right); collapsed, only the expand button shows -->
   <div class="side-brand">
     <label *ngIf="!collapsed" class="side-search">
@@ -145,7 +145,7 @@
   (e.g. a layout shell wrapper), and so its z-index stacking is independent of the
   sidebar's own stacking context.
 -->
-<ng-container *ngFor="let item of navItems">
+<ng-container *ngFor="let item of shownNavItems">
   <div
     class="nav-flyout"
     *ngIf="item.children && isDropdownOpen(item.label) && flyoutPosition"

@@ -2,7 +2,7 @@
   display: block;
   min-height: 100vh;
   margin: 0;
-  font-family: 'Red Hat Display', sans-serif;
+  font-family: var(--piq-font, 'Inter', sans-serif);
   background: #eef2ff;
 }
 

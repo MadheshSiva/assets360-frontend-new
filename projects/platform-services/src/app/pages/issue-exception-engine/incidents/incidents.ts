@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   CircleAlert, CircleCheck, ClipboardList, Clock, Download, EllipsisVertical, LayoutGrid, Layers, List, LucideAngularModule, Paperclip, Pencil, Plus,
   RefreshCw, Search, Settings, TriangleAlert, Upload, X, ChartColumnIncreasing
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { Kpi, MkCard, MkKpis, MkPageHead, MkTimeline, MkToast, TimelineStep, Toast, dateTimeLabel, downloadCsv, nextId, num } from '../../../kit';
 import { CartesianChart, DonutChart, RA_COLORS } from '../../../kit/charts';
 import { CATEGORIES, IeeRecord, LOCATIONS, PEOPLE, PRIORITIES, REC_STATUSES, REC_TYPES, RecType, TREND_CLOSED, TREND_LABELS, TREND_REPORTED } from '../iee-data';
@@ -22,6 +23,8 @@ import {
 export class IncidentsPage {
   private readonly store = inject(IeeStore);
   private readonly toast = inject(Toast);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   protected readonly crumbs = [...IEE_CRUMBS, { label: 'Incident / Defect / Issue' }];
   protected readonly icons = {
@@ -62,10 +65,12 @@ export class IncidentsPage {
   protected readonly size = signal(10);
 
   protected readonly records = this.store.records;
+  /** Records at the header site; records without a location stay visible */
+  protected readonly siteRecords = computed(() => this.records().filter((r) => !r.location || r.location === '–' || this.siteScope.matches(r.location)));
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const t = this.tab();
-    return this.records().filter((r) =>
+    return this.siteRecords().filter((r) =>
       (t === 'All' || t === 'sla' || t === 'reports' || r.type === t) &&
       (this.category() === 'All' || r.category === this.category()) &&
       (this.priority() === 'All' || r.priority === this.priority()) &&
@@ -77,9 +82,10 @@ export class IncidentsPage {
 
   /* ----- KPIs ----- */
   protected readonly kpis = computed<Kpi[]>(() => {
-    const rows = this.records();
+    const rows = this.siteRecords();
     const count = (fn: (r: IeeRecord) => boolean) => rows.filter(fn).length;
-    const b = INCIDENT_KPI_BASE;
+    // The base figures are for all sites; one site counts only its records
+    const b = this.siteScope.isAll() ? INCIDENT_KPI_BASE : { total: 0, open: 0, inProgress: 0, overdue: 0, resolved: 0 };
     return [
       { label: 'Total Records', value: num(b.total + rows.length), icon: ClipboardList, tone: 'white' },
       { label: 'Open', value: num(b.open + count((r) => r.status === 'Open')), icon: CircleCheck, tone: 'white' },
@@ -92,7 +98,7 @@ export class IncidentsPage {
 
   /* ----- selection / detail ----- */
   protected readonly selectedRef = signal('INC-100478');
-  protected readonly selected = computed<IeeRecord | null>(() => this.records().find((r) => r.ref === this.selectedRef()) ?? this.filtered()[0] ?? null);
+  protected readonly selected = computed<IeeRecord | null>(() => this.siteRecords().find((r) => r.ref === this.selectedRef()) ?? this.filtered()[0] ?? null);
   protected readonly detailTab = signal<DetailTab>('summary');
   protected readonly checked = signal<Set<string>>(new Set());
   protected readonly allChecked = computed(() => this.paged().length > 0 && this.paged().every((r) => this.checked().has(r.ref)));
@@ -128,13 +134,13 @@ export class IncidentsPage {
 
   /* ----- reports tab ----- */
   protected readonly typeSlices = computed(() => [
-    { name: 'Incident', value: this.records().filter((r) => r.type === 'Incident').length, color: RA_COLORS.red },
-    { name: 'Defect', value: this.records().filter((r) => r.type === 'Defect').length, color: RA_COLORS.blue },
-    { name: 'Issue', value: this.records().filter((r) => r.type === 'Issue').length, color: RA_COLORS.violet }
+    { name: 'Incident', value: this.siteRecords().filter((r) => r.type === 'Incident').length, color: RA_COLORS.red },
+    { name: 'Defect', value: this.siteRecords().filter((r) => r.type === 'Defect').length, color: RA_COLORS.blue },
+    { name: 'Issue', value: this.siteRecords().filter((r) => r.type === 'Issue').length, color: RA_COLORS.violet }
   ]);
-  protected readonly categoryLabels = computed(() => [...new Set(this.records().map((r) => r.category))]);
+  protected readonly categoryLabels = computed(() => [...new Set(this.siteRecords().map((r) => r.category))]);
   protected readonly categorySeries = computed(() => [
-    { name: 'Records', type: 'bar' as const, color: RA_COLORS.purple, values: this.categoryLabels().map((c) => this.records().filter((r) => r.category === c).length) }
+    { name: 'Records', type: 'bar' as const, color: RA_COLORS.purple, values: this.categoryLabels().map((c) => this.siteRecords().filter((r) => r.category === c).length) }
   ]);
   protected readonly trendLabels = TREND_LABELS;
   protected readonly trendSeries = [
@@ -147,6 +153,18 @@ export class IncidentsPage {
   protected readonly editRef = signal<string | null>(null);
   protected form: IncidentForm = { ...EMPTY_FORM };
   protected readonly submitted = signal(false);
+
+  constructor() {
+    // A new header site: back to page 1, and untick records of other sites
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        const inScope = new Set(this.siteRecords().map((r) => r.ref));
+        this.checked.update((set) => new Set([...set].filter((ref) => inScope.has(ref))));
+      });
+    });
+  }
 
   protected setTab(t: IncidentTab): void {
     this.tab.set(t);

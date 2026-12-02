@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, ViewChild, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
@@ -49,6 +49,7 @@ import {
   Pt, RULES, Rule, SCHEDULES, SEVERITIES, SITES, SITE_SLOTS, Severity, Slot, TEAMS, TREES, TRIGGERS, Trigger, UNITS_PER_100M, WORKFLOWS, ZONES, ZONE_COLORS,
   Zone, ZoneShape, ZoneType, assetGroup, startOfToday,
 } from './geofence-data';
+import { SiteScopeService } from 'shared-ui';
 import type * as Leaflet from 'leaflet';
 import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { GeofenceMap, MapAlert, MapMode } from './geofence-map';
@@ -174,8 +175,39 @@ export class GeofenceAlerts implements OnDestroy {
   confirmBox: Confirm | null = null;
   formError = '';
 
+  /** Site chosen in the header: geofences, their rules and alert events, KPIs, map and export show only that site. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  get scopedZones(): Zone[] {
+    return this.siteScope.filter(this.zones, (z) => z.site);
+  }
+
+  /** A zone in the header's site; events / rules of a deleted zone (no site known) stay visible. */
+  private zoneInScope(id: string): boolean {
+    const z = this.zoneById(id);
+    return !z || this.siteScope.matches(z.site);
+  }
+
+  get scopedRules(): Rule[] {
+    return this.siteScope.isAll() ? this.rules : this.rules.filter((r) => this.zoneInScope(r.zoneId));
+  }
+
+  private get scopedEvents(): AlertEvent[] {
+    return this.siteScope.isAll() ? this.events : this.events.filter((e) => this.zoneInScope(e.zoneId));
+  }
+
   constructor() {
     applySeedOutlines(this.zones);
+    // Header site changed: first page, drop geofence filters and a selection outside the site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.listPage = this.hPage = 0;
+        if (this.ruleZone && !this.zoneInScope(this.ruleZone)) this.ruleZone = '';
+        if (this.hZone && !this.zoneInScope(this.hZone)) this.hZone = '';
+        if (this.mapMode === 'view' && !this.scopedZones.some((z) => z.id === this.selectedId)) this.selectedId = this.scopedZones[0]?.id ?? '';
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -184,14 +216,15 @@ export class GeofenceAlerts implements OnDestroy {
 
   // ===== KPIs =====
   get kpi() {
-    const active = this.zones.filter((z) => z.status === 'Active');
+    const active = this.scopedZones.filter((z) => z.status === 'Active');
     const activePrev = active.filter((z) => z.createdDaysAgo >= 30).length;
     const monitored = new Set(active.flatMap((z) => z.assetIds)).size;
     const t0 = startOfToday().getTime();
     const y0 = t0 - 86400000;
-    const today = this.events.filter((e) => e.ts.getTime() >= t0).length;
-    const yesterday = this.events.filter((e) => e.ts.getTime() >= y0 && e.ts.getTime() < t0).length;
-    const open = this.events.filter((e) => e.status === 'Unacknowledged').length;
+    const events = this.scopedEvents;
+    const today = events.filter((e) => e.ts.getTime() >= t0).length;
+    const yesterday = events.filter((e) => e.ts.getTime() >= y0 && e.ts.getTime() < t0).length;
+    const open = events.filter((e) => e.status === 'Unacknowledged').length;
     return {
       active: active.length,
       activeDelta: active.length - activePrev,
@@ -210,7 +243,7 @@ export class GeofenceAlerts implements OnDestroy {
 
   // ===== selection =====
   get selected(): Zone | null {
-    return this.zones.find((z) => z.id === this.selectedId) ?? this.zones[0] ?? null;
+    return this.zones.find((z) => z.id === this.selectedId) ?? this.scopedZones[0] ?? null;
   }
 
   get selectedName(): string {
@@ -301,7 +334,7 @@ export class GeofenceAlerts implements OnDestroy {
   }
 
   set mapSite(site: string) {
-    const first = this.zones.find((z) => z.site === site);
+    const first = this.scopedZones.find((z) => z.site === site);
     if (first) this.selectZone(first);
   }
 
@@ -311,7 +344,7 @@ export class GeofenceAlerts implements OnDestroy {
 
   /** Signature of everything the map draws; the map only redraws when it changes. */
   get mapRev(): string {
-    const zs = this.zones.filter((z) => z.site === this.mapSite).map((z) => [z.id, z.name, z.type, z.color, z.status, z.shape, z.points, z.geoRev ?? 0, z.assetIds.length].join(':'));
+    const zs = this.scopedZones.filter((z) => z.site === this.mapSite).map((z) => [z.id, z.name, z.type, z.color, z.status, z.shape, z.points, z.geoRev ?? 0, z.assetIds.length].join(':'));
     return zs.join('|') + '#' + this.mapAlerts.map((a) => a.key).join(',');
   }
 
@@ -319,7 +352,7 @@ export class GeofenceAlerts implements OnDestroy {
 
   /** Open (unacknowledged) alerts, newest per zone. */
   get mapAlerts(): MapAlert[] {
-    const open = this.events.filter((e) => e.status === 'Unacknowledged');
+    const open = this.scopedEvents.filter((e) => e.status === 'Unacknowledged');
     const sig = open.map((e) => e.id).join(',');
     if (sig !== this.alertCache.sig) {
       const seen = new Set<string>();
@@ -449,7 +482,7 @@ export class GeofenceAlerts implements OnDestroy {
   // ===== geofence list =====
   get listFiltered(): Zone[] {
     const q = this.listSearch.trim().toLowerCase();
-    return this.zones.filter((z) => (!this.listSite || z.site === this.listSite) && (!q || `${z.name} ${z.type} ${z.site}`.toLowerCase().includes(q)));
+    return this.scopedZones.filter((z) => (!this.listSite || z.site === this.listSite) && (!q || `${z.name} ${z.type} ${z.site}`.toLowerCase().includes(q)));
   }
 
   get listPages(): number {
@@ -601,7 +634,7 @@ export class GeofenceAlerts implements OnDestroy {
       run: () => {
         this.zones = this.zones.filter((x) => x.id !== z.id);
         this.rules = this.rules.filter((r) => r.zoneId !== z.id);
-        if (this.selectedId === z.id) this.selectedId = this.zones[0] ? this.zones[0].id : '';
+        if (this.selectedId === z.id) this.selectedId = this.scopedZones[0] ? this.scopedZones[0].id : '';
         if (this.ruleZone === z.id) this.ruleZone = '';
         this.showToast(`Geofence “${z.name}” deleted.`);
       },
@@ -642,11 +675,11 @@ export class GeofenceAlerts implements OnDestroy {
 
   get rulesFiltered(): Rule[] {
     const q = this.ruleSearch.trim().toLowerCase();
-    return this.rules.filter((r) => (!this.ruleZone || r.zoneId === this.ruleZone) && (!q || `${r.id} ${r.name} ${this.zoneName(r.zoneId)} ${r.group}`.toLowerCase().includes(q)));
+    return this.scopedRules.filter((r) => (!this.ruleZone || r.zoneId === this.ruleZone) && (!q || `${r.id} ${r.name} ${this.zoneName(r.zoneId)} ${r.group}`.toLowerCase().includes(q)));
   }
 
   get enabledRules(): number {
-    return this.rules.filter((r) => r.enabled).length;
+    return this.scopedRules.filter((r) => r.enabled).length;
   }
 
   zoneName(id: string): string {
@@ -697,7 +730,7 @@ export class GeofenceAlerts implements OnDestroy {
 
   // ===== events =====
   get recentEvents(): AlertEvent[] {
-    return this.events.slice(0, 5);
+    return this.scopedEvents.slice(0, 5);
   }
 
   get historyRows(): AlertEvent[] {
@@ -705,7 +738,7 @@ export class GeofenceAlerts implements OnDestroy {
     const from = this.hDate === 'today' ? t0 : this.hDate === 'yesterday' ? t0 - 86400000 : this.hDate === '7d' ? t0 - 6 * 86400000 : 0;
     const to = this.hDate === 'yesterday' ? t0 : Infinity;
     const q = this.hSearch.trim().toLowerCase();
-    return this.events.filter((e) => {
+    return this.scopedEvents.filter((e) => {
       const t = e.ts.getTime();
       return t >= from && t < to && (!this.hZone || e.zoneId === this.hZone) && (!this.hType || e.type === this.hType) && (!this.hStatus || e.status === this.hStatus) && (!q || `${e.id} ${e.assetCode} ${e.assetKind} ${e.zoneName} ${e.owner}`.toLowerCase().includes(q));
     });
@@ -804,7 +837,7 @@ export class GeofenceAlerts implements OnDestroy {
     }));
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'Events');
-    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.zones.map((z) => ({ Geofence: z.name, Type: z.type, Site: z.site, Status: z.status, 'Monitored Assets': z.assetIds.length, Rules: this.ruleCount(z) }))), 'Geofences');
+    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.scopedZones.map((z) => ({ Geofence: z.name, Type: z.type, Site: z.site, Status: z.status, 'Monitored Assets': z.assetIds.length, Rules: this.ruleCount(z) }))), 'Geofences');
     XLSX.writeFile(book, `Geofence_Events_${new Date().toISOString().slice(0, 10)}.xlsx`);
     this.showToast(`Exported ${rows.length} events to Excel.`);
   }

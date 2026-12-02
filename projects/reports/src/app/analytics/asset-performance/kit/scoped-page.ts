@@ -47,6 +47,11 @@ export abstract class ScopedAnalyticsPage extends AnalyticsPage {
   /** Page-specific follow-up for the detail dialog's primary button */
   protected detailAction: RaActionRequest | null = null;
 
+  /** The header's site changed: reload for it. */
+  protected override onSiteScopeChange(): void {
+    this.recompute();
+  }
+
   /** Rebuilds KPIs, charts, tables and insights from the current filters. */
   abstract recompute(): void;
   /** CSV of one widget's data. */
@@ -57,7 +62,7 @@ export abstract class ScopedAnalyticsPage extends AnalyticsPage {
   protected abstract readonly fileStem: string;
 
   get scope(): RaScope {
-    return { organization: this.organization, location: this.location, category: this.category, type: this.assetType };
+    return { organization: this.organization, location: this.location, category: this.category, type: this.assetType, site: this.siteScope.selected() };
   }
 
   get viewNames(): string[] {

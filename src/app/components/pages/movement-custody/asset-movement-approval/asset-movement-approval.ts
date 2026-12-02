@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MovementNav } from '../movement-nav/movement-nav';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type ReqStatus = 'Pending' | 'Approved' | 'Rejected' | 'In Progress';
 type MoveType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -42,6 +43,9 @@ const cnc = (n: number, loc: string) => asset('CNC-0012' + n, 'CNC Machine', 'Pr
   styleUrls: ['./asset-movement-approval.css']
 })
 export class AssetMovementApproval {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly requests = signal<MoveRequest[]>([
     { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', qty: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', priority: 'Normal', by: 'Ahmed Khan', approver: 'Oday Aljundi', aging: '2h 15m', status: 'Pending',
       title: 'Transfer CNC machines to Line-02', requiredBy: '20 Nov 2026, 06:00 PM', reason: 'Production capacity increase at Line-02.', unit: 'Manufacturing', downtime: '2h 00m', method: 'Internal Transfer', attachment: 'Movement_Plan.pdf (1.2 MB)',
@@ -93,12 +97,19 @@ export class AssetMovementApproval {
   extraActivity = signal<Record<string, Activity[]>>({});
   showAllAssets = signal(false);
 
-  readonly pendingCount = computed(() => this.requests().filter((r) => r.status === 'Pending').length);
+  /** Requests in the header site: either end names it (requests naming no known site stay visible). */
+  readonly siteRequests = computed(() => this.requests().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
+
+  readonly pendingCount = computed(() => this.siteRequests().filter((r) => r.status === 'Pending').length);
 
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const t = this.tab();
-    return this.requests().filter(
+    return this.siteRequests().filter(
       (r) =>
         (t === 'All' || r.status === t) &&
         (!q || [r.no, r.by, r.title, r.from, r.to, ...r.assets.map((a) => a.id + a.name)].some((v) => v.toLowerCase().includes(q)))
@@ -109,7 +120,7 @@ export class AssetMovementApproval {
     const s = (this.page() - 1) * this.pageSize();
     return this.filtered().slice(s, s + this.pageSize());
   });
-  readonly selected = computed(() => this.requests().find((r) => r.no === this.selectedNo()) ?? this.requests()[0]);
+  readonly selected = computed(() => this.siteRequests().find((r) => r.no === this.selectedNo()) ?? this.siteRequests()[0] ?? this.requests()[0]);
   readonly shownAssets = computed(() => (this.showAllAssets() ? this.selected().assets : this.selected().assets.slice(0, 3)));
   readonly activity = computed(() => [...(this.extraActivity()[this.selected().no] ?? []), ...this.selected().activity]);
 

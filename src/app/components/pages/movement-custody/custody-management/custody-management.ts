@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type CStatus = 'In Custody' | 'Pending Handover' | 'Overdue';
 type Tab = 'register' | 'handover' | 'transfers' | 'overdue' | 'history';
@@ -19,6 +20,9 @@ interface Row {
   styleUrls: ['../mc-shared.css']
 })
 export class CustodyManagement {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly rows = signal<Row[]>([
     { id: 'LT-00341', name: 'Laptop', category: 'IT Equipment', model: 'ThinkPad T14', serial: 'PF35784522', custodian: 'Ahmed Khan', role: 'IT Specialist', empId: 'EMP-01456', dept: 'IT Department', unit: 'Operations', contact: '+971 50 123 4567', email: 'ahmed.khan@dcs.ae', from: '10 Oct 2026, 09:30 AM', until: '20 Nov 2026, 06:00 PM', location: 'HQ › IT Department', purpose: 'Project Deployment', remarks: 'Assigned for project work at HQ.', status: 'In Custody', transfers: 0 },
     { id: 'FL-00056', name: 'Forklift', category: 'Material Handling', model: 'H25D', serial: 'FK88120', custodian: 'Naveen R.', role: 'Warehouse Lead', empId: 'EMP-01102', dept: 'Warehouse', unit: 'Operations', contact: '+971 50 222 1100', email: 'naveen.r@dcs.ae', from: '08 Oct 2026, 10:15 AM', until: '—', location: 'Plant A › Warehouse', purpose: 'Loading', remarks: 'Daily use.', status: 'In Custody', transfers: 1 },
@@ -43,17 +47,23 @@ export class CustodyManagement {
   applied = signal({ category: '', type: '', custodian: '', status: '', location: '', range: '' });
   search = signal(''); tab = signal<Tab>('register'); pageSize = signal(5); page = signal(1); selectedId = signal('LT-00341'); toast = signal('');
 
-  readonly counts = computed(() => ({ handover: this.rows().filter((r) => r.status === 'Pending Handover').length, transfers: this.rows().filter((r) => r.transfers > 0).length, overdue: this.rows().filter((r) => r.status === 'Overdue').length }));
+  readonly siteRows = computed(() => this.rows().filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location)));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
+
+  readonly counts = computed(() => ({ handover: this.siteRows().filter((r) => r.status === 'Pending Handover').length, transfers: this.siteRows().filter((r) => r.transfers > 0).length, overdue: this.siteRows().filter((r) => r.status === 'Overdue').length }));
   readonly filtered = computed(() => {
     const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.rows().filter((r) =>
+    return this.siteRows().filter((r) =>
       (t === 'register' || t === 'history' || (t === 'handover' && r.status === 'Pending Handover') || (t === 'transfers' && r.transfers > 0) || (t === 'overdue' && r.status === 'Overdue')) &&
       (!f.category || r.category === f.category) && (!f.type || r.name === f.type) && (!f.custodian || r.custodian === f.custodian) && (!f.status || r.status === f.status) && (!f.location || r.location === f.location) &&
       (!q || [r.id, r.name, r.custodian].some((v) => v.toLowerCase().includes(q))));
   });
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   readonly visible = computed(() => { const s = (this.page() - 1) * this.pageSize(); return this.filtered().slice(s, s + this.pageSize()); });
-  readonly sel = computed(() => this.rows().find((r) => r.id === this.selectedId()) ?? this.rows()[0]);
+  readonly sel = computed(() => this.siteRows().find((r) => r.id === this.selectedId()) ?? this.siteRows()[0] ?? this.rows()[0]);
   readonly timeline = computed<Step[]>(() => {
     const r = this.sel();
     return [

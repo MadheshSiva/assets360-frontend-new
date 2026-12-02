@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -48,7 +48,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { ASSET_RECORDS, AssetRecord } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SiteScopeService } from 'shared-ui';
 import {
   HIERARCHY_ROOT, HierarchyNode, HierarchyStatus, NodeKind, group, registeredAsset,
 } from './asset-hierarchy.data';
@@ -173,6 +173,8 @@ export class AssetHierarchy {
 
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor(private readonly router: Router) {
     const chiller = this.findBy((n) => n.tag === 'HVAC-00112') ?? this.root;
@@ -183,9 +185,25 @@ export class AssetHierarchy {
       const n = this.findBy((x) => x.tag === tag);
       if (n) this.expanded.add(n.id);
     });
+    // New header site: a selection under another site goes back to "All Assets"
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        if (!this.selectedPath.every((n) => this.inScope(n))) this.selectedId = this.root.id;
+      });
+    });
   }
 
   // ===== Tree helpers =====
+
+  /** Site nodes outside the header site are left out; other levels follow their site. */
+  private inScope(n: HierarchyNode): boolean {
+    return n.kind !== 'site' || this.siteScope.matches(n.name);
+  }
+
+  scopedChildren(n: HierarchyNode): HierarchyNode[] {
+    return n.children.filter((c) => this.inScope(c));
+  }
 
   private walk(n: HierarchyNode, fn: (n: HierarchyNode, parent: HierarchyNode | null) => void, parent: HierarchyNode | null = null): void {
     fn(n, parent);
@@ -233,7 +251,7 @@ export class AssetHierarchy {
 
   /** Number of assets at or below a node (grouping levels themselves are not counted). */
   assetCount(n: HierarchyNode): number {
-    return (n.kind === 'asset' ? 1 : 0) + n.children.reduce((sum, c) => sum + this.assetCount(c), 0);
+    return (n.kind === 'asset' ? 1 : 0) + this.scopedChildren(n).reduce((sum, c) => sum + this.assetCount(c), 0);
   }
 
   nodeIcon(n: HierarchyNode, open = false) {
@@ -304,8 +322,8 @@ export class AssetHierarchy {
 
   visibleChildren(n: HierarchyNode): HierarchyNode[] {
     const q = this.treeSearch.trim().toLowerCase();
-    if (!q) return n.children;
-    return n.children.filter((c) => this.subtreeMatches(c, q));
+    if (!q) return this.scopedChildren(n);
+    return this.scopedChildren(n).filter((c) => this.subtreeMatches(c, q));
   }
 
   private subtreeMatches(n: HierarchyNode, q: string): boolean {
@@ -323,7 +341,7 @@ export class AssetHierarchy {
 
   get treeHasResults(): boolean {
     const q = this.treeSearch.trim().toLowerCase();
-    return !q || this.subtreeMatches(this.root, q);
+    return !q || this.matchesQuery(this.root, q) || this.visibleChildren(this.root).length > 0;
   }
 
   // ===== Diagram =====
@@ -344,7 +362,7 @@ export class AssetHierarchy {
     if (index === -1) return [];
     if (index < path.length - 3) return [path[index + 1]];
 
-    const children = n.children;
+    const children = this.scopedChildren(n);
     if (children.length <= DIAGRAM_ROW_LIMIT) return children;
     // Keep the on-path child visible when trimming.
     const onPath = children.find((c) => path.some((p) => p.id === c.id));
@@ -355,7 +373,7 @@ export class AssetHierarchy {
   hiddenDiagramChildren(n: HierarchyNode): number {
     const shown = this.diagramChildren(n).length;
     const index = this.selectedPath.findIndex((p) => p.id === n.id);
-    return index >= this.selectedPath.length - 3 ? Math.max(0, n.children.length - shown) : 0;
+    return index >= this.selectedPath.length - 3 ? Math.max(0, this.scopedChildren(n).length - shown) : 0;
   }
 
   isOnPath(n: HierarchyNode): boolean {
@@ -365,7 +383,7 @@ export class AssetHierarchy {
   // ===== Child assets table =====
 
   get children(): HierarchyNode[] {
-    return this.selected.children;
+    return this.scopedChildren(this.selected);
   }
 
   get allChildrenChecked(): boolean {

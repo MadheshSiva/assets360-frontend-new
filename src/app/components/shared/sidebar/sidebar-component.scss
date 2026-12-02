@@ -20,7 +20,7 @@
   gap: 8px;
   padding: 16px 12px;
   overflow: visible;
-  transition: width 0.25s ease;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
   border-radius: var(--piq-shell-radius, 0);
   isolation: isolate;
@@ -1332,4 +1332,69 @@
   margin: 8px 6px;
   font-size: 0.813rem;
   color: rgba(237, 233, 254, 0.7);
+}
+
+/* Smaller menu search box */
+.side-search {
+  gap: 6px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border-radius: 8px;
+
+  input {
+    font-size: 0.8125rem;
+  }
+}
+
+.side-search__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.side-search__clear {
+  width: 20px;
+  height: 20px;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/*
+ * Smooth collapse / expand: while the width animates, nothing may wrap or spill out, and the labels and search box
+ * (added back on expand) fade in instead of appearing squeezed into the narrow sidebar.
+ */
+.sidebar.animating {
+  overflow: hidden;
+
+  .nav-label,
+  .nav-sub-label,
+  .nav-dropdown-group__label,
+  .side-search {
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  &:not(.collapsed) {
+    .nav-num,
+    .nav-label,
+    .nav-caret,
+    .nav-badge,
+    .nav-dropdown > :not(.nav-dropdown),
+    .side-search {
+      animation: side-fade-in 0.3s ease both;
+    }
+  }
+}
+
+@keyframes side-fade-in {
+  from { opacity: 0; }
+  60% { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+  .sidebar.animating:not(.collapsed) :is(.nav-num, .nav-label, .nav-caret, .nav-badge, .nav-dropdown > :not(.nav-dropdown), .side-search) { animation: none !important; }
 }

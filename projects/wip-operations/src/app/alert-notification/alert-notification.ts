@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -30,6 +30,7 @@ import {
   Wrench,
   X,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Alert, AlertCategory, AlertRule, AlertSeverity, AlertStatus, Channel } from './alert.model';
 
 type Tab = 'active' | 'acknowledged' | 'in-progress' | 'resolved' | 'all';
@@ -161,8 +162,13 @@ export class AlertNotification implements OnDestroy {
 
   // ===== Table =====
 
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private inSite(location: string): boolean { return !siteIdOf(location) || this.siteScope.matches(location); }
+
   get rows(): Alert[] {
     return this.alerts.filter((a) => {
+      if (!this.inSite(a.location)) return false;
       const inTab =
         this.tab === 'all' || (this.tab === 'active' && a.status !== 'Resolved') || (this.tab === 'acknowledged' && a.status === 'Acknowledged') ||
         (this.tab === 'in-progress' && a.status === 'In Progress') || (this.tab === 'resolved' && a.status === 'Resolved');

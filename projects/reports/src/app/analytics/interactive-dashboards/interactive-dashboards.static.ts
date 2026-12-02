@@ -1,4 +1,5 @@
 import { CURRENT_USER } from '../shared/analytics-common';
+import { siteIdOf } from 'shared-ui';
 import { DashFilters, Dashboard, DashboardRole, Sharing, WidgetConfig, WidgetSpan, WidgetType } from './interactive-dashboards.data';
 
 // STATIC DEMO: the metric catalog, filter values, seed dashboards and widget figures that the Report Analytics API
@@ -163,8 +164,8 @@ function periodMonths(preset: string): number {
   }
 }
 
-/** Filter bar values; empty values fall back to the dashboard's default filters (as the API does). */
-export function scopeOf(f: DashFilters, defaults: Record<string, unknown> | null): Scope {
+/** Filter bar values; empty values fall back to the dashboard's default filters (as the API does). headerSite: the site chosen in the app header (its id; '' / 'all' = All Sites). */
+export function scopeOf(f: DashFilters, defaults: Record<string, unknown> | null, headerSite = ''): Scope {
   const def = (key: string): string => {
     const v = defaults ? defaults[key] : undefined;
     return typeof v === 'string' ? v : '';
@@ -173,7 +174,7 @@ export function scopeOf(f: DashFilters, defaults: Record<string, unknown> | null
   const org = f.organization || def('organization');
   const location = f.location || def('location');
   const category = f.category || def('assetCategory');
-  let sites = SITES;
+  let sites = headerSite && headerSite !== 'all' ? SITES.filter((s) => siteIdOf(s) === headerSite) : SITES;
   if (org && ORGANIZATION_SITES[org]) sites = sites.filter((s) => ORGANIZATION_SITES[org].includes(s));
   if (location) sites = sites.filter((s) => s === location);
   const categories = category ? CATEGORIES.filter((c) => c === category) : CATEGORIES;

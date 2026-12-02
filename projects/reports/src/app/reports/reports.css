@@ -20,7 +20,7 @@
   padding: 24px 28px;
   background: #fff;
   border-radius: var(--radius-md);
-  font-family: 'Red Hat Display', sans-serif;
+  font-family: var(--piq-font, 'Inter', sans-serif);
   font-size: 0.875rem;
   color: var(--text-primary);
 }

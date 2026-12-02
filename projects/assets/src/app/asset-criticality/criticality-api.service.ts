@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, delay, of } from 'rxjs';
 import * as XLSX from 'xlsx';
-import { ASSET_RECORDS, AssetRecord, TODAY, assetCondition, assetLocation, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SiteScopeService, TODAY, assetCondition, assetLocation, findAsset, toIsoDate } from 'shared-ui';
 import { CRITICALITY_LEVELS, CRITICALITY_ORGANIZATION, CRITICALITY_SEED, OPEN_ASSESSMENTS } from './criticality.data';
 
 /** Approval status of an asset row: the open assessment's status, else Approved or Unassessed. */
@@ -142,15 +142,26 @@ const LATENCY = 200;
 /** Asset Criticality landing page service (static demo: computed from the asset register, no backend). */
 @Injectable({ providedIn: 'root' })
 export class CriticalityApiService {
+  /** Site chosen in the header: list, KPIs, chart, history and export cover that site only (as the API would). */
+  private readonly siteScope = inject(SiteScopeService);
+
+  private inSite(site: string | null | undefined): boolean {
+    return !site || this.siteScope.matches(site);
+  }
+
+  private scopedRows(filters: CriticalityFilters): CriticalityAssetRow[] {
+    return filterRows(buildRows(), filters).filter((r) => this.inSite(r.siteName));
+  }
+
   assets(filters: CriticalityFilters, page: number, pageSize: number, sortBy: string, sortDir: 'asc' | 'desc'): Observable<Paged<CriticalityAssetRow>> {
-    const rows = sortRows(filterRows(buildRows(), filters), sortBy, sortDir);
+    const rows = sortRows(this.scopedRows(filters), sortBy, sortDir);
     const size = Math.max(1, pageSize);
     const start = (Math.max(1, page) - 1) * size;
     return of({ items: rows.slice(start, start + size), totalCount: rows.length, page, pageSize: size }).pipe(delay(LATENCY));
   }
 
   kpis(filters: CriticalityFilters): Observable<CriticalityKpis> {
-    const rows = filterRows(buildRows(), filters);
+    const rows = this.scopedRows(filters);
     const count = (level: string) => rows.filter((r) => r.level === level).length;
     return of({
       total: rows.length,
@@ -166,7 +177,7 @@ export class CriticalityApiService {
   }
 
   distribution(filters: CriticalityFilters): Observable<CriticalityDistribution> {
-    const rows = filterRows(buildRows(), filters);
+    const rows = this.scopedRows(filters);
     const names = [...CRITICALITY_LEVELS.map((l) => l.name), ...(rows.some((r) => !r.level) ? ['Unassessed'] : [])];
     const levelsOf = (list: CriticalityAssetRow[]) =>
       names.map((level) => ({ level, count: list.filter((r) => (r.level ?? 'Unassessed') === level).length }));
@@ -209,6 +220,7 @@ export class CriticalityApiService {
       (a) =>
         (!q || [a.assetTag, a.assetName, a.assessedBy, a.approvedBy, a.level].some((v) => (v ?? '').toLowerCase().includes(q))) &&
         (!filters.assetRegistrationId || a.assetRegistrationId === filters.assetRegistrationId) &&
+        this.inSite(findAsset(a.assetTag)?.site) &&
         (!filters.approvalStatus || a.approvalStatus === filters.approvalStatus) &&
         (!filters.assessor || a.assessedBy === filters.assessor) &&
         (!filters.from || (a.assessmentDate ?? '') >= filters.from) &&
@@ -223,7 +235,7 @@ export class CriticalityApiService {
 
   /** Excel file of the filtered list with the given columns, in that order (built in the browser). */
   exportXlsx(filters: CriticalityFilters, columns: string[], sortBy: string, sortDir: 'asc' | 'desc'): Observable<Blob> {
-    const rows = sortRows(filterRows(buildRows(), filters), sortBy, sortDir);
+    const rows = sortRows(this.scopedRows(filters), sortBy, sortDir);
     const keys = columns.filter((c) => EXPORT_COLUMNS.some(([k]) => k === c));
     const header = keys.map((k) => EXPORT_COLUMNS.find(([key]) => key === k)![1]);
     const sheet = XLSX.utils.aoa_to_sheet([header, ...rows.map((r) => keys.map((k) => exportValue(r, k)))]);

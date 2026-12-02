@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -28,6 +28,7 @@ import {
   UserPlus,
   X
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { Inspection } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, initials, pillClass } from '../shared/insp-utils';
@@ -46,6 +47,8 @@ const STEPS = ['Assigned', 'In Progress', 'Findings', 'Action', 'Closed'];
 export class TaskBoardPage {
   private readonly api = inject(InspectionApi);
   private readonly router = inject(Router);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   readonly store = this.api.inspections;
 
   readonly icons = {
@@ -73,9 +76,19 @@ export class TaskBoardPage {
 
   constructor() {
     this.store.load();
+    // a new header site resets paging and the bulk selection
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.pager.page = 1;
+        this.checked.set(new Set());
+      });
+    });
   }
 
-  readonly rows = computed(() => this.store.items().filter((i) => i.status !== 'Draft'));
+  readonly rows = computed(() =>
+    this.store.items().filter((i) => i.status !== 'Draft' && (!i.siteName || this.siteScope.matches(i.siteName)))
+  );
 
   readonly inspectors = computed(() => [...new Set(this.rows().map((i) => i.assignedTo).filter(Boolean))].sort());
 

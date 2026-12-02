@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -33,6 +33,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { ActionStatus, Issue, IssuePriority, IssueStatus, SlaState } from './issue.model';
 
 type Tab = 'details' | 'impact' | 'investigation' | 'resolution' | 'sla' | 'attachments' | 'activity';
@@ -134,12 +135,22 @@ export class IssuesDelays implements OnDestroy {
 
   // ===== Filtering =====
 
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private inSite(location: string): boolean { return !siteIdOf(location) || this.siteScope.matches(location); }
+  /** Close an open issue that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { const o = this.open; if (o && !this.inSite(o.location)) this.closeDetail(); });
+  });
+
   get jobs(): string[] { return [...new Set(this.issues.map((i) => i.job))].sort(); }
 
   get filtered(): Issue[] {
     const q = this.search.trim().toLowerCase();
     return this.issues.filter(
       (i) =>
+        this.inSite(i.location) &&
         (!this.fType || i.type === this.fType) && (!this.fPriority || i.priority === this.fPriority) && (!this.fJob || i.job === this.fJob) &&
         (!this.fLocation || i.location === this.fLocation) && (!this.fStatus || i.status === this.fStatus) &&
         (!q || `${i.id} ${i.title} ${i.job} ${i.asset}`.toLowerCase().includes(q)),

@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type AsgStatus = 'Assigned' | 'Unassigned' | 'Pending';
 type AsgType = 'User' | 'Department' | 'Location';
@@ -37,6 +38,9 @@ const h = (title: string, when: string, detail: string): HistoryItem => ({ title
   styleUrls: ['./assignment-ownership.css', '../mc-shared.css']
 })
 export class AssignmentOwnership {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly assets = signal<AssetRow[]>([
     { id: 'CNC-00123', name: 'CNC Machine', category: 'Production Equipment', model: 'VF-3SS', owner: 'Manufacturing Dept.', assignedTo: 'Ahmed Khan', type: 'User', date: '10 Oct 2026', location: 'Plant A › Line-02', status: 'Assigned', ownership: 'Owned', entity: 'DCS Equipment LLC', acquired: '15 Jan 2024', cost: 'AED 450,000', warranty: '14 Jan 2029', contract: 'PO-2024-0156',
       history: [h('Assigned to Ahmed Khan', '10 Oct 2026, 09:30 AM', 'Location: Plant A › Line-02'), h('Reassigned to Manufacturing Dept.', '05 Jun 2026, 02:15 PM', 'Location: Plant A'), h('Assigned to Rakesh P.', '20 Jan 2025, 11:20 AM', 'Location: Plant A › Line-01'), h('Created / Owned by DCS Equipment LLC', '15 Jan 2024, 10:00 AM', 'Ownership: Owned')] },
@@ -87,14 +91,20 @@ export class AssignmentOwnership {
   fRemarks = signal('Assigned for production operations at Line-02.');
   toast = signal('');
 
+  readonly siteAssets = computed(() => this.assets().filter((a) => !siteIdOf(a.location) || this.siteScope.matches(a.location)));
+
+  constructor() {
+    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+  }
+
   readonly counts = computed(() => {
-    const l = this.assets();
+    const l = this.siteAssets();
     return { assigned: l.filter((a) => a.status === 'Assigned').length, unassigned: l.filter((a) => a.status === 'Unassigned').length, pending: l.filter((a) => a.status === 'Pending').length, reassign: l.filter((a) => this.isReassigned(a)).length };
   });
 
   readonly filtered = computed(() => {
     const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
-    return this.assets().filter(
+    return this.siteAssets().filter(
       (a) =>
         (t === 'ownership' || (t === 'assigned' && a.status === 'Assigned') || (t === 'unassigned' && a.status === 'Unassigned') || (t === 'pending' && a.status === 'Pending') || (t === 'reassign' && this.isReassigned(a))) &&
         (!f.category || a.category === f.category) &&
@@ -110,7 +120,7 @@ export class AssignmentOwnership {
     const s = (this.page() - 1) * this.pageSize();
     return this.filtered().slice(s, s + this.pageSize());
   });
-  readonly selected = computed(() => this.assets().find((a) => a.id === this.selectedId()) ?? this.assets()[0]);
+  readonly selected = computed(() => this.siteAssets().find((a) => a.id === this.selectedId()) ?? this.siteAssets()[0] ?? this.assets()[0]);
 
   isReassigned(a: AssetRow): boolean { return a.history.some((x) => x.title.startsWith('Reassigned')); }
   initials(n: string): string { return n === '—' ? '' : n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase(); }

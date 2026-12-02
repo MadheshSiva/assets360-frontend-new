@@ -1,10 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   Activity, ArrowRight, ArrowUpDown, BatteryCharging, Bluetooth, Cable, Camera, Cctv, ChevronLeft, ChevronRight, CircleCheck, Cpu, DoorOpen, Download,
   Droplets, EllipsisVertical, Fan, FileText, Flame, Gauge, Layers, Lock, LucideAngularModule, LucideIconData, Pencil, Play, Plus, RadioTower, RefreshCw,
   Router, ScanFace, ScanLine, Search, Settings, Smartphone, SquareParking, Thermometer, TriangleAlert, Truck, UserPlus, Users, WifiOff, X
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { Kpi, MkKpis, MkPageHead, MkToast, Toast, downloadCsv, nextId, num } from '../../../kit';
 import { EngineTab, IOT_CRUMBS, SITES, SpsEngineTabs } from '../iot-common';
 import {
@@ -32,6 +33,8 @@ const blankSettings = (): SettingsForm => ({ heartbeat: 60, offlineAfter: 5, aut
 })
 export class DeviceIntegrationPage {
   private readonly toast = inject(Toast);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   protected readonly icons = {
     Plus, Search, EllipsisVertical, Pencil, Play, ChevronLeft, ChevronRight, CircleCheck, Smartphone, Camera, Router, Gauge, Cpu, Layers, ArrowRight, X,
@@ -67,11 +70,13 @@ export class DeviceIntegrationPage {
   readonly page = signal(1);
   readonly selectedId = signal('INT-001');
   readonly menuFor = signal<string | null>(null);
+  /** Integrations at the header site */
+  readonly siteIntegrations = computed(() => this.siteScope.filter(this.integrations(), (i) => i.site));
 
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const f = this.filter();
-    return this.integrations().filter((i) =>
+    return this.siteIntegrations().filter((i) =>
       (!q || `${i.name} ${i.deviceType} ${i.site} ${i.protocol} ${i.manufacturer}`.toLowerCase().includes(q)) &&
       (!f || i.status === f || i.deviceType === f));
   });
@@ -80,10 +85,10 @@ export class DeviceIntegrationPage {
   readonly pages = computed(() => Array.from({ length: this.pageCount() }, (_, i) => i + 1));
   readonly showingFrom = computed(() => (this.filtered().length ? (this.page() - 1) * PAGE_SIZE + 1 : 0));
   readonly showingTo = computed(() => Math.min(this.page() * PAGE_SIZE, this.filtered().length));
-  readonly selected = computed<Integration | null>(() => this.integrations().find((i) => i.id === this.selectedId()) ?? this.integrations()[0] ?? null);
+  readonly selected = computed<Integration | null>(() => this.siteIntegrations().find((i) => i.id === this.selectedId()) ?? this.siteIntegrations()[0] ?? null);
 
   readonly kpis = computed<Kpi[]>(() => {
-    const list = this.integrations();
+    const list = this.siteIntegrations();
     const total = list.reduce((s, i) => s + i.devices, 0);
     const offline = list.reduce((s, i) => s + i.offline, 0);
     return [
@@ -106,7 +111,7 @@ export class DeviceIntegrationPage {
   // ===== Other tabs =====
   readonly protocolRows = computed(() =>
     PROTOCOLS.map((p) => {
-      const using = this.integrations().filter((i) => i.protocol === p);
+      const using = this.siteIntegrations().filter((i) => i.protocol === p);
       return { protocol: p, integrations: using.length, devices: using.reduce((s, i) => s + i.devices, 0), connected: using.every((i) => i.status !== 'Disconnected') };
     }).filter((r) => r.integrations > 0));
 
@@ -114,7 +119,7 @@ export class DeviceIntegrationPage {
   readonly regSearch = signal('');
   readonly regRows = computed(() => {
     const q = this.regSearch().trim().toLowerCase();
-    return this.registry().filter((d) => !q || `${d.id} ${d.name} ${d.integration} ${d.site}`.toLowerCase().includes(q));
+    return this.siteScope.filter(this.registry(), (d) => d.site).filter((d) => !q || `${d.id} ${d.name} ${d.integration} ${d.site}`.toLowerCase().includes(q));
   });
 
   onboard: OnboardForm = this.blankOnboard();
@@ -130,6 +135,14 @@ export class DeviceIntegrationPage {
   settings: SettingsForm = blankSettings();
   private savedSettings: SettingsForm = blankSettings();
   readonly settingsSubmitted = signal(false);
+
+  constructor() {
+    // A new header site starts the table on page 1
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => this.page.set(1));
+    });
+  }
 
   // ----- table -----
   setSearch(v: string): void {

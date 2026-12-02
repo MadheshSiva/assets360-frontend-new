@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, Input, DestroyRef, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, Input, DestroyRef, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
@@ -8,6 +8,7 @@ import { WidgetDragHandle } from '../shared/widget-drag-handle/widget-drag-handl
 import { loadOrder, saveOrder, reorderByKey, moveWithinVisible } from '../shared/dashboard-widgets/widget-order.util';
 import { Dashboard as DashboardApi } from '../services/dashboard/dashboard';
 import { ModuleWidgetsApi, timeAgo } from '../services/dashboard/module-widgets';
+import { SiteScopeService } from 'shared-ui';
 
 /** Donut ring segment (circle r=55 in the 140x140 SVG). */
 interface DonutSegment {
@@ -215,7 +216,18 @@ export class MainDashboard implements OnInit {
   constructor(
     private cd: ChangeDetectorRef,
     private router: Router,
-  ) {}
+  ) {
+    // the Dashboard service answers for the header's site: reload the widgets when it changes
+    let first = true;
+    effect(() => {
+      this.siteScope.selected();
+      if (first) {
+        first = false;
+        return;
+      }
+      untracked(() => this.loadData());
+    });
+  }
   ngOnInit(): void {
     // Stat cards keep their labels with zero values until the API answers; a failed call leaves its widget empty
     this.statDataIndex = new Map(STAT_CARD_SHELLS.map((c, i) => [c.label, i]));
@@ -227,6 +239,8 @@ export class MainDashboard implements OnInit {
   private readonly api = inject(DashboardApi);
   private readonly widgetsApi = inject(ModuleWidgetsApi);
   private readonly destroyRef = inject(DestroyRef);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   /** Each widget's source; one failing call (null) blanks only its own widget. */
   private loadData(): void {
@@ -292,14 +306,15 @@ export class MainDashboard implements OnInit {
           thumbColor: PALETTE[i % PALETTE.length],
         }));
 
-        this.geofenceSummary = [...(geofences?.targets ?? [])]
+        this.geofenceSummary = (geofences?.targets ?? []).filter((t) => this.siteScope.matches(t.siteName))
           .sort((a, b) => b.activeAlerts - a.activeAlerts || b.insideNow - a.insideNow)
           .slice(0, 5)
           .map((t) => ({ name: t.name, assetsInside: t.insideNow, alerts: t.activeAlerts }));
 
         const lastSeen = (a: { lastValidLocationAt: string | null; location: { at: string | null } | null }) =>
           Date.parse(a.lastValidLocationAt ?? a.location?.at ?? '') || 0;
-        this.recentActivity = [...(realTime?.assets ?? [])]
+        // assets with no site keep showing
+        this.recentActivity = (realTime?.assets ?? []).filter((a) => !a.location?.siteName || this.siteScope.matches(a.location.siteName))
           .sort((a, b) => lastSeen(b) - lastSeen(a))
           .slice(0, 5)
           .map((a) => {

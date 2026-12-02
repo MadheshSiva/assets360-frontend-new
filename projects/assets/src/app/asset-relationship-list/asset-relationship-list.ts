@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { LucideAngularModule, ArrowLeft, Box, CalendarDays, ChevronDown, ChevronRight, Network, Plus, Search, Trash2, X } from 'lucide-angular';
-import { ASSET_RECORDS, AssetRecord, assetLocation, findAsset } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SiteScopeService, assetLocation, findAsset } from 'shared-ui';
 import { FROM_RELATIONSHIPS, UserRelationship, nowLocal, readUserRelationships, writeUserRelationships } from './user-relationships';
 import { loadAssetDetail } from '../asset-details/asset-details';
 
@@ -87,6 +87,8 @@ export class AssetRelationshipList implements OnDestroy {
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
   private readonly router = inject(Router);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   ngOnDestroy(): void {
     clearTimeout(this.toastTimer);
@@ -143,11 +145,19 @@ export class AssetRelationshipList implements OnDestroy {
     );
   }
 
+  /** Links whose main asset is at the header site. */
+  get siteRelationships(): UserRelationship[] {
+    return this.relationships.filter((r) => {
+      const site = findAsset(r.mainTag)?.site;
+      return !site || this.siteScope.matches(site);
+    });
+  }
+
   /** Links grouped by main asset, most recently changed first; a search keeps a group when its main or any sub asset matches. */
   get groups(): MainGroup[] {
     const q = this.search.trim().toLowerCase();
     const map = new Map<string, MainGroup>();
-    for (const r of this.relationships) {
+    for (const r of this.siteRelationships) {
       let g = map.get(r.mainTag);
       if (!g) map.set(r.mainTag, (g = { mainTag: r.mainTag, links: [], updatedAt: r.createdAt }));
       g.links.push(r);

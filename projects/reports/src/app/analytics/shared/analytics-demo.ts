@@ -1,4 +1,5 @@
 import type { AnalyticsQuery, FilterOptionDto, KpiDto, PeriodDto, SeriesDto } from './analytics-api.service';
+import { siteIdOf } from 'shared-ui';
 
 // STATIC DEMO: building blocks for the Report Analytics responses (asset-performance, maintenance-analytics,
 // inspection-analytics, production-analytics) that AnalyticsApiService serves without a backend. Everything is
@@ -162,15 +163,21 @@ function filterOf(value: unknown): string {
   return !v || /^all /i.test(v) ? '' : v;
 }
 
-/** Assets in the organization / location / category / asset type filter of the query. */
+/** Assets in the header's site and the organization / location / category / asset type filter of the query. */
 export function scopeAssets(query: AnalyticsQuery): DemoAsset[] {
   const org = filterOf(query['organization']);
   const loc = filterOf(query['location']);
   const cat = filterOf(query['category']);
   const type = filterOf(query['assetType']);
   return DEMO_ASSETS.filter(
-    (a) => (!org || a.site.org === org) && (!loc || a.site.name === loc) && (!cat || a.category === cat) && (!type || a.assetType === type)
+    (a) => inSiteScope(query, a.site.name) && (!org || a.site.org === org) && (!loc || a.site.name === loc) && (!cat || a.category === cat) && (!type || a.assetType === type)
   );
+}
+
+/** True when the site is within the header's site (query.siteScope, set by AnalyticsApiService; unset = All Sites). */
+export function inSiteScope(query: AnalyticsQuery, siteName: string): boolean {
+  const id = filterOf(query['siteScope']);
+  return !id || siteIdOf(siteName) === id;
 }
 
 /** Text filter of a query field ('' = not set). */

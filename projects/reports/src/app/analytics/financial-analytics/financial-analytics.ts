@@ -90,9 +90,14 @@ export class FinancialAnalyticsPage extends RaDashboardPage implements OnInit {
     this.apply();
   }
 
+  /** The header's site changed: recompute for it. */
+  protected override onSiteScopeChange(): void {
+    this.apply();
+  }
+
   /** Recomputes the view whenever a filter changes. */
   apply(): void {
-    const v = buildFinancialView({ period: this.period, organization: this.organization, location: this.location, category: this.category, costCenter: this.costCenter || ALL_COST_CENTERS });
+    const v = buildFinancialView({ period: this.period, organization: this.organization, location: this.location, siteScope: this.siteScope.selected(), category: this.category, costCenter: this.costCenter || ALL_COST_CENTERS });
     v.capexRequests = v.capexRequests.filter((r) => !this.decided.has(r.ref));
     this.view = v;
     this.buildKpis(v);

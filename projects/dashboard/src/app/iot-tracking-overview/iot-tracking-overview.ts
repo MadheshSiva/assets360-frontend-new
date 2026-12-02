@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, catchError, forkJoin, from, map, mergeMap, of, toArray } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -46,6 +46,7 @@ import {
   AllSitesAssets, AssetDashboardKpis, ConnectedAssetDetail, Dashboard, DashboardAlert, DashboardFilters, DeviceConnectivity, EventsTimeline, FirmwareStatus, HealthScores,
   SensorsAttention, SiteAsset, SiteOption, TopSite, UtilizationByType,
 } from '../services/dashboard/dashboard';
+import { SiteScopeService } from 'shared-ui';
 
 type Period = '7' | '30' | '90';
 type QuickTab = 'overview' | 'location' | 'telemetry' | 'maintenance';
@@ -191,11 +192,31 @@ export class IotTrackingOverview implements AfterViewInit, OnDestroy {
     this.loadSiteOptions();
     this.loadFiltered();
     this.qv.load();
+    // the Dashboard service answers for the header's site: refetch every widget when it changes
+    let first = true;
+    effect(() => {
+      this.siteScope.selected();
+      if (first) {
+        first = false;
+        return;
+      }
+      untracked(() => {
+        if (this.site && !this.siteScope.matches(this.site)) this.site = '';
+        this.loadKpis();
+        this.loadConnectivity();
+        this.loadSites();
+        this.apply();
+        this.qv.load(this.qv.asset?.registrationId);
+      });
+    });
   }
 
-  /** Site dropdown: master-data sites plus the sites the dashboard API ranks (sites assets are mapped to). */
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Site dropdown: master-data sites plus the sites the dashboard API ranks (sites assets are mapped to), within the header's site. */
   get siteOptions(): string[] {
-    const names = [...this.sites, ...this.topSites.map((s) => s.siteName)].filter(Boolean);
+    const names = [...this.sites, ...this.topSites.map((s) => s.siteName)].filter((n) => !!n && this.siteScope.matches(n));
     return [...new Set(names)].sort((a, b) => a.localeCompare(b));
   }
 

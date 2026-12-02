@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -36,6 +36,7 @@ import {
   Building2,
   ClipboardList,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Allocation, Availability, DayState, ResourceRecord, ResourceType } from './resource.model';
 
 type DetailTab = 'overview' | 'assignments' | 'skills' | 'availability' | 'utilization' | 'cost' | 'documents' | 'history';
@@ -140,15 +141,26 @@ export class Resources implements OnDestroy {
   }
 
   // ===== Counts =====
-  get total(): number { return this.resources.length; }
-  get activeCount(): number { return this.resources.filter((r) => r.status === 'Active').length; }
-  countAvail(a: Availability): number { return this.resources.filter((r) => r.availability === a).length; }
+  /** Site chosen in the header; locations that name no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get siteResources(): ResourceRecord[] {
+    return this.resources.filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location));
+  }
+  /** Close an open resource that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openCode && !this.siteResources.some((r) => r.code === this.openCode)) this.closeDetail(); });
+  });
+
+  get total(): number { return this.siteResources.length; }
+  get activeCount(): number { return this.siteResources.filter((r) => r.status === 'Active').length; }
+  countAvail(a: Availability): number { return this.siteResources.filter((r) => r.availability === a).length; }
   get open(): ResourceRecord | undefined { return this.resources.find((r) => r.code === this.openCode); }
 
   // ===== Filtering =====
   get filtered(): ResourceRecord[] {
     const q = this.search.trim().toLowerCase();
-    const rows = this.resources.filter((r) =>
+    const rows = this.siteResources.filter((r) =>
       (!q || `${r.code} ${r.name} ${r.role} ${r.category} ${r.skills.join(' ')}`.toLowerCase().includes(q)) && (!this.fType || r.type === this.fType) &&
       (!this.fCategory || r.category === this.fCategory) && (!this.fAvail || r.availability === this.fAvail) && (!this.fLocation || r.location === this.fLocation) &&
       (!this.fStatus || r.status === this.fStatus));

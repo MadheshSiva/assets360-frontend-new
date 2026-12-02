@@ -4,7 +4,7 @@ import type { DemoAsset, DemoMonth } from '../shared/analytics-demo';
 import type { ApAssetDto, ApFiltersDto, ApInsightDto, ApLocationDto, ApOverviewDto } from './asset-performance.data';
 import {
   DEMO_ASSETS, DEMO_ASSET_TYPES, DEMO_CATEGORIES, DEMO_ORGANIZATIONS, DEMO_SITES, clamp, kpi, mean, monthlySeries, monthsAgo, options, paged, queryText,
-  resolvePeriod, rnd, round1, scopeAssets, sum
+  inSiteScope, resolvePeriod, rnd, round1, scopeAssets, sum
 } from '../shared/analytics-demo';
 
 // STATIC DEMO: GET api/asset-performance/{filters | overview | assets}, built from the DEMO_ASSETS register.
@@ -279,7 +279,7 @@ function overview(query: AnalyticsQuery): ApOverviewDto {
   const topIds = new Set(top.map((f) => f.asset.id));
   const bottom = [...ranked].reverse().filter((f) => !topIds.has(f.asset.id)).slice(0, TOP_BOTTOM);
 
-  const locations: ApLocationDto[] = DEMO_SITES.map((s) => {
+  const locations: ApLocationDto[] = DEMO_SITES.filter((s) => inSiteScope(query, s.name)).map((s) => {
     const list = now.filter((f) => f.asset.site.name === s.name);
     const health = avg(list, (f) => f.health);
     const utilization = avg(list, (f) => f.utilization);

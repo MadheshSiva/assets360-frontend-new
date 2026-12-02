@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -27,6 +27,7 @@ import {
   Upload,
   User
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { CalibrationInstrument } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, isoDay, pillClass } from '../shared/insp-utils';
@@ -48,6 +49,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 })
 export class CalibrationPage {
   private readonly api = inject(InspectionApi);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   private readonly queryCode = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
   private handledCode: string | null = null;
   readonly icons = {
@@ -101,14 +104,16 @@ export class CalibrationPage {
     return [...names].sort();
   });
 
+  /** Instruments at the site chosen in the header (those without a location stay visible). */
+  readonly scoped = computed(() => this.instruments.items().filter((i) => !i.location || this.siteScope.matches(i.location)));
+
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const st = this.statusFilter();
     const cat = this.categoryFilter();
     const key = this.sortKey();
     const dir = this.sortDir();
-    return this.instruments
-      .items()
+    return this.scoped()
       .filter((i) => {
         if (st && this.status(i) !== st) return false;
         if (cat && i.category !== cat) return false;
@@ -127,7 +132,7 @@ export class CalibrationPage {
   readonly active = computed(() => this.instruments.items().find((i) => i.id === this.activeId()) ?? null);
 
   readonly kpis = computed(() => {
-    const all = this.instruments.items().map((i) => this.status(i));
+    const all = this.scoped().map((i) => this.status(i));
     return {
       total: all.length,
       inCal: all.filter((s) => s === 'Valid').length,
@@ -141,16 +146,14 @@ export class CalibrationPage {
 
   /** Calibration Schedule tab: every instrument with a due date, soonest first. */
   readonly schedule = computed(() =>
-    this.instruments
-      .items()
+    this.scoped()
       .filter((i) => !!i.nextDue)
       .sort((a, b) => a.nextDue!.localeCompare(b.nextDue!))
       .map((i) => ({ i, days: daysUntil(i.nextDue, this.today) }))
   );
 
   readonly upcoming = computed(() =>
-    this.instruments
-      .items()
+    this.scoped()
       .filter((i) => !!i.nextDue && i.nextDue.slice(0, 10) >= this.today)
       .sort((a, b) => a.nextDue!.localeCompare(b.nextDue!))
       .slice(0, 3)
@@ -169,6 +172,14 @@ export class CalibrationPage {
   constructor() {
     this.api.instruments.load();
     this.api.inspections.load();
+    // a new header site resets paging and the bulk selection
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        this.checked.set(new Set());
+      });
+    });
     // Deep link: /inspection/calibration?code=PG-001 selects that instrument and clears filters hiding it.
     effect(() => {
       const code = this.queryCode().get('code');
@@ -188,7 +199,9 @@ export class CalibrationPage {
     effect(() => {
       const rows = this.filtered();
       const id = this.activeId();
-      if (rows.length && (!id || !this.instruments.items().some((i) => i.id === id))) this.activeId.set(rows[0]!.id);
+      const inScope = !!id && this.scoped().some((i) => i.id === id);
+      // an instrument outside the header's site is deselected
+      if (!inScope && (rows.length > 0 || !!id)) this.activeId.set(rows[0]?.id ?? null);
     });
   }
 

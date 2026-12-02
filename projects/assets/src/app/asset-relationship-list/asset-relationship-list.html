@@ -45,7 +45,7 @@
   <section *ngIf="relationships.length" class="card panel" aria-labelledby="ar-title">
     <header class="card-head">
       <lucide-icon class="head-icon" [img]="icons.Network" [size]="20"></lucide-icon>
-      <h3 id="ar-title" class="grow">Asset Relationships <span class="count-note">{{ groups.length }} main asset{{ groups.length === 1 ? '' : 's' }} · {{ relationships.length }} sub asset link{{ relationships.length === 1 ? '' : 's' }}</span></h3>
+      <h3 id="ar-title" class="grow">Asset Relationships <span class="count-note">{{ groups.length }} main asset{{ groups.length === 1 ? '' : 's' }} · {{ siteRelationships.length }} sub asset link{{ siteRelationships.length === 1 ? '' : 's' }}</span></h3>
       <label class="search">
         <lucide-icon [img]="icons.Search" [size]="16"></lucide-icon>
         <input type="search" [(ngModel)]="search" placeholder="Search assets..." aria-label="Search relationships" />

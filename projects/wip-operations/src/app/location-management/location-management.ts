@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -33,6 +33,7 @@ import {
   Flag,
   Waypoints,
 } from 'lucide-angular';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Criticality, LocationLevel, LocationRecord } from './location.model';
 
 type DetailTab = 'details' | 'hierarchy' | 'geofence' | 'assets' | 'sla' | 'capacity' | 'documents' | 'activity';
@@ -123,9 +124,20 @@ export class LocationManagement implements OnDestroy {
   }
 
   // ===== Lookups & counts =====
+  /** Site chosen in the header; site names that match no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+  private get siteLocations(): LocationRecord[] {
+    return this.locations.filter((l) => !siteIdOf(l.site) || this.siteScope.matches(l.site));
+  }
+  /** Close an open location that the new site no longer shows. */
+  private readonly siteSync = effect(() => {
+    this.siteScope.selected();
+    untracked(() => { if (this.openCode && !this.siteLocations.some((l) => l.code === this.openCode)) this.closeDetail(); });
+  });
+
   get sites(): string[] { return [...new Set(this.locations.map((l) => l.site))]; }
-  countLevel(level: LocationLevel): number { return this.locations.filter((l) => l.level === level).length; }
-  get activeCount(): number { return this.locations.filter((l) => l.status === 'Active').length; }
+  countLevel(level: LocationLevel): number { return this.siteLocations.filter((l) => l.level === level).length; }
+  get activeCount(): number { return this.siteLocations.filter((l) => l.status === 'Active').length; }
   get open(): LocationRecord | undefined { return this.locations.find((l) => l.code === this.openCode); }
   parentName(l: LocationRecord): string { return this.locations.find((x) => x.code === l.parent)?.name ?? '—'; }
   parentOptions(level: LocationLevel, exclude = ''): LocationRecord[] {
@@ -136,7 +148,7 @@ export class LocationManagement implements OnDestroy {
   // ===== Filtering =====
   get filtered(): LocationRecord[] {
     const q = this.search.trim().toLowerCase();
-    const rows = this.locations.filter((l) =>
+    const rows = this.siteLocations.filter((l) =>
       (!q || `${l.code} ${l.name} ${l.site} ${l.type}`.toLowerCase().includes(q)) && (!this.fLevel || l.level === this.fLevel) && (!this.fSite || l.site === this.fSite) && (!this.fStatus || l.status === this.fStatus));
     return [...rows].sort((a, b) => (this.sortAsc ? 1 : -1) * a.code.localeCompare(b.code));
   }

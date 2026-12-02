@@ -12,7 +12,7 @@
   <div class="stats">
     <button type="button" class="card stat" [class.is-on]="!statusFilter" (click)="filterStatus('')">
       <span class="stat-ic stat-ic--purple"><lucide-icon [img]="icons.ClipboardList" [size]="24"></lucide-icon></span>
-      <span><span class="stat-label">Total Audits</span><strong>{{ audits.length }}</strong></span>
+      <span><span class="stat-label">Total Audits</span><strong>{{ siteAudits.length }}</strong></span>
     </button>
     <button type="button" class="card stat" [class.is-on]="statusFilter === 'Completed'" (click)="filterStatus('Completed')">
       <span class="stat-ic stat-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="24"></lucide-icon></span>

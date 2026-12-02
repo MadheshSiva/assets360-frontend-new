@@ -57,6 +57,8 @@ export class TtMap implements AfterViewInit, OnChanges, OnDestroy {
   @Input() layers: MapLayers = { assets: true, devices: true, gateways: true, geofences: true };
   @Input() statuses: Record<string, Status> = {};
   @Input() satellite = true;
+  /** True when the campus is outside the header's site: asset and device markers are taken off the map (they keep moving). */
+  @Input() hideTracked = false;
 
   @Output() select = new EventEmitter<string>();
   @Output() moved = new EventEmitter<MapPosition>();
@@ -92,7 +94,7 @@ export class TtMap implements AfterViewInit, OnChanges, OnDestroy {
   ngOnChanges(c: SimpleChanges): void {
     if (!this.map) return;
     this.zone.runOutsideAngular(() => {
-      if (c['layers']) this.applyLayers();
+      if (c['layers'] || c['hideTracked']) this.applyLayers();
       if (c['satellite']) this.setBase();
       if (c['selectedId'] || c['statuses']) this.restyleMarkers();
       if (c['selectedId'] && !c['selectedId'].firstChange) this.focus(this.selectedId);
@@ -298,8 +300,8 @@ export class TtMap implements AfterViewInit, OnChanges, OnDestroy {
     const map = this.map;
     if (!map) return;
     const set = (g: Leaflet.LayerGroup, on: boolean) => (on ? g.addTo(map) : map.removeLayer(g));
-    set(this.groups.assets, this.layers.assets);
-    set(this.groups.devices, this.layers.devices);
+    set(this.groups.assets, this.layers.assets && !this.hideTracked);
+    set(this.groups.devices, this.layers.devices && !this.hideTracked);
     set(this.groups.gateways, this.layers.gateways);
     set(this.groups.geofences, this.layers.geofences);
   }

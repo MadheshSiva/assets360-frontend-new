@@ -90,6 +90,8 @@ export class PlansSchedulesPage {
 
   readonly plans = this.api.plans;
   readonly inspections = this.api.inspections;
+  /** Inspections at the site chosen in the header (plans carry no site, so they all stay) */
+  readonly scopedInspections = this.api.scopedInspections;
   private readonly today = isoDay(new Date());
   readonly todayIso = this.today;
   readonly typeList = this.api.types.items;
@@ -155,7 +157,7 @@ export class PlansSchedulesPage {
     const day = (v: string | null) => (v ? v.slice(0, 10) : '');
     const plans = this.plans.items();
     const active = plans.filter((p) => this.isActive(p));
-    const insp = this.inspections.items();
+    const insp = this.scopedInspections();
     const open = insp.filter((i) => !CLOSED.includes(i.status ?? ''));
     const dueWeek = open.filter((i) => day(i.dueDate) >= t && day(i.dueDate) <= this.weekEnd);
     const plannedWeek = active.filter(
@@ -185,7 +187,7 @@ export class PlansSchedulesPage {
     const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     const count = Math.ceil((offset + daysInMonth) / 7) * 7;
     const byDay = new Map<string, string[]>();
-    for (const i of this.inspections.items()) {
+    for (const i of this.scopedInspections()) {
       const d = this.dayOf(i);
       if (!d || i.status === 'Cancelled') continue;
       const arr = byDay.get(d) ?? [];

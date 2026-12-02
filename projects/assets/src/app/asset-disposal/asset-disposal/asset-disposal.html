@@ -17,7 +17,7 @@
   <div class="stats">
     <button type="button" class="card stat" [class.is-on]="!statusFilter" (click)="filterStatus('')">
       <span class="stat-ic"><lucide-icon [img]="icons.FileText" [size]="26"></lucide-icon></span>
-      <div><span class="stat-label">Total Disposal Requests</span><span class="stat-row"><strong>{{ requests.length | number }}</strong></span><span class="stat-sub">All requests</span></div>
+      <div><span class="stat-label">Total Disposal Requests</span><span class="stat-row"><strong>{{ siteRequests.length | number }}</strong></span><span class="stat-sub">All requests</span></div>
     </button>
     <button type="button" class="card stat" [class.is-on]="statusFilter === 'Pending'" (click)="filterStatus('Pending')">
       <span class="stat-ic stat-ic--amber"><lucide-icon [img]="icons.Clock" [size]="26"></lucide-icon></span>

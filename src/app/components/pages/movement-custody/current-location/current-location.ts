@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type LocStatus = 'Located' | 'In Movement' | 'Last Seen > 24h';
 
@@ -29,6 +30,9 @@ interface TrackedAsset {
   styleUrls: ['./current-location.css']
 })
 export class CurrentLocation {
+  /** Site chosen in the header; records whose location names no known site stay visible. */
+  private readonly siteScope = inject(SiteScopeService);
+
   readonly assets: TrackedAsset[] = [
     { id: 'CNC-00123', name: 'CNC Machine', category: 'Production Equipment', site: 'Plant A', area: 'Shop Floor › Line-02', custodian: 'Ahmed Khan', lastSeen: '18 Nov 2026, 05:28 PM', status: 'Located', model: 'VF-3SS', serial: 'VF3SS-784521', tagId: 'BLE-9F3A21', source: 'BLE (±0.8 m)', condition: 'In Use', movement: 'Stationary (Since 2h 14m)' },
     { id: 'FLT-00087', name: 'Forklift', category: 'Material Handling', site: 'Yard', area: 'Gate B', custodian: 'Sami M.', lastSeen: '05:27 PM', status: 'Located', model: 'FL-25', serial: 'FL25-110442', tagId: 'GPS-1A22B0', source: 'GPS (±3 m)', condition: 'In Use', movement: 'Stationary (Since 40m)' },
@@ -64,9 +68,11 @@ export class CurrentLocation {
   tab = signal<'details' | 'history'>('details');
   selectedId = signal('CNC-00123');
 
+  readonly siteAssets = computed(() => this.assets.filter((a) => !siteIdOf(a.site) || this.siteScope.matches(a.site)));
+
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.assets.filter(
+    return this.siteAssets().filter(
       (a) =>
         (!this.category() || a.category === this.category()) &&
         (!this.site() || a.site === this.site()) &&
@@ -74,7 +80,7 @@ export class CurrentLocation {
         (!q || [a.id, a.name, a.serial, a.tagId, a.custodian].some((v) => v.toLowerCase().includes(q)))
     );
   });
-  readonly selected = computed(() => this.assets.find((a) => a.id === this.selectedId()) ?? this.assets[0]);
+  readonly selected = computed(() => this.siteAssets().find((a) => a.id === this.selectedId()) ?? this.siteAssets()[0] ?? this.assets[0]);
 
   initials(name: string): string {
     return name === '—' ? '' : name.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();

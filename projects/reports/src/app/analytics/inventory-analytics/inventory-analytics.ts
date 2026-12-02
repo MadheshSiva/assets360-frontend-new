@@ -69,16 +69,21 @@ export class InventoryAnalyticsPage extends RaDashboardPage implements OnInit {
     this.apply();
   }
 
+  /** The header's site changed: recompute for it. */
+  protected override onSiteScopeChange(): void {
+    this.apply();
+  }
+
   /** Recomputes the view whenever a filter changes. */
   apply(): void {
-    this.warehouseOptions = WAREHOUSES.filter((w) => siteInScope(w.site, this.organization, this.location));
+    this.warehouseOptions = WAREHOUSES.filter((w) => siteInScope(w.site, this.organization, this.location, this.siteScope.selected()));
     if (this.warehouse && this.warehouse !== ALL_WAREHOUSES && !this.warehouseOptions.some((w) => w.name === this.warehouse)) this.warehouse = '';
     const codes = this.warehouseOptions.filter((w) => !this.warehouse || this.warehouse === ALL_WAREHOUSES || w.name === this.warehouse).map((w) => w.code);
     this.storeOptions = [ALL_STORES, ...STORES.filter((s) => codes.includes(s.warehouse)).map((s) => s.name)];
     if (this.store && !this.storeOptions.includes(this.store)) this.store = '';
 
     const v = buildInventoryView({
-      period: this.period, organization: this.organization, location: this.location,
+      period: this.period, organization: this.organization, location: this.location, siteScope: this.siteScope.selected(),
       warehouse: this.warehouse || ALL_WAREHOUSES, store: this.store || ALL_STORES, category: this.category, status: this.status || ALL_STATUSES
     });
     this.view = v;

@@ -8,6 +8,7 @@ import {
   CartesianChart, ChartSeries, ChartSlice, Crumb, DonutChart, GaugeChart, Kpi, MkCard, MkInsights, MkKpis, MkPageHead, MkToast,
   Toast, downloadCsv, sum, toneOf
 } from '../../kit';
+import { SiteScopeService } from 'shared-ui';
 import {
   AssetHealth, AssetPerformance, PR_ASSETS, PR_COMPLIANCE, PR_DEFAULT_SETTINGS, PR_HEADLINE, PR_PERIODS, PR_TREND, PR_WORK_ORDERS,
   ReliabilitySettings
@@ -22,6 +23,8 @@ import {
 })
 export class PerformanceReliabilityPage {
   private readonly toast = inject(Toast);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   protected readonly crumbs: Crumb[] = [{ label: 'Maintenance', link: '/maintenance' }, { label: 'Performance / Reliability' }];
   protected readonly icons = {
@@ -66,8 +69,10 @@ export class PerformanceReliabilityPage {
   protected readonly categories = [...new Set(PR_ASSETS.map((a) => a.category))].sort();
   protected readonly statuses: AssetHealth[] = ['Healthy', 'Monitor', 'Attention'];
 
-  /** Assets with their status derived from the reliability thresholds */
-  readonly assets = computed(() => PR_ASSETS.map((a) => ({ ...a, status: this.health(a) })));
+  /** Assets in the header's site scope, with their status derived from the reliability thresholds */
+  readonly assets = computed(() =>
+    PR_ASSETS.filter((a) => !a.location || this.siteScope.matches(a.location)).map((a) => ({ ...a, status: this.health(a) }))
+  );
 
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();

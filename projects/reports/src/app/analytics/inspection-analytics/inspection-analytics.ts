@@ -148,6 +148,11 @@ export class InspectionAnalyticsPage extends AnalyticsPage {
     };
   }
 
+  /** The header's site changed: reload for it. */
+  protected override onSiteScopeChange(): void {
+    this.apply();
+  }
+
   /** Reloads every widget from GET api/inspection-analytics/overview (plus the previous period when comparing). */
   apply(): void {
     this.loadSub?.unsubscribe();

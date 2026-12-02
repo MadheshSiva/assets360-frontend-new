@@ -59,6 +59,8 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
   @Input() selectedId = '';
   @Input() layers: MapLayers = { zones: true, labels: true, gateways: true, trails: true, assets: true };
   @Input() imagery = false;
+  /** Ids of the assets to show (null: all), e.g. those in the header's site scope; hidden ones keep moving off the map. */
+  @Input() visibleIds: ReadonlySet<string> | null = null;
 
   @Output() select = new EventEmitter<string>();
   @Output() live = new EventEmitter<LivePosition>();
@@ -74,6 +76,8 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
   private planBounds?: Leaflet.LatLngBounds;
   private groups: Record<'plan' | 'zones' | 'labels' | 'gateways' | 'trails' | 'assets' | 'featured' | 'focus', Leaflet.LayerGroup> = {} as never;
   private markers = new Map<string, Leaflet.Marker | Leaflet.CircleMarker>();
+  /** Featured assets' label cards. */
+  private cards = new Map<string, Leaflet.Marker>();
   private movers: Mover[] = [];
   private trail?: Leaflet.Polyline;
   private trailPts: Leaflet.LatLng[] = [];
@@ -105,6 +109,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
     this.zone.runOutsideAngular(() => {
       if (c['layers']) this.applyLayers();
       if (c['imagery']) this.setImagery();
+      if (c['visibleIds']) this.applyVisible();
       if (c['selectedId']) {
         this.restyle();
         if (!c['selectedId'].firstChange && this.selectedId) this.focus(this.selectedId);
@@ -207,6 +212,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
     L.svgOverlay(art.svg, [[art.south, art.west], [art.north, art.east]], { pane: 'rl-art', interactive: false, className: 'rl-art' }).addTo(map);
     this.drawPlan(L);
     this.drawAssets(L);
+    this.applyVisible();
     this.fitPlan(false);
     // the 230-odd background assets only appear once zoomed in past the whole-level view
     this.nearZoom = map.getZoom() + 0.5;
@@ -334,6 +340,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
       m.addTo(this.groups.featured);
       this.markers.set(a.id, m);
       const card = L.marker([a.lat, a.lng], { interactive: false, keyboard: false, zIndexOffset: 700, icon: L.divIcon({ className: 'rl-card-wrap', html: this.cardHtml(a), iconSize: [0, 0] }) }).addTo(this.groups.featured);
+      this.cards.set(a.id, card);
       if (a.id === 'FL-008') {
         // FL-008 drives its loop through Aisle 04 / 05; start where the GeoJSON places it
         const route = ROUTE_FL008;
@@ -399,8 +406,33 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
     this.accuracy = undefined;
     const a = ASSETS.find((x) => x.id === this.selectedId);
     const m = a && this.markers.get(a.id);
-    if (!a || !m) return;
+    if (!a || !m || !this.isVisible(a.id)) return;
     this.accuracy = L.circle(m.getLatLng(), { radius: a.accuracy, color: stateColor(a), weight: 1.2, dashArray: '3 4', fillColor: stateColor(a), fillOpacity: 0.08, interactive: false }).addTo(this.groups.focus);
+  }
+
+  private isVisible(id: string): boolean {
+    return !this.visibleIds || this.visibleIds.has(id);
+  }
+
+  /** Takes the assets outside visibleIds (and their cards / FL-008's trail) off the map; the movers keep running. */
+  private applyVisible(): void {
+    if (!this.map) return;
+    const toggle = (g: Leaflet.LayerGroup, layer: Leaflet.Layer | undefined, show: boolean) => {
+      if (!layer) return;
+      if (show && !g.hasLayer(layer)) g.addLayer(layer);
+      else if (!show && g.hasLayer(layer)) g.removeLayer(layer);
+    };
+    for (const a of ASSETS) {
+      const show = this.isVisible(a.id);
+      const group = a.featured ? this.groups.featured : this.groups.assets;
+      toggle(group, this.markers.get(a.id), show);
+      toggle(group, this.cards.get(a.id), show);
+      if (a.id === 'FL-008') {
+        toggle(this.groups.trails, this.trail, show);
+        toggle(this.groups.trails, this.arrow, show);
+      }
+    }
+    this.showAccuracy();
   }
 
   private focus(id: string, zoom = 21): void {

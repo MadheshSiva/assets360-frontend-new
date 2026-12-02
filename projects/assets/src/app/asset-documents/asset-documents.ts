@@ -36,6 +36,7 @@ import {
   ASSET_TYPE_ICONS,
   AssetHeader,
   AssetTabLink,
+  SiteScopeService,
   assetHeader,
   assetTabs,
   conditionPill,
@@ -216,6 +217,8 @@ export class AssetDocuments implements OnDestroy {
 
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   /** Today as yyyy-MM-dd in local time, for expiry checks. */
   private readonly today = toIsoDate(new Date());
@@ -292,6 +295,15 @@ export class AssetDocuments implements OnDestroy {
 
   // ===== Lookups =====
 
+  /** The all-assets page lists the documents of the header site's assets; one asset's tab shows all of its documents. */
+  get siteDocuments(): AssetDocument[] {
+    if (!this.allAssets) return this.documents;
+    return this.documents.filter((d) => {
+      const site = d.assetTag ? findAsset(d.assetTag)?.site : undefined;
+      return !site || this.siteScope.matches(site);
+    });
+  }
+
   assetName(doc: AssetDocument): string {
     return findAsset(doc.assetTag)?.name ?? '-';
   }
@@ -325,7 +337,7 @@ export class AssetDocuments implements OnDestroy {
 
   get filtered(): AssetDocument[] {
     const q = this.search.trim().toLowerCase();
-    return this.documents.filter(
+    return this.siteDocuments.filter(
       (d) =>
         (!this.assetFilter || d.assetTag === this.assetFilter) &&
         (!this.typeFilter || d.type === this.typeFilter) &&
@@ -454,7 +466,7 @@ export class AssetDocuments implements OnDestroy {
   // ===== Preview =====
 
   get previewDoc(): AssetDocument | undefined {
-    return this.documents.find((d) => d.id === this.previewId);
+    return this.siteDocuments.find((d) => d.id === this.previewId);
   }
 
   /** The previewed document's real file, when one was uploaded in this session. */

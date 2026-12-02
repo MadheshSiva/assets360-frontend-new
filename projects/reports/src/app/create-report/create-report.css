@@ -10,7 +10,7 @@
   --cr-bg: #f6f5fa;
 
   display: block;
-  font-family: 'Red Hat Display', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--piq-font, 'Inter', sans-serif);
   color: var(--cr-text);
   font-size: 0.813rem;
 }

@@ -3,7 +3,7 @@ import type { AnalyticsStaticSource } from '../shared/analytics-static';
 import type { DemoMonth, DemoSite } from '../shared/analytics-demo';
 import type { PaFiltersDto, PaInsightDto, PaOrderDto, PaOverviewDto } from './wip-production-analytics.data';
 import {
-  DEMO_ASSETS, DEMO_SITES, clamp, dayFromToday, kpi, monthlySeries, options, paged, pickOf, queryText, resolvePeriod, rnd, rndInt, round1
+  DEMO_ASSETS, DEMO_SITES, clamp, inSiteScope, dayFromToday, kpi, monthlySeries, options, paged, pickOf, queryText, resolvePeriod, rnd, rndInt, round1
 } from '../shared/analytics-demo';
 
 // STATIC DEMO: GET api/production-analytics/{filters, overview, orders}, built from a deterministic production order
@@ -265,6 +265,7 @@ function scopeOf(query: AnalyticsQuery): Scope {
   const prod = PRODUCTS.find((p) => p.name === product);
   const lines = LINES.filter(
     (l) =>
+      inSiteScope(query, l.plant.name) &&
       (!org || l.plant.org === org) &&
       (!plant || l.plant.name === plant) &&
       (!line || l.name === line) &&

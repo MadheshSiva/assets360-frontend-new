@@ -1,10 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   LucideAngularModule, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Download, Flag,
   Funnel, Layers, LayoutGrid, ListChecks, Plus, Search, Settings, TriangleAlert, X
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, isoDay, pillClass } from '../shared/insp-utils';
@@ -57,6 +58,8 @@ export const MATRIX: Record<SevLevel, string[]> = {
 })
 export class FindingSeverityPage {
   private readonly api = inject(InspectionApi);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   readonly icons = {
     ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Download, Flag, Funnel, Layers, LayoutGrid,
     ListChecks, Plus, Search, Settings, TriangleAlert, X
@@ -73,6 +76,8 @@ export class FindingSeverityPage {
   readonly pager = new Pager(8);
 
   readonly findings = this.api.findings;
+  /** Findings at the site chosen in the header */
+  readonly scoped = this.api.scopedFindings;
   readonly tab = signal<'findings' | 'matrix' | 'rules'>('findings');
   readonly sideTab = signal<'sev' | 'pri'>('sev');
   readonly sidePanel = signal(true);
@@ -91,7 +96,7 @@ export class FindingSeverityPage {
   });
 
   readonly counts = computed(() => {
-    const items = this.findings.items();
+    const items = this.scoped();
     const total = items.length;
     return SEV_LEVELS.map((level) => {
       const count = items.filter((f) => sevLevel(f.severity) === level).length;
@@ -101,7 +106,7 @@ export class FindingSeverityPage {
 
   /** Counts per severity level x priority for the matrix tab. */
   readonly grid = computed(() => {
-    const items = this.findings.items();
+    const items = this.scoped();
     return SEV_LEVELS.map((level) => ({
       level,
       cells: PRI_LEVELS.map((p) => items.filter((f) => sevLevel(f.severity) === level && priorityOf(level) === p).length)
@@ -112,7 +117,7 @@ export class FindingSeverityPage {
     const q = this.search().trim().toLowerCase();
     const sev = this.severity();
     const pri = this.priority();
-    return this.findings.items().filter((f) => {
+    return this.scoped().filter((f) => {
       const lvl = sevLevel(f.severity);
       if (sev && lvl !== sev) return false;
       if (pri && priorityOf(lvl) !== pri) return false;
@@ -131,6 +136,14 @@ export class FindingSeverityPage {
 
   constructor() {
     this.api.findings.load();
+    // a new header site resets paging and the bulk selection
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        this.selectedIds.set(new Set());
+      });
+    });
   }
 
   setFilter(kind: 'search' | 'severity' | 'priority', v: string): void {

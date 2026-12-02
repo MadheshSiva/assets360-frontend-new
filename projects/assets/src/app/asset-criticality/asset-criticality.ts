@@ -26,7 +26,7 @@ import {
   X,
 } from 'lucide-angular';
 import { combineLatest } from 'rxjs';
-import { AuthService } from 'shared-ui';
+import { AuthService, SiteScopeService } from 'shared-ui';
 import { CriticalityApiService } from './criticality-api.service';
 import {
   ASSET_RECORDS,
@@ -210,6 +210,9 @@ export class AssetCriticality implements OnDestroy {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   readonly today = toIsoDate(new Date());
+
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
     // /assets/criticality/asset/:tag (old ?tag= links are redirected here); ?assess=1 opens the Re-assess dialog.
@@ -536,7 +539,7 @@ export class AssetCriticality implements OnDestroy {
 
   get filtered(): ListRow[] {
     const q = this.search.trim().toLowerCase();
-    return this.rows.filter(
+    return this.siteScope.filter(this.rows, (r) => r.asset.site).filter(
       (r) =>
         (!this.categoryFilter || r.asset.category === this.categoryFilter) &&
         (!this.siteFilter || r.asset.site === this.siteFilter) &&

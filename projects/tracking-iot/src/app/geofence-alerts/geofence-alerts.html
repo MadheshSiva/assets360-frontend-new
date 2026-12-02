@@ -46,7 +46,7 @@
       <!-- Map -->
       <section class="card map-card" aria-label="Geofence map">
         <div class="map-wrap" [class.is-busy]="mapMode !== 'view'">
-          <app-geofence-map [site]="mapSite" [zones]="zones" [rev]="mapRev" [selectedId]="selectedId" [alerts]="mapAlerts" [satellite]="satellite"
+          <app-geofence-map [site]="mapSite" [zones]="scopedZones" [rev]="mapRev" [selectedId]="selectedId" [alerts]="mapAlerts" [satellite]="satellite"
             [showAssets]="showAssets" [showGateways]="showGateways" [showLabels]="showLabels" [mode]="mapMode" [editId]="editId" [kindPaths]="kindPaths"
             (zoneClick)="selectZoneById($event)" (alertClick)="onAlertClick()" (drawPoints)="drawCount = $event" (drawDone)="onDrawDone($event)"
             (editChange)="onEditChange($event)" (zoomChange)="zoomInfo = $event" (ready)="drawMap = $event"></app-geofence-map>
@@ -149,7 +149,7 @@
       <!-- Geofence list -->
       <section class="card panel">
         <div class="sec-head">
-          <h2 class="grow">Geofence List ({{ zones.length }})</h2>
+          <h2 class="grow">Geofence List ({{ scopedZones.length }})</h2>
           <label class="search search--sm"><lucide-icon [img]="icons.Search" [size]="15"></lucide-icon><input type="search" [(ngModel)]="listSearch" (ngModelChange)="listPage = 0" placeholder="Search geofences..." aria-label="Search geofences" /></label>
           <select class="control control-sm" [(ngModel)]="listSite" (ngModelChange)="listPage = 0" aria-label="Site"><option value="">All Sites</option><option *ngFor="let s of sites" [value]="s">{{ s }}</option></select>
         </div>
@@ -215,9 +215,9 @@
   <section *ngIf="tab === 'rules'" class="card panel">
     <div class="sec-head">
       <span class="sec-ic"><lucide-icon [img]="icons.Bell" [size]="16"></lucide-icon></span>
-      <h2 class="grow">Alert Rules <span class="muted count">{{ rulesFiltered.length }} of {{ rules.length }} · {{ enabledRules }} enabled</span></h2>
+      <h2 class="grow">Alert Rules <span class="muted count">{{ rulesFiltered.length }} of {{ scopedRules.length }} · {{ enabledRules }} enabled</span></h2>
       <label class="search search--sm"><lucide-icon [img]="icons.Search" [size]="15"></lucide-icon><input type="search" [(ngModel)]="ruleSearch" placeholder="Search rules..." aria-label="Search rules" /></label>
-      <select class="control control-sm" [(ngModel)]="ruleZone" aria-label="Geofence"><option value="">All Geofences</option><option *ngFor="let z of zones" [value]="z.id">{{ z.name }} · {{ z.site }}</option></select>
+      <select class="control control-sm" [(ngModel)]="ruleZone" aria-label="Geofence"><option value="">All Geofences</option><option *ngFor="let z of scopedZones" [value]="z.id">{{ z.name }} · {{ z.site }}</option></select>
       <button type="button" class="btn btn-primary btn-sm" (click)="openRule()"><lucide-icon [img]="icons.Plus" [size]="15"></lucide-icon>New Rule</button>
     </div>
     <div class="table-wrap">
@@ -255,7 +255,7 @@
     <div class="filters">
       <label class="search"><lucide-icon [img]="icons.Search" [size]="15"></lucide-icon><input type="search" [(ngModel)]="hSearch" (ngModelChange)="hPage = 0" placeholder="Search asset, zone, owner..." aria-label="Search events" /></label>
       <select class="control control-sm" [(ngModel)]="hDate" (ngModelChange)="hPage = 0" aria-label="Date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 days</option><option value="all">All time</option></select>
-      <select class="control control-sm" [(ngModel)]="hZone" (ngModelChange)="hPage = 0" aria-label="Geofence"><option value="">All Geofences</option><option *ngFor="let z of zones" [value]="z.id">{{ z.name }}</option></select>
+      <select class="control control-sm" [(ngModel)]="hZone" (ngModelChange)="hPage = 0" aria-label="Geofence"><option value="">All Geofences</option><option *ngFor="let z of scopedZones" [value]="z.id">{{ z.name }}</option></select>
       <select class="control control-sm" [(ngModel)]="hType" (ngModelChange)="hPage = 0" aria-label="Event type"><option value="">All Events</option><option *ngFor="let t of eventTypes" [value]="t">{{ t }}</option></select>
       <select class="control control-sm" [(ngModel)]="hStatus" (ngModelChange)="hPage = 0" aria-label="Status"><option value="">All Status</option><option *ngFor="let s of eventStatuses" [value]="s">{{ s }}</option></select>
       <button type="button" class="link-btn" (click)="clearHistoryFilters()">Clear</button>

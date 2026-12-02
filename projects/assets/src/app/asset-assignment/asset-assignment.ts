@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -38,6 +38,7 @@ import {
 import {
   ASSIGNMENTS, Assignment, AssignmentStatus, AssignmentType, AssetKind, CURRENT_ROLE, CURRENT_USER, DEPARTMENTS, LOCATIONS, TARGET_LABELS, assigneeChoices, assigneeDetails, isoDate, stamp,
 } from './asset-assignment-data';
+import { SiteScopeService, siteIdOf } from 'shared-ui';
 
 type ColumnKey = 'tag' | 'type' | 'assignee' | 'from' | 'to' | 'status';
 type DetailTab = 'assignment' | 'history' | 'related';
@@ -93,6 +94,14 @@ export class AssetAssignment implements OnDestroy {
   /** DEMO MODE: shared in-memory store, so assignments made on the Assign Asset page show in the list. */
   readonly assignments: Assignment[] = ASSIGNMENTS;
 
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Assignments at the header site; a location the site list doesn't know falls back to its site ("Meeting Room 1" -> Head Office). */
+  private get siteAssignments(): Assignment[] {
+    return this.siteScope.filter(this.assignments, (a) => (siteIdOf(a.location) ? a.location : a.assigneeSub));
+  }
+
   // Filters
   search = '';
   typeFilter: AssignmentType | '' = '';
@@ -127,6 +136,11 @@ export class AssetAssignment implements OnDestroy {
     // Message handed over by the Assign Asset page after saving
     const message = this.router.getCurrentNavigation()?.extras.state?.['toast'];
     if (typeof message === 'string') this.showToast(message);
+    // New header site: back to the first page
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => (this.page = 0));
+    });
   }
 
   ngOnDestroy(): void {
@@ -136,7 +150,7 @@ export class AssetAssignment implements OnDestroy {
   // ===== Summary =====
 
   get active(): Assignment[] {
-    return this.assignments.filter((a) => a.status !== 'Returned');
+    return this.siteAssignments.filter((a) => a.status !== 'Returned');
   }
 
   countOf(type: AssignmentType): number {
@@ -152,7 +166,7 @@ export class AssetAssignment implements OnDestroy {
 
   get filtered(): Assignment[] {
     const q = this.search.trim().toLowerCase();
-    return this.assignments.filter(
+    return this.siteAssignments.filter(
       (a) =>
         (!this.typeFilter || a.type === this.typeFilter) &&
         (!this.assigneeFilter || a.assigneeSub === this.assigneeFilter) &&
@@ -234,7 +248,7 @@ export class AssetAssignment implements OnDestroy {
   }
 
   get selected(): Assignment | undefined {
-    return this.assignments.find((a) => a.id === this.selectedId);
+    return this.siteAssignments.find((a) => a.id === this.selectedId);
   }
 
   select(a: Assignment): void {

@@ -1,10 +1,11 @@
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   Activity, Archive, BatteryLow, Bell, ChartColumn, ChartSpline, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, Clock, Cpu, Database,
   Download, EllipsisVertical, Flag, Info, Layers, LucideAngularModule, LucideIconData, Mail, MapPin, Plus, Settings, Shuffle, SlidersHorizontal,
   Thermometer, Trash2, TriangleAlert, UserCheck, Users, WifiOff, Workflow, X
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import {
   CartesianChart, ChartSeries, ChartSlice, DonutChart, Kpi, MkKpis, MkPageHead, MkToast, RA_COLORS, Toast, downloadCsv, num
 } from '../../../kit';
@@ -87,8 +88,13 @@ export class EventManagementPage implements OnDestroy {
   private simMinutes = 14 * 60 + 32; // simulated clock continues from the design's last event (20 Nov 2026 14:32)
   readonly trendExtra = signal<Record<Severity, number>>({ Critical: 0, High: 0, Medium: 0, Low: 0 });
 
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
+  /** Events at the header site */
+  readonly siteEvents = computed(() => this.siteScope.filter(this.events(), (e) => e.site));
+
   readonly filtered = computed(() =>
-    this.events().filter((e) => (!this.siteFilter() || e.site === this.siteFilter()) && (!this.typeFilter() || e.type === this.typeFilter())));
+    this.siteEvents().filter((e) => (!this.siteFilter() || e.site === this.siteFilter()) && (!this.typeFilter() || e.type === this.typeFilter())));
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)));
   readonly pageRows = computed(() => this.filtered().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
   readonly pageNumbers = computed(() => {
@@ -97,10 +103,23 @@ export class EventManagementPage implements OnDestroy {
   });
   readonly showingFrom = computed(() => (this.filtered().length ? (this.page() - 1) * PAGE_SIZE + 1 : 0));
   readonly showingTo = computed(() => Math.min(this.page() * PAGE_SIZE, this.filtered().length));
-  readonly selected = computed<IotEvent | null>(() => this.events().find((e) => e.id === this.selectedId()) ?? null);
+  readonly selected = computed<IotEvent | null>(() => this.siteEvents().find((e) => e.id === this.selectedId()) ?? null);
   readonly flowStage = computed<FlowStage>(() => STATUS_STAGE[this.selected()?.status ?? 'Active']);
 
   readonly kpis = computed<Kpi[]>(() => {
+    // One site: counts of its events (the headline figures are for all sites)
+    if (!this.siteScope.isAll()) {
+      const list = this.siteEvents();
+      const s = statusCounts(list);
+      return [
+        { label: 'Total Events', value: num(list.length), icon: Bell, tone: 'white' },
+        { label: 'Active Events', value: num(s.Active + s.Escalated), icon: TriangleAlert, tone: 'white' },
+        { label: 'Acknowledged', value: num(s.Acknowledged), icon: CircleCheck, tone: 'white' },
+        { label: 'In Progress', value: num(s['In Progress']), icon: ClipboardCheck, tone: 'white' },
+        { label: 'Resolved (24h)', value: num(s.Resolved), icon: Flag, tone: 'white' },
+        { label: 'Avg. Response Time', value: HEADLINE.response, icon: Clock, tone: 'white', delta: HEADLINE.responseDelta, deltaGood: true }
+      ];
+    }
     const c = statusCounts(this.events());
     const added = this.events().length - EVENTS.length;
     return [
@@ -145,9 +164,9 @@ export class EventManagementPage implements OnDestroy {
   // Stream analytics
   readonly byType = computed<ChartSlice[]>(() => {
     const colors = [RA_COLORS.red, RA_COLORS.orange, RA_COLORS.purple, '#facc15', RA_COLORS.sky, RA_COLORS.teal];
-    return this.types().map((t, i) => ({ name: t.name, value: this.events().filter((e) => e.type === t.name).length, color: colors[i % colors.length] }));
+    return this.types().map((t, i) => ({ name: t.name, value: this.siteEvents().filter((e) => e.type === t.name).length, color: colors[i % colors.length] }));
   });
-  readonly bySite = computed(() => SITES.map((s) => {
+  readonly bySite = computed(() => SITES.filter((s) => this.siteScope.matches(s)).map((s) => {
     const list = this.events().filter((e) => e.site === s);
     return { site: s, total: list.length, open: list.filter((e) => e.status !== 'Resolved').length, critical: list.filter((e) => e.severity === 'Critical').length };
   }));
@@ -162,6 +181,11 @@ export class EventManagementPage implements OnDestroy {
 
   constructor() {
     this.startLive();
+    // A new header site starts the table on page 1
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => this.page.set(1));
+    });
   }
 
   ngOnDestroy(): void {

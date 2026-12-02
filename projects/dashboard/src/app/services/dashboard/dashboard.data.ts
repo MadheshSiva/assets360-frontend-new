@@ -202,14 +202,14 @@ function connectedDetail(a: DemoAsset, i: number, days: number): ConnectedAssetD
 
 const metric = (value: number, percent: number | null, changePercent: number | null, note: string): KpiMetric => ({ value, percent, changePercent, note });
 
-export function demoKpis(days: number): AssetDashboardKpis {
-  const connected = DEMO_ASSETS.map((a, i) => ({ a, i })).filter(({ a }) => !!a.device);
-  const total = DEMO_ASSETS.length;
+export function demoKpis(days: number, filters: DashboardFilters = {}): AssetDashboardKpis {
+  const connected = DEMO_ASSETS.map((a, i) => ({ a, i })).filter(({ a }) => !!a.device && inSites(a, filters));
+  const total = DEMO_ASSETS.filter((a) => inSites(a, filters)).length;
   const online = connected.filter(({ a }) => a.device!.network === 'Online').length;
   const reporting = connected.filter(({ a }) => a.device!.network !== 'Offline');
   const located = reporting.length;
   const fresh = reporting.filter(({ a, i }) => minutesSinceSeen(a, i) <= 60).length;
-  const alerts = demoAlertsSince(days).length;
+  const alerts = demoAlertsSince(days).filter((x) => inSites(DEMO_ASSETS.find((y) => y.tag === x.tag), filters)).length;
   const scale = days <= 7 ? 1 : days <= 30 ? 2.4 : 5.1;
   return {
     days,
@@ -225,21 +225,21 @@ export function demoKpis(days: number): AssetDashboardKpis {
   };
 }
 
-export function demoPerformanceSummary(datePreset: string): AssetPerformanceSummary {
-  const live = DEMO_ASSETS.filter((a) => a.status !== 'Disposed');
+export function demoPerformanceSummary(datePreset: string, filters: DashboardFilters = {}): AssetPerformanceSummary {
+  const live = DEMO_ASSETS.filter((a) => a.status !== 'Disposed' && inSites(a, filters));
   const avg = (vals: number[]) => round1(vals.reduce((s, v) => s + v, 0) / (vals.length || 1));
   const health = avg(live.map((a) => a.health));
   const prevHealth = avg(live.map((a) => a.prevHealth));
   const running = live.filter((a) => a.status === 'Active' || a.status === 'Checked Out');
   const label = `vs previous ${datePreset.replace(/^Last\s+/i, '')}`;
   const kpi = (value: number, previousValue: number, format: string, changeUnit: 'percent' | 'points') => {
-    const change = changeUnit === 'points' ? round1(value - previousValue) : round1(((value - previousValue) / previousValue) * 100);
+    const change = changeUnit === 'points' ? round1(value - previousValue) : (previousValue ? round1(((value - previousValue) / previousValue) * 100) : 0);
     return { value, format, previousValue, change, changeUnit, trend: change > 0 ? 'up' : change < 0 ? 'down' : 'flat', comparisonLabel: label };
   };
   return {
     generatedAt: NOW.toISOString(),
     data: {
-      totalAssets: kpi(live.length, live.length - 1, 'number', 'percent'),
+      totalAssets: kpi(live.length, Math.max(0, live.length - 1), 'number', 'percent'),
       averageHealthScore: kpi(health, prevHealth, 'score', 'points'),
       utilizationRate: kpi(avg(running.map((a) => a.utilization)), 61.2, 'percent', 'points'),
       availability: kpi(pct(running.length, live.length), 82.4, 'percent', 'points'),
@@ -270,10 +270,11 @@ function insightAsset(a: DemoAsset): InsightAsset {
 
 const STATUS_ORDER: DemoAsset['status'][] = ['Active', 'Under Maintenance', 'In Repair', 'Checked Out', 'In Storage', 'Disposed'];
 
-export function demoStatusCounts(status?: string, includeAssets = true): AssetStatusCounts {
-  const total = DEMO_ASSETS.length;
+export function demoStatusCounts(status?: string, includeAssets = true, filters: DashboardFilters = {}): AssetStatusCounts {
+  const scoped = DEMO_ASSETS.filter((a) => inSites(a, filters));
+  const total = scoped.length;
   const statuses = STATUS_ORDER.map((s) => {
-    const list = DEMO_ASSETS.filter((a) => a.status === s);
+    const list = scoped.filter((a) => a.status === s);
     return { status: s as string, count: list.length, percent: pct(list.length, total), assets: includeAssets ? list.map(insightAsset) : [] };
   }).filter((s) => s.count > 0 && (!status || s.status.toLowerCase() === status.toLowerCase()));
   return { totalAssets: total, totalStatuses: statuses.length, statuses };
@@ -313,16 +314,21 @@ function topSite(s: DemoSite): TopSite {
   };
 }
 
-export function demoLocations(top?: number): AssetDashboardLocations {
-  const sites = DEMO_SITES.map(topSite).sort((a, b) => b.totalAssets - a.totalAssets);
+export function demoLocations(top?: number, filters: DashboardFilters = {}): AssetDashboardLocations {
+  const sites = DEMO_SITES.filter((s) => !filters.siteIds || filters.siteIds.includes(s.id)).map(topSite).sort((a, b) => b.totalAssets - a.totalAssets);
   const legend: Record<string, number> = { Online: 0, Idle: 0, Offline: 0, Unknown: 0 };
-  for (const a of DEMO_ASSETS) legend[networkOf(a)]++;
+  for (const a of DEMO_ASSETS.filter((x) => inSites(x, filters))) legend[networkOf(a)]++;
   return { pins: [], legend, assetsWithoutCoordinates: 0, topSites: top ? sites.slice(0, top) : sites, totalSites: sites.length };
+}
+
+/** The asset is at one of the sites in scope (the site chosen in the app header); every asset when none is set. */
+export function inSites(a: DemoAsset | undefined, f: DashboardFilters = {}): boolean {
+  return !f.siteIds || (!!a && f.siteIds.includes(a.siteId));
 }
 
 /** The asset matches the dashboard's Site / Asset Type / network Status filters. */
 export function inFilters(a: DemoAsset, f: DashboardFilters = {}): boolean {
-  return (!f.siteId || a.siteId === f.siteId) && (!f.assetType || a.type === f.assetType) && (!f.status || networkOf(a).toLowerCase() === f.status.toLowerCase());
+  return inSites(a, f) && (!f.siteId || a.siteId === f.siteId) && (!f.assetType || a.type === f.assetType) && (!f.status || networkOf(a).toLowerCase() === f.status.toLowerCase());
 }
 
 export function demoSiteDetail(siteId: string, filters: DashboardFilters = {}): SiteDetail | null {
@@ -353,22 +359,24 @@ export function demoSiteDetail(siteId: string, filters: DashboardFilters = {}): 
 
 const filtered = (f: DashboardFilters) => !!(f.siteId || f.assetType || f.status);
 
-export function demoInsightAssets(endpoint: InsightEndpoint): InsightAssetList {
+export function demoInsightAssets(endpoint: InsightEndpoint, filters: DashboardFilters = {}): InsightAssetList {
   const pick: Record<InsightEndpoint, (a: DemoAsset) => boolean> = {
     'critical-assets': (a) => a.criticality === 'Critical',
     'assets-without-custodian': (a) => !a.custodian,
     'assets-without-documents': (a) => !a.documents.length,
   };
-  const assets = DEMO_ASSETS.filter(pick[endpoint]).map(insightAsset);
-  return { count: assets.length, totalAssets: DEMO_ASSETS.length, assets };
+  const scoped = DEMO_ASSETS.filter((a) => inSites(a, filters));
+  const assets = scoped.filter(pick[endpoint]).map(insightAsset);
+  return { count: assets.length, totalAssets: scoped.length, assets };
 }
 
-export function demoCategories(): AssetDashboardCategories {
-  const total = DEMO_ASSETS.length;
-  const names = [...new Set(DEMO_ASSETS.map((a) => a.category))];
+export function demoCategories(filters: DashboardFilters = {}): AssetDashboardCategories {
+  const scoped = DEMO_ASSETS.filter((a) => inSites(a, filters));
+  const total = scoped.length;
+  const names = [...new Set(scoped.map((a) => a.category))];
   const categories = names
     .map((category) => {
-      const list = DEMO_ASSETS.filter((a) => a.category === category);
+      const list = scoped.filter((a) => a.category === category);
       const subs = [...new Set(list.map((a) => a.subCategory))].map((subCategory) => ({ subCategory, count: list.filter((a) => a.subCategory === subCategory).length }));
       return { category, count: list.length, percent: pct(list.length, total), subCategories: subs.sort((a, b) => b.count - a.count) };
     })
@@ -376,8 +384,8 @@ export function demoCategories(): AssetDashboardCategories {
   return { totalAssets: total, categories };
 }
 
-export function demoDeviceConnectivity(days: number): DeviceConnectivity {
-  const devices = DEMO_ASSETS.filter((a) => !!a.device);
+export function demoDeviceConnectivity(days: number, filters: DashboardFilters = {}): DeviceConnectivity {
+  const devices = DEMO_ASSETS.filter((a) => !!a.device && inSites(a, filters));
   const total = devices.length;
   const bands = (['Online', 'Idle', 'Offline', 'Unknown'] as NetworkStatus[]).map((name) => {
     const count = devices.filter((a) => a.device!.network === name).length;
@@ -448,9 +456,9 @@ export function demoLocationUpdates(days: number, filters: DashboardFilters = {}
 
 // ===== Asset registrations (Quick View) =====
 
-export function demoRegistrations(pageSize: number, search?: string): AssetRegistrationList {
+export function demoRegistrations(pageSize: number, search?: string, filters: DashboardFilters = {}): AssetRegistrationList {
   const term = (search ?? '').trim().toLowerCase();
-  const items: AssetRegistrationListItem[] = [...DEMO_ASSETS]
+  const items: AssetRegistrationListItem[] = DEMO_ASSETS.filter((a) => inSites(a, filters))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .filter((a) => !term || [a.tag, a.name, a.type, a.category, siteOf(a).name].some((v) => v.toLowerCase().includes(term)))
     .map((a) => ({
@@ -706,11 +714,11 @@ export function demoSetAlertStatus(alertId: string, status: string): boolean {
 }
 
 export function demoAllSiteAssets(filters: DashboardFilters = {}): AllSitesAssets {
-  const sites = DEMO_SITES.filter((s) => !filters.siteId || s.id === filters.siteId).map((s) => demoSiteDetail(s.id, filters)!);
+  const sites = DEMO_SITES.filter((s) => (!filters.siteId || s.id === filters.siteId) && (!filters.siteIds || filters.siteIds.includes(s.id))).map((s) => demoSiteDetail(s.id, filters)!);
   return { totalSites: sites.length, totalAssets: sites.reduce((n, s) => n + s.statuses.reduce((m, g) => m + g.count, 0), 0), sites };
 }
 
-export function demoMaintenanceDue(days: number): MaintenanceDue {
+export function demoMaintenanceDue(days: number, filters: DashboardFilters = {}): MaintenanceDue {
   const dueBefore = isoDay(new Date(NOW.getTime() + days * DAY));
   const inWork = (a: DemoAsset) => a.status === 'Under Maintenance' || a.status === 'In Repair';
   const assets = DEMO_ASSETS.filter((a) => a.status !== 'Disposed' && !!a.nextService && a.nextService <= dueBefore)
@@ -729,8 +737,10 @@ export function demoMaintenanceDue(days: number): MaintenanceDue {
       dueSource: inWork(a) ? 'Work Order' : 'Maintenance Schedule',
       workOrderId: inWork(a) ? `WO-${NOW.getFullYear()}-${String(212 + i * 3).padStart(4, '0')}` : null,
       openWorkOrders: inWork(a) ? 1 : 0,
-    }));
-  return { days, dueBefore, count: assets.length, totalAssets: DEMO_ASSETS.length, assets };
+    }))
+    // work order ids above are numbered over every site, so they stay the same whichever site is in scope
+    .filter((r) => inSites(DEMO_ASSETS.find((a) => a.registrationId === r.assetRegistrationId), filters));
+  return { days, dueBefore, count: assets.length, totalAssets: DEMO_ASSETS.filter((a) => inSites(a, filters)).length, assets };
 }
 
 const AGE_BANDS: { band: string; label: string; minYears: number; maxYears: number | null }[] = [
@@ -740,10 +750,10 @@ const AGE_BANDS: { band: string; label: string; minYears: number; maxYears: numb
   { band: 'End of Life', label: '10+ years', minYears: 11, maxYears: null },
 ];
 
-export function demoAging(): AssetAging {
-  const total = DEMO_ASSETS.length;
+export function demoAging(filters: DashboardFilters = {}): AssetAging {
+  const total = DEMO_ASSETS.filter((a) => inSites(a, filters)).length;
   const ageOf = (purchaseDate: string) => round1((NOW.getTime() - new Date(purchaseDate).getTime()) / (365.25 * DAY));
-  const dated = DEMO_ASSETS.filter((a) => !!a.purchaseDate);
+  const dated = DEMO_ASSETS.filter((a) => !!a.purchaseDate && inSites(a, filters));
   const bands = AGE_BANDS.map((b) => {
     const assets = dated
       .filter((a) => {

@@ -27,7 +27,7 @@ import {
 } from 'lucide-angular';
 import { BLOCK_UNLICENSED_MODULES, isModuleLicensed } from '../../../licence/licence.config';
 import { subMenuIcon } from './sub-menu-icons';
-import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU, MAINTENANCE_BASE_PATH, MAINTENANCE_MENU, INVENTORY_BASE_PATH, INVENTORY_MENU, PLATFORM_SERVICES_BASE_PATH, PLATFORM_SERVICES_MENU } from 'shared-ui';
+import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, AccessService, MASTER_DATA_BASE_PATH, isCreatePath, MASTER_DATA_MENU, REPORTS_ANALYTICS_BASE_PATH, REPORTS_ANALYTICS_MENU, FINANCIAL_BASE_PATH, FINANCIAL_MENU, MAINTENANCE_BASE_PATH, MAINTENANCE_MENU, INVENTORY_BASE_PATH, INVENTORY_MENU, PLATFORM_SERVICES_BASE_PATH, PLATFORM_SERVICES_MENU, AUDIT_COMPLIANCE_BASE_PATH, AUDIT_COMPLIANCE_MENU } from 'shared-ui';
 
 export interface NavItem {
   label: string;
@@ -327,7 +327,17 @@ export class Sidebar {
         { label: 'KPI Configuration', path: '/wip-operations/kpi-configuration' }
       ]
     },
-    { label: 'Audit & Compliance', path: '/audit-compliance', icon: ShieldCheck },
+    {
+      label: 'Audit & Compliance',
+      path: AUDIT_COMPLIANCE_BASE_PATH,
+      icon: ShieldCheck,
+      // Expands in place; modules with sub pages expand again, the rest open directly
+      inline: true,
+      children: AUDIT_COMPLIANCE_MENU.map((m) => {
+        const path = `${AUDIT_COMPLIANCE_BASE_PATH}/${m.slug}`;
+        return { label: m.label, path, children: m.children?.map((c) => ({ label: c.label, path: `${path}/${c.slug}` })) };
+      })
+    },
     {
       label: 'Contracts & Warranty',
       path: '/contracts-warranty',
@@ -503,7 +513,7 @@ export class Sidebar {
     this.collapsedChange.emit(this.collapsed);
     setTimeout(() => {
       this.isCollapsing = false;
-    }, 200);
+    }, 320);
   }
 
   // Opens/closes the top-level flyout (e.g. clicking "Administration")

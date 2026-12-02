@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -30,6 +30,7 @@ import {
   ChevronRight,
   Calendar
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { downloadCsv, fmtDate, fmtDateTime, isoDay } from '../shared/insp-utils';
@@ -70,6 +71,8 @@ interface Group {
 })
 export class FindingDefectsPage {
   private readonly api = inject(InspectionApi);
+  /** Site chosen in the header */
+  private readonly siteScope = inject(SiteScopeService);
   readonly icons = { ChartColumn, Check, CircleAlert, CircleCheck, CircleDot, Clock, ClipboardList, Download, Funnel, Image, Info, Layers, List, MapPin, Plus, Search, Settings, Target, Upload, User, Wrench, X, Box, ChevronLeft, ChevronRight, Calendar };
   readonly fmtDate = fmtDate;
   readonly fmtDateTime = fmtDateTime;
@@ -101,14 +104,25 @@ export class FindingDefectsPage {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   private readonly locByInspection = computed(() => new Map(this.api.inspections.items().map((i) => [i.inspectionCode, i])));
+  /** Inspections / findings at the site chosen in the header */
+  private readonly scopedInspections = this.api.scopedInspections;
+  readonly scopedFindings = this.api.scopedFindings;
 
   constructor() {
     this.api.findings.load();
     this.api.inspections.load();
+    // a new header site resets paging and the bulk selection
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page.set(1);
+        this.checked.set(new Set());
+      });
+    });
     effect(() => {
       const rows = this.filtered();
       const id = this.selectedId();
-      if (rows.length && (!id || !this.findings.items().some((f) => f.id === id))) this.selectedId.set(rows[0]!.id);
+      if (rows.length && (!id || !this.scopedFindings().some((f) => f.id === id))) this.selectedId.set(rows[0]!.id);
     });
   }
 
@@ -137,12 +151,12 @@ export class FindingDefectsPage {
   }
 
   readonly kpis = computed(() => {
-    const all = this.findings.items();
+    const all = this.scopedFindings();
     const st = (s: DefectStatus) => all.filter((f) => defectStatus(f) === s).length;
     const closed = all.filter((f) => f.status === 'Closed' && f.createdAt && f.updatedAt);
     const days = closed.map((f) => (new Date(f.updatedAt!).getTime() - new Date(f.createdAt!).getTime()) / 86400000).filter((d) => d >= 0);
     const avg = days.length ? days.reduce((a, b) => a + b, 0) / days.length : 0;
-    const inspections = this.api.inspections.items().length;
+    const inspections = this.scopedInspections().length;
     return {
       total: all.length,
       open: st('Open'),
@@ -159,7 +173,7 @@ export class FindingDefectsPage {
     const pr = this.priority();
     const gk = this.groupKey();
     const v = this.view();
-    return this.findings.items().filter((f) => {
+    return this.scopedFindings().filter((f) => {
       if (st && defectStatus(f) !== st) return false;
       if (pr && defectPriority(f) !== pr) return false;
       if (gk && v !== 'list' && this.groupOf(f, v) !== gk) return false;
@@ -191,7 +205,7 @@ export class FindingDefectsPage {
     const q = this.search().trim().toLowerCase();
     const st = this.status();
     const pr = this.priority();
-    return this.findings.items().filter((f) => {
+    return this.scopedFindings().filter((f) => {
       if (st && defectStatus(f) !== st) return false;
       if (pr && defectPriority(f) !== pr) return false;
       if (!q) return true;
@@ -220,7 +234,7 @@ export class FindingDefectsPage {
     return `Showing ${(p - 1) * this.pageSize() + 1} – ${Math.min(p * this.pageSize(), total)} of ${total} records`;
   });
 
-  readonly selected = computed(() => this.findings.items().find((f) => f.id === this.selectedId()) ?? null);
+  readonly selected = computed(() => this.scopedFindings().find((f) => f.id === this.selectedId()) ?? null);
   readonly allChecked = computed(() => this.rows().length > 0 && this.rows().every((f) => this.checked().has(f.id)));
   readonly selectedHistory = computed(() => [...(this.selected()?.activity ?? [])].sort((a, b) => b.at.localeCompare(a.at)));
   readonly people = computed(() => {

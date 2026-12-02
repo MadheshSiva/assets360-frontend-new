@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -46,6 +46,7 @@ import {
   Battery,
   X,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { apiErrorMessage, demo } from '../shared/tracking-api';
 import { IoTDeviceDto, IoTDeviceLookupService, sameModel } from '../device-configuration/iot-device-lookup.service';
 import { FirmwareVersionApiService, FirmwareVersionDto } from '../firmware-connectivity/firmware-version-api.service';
@@ -167,6 +168,26 @@ export class DeviceHealth implements OnInit, OnDestroy {
   private readonly maintenanceApi = inject(MaintenanceApiService);
   /** Technicians (Master Data) by name, for the issue's assignee id. */
   private technicians: Assignee[] = [];
+  /** Site chosen in the header: every count, chart and row comes from `scoped`, which keeps only its devices. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** Devices with no site stay visible; the site code names the common site better than the master-data name. */
+  private inSiteScope(d: Device): boolean {
+    const site = d.api.siteId || d.api.siteName;
+    return !site || this.siteScope.matches(site);
+  }
+
+  constructor() {
+    // Header site changed: back to page 1, close a device outside the site
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        this.page = 1;
+        const d = this.selected;
+        if (d && !this.inSiteScope(d)) this.selectedId = null;
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -247,10 +268,10 @@ export class DeviceHealth implements OnInit, OnDestroy {
 
   /** Devices at the selected site that reported inside the selected window, plus any not currently online. */
   get scoped(): Device[] {
-    const key = `${this.site}|${this.range}`;
+    const key = `${this.site}|${this.range}|${this.siteScope.selected()}`;
     if (this.scopeCache?.key !== key || this.scopeCache.src !== this.devices) {
       const r = this.range ? RANGE_MIN[this.range] : Infinity;
-      this.scopeCache = { key, src: this.devices, rows: this.devices.filter((d) => (!this.site || d.site === this.site) && (d.lastSeenMin === null || d.lastSeenMin <= r || d.conn !== 'Online')) };
+      this.scopeCache = { key, src: this.devices, rows: this.devices.filter((d) => this.inSiteScope(d) && (!this.site || d.site === this.site) && (d.lastSeenMin === null || d.lastSeenMin <= r || d.conn !== 'Online')) };
     }
     return this.scopeCache.rows;
   }

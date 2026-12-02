@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
@@ -38,6 +38,7 @@ import {
   Wifi,
   X,
 } from 'lucide-angular';
+import { SiteScopeService } from 'shared-ui';
 import { apiErrorMessage } from '../shared/tracking-api';
 import { DeviceConfigurationApiService } from '../device-configuration/device-configuration-api.service';
 import { GATEWAY_TYPE, IoTDeviceDto, IoTDeviceLookupService, sameModel } from '../device-configuration/iot-device-lookup.service';
@@ -130,6 +131,36 @@ export class FirmwareConnectivity implements OnInit, OnDestroy {
   private readonly configApi = inject(DeviceConfigurationApiService);
   private readonly devicesApi = inject(IoTDeviceLookupService);
   private readonly healthApi = inject(DeviceHealthApiService);
+  /** Site chosen in the header: device / issue KPIs and the diagnostics sites and gateways show only that site. */
+  private readonly siteScope = inject(SiteScopeService);
+
+  /** A site code / name in the header's site; records with no site stay visible. */
+  private siteIn(site: string | null | undefined): boolean {
+    return !site || this.siteScope.matches(site);
+  }
+
+  private get scopedDevices(): IoTDeviceDto[] {
+    return this.siteScope.isAll() ? this.iotDevices : this.iotDevices.filter((d) => this.siteIn(d.siteId || d.siteName));
+  }
+
+  get scopedSites(): Site[] {
+    return this.siteScope.isAll() ? this.sites : this.sites.filter((s) => this.siteIn(s.code));
+  }
+
+  get scopedGateways(): Gateway[] {
+    return this.siteScope.isAll() ? this.gateways : this.gateways.filter((g) => this.siteIn(g.site));
+  }
+
+  constructor() {
+    // Header site changed: drop a diagnostics site / gateway outside it
+    effect(() => {
+      this.siteScope.selected();
+      untracked(() => {
+        if (this.dSite && !this.siteIn(this.dSite)) this.dSite = '';
+        if (this.signalGateway && !this.scopedGateways.some((g) => g.id === this.signalGateway)) this.signalGateway = '';
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -269,16 +300,16 @@ export class FirmwareConnectivity implements OnInit, OnDestroy {
   get totals() {
     const updateModels = this.models.filter((m) => this.hasUpdate(m));
     return {
-      devices: this.iotDevices.length,
-      online: this.health.length ? this.health.filter((h) => h.connectivity === 'Online').length : null,
+      devices: this.scopedDevices.length,
+      online: this.health.length ? this.health.filter((h) => h.connectivity === 'Online' && this.siteIn(h.siteId || h.siteName)).length : null,
       updates: updateModels.reduce((t, m) => t + this.pendingOf(m), 0),
       updateModels: updateModels.length,
       fleetDevices: this.models.reduce((t, m) => t + m.devices, 0),
       campaigns: this.campaigns.length,
       running: this.campaigns.filter((c) => c.status === 'Running').length,
       scheduled: this.campaigns.filter((c) => c.status === 'Scheduled').length,
-      issues: this.sites.reduce((t, s) => t + s.issues, 0),
-      issueSites: this.sites.filter((s) => s.issues).length,
+      issues: this.scopedSites.reduce((t, s) => t + s.issues, 0),
+      issueSites: this.scopedSites.filter((s) => s.issues).length,
     };
   }
 
@@ -526,11 +557,11 @@ export class FirmwareConnectivity implements OnInit, OnDestroy {
   }
 
   get filteredGateways(): Gateway[] {
-    return this.gateways.filter((g) => (!this.dSite || g.site === this.dSite) && (!this.dProtocol || g.protocol === this.dProtocol) && (!this.dStatus || g.conn === this.dStatus) && (!this.dModel || g.model === this.dModel));
+    return this.scopedGateways.filter((g) => (!this.dSite || g.site === this.dSite) && (!this.dProtocol || g.protocol === this.dProtocol) && (!this.dStatus || g.conn === this.dStatus) && (!this.dModel || g.model === this.dModel));
   }
 
   get filteredSites(): Site[] {
-    return this.sites.filter((s) => !this.dSite || s.code === this.dSite);
+    return this.scopedSites.filter((s) => !this.dSite || s.code === this.dSite);
   }
 
   connClass(c: Conn | null): string {
@@ -618,8 +649,8 @@ export class FirmwareConnectivity implements OnInit, OnDestroy {
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.models.map((m) => ({ 'Device Model': m.name, 'Current Version': m.current, 'Latest Version': m.latest, Devices: m.devices, Online: m.online ?? '', 'Update Status': this.hasUpdate(m) ? 'Update available' : 'Up to date', 'Release Date': m.releaseDate }))), 'Firmware');
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.campaigns.map((c) => ({ Campaign: c.name, Status: c.status, 'Install At': c.window, Target: c.target, Updated: c.updated, Queued: this.queued(c) }))), 'Campaigns');
-    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.sites.map((s) => ({ Site: s.name, 'Health %': s.health ?? '', Status: this.siteHealth(s) ?? '', Gateways: s.gateways, Online: s.online, Issues: s.issues }))), 'Sites');
-    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.gateways.map((g) => ({ Gateway: g.id, Site: this.siteName(g.site), Protocol: g.protocol, Model: g.model, Connection: g.conn ?? '', 'Last Seen (min)': g.lastSeenMin ?? '', 'RSSI (dBm)': g.rssi ?? '', Devices: g.devices, Firmware: g.firmware }))), 'Gateways');
+    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.scopedSites.map((s) => ({ Site: s.name, 'Health %': s.health ?? '', Status: this.siteHealth(s) ?? '', Gateways: s.gateways, Online: s.online, Issues: s.issues }))), 'Sites');
+    XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(this.scopedGateways.map((g) => ({ Gateway: g.id, Site: this.siteName(g.site), Protocol: g.protocol, Model: g.model, Connection: g.conn ?? '', 'Last Seen (min)': g.lastSeenMin ?? '', 'RSSI (dBm)': g.rssi ?? '', Devices: g.devices, Firmware: g.firmware }))), 'Gateways');
     XLSX.writeFile(book, `Firmware_Connectivity_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 
