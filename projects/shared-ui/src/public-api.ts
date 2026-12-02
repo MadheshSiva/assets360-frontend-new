@@ -30,3 +30,4 @@ export * from './lib/maintenance/maintenance-menu';
 export * from './lib/inventory/inventory-menu';
 export * from './lib/platform-services/platform-services-menu';
 export * from './lib/site-scope/site-scope';
+export * from './lib/audit-compliance/audit-compliance-menu';

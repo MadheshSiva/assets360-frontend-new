@@ -28,6 +28,7 @@ const REMOTES = {
   financial: 'financial',
   inventory: 'inventory',
   platformServices: 'platform-services',
+  auditCompliance: 'audit-compliance',
 };
 
 const root = process.cwd();
