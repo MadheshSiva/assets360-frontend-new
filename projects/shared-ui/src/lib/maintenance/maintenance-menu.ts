@@ -34,7 +34,6 @@ export const MAINTENANCE_MENU: MaintenanceModule[] = [
     ]
   },
   { label: 'Meter Management', slug: 'meter-management' },
-  { label: 'Spare Parts (Linked to Inventory)', slug: 'spare-parts' },
   { label: 'Technician & Team', slug: 'technician-team' },
   { label: 'Vendor / AMC', slug: 'vendor-amc' },
   { label: 'Cost Tracking', slug: 'cost-tracking' },
