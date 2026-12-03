@@ -455,3 +455,16 @@ input.control[readonly] {
     grid-column: auto;
   }
 }
+
+/* Progress steps (same look as the New Disposal Request stepper) */
+.caf-stepper { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 8px; list-style: none; }
+.caf-stepper button { display: flex; align-items: center; gap: 14px; width: 100%; height: 100%; padding: 10px 14px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.caf-stepper li.is-current button { background: var(--sc-accent-soft); }
+.caf-step-no { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #e5e7eb; font-size: 0.938rem; font-weight: 700; color: #374151; }
+.is-current .caf-step-no, .is-done .caf-step-no { background: var(--sc-accent); color: #fff; }
+.caf-step-text strong { display: block; font-size: 0.906rem; font-weight: 700; color: #1e1b4b; }
+.is-current .caf-step-text strong { color: var(--sc-accent); }
+
+@media (max-width: 900px) {
+  .caf-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

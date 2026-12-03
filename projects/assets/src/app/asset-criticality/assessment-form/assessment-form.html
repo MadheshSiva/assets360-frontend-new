@@ -20,10 +20,20 @@
     Started from rejected assessment {{ copiedFrom }}. It stays rejected; this is a new assessment version.
   </p>
 
+  <!-- ===== Progress steps ===== -->
+  <ol class="card caf-stepper">
+    <li *ngFor="let st of steps; let i = index" [class.is-current]="step === i + 1" [class.is-done]="step > i + 1">
+      <button type="button" (click)="goStep(i + 1)" [attr.aria-current]="step === i + 1 ? 'step' : null">
+        <span class="caf-step-no"><lucide-icon *ngIf="step > i + 1; else stepLetter" [img]="icons.Check" [size]="20"></lucide-icon><ng-template #stepLetter>{{ st.letter }}</ng-template></span>
+        <span class="caf-step-text"><strong>{{ st.title }}</strong></span>
+      </button>
+    </li>
+  </ol>
+
   <div class="caf-layout">
     <form class="caf-main" (ngSubmit)="submit()" novalidate>
       <!-- ===== A. Asset information ===== -->
-      <section class="card panel caf-section" aria-labelledby="caf-a">
+      <section *ngIf="step === 1" class="card panel caf-section" aria-labelledby="caf-a">
         <header class="caf-sec-head"><span class="caf-sec-no">A</span><h2 id="caf-a">Asset Information</h2></header>
         <div class="caf-grid">
           <label class="field"><span class="field-label">Assessment ID</span>
@@ -79,7 +89,7 @@
       </section>
 
       <!-- ===== B. Criticality assessment ===== -->
-      <section class="card panel caf-section" aria-labelledby="caf-b">
+      <section *ngIf="step === 2" class="card panel caf-section" aria-labelledby="caf-b">
         <header class="caf-sec-head">
           <span class="caf-sec-no">B</span><h2 id="caf-b" class="grow">Criticality Assessment</h2>
           <span class="muted" *ngIf="template">{{ ratedCount }} of {{ template.criteria.length }} rated</span>
@@ -149,7 +159,7 @@
       </section>
 
       <!-- ===== C. Risk & supporting information ===== -->
-      <section class="card panel caf-section" aria-labelledby="caf-c">
+      <section *ngIf="step === 3" class="card panel caf-section" aria-labelledby="caf-c">
         <header class="caf-sec-head"><span class="caf-sec-no">C</span><h2 id="caf-c">Risk &amp; Supporting Information</h2></header>
         <div class="caf-grid">
           <label class="field caf-span-2"><span class="field-label">Failure Consequences</span>
@@ -201,7 +211,7 @@
       </section>
 
       <!-- ===== D. Approval ===== -->
-      <section class="card panel caf-section" aria-labelledby="caf-d">
+      <section *ngIf="step === 4" class="card panel caf-section" aria-labelledby="caf-d">
         <header class="caf-sec-head"><span class="caf-sec-no">D</span><h2 id="caf-d">Approval</h2></header>
         <ng-container *ngIf="preview?.proposedLevel; else noRoute">
           <div class="caf-grid">
@@ -240,10 +250,13 @@
       </div>
 
       <footer class="card panel caf-foot">
-        <button type="button" class="btn btn-outline" (click)="cancel()">Cancel</button>
+        <button type="button" class="btn btn-outline" (click)="back()"><lucide-icon *ngIf="step > 1" [img]="icons.ArrowLeft" [size]="15"></lucide-icon>{{ step === 1 ? 'Cancel' : 'Back' }}</button>
         <span class="grow"></span>
         <button type="button" class="btn btn-outline" (click)="saveDraft()" [disabled]="!asset || !!openOther">Save Draft</button>
-        <button type="submit" class="btn btn-primary" [disabled]="!asset || busy">
+        <button *ngIf="step < steps.length" type="button" class="btn btn-primary" (click)="next()" [disabled]="!asset">
+          Next: {{ steps[step].title }}<lucide-icon [img]="icons.ArrowRight" [size]="15"></lucide-icon>
+        </button>
+        <button *ngIf="step === steps.length" type="submit" class="btn btn-primary" [disabled]="!asset || busy">
           <lucide-icon [img]="directPublish ? icons.ShieldCheck : icons.Send" [size]="15"></lucide-icon>{{ directPublish ? 'Publish Criticality' : 'Submit for Approval' }}
         </button>
       </footer>

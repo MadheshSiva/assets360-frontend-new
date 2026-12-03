@@ -5,9 +5,11 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
   LucideAngularModule,
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   Calculator,
+  Check,
   ClipboardList,
   FileText,
   Paperclip,
@@ -76,7 +78,7 @@ export const RISK_REFERENCES = [
   ],
 })
 export class CriticalityAssessmentForm implements OnDestroy {
-  readonly icons = { ArrowDown, ArrowRight, ArrowUp, Calculator, ClipboardList, FileText, Paperclip, Send, ShieldAlert, ShieldCheck, TriangleAlert, Users, X };
+  readonly icons = { ArrowDown, ArrowLeft, ArrowRight, Check, ArrowUp, Calculator, ClipboardList, FileText, Paperclip, Send, ShieldAlert, ShieldCheck, TriangleAlert, Users, X };
   readonly ratings = [1, 2, 3, 4, 5];
   readonly levels = CRITICALITY_LEVEL_NAMES;
   readonly riskReferences = RISK_REFERENCES;
@@ -102,6 +104,15 @@ export class CriticalityAssessmentForm implements OnDestroy {
   nextReviewTouched = false;
   /** Approver chosen per step (by role), kept when the route changes. */
   private approverByRole: Record<string, string> = {};
+
+  /** Progress steps: the four form sections, one at a time. */
+  readonly steps = [
+    { letter: 'A', title: 'Asset Information' },
+    { letter: 'B', title: 'Criticality Assessment' },
+    { letter: 'C', title: 'Risk & Supporting Information' },
+    { letter: 'D', title: 'Approval' },
+  ];
+  step = 1;
 
   preview: CriticalityAssessment | null = null;
   errors: string[] = [];
@@ -323,6 +334,24 @@ export class CriticalityAssessmentForm implements OnDestroy {
 
   levelColor(level: string | null | undefined): string {
     return (level && CRITICALITY_LEVEL_COLORS[level as CriticalityLevelName]) || '#9ca3af';
+  }
+
+  // ===== Steps =====
+
+  /** Opens a step; moving past Asset Information needs a selected asset. */
+  goStep(target: number): void {
+    if (target > 1 && !this.asset) return;
+    this.step = target;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  next(): void {
+    this.goStep(Math.min(this.steps.length, this.step + 1));
+  }
+
+  back(): void {
+    if (this.step === 1) this.cancel();
+    else this.goStep(this.step - 1);
   }
 
   // ===== Actions =====
