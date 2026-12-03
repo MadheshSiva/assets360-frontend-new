@@ -45,7 +45,7 @@ import {
   bucketOf, ensureSite, isCellular, knownAssets,
 } from './device-data';
 import { IoTDeviceApiService, connOf } from './iot-device-api.service';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 
 type Kpi = '' | 'online' | 'offline' | 'attention';
 type Tab = 'overview' | 'telemetry' | 'events' | 'settings';
@@ -155,6 +155,8 @@ export class DeviceManagement implements OnInit, OnDestroy {
 
   /** Site chosen in the header: the table and KPI counts show only its devices (devices with no site stay visible). */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: a device's events are limited to it (the device list is a register, not filtered). */
+  private readonly dateScope = inject(DateScopeService);
 
   private inScope(d: Device): boolean {
     // the site code (SITE-CHN-01) names the common site; the master-data name may not
@@ -444,7 +446,7 @@ export class DeviceManagement implements OnInit, OnDestroy {
 
   get events(): DevEvent[] {
     const d = this.selected;
-    return d ? d.log : [];
+    return d ? d.log.filter((e) => this.dateScope.matches(e.at)) : []; // header date range
   }
 
   /** Battery text when there is no level: wired power, or "—" for a battery device that has not reported one. */

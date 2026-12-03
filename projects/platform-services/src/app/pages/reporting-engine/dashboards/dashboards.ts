@@ -5,7 +5,7 @@ import {
   Bell, CalendarCheck, ChartColumn, ChartNoAxesColumn, CircleCheck, CircleX, ClipboardCheck, Download, Gauge, LayoutDashboard, Layers, LucideAngularModule,
   MapPin, Plus, RefreshCw, Search, Settings, Target, Trash2, TriangleAlert, UsersRound, X
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import {
   CartesianChart, ChartSeries, ChartSlice, DonutChart, Kpi, MkKpis, MkPageHead, MkToast, Toast, dateLabel, downloadCsv, nextId, num, sumBy
 } from '../../../kit';
@@ -35,6 +35,8 @@ export class DashboardsPage {
   private readonly toast = inject(Toast);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header (by alert raised time) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly icons = {
     Plus, ChartNoAxesColumn, ChartColumn, UsersRound, Bell, Target, MapPin, CircleCheck, CircleX, X, Search, Download, Trash2, LayoutDashboard, RefreshCw
@@ -72,8 +74,8 @@ export class DashboardsPage {
     return SITES_INFO.filter((s) => this.siteScope.matches(s.name));
   }
   readonly selectedSite = signal<string | null>(null);
-  /** Open alerts at the header site */
-  readonly siteAlerts = computed(() => this.siteScope.filter(this.alerts(), (a) => a.site));
+  /** Open alerts at the header site, raised in the header date range */
+  readonly siteAlerts = computed(() => this.dateScope.filter(this.siteScope.filter(this.alerts(), (a) => a.site), (a) => a.raised));
   readonly drillCategory = signal<string | null>(null);
 
   readonly openWorkOrders = sumBy(WORK_ORDER_STATUS.filter((s) => s.name !== 'Completed'), (s) => s.value);

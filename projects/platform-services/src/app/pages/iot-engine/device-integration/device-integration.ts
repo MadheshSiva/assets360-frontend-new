@@ -5,7 +5,7 @@ import {
   Droplets, EllipsisVertical, Fan, FileText, Flame, Gauge, Layers, Lock, LucideAngularModule, LucideIconData, Pencil, Play, Plus, RadioTower, RefreshCw,
   Router, ScanFace, ScanLine, Search, Settings, Smartphone, SquareParking, Thermometer, TriangleAlert, Truck, UserPlus, Users, WifiOff, X
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { Kpi, MkKpis, MkPageHead, MkToast, Toast, downloadCsv, nextId, num } from '../../../kit';
 import { EngineTab, IOT_CRUMBS, SITES, SpsEngineTabs } from '../iot-common';
 import {
@@ -35,6 +35,8 @@ export class DeviceIntegrationPage {
   private readonly toast = inject(Toast);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header (integration logs, by log time) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly icons = {
     Plus, Search, EllipsisVertical, Pencil, Play, ChevronLeft, ChevronRight, CircleCheck, Smartphone, Camera, Router, Gauge, Cpu, Layers, ArrowRight, X,
@@ -130,7 +132,7 @@ export class DeviceIntegrationPage {
 
   readonly logs = signal<IntegrationLog[]>(LOGS.map((l) => ({ ...l })));
   readonly logLevel = signal('');
-  readonly logRows = computed(() => this.logs().filter((l) => !this.logLevel() || l.level === this.logLevel()));
+  readonly logRows = computed(() => this.logs().filter((l) => (!this.logLevel() || l.level === this.logLevel()) && this.dateScope.matches(l.time)));
 
   settings: SettingsForm = blankSettings();
   private savedSettings: SettingsForm = blankSettings();

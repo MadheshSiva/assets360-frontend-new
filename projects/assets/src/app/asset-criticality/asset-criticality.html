@@ -48,7 +48,7 @@
       </button>
       <div *ngIf="actionsOpen" class="menu" role="menu" (click)="$event.stopPropagation()">
         <ng-container *ngIf="crit">
-          <button type="button" role="menuitem" (click)="openAssessment()"><lucide-icon [img]="icons.RefreshCw" [size]="15"></lucide-icon>Re-assess Criticality</button>
+          <button type="button" role="menuitem" (click)="openAssessment()"><lucide-icon [img]="icons.RefreshCw" [size]="15"></lucide-icon>{{ open ? 'Open ' + open.id : 'Reassess Criticality' }}</button>
           <button type="button" role="menuitem" (click)="openInfoEdit()"><lucide-icon [img]="icons.Pencil" [size]="15"></lucide-icon>Edit Additional Information</button>
           <button type="button" role="menuitem" (click)="openMitigation()"><lucide-icon [img]="icons.Plus" [size]="15"></lucide-icon>Add Mitigation Action</button>
           <button type="button" role="menuitem" (click)="exportAssessment()"><lucide-icon [img]="icons.Download" [size]="15"></lucide-icon>Export Assessment (CSV)</button>
@@ -74,11 +74,12 @@
 
   <ng-container *ngIf="crit as c">
   <!-- Re-assessment submitted by a user without approval rights: the current criticality stays until it is approved -->
-  <p *ngIf="pending as p" class="pending-note" role="status">
+  <p *ngIf="open as p" class="pending-note" role="status">
     <lucide-icon [img]="icons.TriangleAlert" [size]="16"></lucide-icon>
-    Re-assessment pending approval: {{ p.score | number: '1.0-1' }} / 100 ({{ p.level }}), submitted by {{ p.assessedBy }} on {{ p.date | date: 'dd MMM yyyy' }}.
+    {{ p.status === 'Draft' ? 'Draft reassessment' : 'Reassessment ' + statusText(p.status) }}:
+    {{ p.score != null ? (p.score | number: '1.0-1') + ' / 100' : 'not scored' }}{{ p.proposedLevel ? ' (' + p.proposedLevel + ')' : '' }} by {{ p.assessedBy }} on {{ p.assessmentDate | date: 'dd MMM yyyy' }}.
     The current criticality stays until it is approved.
-    <a routerLink="/assets/criticality" [queryParams]="{ view: 'history' }">View Assessment History</a>
+    <a [routerLink]="['/assets/criticality/assessment', p.id]">Open {{ p.id }}</a>
   </p>
   <!-- ===== Overview, score breakdown, matrix ===== -->
   <div class="crit-top">
@@ -157,7 +158,7 @@
       <header class="card-head">
         <lucide-icon class="head-icon" [img]="icons.ClipboardList" [size]="20"></lucide-icon>
         <h3 id="cr-assessment" class="grow">Criticality Assessment Details</h3>
-        <button type="button" class="btn btn-outline btn-sm" (click)="openAssessment()"><lucide-icon [img]="icons.RefreshCw" [size]="14"></lucide-icon>Re-assess</button>
+        <button type="button" class="btn btn-outline btn-sm" (click)="openAssessment()"><lucide-icon [img]="icons.RefreshCw" [size]="14"></lucide-icon>{{ open ? 'Open ' + open.id : 'Reassess' }}</button>
       </header>
       <div class="table-wrap">
         <table class="data-table crit-table">
@@ -358,7 +359,7 @@
           <button type="button" class="icon-btn" [class.is-on]="view === 'grid'" (click)="view = 'grid'" aria-label="Grid view" [attr.aria-pressed]="view === 'grid'"><lucide-icon [img]="icons.LayoutGrid" [size]="18"></lucide-icon></button>
         </div>
         <button type="button" class="btn btn-outline" (click)="exportList()"><lucide-icon [img]="icons.Download" [size]="16"></lucide-icon>{{ checked.size ? 'Export ' + checked.size : 'Export' }}</button>
-        <button type="button" class="btn btn-primary" [disabled]="!crit" (click)="openAssessment()"><lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon>Assess Asset</button>
+        <a class="btn btn-primary" routerLink="/assets/criticality/new"><lucide-icon [img]="icons.Plus" [size]="16"></lucide-icon>New Assessment</a>
       </div>
     </header>
 
@@ -433,57 +434,6 @@
   </section>
   </ng-container>
 </section>
-
-<!-- ===== Re-assess dialog ===== -->
-<div *ngIf="assessForm as f" class="overlay" (click)="assessForm = null">
-  <div class="modal modal--xl" role="dialog" aria-modal="true" aria-labelledby="cr-assess-title" (click)="$event.stopPropagation()">
-    <div class="modal-head">
-      <h2 id="cr-assess-title">Re-assess Criticality · {{ asset.tag }}</h2>
-      <button type="button" class="icon-btn" (click)="assessForm = null" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18"></lucide-icon></button>
-    </div>
-    <form class="modal-body" (ngSubmit)="saveAssessment()">
-      <div class="grid-3">
-        <label class="field"><span class="field-label">Assessment Date <em>*</em></span><input type="date" class="control" [(ngModel)]="f.date" name="date" /></label>
-        <label class="field"><span class="field-label">Assessed By <em>*</em></span><input class="control" [(ngModel)]="f.assessedBy" name="assessedBy" /></label>
-        <label class="field"><span class="field-label">Approved By <em>*</em></span><input class="control" [(ngModel)]="f.approvedBy" name="approvedBy" /></label>
-        <label class="field"><span class="field-label">Likelihood</span>
-          <select class="control" [(ngModel)]="f.likelihood" name="likelihood"><option *ngFor="let s of scale; let i = index" [ngValue]="i + 1">{{ s }}</option></select>
-        </label>
-        <label class="field"><span class="field-label">Consequence</span>
-          <select class="control" [(ngModel)]="f.consequence" name="consequence"><option *ngFor="let s of scale; let i = index" [ngValue]="i + 1">{{ s }}</option></select>
-        </label>
-        <div class="field"><span class="field-label">Result</span>
-          <span class="result"><strong>{{ formScore | number: '1.1-1' }}</strong> / 100
-            <span class="pill pill--xs" [ngClass]="'pill--' + levelTone(formLevel)"><span class="dot"></span>{{ formLevel }}</span></span>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Criteria</th><th class="num">Weight (%)</th><th>Score (1-5)</th><th class="num">Weighted</th><th>Justification <em class="text-danger">*</em></th></tr></thead>
-          <tbody>
-            <tr *ngFor="let x of f.criteria; let i = index">
-              <td class="nowrap">{{ x.name }}</td>
-              <td class="num">{{ x.weight }}</td>
-              <td>
-                <select class="control control--xs" [(ngModel)]="x.score" [name]="'score' + i" [attr.aria-label]="'Score for ' + x.name">
-                  <option *ngFor="let s of scoreSteps" [ngValue]="s">{{ s }}</option>
-                </select>
-              </td>
-              <td class="num">{{ weighted(x) | number: '1.1-1' }}</td>
-              <td><input class="control control--xs" [(ngModel)]="x.justification" [name]="'why' + i" [attr.aria-label]="'Justification for ' + x.name" /></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <label class="field"><span class="field-label">Remarks</span><textarea class="control" rows="2" [(ngModel)]="f.remarks" name="remarks" placeholder="Leave empty to keep the current remarks"></textarea></label>
-      <p *ngIf="formError" class="form-error" role="alert">{{ formError }}</p>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" (click)="assessForm = null">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Assessment</button>
-      </div>
-    </form>
-  </div>
-</div>
 
 <!-- ===== Additional information dialog ===== -->
 <div *ngIf="infoForm as f" class="overlay" (click)="infoForm = null">

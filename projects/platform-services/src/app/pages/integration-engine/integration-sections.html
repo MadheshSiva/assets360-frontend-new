@@ -189,7 +189,7 @@
 
   <!-- ===== Logs & Monitoring ===== -->
   @case ('logs') {
-    <mk-card [title]="title()" [icon]="icon()" [note]="store.logs().length + ' entries'">
+    <mk-card [title]="title()" [icon]="icon()" [note]="scopedLogs().length + ' entries'">
       <div card-actions><button type="button" class="btn btn-outline btn-sm" (click)="exportLogs()"><lucide-icon [img]="Download" [size]="16" />Export</button></div>
       <div class="tiles" style="--tiles: 3; margin-bottom: 12px">
         <div class="tile"><span class="tile-label">Info</span><span class="tile-box good">{{ logCount('INFO') }}</span></div>

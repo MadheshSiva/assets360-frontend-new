@@ -35,7 +35,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService, isLiveData } from 'shared-ui';
 import type * as Leaflet from 'leaflet';
 import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { MapLayers, MapPosition, TtMap } from './tt-map';
@@ -111,6 +111,8 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   readonly campus = CAMPUS_NAME;
   /** Site chosen in the header: every tracked asset here is on the campus, so another site shows none of them. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: the events table, its export and an asset's history list only events in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   get siteInScope(): boolean {
     return this.siteScope.matches(CAMPUS_NAME);
@@ -184,8 +186,9 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
       if (f) this.positions[a.id] = f.geometry.coordinates as [number, number];
     }
     this.tickClock();
-    this.timers.push(setInterval(() => this.tickClock(), 1000));
-    this.timers.push(setInterval(() => this.liveTick(), 3000));
+    // readings and clocks update only while the header Live switch is on
+    this.timers.push(setInterval(() => isLiveData() && this.tickClock(), 1000));
+    this.timers.push(setInterval(() => isLiveData() && this.liveTick(), 3000));
     // Header site changed: drop the chart hover and close the alert dialog when the campus is outside the site
     effect(() => {
       this.siteScope.selected();
@@ -371,6 +374,11 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
 
   // ===== history tab =====
 
+  /** The asset's history entries in the header's date range. */
+  historyOf(a: TrackedAsset): TrackedAsset['history'] {
+    return a.history.filter((h) => this.dateScope.matches(this.t0.getTime() - h.minsAgo * 60000));
+  }
+
   historyTime(minsAgo: number): string {
     return this.fmtStamp(new Date(this.t0.getTime() - minsAgo * 60000), false);
   }
@@ -501,7 +509,8 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   // ===== events table =====
 
   get events(): TelemetryEvent[] {
-    return this.siteInScope ? EVENTS : [];
+    if (!this.siteInScope) return [];
+    return this.dateScope.isAll() ? EVENTS : EVENTS.filter((e) => this.dateScope.matches(this.t0.getTime() - e.secsAgo * 1000)); // header date range
   }
 
   eventTime(e: TelemetryEvent): string {
@@ -583,7 +592,7 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
       Device: a.device.id, 'Device Type': a.device.type, 'Temperature (°C)': a.live.temp ?? '', 'Vibration (mm/s)': a.live.vib ?? '', 'Battery (%)': a.live.battery ?? '', 'RSSI (dBm)': a.live.rssi ?? '',
     }));
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(assets), 'Assets');
-    const ev = EVENTS.map((e) => ({ Timestamp: this.eventTime(e), Asset: this.assetOf(e).name, Device: e.deviceId, Event: e.event, 'Reading / Location': e.reading, Severity: e.severity }));
+    const ev = this.events.map((e) => ({ Timestamp: this.eventTime(e), Asset: this.assetOf(e).name, Device: e.deviceId, Event: e.event, 'Reading / Location': e.reading, Severity: e.severity }));
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(ev), 'Events');
     const a = this.selected;
     const series = this.metrics.map((m) => seriesFor(a, m, this.range, this.now));
@@ -593,7 +602,7 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
     }));
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), `${a.id} ${this.range}`);
     XLSX.writeFile(book, `Tracking_Telemetry_${this.range}.xlsx`);
-    this.showToast(`Exported ${ASSETS.length} assets, ${EVENTS.length} events and ${a.id} telemetry (${RANGE_SPEC[this.range].label.toLowerCase()}).`);
+    this.showToast(`Exported ${ASSETS.length} assets, ${ev.length} events and ${a.id} telemetry (${RANGE_SPEC[this.range].label.toLowerCase()}).`);
   }
 
   get alertMinutes(): number {

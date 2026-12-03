@@ -23,7 +23,7 @@ import {
   Search,
   Wrench
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { Inspection, InspectionFinding } from '../shared/inspection.models';
 import { OverviewCalendar, inspectionDay } from './overview-calendar';
@@ -51,6 +51,8 @@ export class OverviewPage {
   private readonly router = inject(Router);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header */
+  private readonly dateScope = inject(DateScopeService);
 
   readonly icons = {
     Box, Calendar, CalendarDays, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CirclePlay, ClipboardList, Download,
@@ -82,9 +84,10 @@ export class OverviewPage {
     this.inspections.load();
     this.findings.load();
     this.api.plans.load();
-    // a new header site can leave the register on a page past its end
+    // a new header site or date range can leave the register on a page past its end
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => (this.pager.page = 1));
     });
   }
@@ -102,8 +105,8 @@ export class OverviewPage {
     return i.typeShort || i.inspectionTypeName || '';
   }
 
-  /** Inspections / findings at the site chosen in the header */
-  readonly scoped = this.api.scopedInspections;
+  /** Inspections / findings at the site and in the date range chosen in the header (upcoming inspections stay) */
+  readonly scoped = this.api.datedInspections;
   readonly scopedFindings = this.api.scopedFindings;
 
   readonly sites = computed(() => uniq(this.inspections.items().map((i) => i.siteName)));
@@ -142,7 +145,7 @@ export class OverviewPage {
 
   /** Today's inspections, or those of the next day that has any. */
   readonly schedule = computed(() => {
-    const open = this.scoped().filter((i) => !['Cancelled', 'Draft'].includes(i.status ?? '') && !!inspectionDay(i));
+    const open = this.api.scopedInspections().filter((i) => !['Cancelled', 'Draft'].includes(i.status ?? '') && !!inspectionDay(i));
     let day = this.today;
     let items = open.filter((i) => inspectionDay(i) === day);
     if (!items.length) {

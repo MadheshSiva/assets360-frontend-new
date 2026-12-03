@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -29,7 +29,7 @@ import {
   Wand2,
   X,
 } from 'lucide-angular';
-import { ASSET_RECORDS, AssetStatus, Criticality } from 'shared-ui';
+import { ASSET_RECORDS, AssetStatus, Criticality, DateScopeService } from 'shared-ui';
 import { AssetBulkImport, AssetExportFilters, ImportExportHistoryDto, ImportRecordDto, ImportValidateResult } from '../services/asset-bulk-import/asset-bulk-import';
 import { apiErrorMessage } from '../services/asset-api';
 
@@ -269,6 +269,19 @@ export class AssetBulk implements OnInit, OnDestroy {
   get historyPages(): number {
     return Math.max(1, Math.ceil(this.historyTotal / this.historyPageSize));
   }
+
+  /** Date range chosen in the header (applied by the service to the history): reload it when the range changes. */
+  private readonly dateScope = inject(DateScopeService);
+  private historyRangeSeen = false;
+  private readonly historyRangeSync = effect(() => {
+    this.dateScope.value();
+    // the first run is the initial load in ngOnInit
+    if (!this.historyRangeSeen) return void (this.historyRangeSeen = true);
+    untracked(() => {
+      this.loadHistory();
+      if (this.historyOpen) this.loadHistoryPage(1);
+    });
+  });
 
   /** Reloads the 5 latest jobs shown on the page. */
   loadHistory(): void {

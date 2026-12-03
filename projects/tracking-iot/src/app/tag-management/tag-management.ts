@@ -53,7 +53,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { DEFAULT_TYPE, LinkedAsset, lastActivity, PREFIX, SITES, STATUSES, TAGS, TECHS, TYPES, TagEvent, TagId, TagRead, TagStatus, TagType, Tech, Validation, ensureSite, formatError, knownAssets, tagIdFromNumber } from './tag-data';
 import { TagAuditOptionsDto, TagEventDto, TagIdApiService, TagSummary, apiType, pageType } from './tag-id-api.service';
 
@@ -129,6 +129,8 @@ export class TagManagement implements OnInit, OnDestroy {
   private readonly api = inject(TagIdApiService);
   /** Site chosen in the header: lists, KPI counts and export show only its tags (tags with no site stay visible). */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: the audit trail and a tag's history list only events in it (tags are a register, not filtered). */
+  private readonly dateScope = inject(DateScopeService);
 
   private inScope(t: TagId): boolean {
     // the site code (SITE-CHN-01) names the common site; the master-data name may not
@@ -222,6 +224,11 @@ export class TagManagement implements OnInit, OnDestroy {
         const sel = this.selected;
         if (sel && !this.inScope(sel)) this.selectedId = null;
       });
+    });
+    // Header date range changed: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => (this.page = 0));
     });
   }
 
@@ -348,7 +355,7 @@ export class TagManagement implements OnInit, OnDestroy {
   viewCount(v: View): number {
     if (v === 'ids') return this.siteTags.length;
     if (v === 'assignments') return this.counts.Assigned;
-    return this.siteScope.isAll() ? this.audit.length : this.audit.filter((r) => this.inScope(r.tag)).length;
+    return this.siteScope.isAll() && this.dateScope.isAll() ? this.audit.length : this.audit.filter((r) => this.inScope(r.tag) && this.dateScope.matches(r.at)).length;
   }
 
   // ===== KPIs =====
@@ -512,13 +519,13 @@ export class TagManagement implements OnInit, OnDestroy {
   private auditRows: AuditRow[] = [];
 
   get filteredAudit(): AuditRow[] {
-    const key = JSON.stringify([this.search, this.techFilter, this.eventFilter, this.userFilter, this.periodFilter, this.version, this.siteScope.selected()]);
+    const key = JSON.stringify([this.search, this.techFilter, this.eventFilter, this.userFilter, this.periodFilter, this.version, this.siteScope.selected(), this.dateScope.value()]);
     if (key === this.auditKey) return this.auditRows;
     const q = this.search.trim().toLowerCase();
     const since = this.periodFilter ? Date.now() - Number(this.periodFilter) * DAY : 0;
     this.auditRows = this.audit.filter((r) => this.inScope(r.tag) &&
       (!this.techFilter || r.tag.tech === this.techFilter) && (!this.eventFilter || r.kind === this.eventFilter) &&
-      (!this.userFilter || r.by === this.userFilter) && r.at >= since &&
+      (!this.userFilter || r.by === this.userFilter) && r.at >= since && this.dateScope.matches(r.at) &&
       (!q || `${r.tag.id} ${r.text} ${r.by}`.toLowerCase().includes(q)));
     this.auditKey = key;
     return this.auditRows;
@@ -758,7 +765,12 @@ export class TagManagement implements OnInit, OnDestroy {
 
   /** Assign / reassign / replace / unassign entries, newest first. */
   assignHistory(t: TagId): TagEvent[] {
-    return t.history.filter((e) => /^(Assigned|Unassigned|Reassigned|Replaced)/.test(e.text)).slice(0, 4);
+    return t.history.filter((e) => /^(Assigned|Unassigned|Reassigned|Replaced)/.test(e.text) && this.dateScope.matches(e.at)).slice(0, 4);
+  }
+
+  /** The tag's History tab: events in the header's date range. */
+  tagHistory(t: TagId): TagEvent[] {
+    return t.history.filter((e) => this.dateScope.matches(e.at));
   }
 
   /** Splits "Assigned to Forklift FL-008" so the asset name can be shown as a link. */

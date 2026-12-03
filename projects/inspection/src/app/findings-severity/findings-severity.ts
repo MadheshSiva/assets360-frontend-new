@@ -5,7 +5,7 @@ import {
   LucideAngularModule, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Download, Flag,
   Funnel, Layers, LayoutGrid, ListChecks, Plus, Search, Settings, TriangleAlert, X
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, isoDay, pillClass } from '../shared/insp-utils';
@@ -60,6 +60,9 @@ export class FindingSeverityPage {
   private readonly api = inject(InspectionApi);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+
+  /** Date range chosen in the header: findings raised in it. */
+  private readonly dateScope = inject(DateScopeService);
   readonly icons = {
     ChevronLeft, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Download, Flag, Funnel, Layers, LayoutGrid,
     ListChecks, Plus, Search, Settings, TriangleAlert, X
@@ -139,6 +142,7 @@ export class FindingSeverityPage {
     // a new header site resets paging and the bulk selection
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page.set(1);
         this.selectedIds.set(new Set());

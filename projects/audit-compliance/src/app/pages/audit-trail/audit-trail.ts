@@ -1,6 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ArrowLeftRight, ArrowRight, Calendar, CalendarClock, CalendarDays, ChartColumn, ChevronDown, ClipboardList, Cog, Database, Download,
   EllipsisVertical, KeyRound, List, LogIn, LucideAngularModule, Search, Settings, ShieldCheck, User
@@ -30,6 +31,8 @@ function isoToLabel(iso: string): string {
 })
 export class AuditTrailPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by event time); intersects the page's own From / To */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [AC_CRUMB, { label: 'Audit Trail' }];
   protected readonly icons = {
@@ -68,6 +71,14 @@ export class AuditTrailPage {
   protected readonly menuId = signal<string | null>(null);
   protected readonly selectedId = signal<string>('AUD-2026-845921');
 
+  constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
+  }
+
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const tab = this.tab();
@@ -82,7 +93,7 @@ export class AuditTrailPage {
       (mod === 'All' || e.module === mod) &&
       (act === 'All' || e.action === act) &&
       (usr === 'All' || e.user === usr) &&
-      e.ts >= from && e.ts <= to &&
+      e.ts >= from && e.ts <= to && this.dateScope.matches(e.ts) &&
       (!q || `${e.user} ${e.action} ${e.module} ${e.record} ${e.id} ${e.details}`.toLowerCase().includes(q))
     );
   });
@@ -94,13 +105,16 @@ export class AuditTrailPage {
   protected readonly selected = computed<AuditEvent | null>(() => this.events().find((e) => e.id === this.selectedId()) ?? this.paged()[0] ?? null);
 
   protected readonly kpis = computed<Kpi[]>(() => {
-    const total = this.events().length;
-    const f = KPI_FIGURES;
+    // A header date range counts only its events (the design figures are for all dates)
+    const scoped = this.dateScope.isAll() ? null : this.dateScope.filter(this.events(), (e) => e.ts);
+    const total = (scoped ?? this.events()).length;
+    const kind = (k: AuditEvent['kind']) => scoped!.filter((e) => e.kind === k).length;
+    const f = scoped ? { ...KPI_FIGURES, user: kind('user'), system: kind('system'), security: kind('security') } : KPI_FIGURES;
     return [
       { label: 'Total Events', value: num(total), icon: ClipboardList, tone: 'purple' },
-      { label: 'User Actions', value: num(f.user), suffix: `(${pct((f.user / total) * 100)})`, icon: User, tone: 'green' },
-      { label: 'System Actions', value: num(f.system), suffix: `(${pct((f.system / total) * 100)})`, icon: Cog, tone: 'purple' },
-      { label: 'Security Events', value: num(f.security), suffix: `(${pct((f.security / total) * 100)})`, icon: ShieldCheck, tone: 'red' },
+      { label: 'User Actions', value: num(f.user), suffix: `(${pct((f.user / Math.max(1, total)) * 100)})`, icon: User, tone: 'green' },
+      { label: 'System Actions', value: num(f.system), suffix: `(${pct((f.system / Math.max(1, total)) * 100)})`, icon: Cog, tone: 'purple' },
+      { label: 'Security Events', value: num(f.security), suffix: `(${pct((f.security / Math.max(1, total)) * 100)})`, icon: ShieldCheck, tone: 'red' },
       { label: "Today's Events", value: num(f.today), icon: CalendarDays, tone: 'purple' }
     ];
   });

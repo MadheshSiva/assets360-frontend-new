@@ -212,7 +212,7 @@
       <section class="card">
         <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.Calendar" [size]="20" />Breach by Priority</h2></div>
         <div class="donut-row">
-          <ra-donut-chart [slices]="prioritySlices()" [centerValue]="num(alerts().length)" centerLabel="Breaches" legend="none" [size]="160" [thickness]="22" [showPercent]="false" />
+          <ra-donut-chart [slices]="prioritySlices()" [centerValue]="num(scoped().length)" centerLabel="Breaches" legend="none" [size]="160" [thickness]="22" [showPercent]="false" />
           <ul class="legend-list">
             @for (s of prioritySlices(); track s.name) {
               <li>

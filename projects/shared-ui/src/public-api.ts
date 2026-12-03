@@ -31,3 +31,7 @@ export * from './lib/inventory/inventory-menu';
 export * from './lib/platform-services/platform-services-menu';
 export * from './lib/site-scope/site-scope';
 export * from './lib/audit-compliance/audit-compliance-menu';
+export * from './lib/date-scope/date-scope';
+export * from './lib/live-data/live-data';
+export * from './lib/lifecycle-config/lifecycle-config';
+export * from './lib/criticality-config/criticality-config';

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 
 type TStatus = 'Checked-Out' | 'Checked-In' | 'Overdue';
 type Tab = 'active' | 'all' | 'overdue' | 'due' | 'history';
@@ -20,6 +20,8 @@ interface Tx {
 export class CheckOutCheckIn {
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: check-outs made in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   readonly txs = signal<Tx[]>([
     { no: 'CO-2026-0456', id: 'LT-00341', name: 'Laptop (ThinkPad T14)', category: 'IT Equipment', model: 'ThinkPad T14', serial: 'PF3S784522', location: 'HQ › IT Store', owner: 'IT Department', condition: 'Good', warranty: '15 Jan 2029', to: 'Ahmed Khan', purpose: 'Site Visit / Project Work', out: '18 Nov 2026, 10:30 AM', expected: '20 Nov 2026, 06:00 PM', status: 'Checked-Out', by: 'Rex Kumar' },
@@ -49,10 +51,10 @@ export class CheckOutCheckIn {
   fAsset = signal('LT-00341'); fWho = signal('Ahmed Khan'); fPurpose = signal('Site Visit / Project Work');
   fReturn = signal('2026-11-20T18:00'); fLoc = signal('Site A – Client Location'); fRemarks = signal('For on-site configuration and testing.');
 
-  readonly siteTxs = computed(() => this.txs().filter((t) => !siteIdOf(t.location) || this.siteScope.matches(t.location)));
+  readonly siteTxs = computed(() => this.txs().filter((t) => (!siteIdOf(t.location) || this.siteScope.matches(t.location)) && this.dateScope.matches(t.out)));
 
   constructor() {
-    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+    effect(() => { this.siteScope.selected(); this.dateScope.value(); untracked(() => this.page.set(1)); });
   }
 
   readonly counts = computed(() => {

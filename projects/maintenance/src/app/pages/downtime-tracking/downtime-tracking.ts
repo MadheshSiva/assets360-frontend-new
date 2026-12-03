@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ArrowRight, Building2, CalendarDays, ChartColumn, ChartNoAxesColumn, ChartPie, ChevronLeft, ChevronRight, CircleCheck, Clock,
   Cog, Container, Fan, Hourglass, ListChecks, LucideAngularModule, LucideIconData, Plus, Search, Settings, ShieldCheck, Snowflake,
@@ -38,6 +39,8 @@ function hoursBetween(start: string, end: string): number {
 })
 export class DowntimeTrackingPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header: downtime events that started in it (the page's own period also applies). */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs: Crumb[] = [{ label: 'Maintenance', link: '/maintenance' }, { label: 'Downtime Tracking' }];
   protected readonly icons = {
@@ -82,7 +85,7 @@ export class DowntimeTrackingPage {
     return this.events()
       .filter((e) => {
         const t = new Date(e.start).getTime();
-        return t >= from && t < to;
+        return t >= from && t < to && this.dateScope.matches(e.start);
       })
       .sort((a, b) => b.start.localeCompare(a.start));
   });

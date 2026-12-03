@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -22,6 +22,8 @@ interface Dis {
 export class DispatchTransit {
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: dispatches sent out in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   readonly rows = signal<Dis[]>([
     { req: 'MR-2026-0118', dis: 'DIS-000456', type: 'Transfer', qty: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', out: '18 Nov 2026, 10:45 AM', carrier: 'DCS-VAN-01', eta: '18 Nov, 01:30 PM', status: 'In Transit', priority: 'Normal', driver: 'Ali Hassan | +971 50 123 4567', where: 'E311, Dubai', speed: 62, dist: 14.8, log: ['Request approved – Ahmed Khan', 'Dispatched – Operations Head', 'In transit – E311, Dubai'] },
@@ -43,10 +45,10 @@ export class DispatchTransit {
   tab = signal<Tab>('transit'); pane = signal<Pane>('tracking'); search = signal(''); pageSize = signal(5); page = signal(1); selectedReq = signal('MR-2026-0118'); toast = signal('');
 
   /** Records in the header site: either end names it (records naming no known site stay visible). */
-  readonly siteRows = computed(() => this.rows().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+  readonly siteRows = computed(() => this.rows().filter((r) => { if (!this.dateScope.matches(r.out)) return false; const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
 
   constructor() {
-    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+    effect(() => { this.siteScope.selected(); this.dateScope.value(); untracked(() => this.page.set(1)); });
   }
 
   readonly counts = computed(() => ({ transit: this.siteRows().filter((r) => ['Dispatched', 'In Transit', 'Delayed'].includes(r.status)).length }));

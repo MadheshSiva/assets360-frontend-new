@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,6 +6,7 @@ import {
   TriangleAlert, CalendarClock, Send, History, FileText, Mail, MessageSquare, Users, Smartphone, RefreshCw, Pencil, Trash2, ShieldCheck, Wrench
 } from 'lucide-angular';
 import { ALERTS, AlertItem, NOTIF_RULES, NotifRule, NOTIF_CHANNELS, NOTIF_TEMPLATES, NOTIF_LOGS, sevClass, alertStClass } from '../cw.data';
+import { DateScopeService } from 'shared-ui';
 
 type Tab = 'register' | 'rules' | 'templates' | 'channels' | 'logs';
 
@@ -19,7 +20,11 @@ type Tab = 'register' | 'rules' | 'templates' | 'channels' | 'logs';
 export class AlertsNotifications {
   readonly I = { Bell, Settings, Plus, Search, List, LayoutGrid, Eye, EllipsisVertical, ChevronLeft, ChevronRight, Mail, MessageSquare, Users, Smartphone, FileText, Pencil, Trash2, Send, Clock, CircleCheck };
   readonly sevClass = sevClass; readonly stClass = alertStClass;
-  readonly templates = NOTIF_TEMPLATES; readonly logs = NOTIF_LOGS;
+  readonly templates = NOTIF_TEMPLATES;
+  /** Date range chosen in the header: notifications sent in it (alerts are due dates, so they stay). */
+  private readonly dateScope = inject(DateScopeService);
+  readonly scopedLogs = computed(() => this.dateScope.filter(NOTIF_LOGS, (l) => l.on));
+  get logs() { return this.scopedLogs(); }
   readonly rows = signal<AlertItem[]>(ALERTS);
   readonly rules = signal<NotifRule[]>(NOTIF_RULES);
   readonly channels = signal(NOTIF_CHANNELS);

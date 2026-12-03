@@ -30,7 +30,7 @@ import {
   Wrench,
   X,
 } from 'lucide-angular';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { JobOrder, OrderStatus, Priority } from './job-order.model';
 
 type DetailTab = 'overview' | 'tasks' | 'resources' | 'materials' | 'progress' | 'issues' | 'permits' | 'attachments' | 'costs' | 'history';
@@ -134,11 +134,14 @@ export class JobOrders implements OnDestroy {
   /** Site chosen in the header; locations that name no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   private get siteOrders(): JobOrder[] {
-    return this.orders.filter((o) => !siteIdOf(o.location) || this.siteScope.matches(o.location));
+    return this.orders.filter((o) => (!siteIdOf(o.location) || this.siteScope.matches(o.location)) && this.dateScope.matches(o.createdAt || o.plannedStart));
   }
-  /** Close an open order that the new site no longer shows. */
+  /** Date range chosen in the header: orders created in it (planned start when no created time). */
+  private readonly dateScope = inject(DateScopeService);
+  /** Close an open order that the new site or date range no longer shows. */
   private readonly siteSync = effect(() => {
     this.siteScope.selected();
+    this.dateScope.value();
     untracked(() => { if (this.openCode && !this.siteOrders.some((o) => o.code === this.openCode)) this.closeDetail(); });
   });
 

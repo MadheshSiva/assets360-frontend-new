@@ -15,7 +15,7 @@ import {
   Search,
   SquareCheckBig
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, isoDay, pillClass } from '../shared/insp-utils';
@@ -36,6 +36,9 @@ export class FindingsPage {
   private readonly api = inject(InspectionApi);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+
+  /** Date range chosen in the header: findings raised in it. */
+  private readonly dateScope = inject(DateScopeService);
   private readonly queryCode = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
   private handledCode: string | null = null;
   readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Clock, Download, Ellipsis, FileText, Plus, Search, SquareCheckBig };
@@ -114,6 +117,7 @@ export class FindingsPage {
     // a new header site starts the list on page 1
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => this.page.set(1));
     });
     // Deep link: /inspection/findings?code=FND-2026-0087 selects that finding and clears filters hiding it.

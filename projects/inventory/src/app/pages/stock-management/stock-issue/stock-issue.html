@@ -271,13 +271,13 @@
 
     @case ('return') {
       <div class="row doc-grid">
-        <mk-card title="Returns (GRN)" [icon]="icons.Undo2" [note]="'(' + returns().length + ' · ' + returnedQty() + ' units)'">
+        <mk-card title="Returns (GRN)" [icon]="icons.Undo2" [note]="'(' + returnRows().length + ' · ' + returnedQty() + ' units)'">
           <div card-actions><button type="button" class="btn btn-outline btn-sm" (click)="exportReturns()"><lucide-icon [img]="icons.Download" [size]="15" />Export</button></div>
           <div class="table-scroll">
             <table class="tbl">
               <thead><tr><th>Return No.</th><th>Date</th><th>Issue No.</th><th>Item</th><th class="num">Qty</th><th>Condition</th><th>Reason</th></tr></thead>
               <tbody>
-                @for (r of returns(); track r.no) {
+                @for (r of returnRows(); track r.no) {
                   <tr>
                     <td class="code">{{ r.no }}</td>
                     <td class="nowrap">{{ dateOf(r.date) }}</td>

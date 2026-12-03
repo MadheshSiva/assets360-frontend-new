@@ -38,7 +38,7 @@ import {
 import {
   ASSIGNMENTS, Assignment, AssignmentStatus, AssignmentType, AssetKind, CURRENT_ROLE, CURRENT_USER, DEPARTMENTS, LOCATIONS, TARGET_LABELS, assigneeChoices, assigneeDetails, isoDate, stamp,
 } from './asset-assignment-data';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 
 type ColumnKey = 'tag' | 'type' | 'assignee' | 'from' | 'to' | 'status';
 type DetailTab = 'assignment' | 'history' | 'related';
@@ -99,8 +99,11 @@ export class AssetAssignment implements OnDestroy {
 
   /** Assignments at the header site; a location the site list doesn't know falls back to its site ("Meeting Room 1" -> Head Office). */
   private get siteAssignments(): Assignment[] {
-    return this.siteScope.filter(this.assignments, (a) => (siteIdOf(a.location) ? a.location : a.assigneeSub));
+    return this.siteScope.filter(this.assignments, (a) => (siteIdOf(a.location) ? a.location : a.assigneeSub)).filter((a) => this.dateScope.matches(a.from));
   }
+
+  /** Date range chosen in the header: assignments made (from date) in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   // Filters
   search = '';
@@ -136,9 +139,10 @@ export class AssetAssignment implements OnDestroy {
     // Message handed over by the Assign Asset page after saving
     const message = this.router.getCurrentNavigation()?.extras.state?.['toast'];
     if (typeof message === 'string') this.showToast(message);
-    // New header site: back to the first page
+    // New header site or date range: back to the first page
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => (this.page = 0));
     });
   }

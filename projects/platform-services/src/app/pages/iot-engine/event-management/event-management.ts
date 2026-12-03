@@ -5,7 +5,7 @@ import {
   Download, EllipsisVertical, Flag, Info, Layers, LucideAngularModule, LucideIconData, Mail, MapPin, Plus, Settings, Shuffle, SlidersHorizontal,
   Thermometer, Trash2, TriangleAlert, UserCheck, Users, WifiOff, Workflow, X
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService, isLiveData } from 'shared-ui';
 import {
   CartesianChart, ChartSeries, ChartSlice, DonutChart, Kpi, MkKpis, MkPageHead, MkToast, RA_COLORS, Toast, downloadCsv, num
 } from '../../../kit';
@@ -90,8 +90,10 @@ export class EventManagementPage implements OnDestroy {
 
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
-  /** Events at the header site */
-  readonly siteEvents = computed(() => this.siteScope.filter(this.events(), (e) => e.site));
+  /** Date range chosen in the header (by event time) */
+  private readonly dateScope = inject(DateScopeService);
+  /** Events at the header site, in the header date range */
+  readonly siteEvents = computed(() => this.dateScope.filter(this.siteScope.filter(this.events(), (e) => e.site), (e) => e.time));
 
   readonly filtered = computed(() =>
     this.siteEvents().filter((e) => (!this.siteFilter() || e.site === this.siteFilter()) && (!this.typeFilter() || e.type === this.typeFilter())));
@@ -107,8 +109,8 @@ export class EventManagementPage implements OnDestroy {
   readonly flowStage = computed<FlowStage>(() => STATUS_STAGE[this.selected()?.status ?? 'Active']);
 
   readonly kpis = computed<Kpi[]>(() => {
-    // One site: counts of its events (the headline figures are for all sites)
-    if (!this.siteScope.isAll()) {
+    // One site or date range: counts of its events (the headline figures are for all sites and dates)
+    if (!this.siteScope.isAll() || !this.dateScope.isAll()) {
       const list = this.siteEvents();
       const s = statusCounts(list);
       return [
@@ -167,7 +169,7 @@ export class EventManagementPage implements OnDestroy {
     return this.types().map((t, i) => ({ name: t.name, value: this.siteEvents().filter((e) => e.type === t.name).length, color: colors[i % colors.length] }));
   });
   readonly bySite = computed(() => SITES.filter((s) => this.siteScope.matches(s)).map((s) => {
-    const list = this.events().filter((e) => e.site === s);
+    const list = this.events().filter((e) => e.site === s && this.dateScope.matches(e.time));
     return { site: s, total: list.length, open: list.filter((e) => e.status !== 'Resolved').length, critical: list.filter((e) => e.severity === 'Critical').length };
   }));
 
@@ -181,9 +183,10 @@ export class EventManagementPage implements OnDestroy {
 
   constructor() {
     this.startLive();
-    // A new header site starts the table on page 1
+    // A new header site or date range starts the table on page 1
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => this.page.set(1));
     });
   }
@@ -213,6 +216,8 @@ export class EventManagementPage implements OnDestroy {
   }
 
   private pushSimulatedEvent(): void {
+    // no new events while the header Live switch is paused
+    if (!isLiveData()) return;
     const tpl = LIVE_POOL[Math.floor(Math.random() * LIVE_POOL.length)];
     this.simMinutes += 1;
     const hh = String(Math.floor(this.simMinutes / 60) % 24).padStart(2, '0');

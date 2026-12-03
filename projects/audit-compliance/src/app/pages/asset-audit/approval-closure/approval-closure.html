@@ -30,7 +30,7 @@
             <table class="tbl">
               <thead><tr><th>Campaign</th><th>Name</th><th>Audit Period</th><th class="num">Assets</th><th class="num">Matched</th><th class="num">Variances</th><th>Closed On</th><th>Closed By</th></tr></thead>
               <tbody>
-                @for (c of closed(); track c.id) {
+                @for (c of closedRows(); track c.id) {
                   <tr>
                     <td class="strong nowrap">{{ c.id }}</td>
                     <td>{{ c.name }}</td>

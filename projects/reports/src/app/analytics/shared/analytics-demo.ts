@@ -273,6 +273,14 @@ export function resolvePeriod(query: AnalyticsQuery): DemoPeriod {
     }
   }
   if (to < from) [from, to] = [to, from];
+  // the header's date range (scopeFrom / scopeTo, set by AnalyticsApiService) further limits the period
+  const scopeFrom = parseDay(query['scopeFrom']);
+  const scopeTo = parseDay(query['scopeTo']);
+  if (scopeFrom && scopeFrom > from) from = scopeFrom;
+  if (scopeTo && scopeTo < to) to = scopeTo;
+  // no overlap: an empty period (no days, no months)
+  const empty = to < from;
+  if (empty) to = new Date(from.getTime() - DAY);
   const days = Math.round((to.getTime() - from.getTime()) / DAY) + 1;
   const prevTo = new Date(from.getTime() - DAY);
   const prevFrom = new Date(from.getTime() - days * DAY);
@@ -291,7 +299,7 @@ export function resolvePeriod(query: AnalyticsQuery): DemoPeriod {
     from,
     to,
     days,
-    months: monthsBetween(from, to),
+    months: empty ? [] : monthsBetween(from, to),
     previous: { from: prevFrom, to: prevTo, months: monthsBetween(prevFrom, prevTo) }
   };
 }

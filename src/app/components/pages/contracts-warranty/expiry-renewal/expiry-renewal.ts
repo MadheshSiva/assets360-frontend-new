@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,6 +6,7 @@ import {
   Search, ChevronLeft, ChevronRight, FileText, History, CalendarClock
 } from 'lucide-angular';
 import { EXPIRY, ExpiryRow, RENEWAL_HISTORY, AUTO_RULES, AutoRule, RenewalStatus, aed, daysClass, renewalClass } from '../cw.data';
+import { DateScopeService } from 'shared-ui';
 
 type Tab = 'expiring' | 'pipeline' | 'history' | 'rules' | 'calendar';
 
@@ -20,7 +21,10 @@ export class ExpiryRenewal {
   readonly I = { CalendarDays, Clock, RefreshCw, CircleCheck, Plus, Mail, Download, Settings, Pencil, EllipsisVertical, List, LayoutGrid, Search, ChevronLeft, ChevronRight, FileText, CalendarClock };
   readonly aed = aed; readonly daysCls = daysClass; readonly renCls = renewalClass;
   readonly rows = signal<ExpiryRow[]>(EXPIRY);
-  readonly history = RENEWAL_HISTORY;
+  /** Date range chosen in the header: past renewals made in it (expiries are forward-looking and stay). */
+  private readonly dateScope = inject(DateScopeService);
+  readonly scopedHistory = computed(() => this.dateScope.filter(RENEWAL_HISTORY, (h) => h.date));
+  get history() { return this.scopedHistory(); }
   readonly rules = signal<AutoRule[]>(AUTO_RULES);
   readonly stages: RenewalStatus[] = ['Not Initiated', 'Pending', 'Planned', 'In Renewal'];
 

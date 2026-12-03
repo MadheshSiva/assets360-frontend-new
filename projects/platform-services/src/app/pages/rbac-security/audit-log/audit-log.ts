@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ArrowUp, ArrowUpDown, Calendar, ChartColumn, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleX, ClipboardList, Cog,
   Download, EllipsisVertical, FileClock, KeyRound, Laptop, Lock, LucideAngularModule, Search, Settings, ShieldCheck, ShieldUser, TriangleAlert,
@@ -25,6 +26,8 @@ type SortKey = 'at' | 'user' | 'action' | 'ip' | 'result';
 })
 export class AuditLogPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by log time); intersects the page's own time range */
+  private readonly dateScope = inject(DateScopeService);
   protected readonly I = {
     ShieldUser, ClipboardList, Download, ChevronDown, Settings, Search, Calendar, ArrowUpDown, EllipsisVertical, CircleCheck, CircleX, User, Cog,
     FileClock, ChevronLeft, ChevronRight, ChartColumn, ArrowUp, ShieldCheck, X
@@ -79,6 +82,14 @@ export class AuditLogPage {
   protected readonly sortDir = signal<1 | -1>(-1);
   protected readonly page = signal(1);
 
+  constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
+  }
+
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const days = TIME_RANGES.find((r) => r.value === this.range())?.days ?? 0;
@@ -87,7 +98,7 @@ export class AuditLogPage {
     const key = this.sortKey();
     const dir = this.sortDir();
     return this.logs()
-      .filter((l) => (!from || new Date(l.at).getTime() > from) && (!mod || l.module === mod) && (!act || l.action === act) && (!res || l.result === res) &&
+      .filter((l) => (!from || new Date(l.at).getTime() > from) && this.dateScope.matches(l.at) && (!mod || l.module === mod) && (!act || l.action === act) && (!res || l.result === res) &&
         (!q || `${l.user} ${l.action} ${l.module} ${l.details} ${l.ip}`.toLowerCase().includes(q)))
       .sort((a, b) => a[key].localeCompare(b[key], 'en', { numeric: true }) * dir);
   });

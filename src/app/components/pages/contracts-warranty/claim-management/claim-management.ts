@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,6 +6,7 @@ import {
   List, LayoutGrid, Search, ChevronLeft, ChevronRight, Workflow, ChartColumn, Paperclip, Trash2, Check, Image, Clock, X
 } from 'lucide-angular';
 import { CLAIMS, Claim, CLAIM_STEPS, CLAIM_DOCS, claimStClass, aed } from '../cw.data';
+import { DateScopeService } from 'shared-ui';
 
 type Tab = 'register' | 'raise' | 'workflow' | 'approvals' | 'analytics' | 'documents';
 
@@ -21,6 +22,13 @@ export class ClaimManagement {
   readonly stClass = claimStClass; readonly aed = aed;
   readonly steps = CLAIM_STEPS; readonly docs = CLAIM_DOCS;
   readonly rows = signal<Claim[]>(CLAIMS);
+  /** Date range chosen in the header: claims raised in it. */
+  private readonly dateScope = inject(DateScopeService);
+  readonly scoped = computed(() => this.rows().filter((x) => this.dateScope.matches(x.raised)));
+
+  constructor() {
+    effect(() => { this.dateScope.value(); untracked(() => { this.page.set(1); this.checked.set(new Set()); }); });
+  }
 
   readonly kpis = [
     { label: 'Total Claims', value: '248', sub: '', tone: 'purple', icon: FileText },
@@ -43,7 +51,7 @@ export class ClaimManagement {
   readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const t = this.tab();
-    return this.rows().filter((x) => (!this.type() || x.type === this.type()) && (!this.status() || x.status === this.status()) && (!this.vendor() || x.vendor === this.vendor()) &&
+    return this.scoped().filter((x) => (!this.type() || x.type === this.type()) && (!this.status() || x.status === this.status()) && (!this.vendor() || x.vendor === this.vendor()) &&
       (t !== 'approvals' || x.status === 'Approved' || x.status === 'Rejected') && (t !== 'workflow' || x.status === 'In Progress') &&
       (!q || [x.no, x.asset, x.contractNo, x.vendor].some((s) => s.toLowerCase().includes(q))));
   });
@@ -55,7 +63,7 @@ export class ClaimManagement {
   readonly from = computed(() => (this.filtered().length ? (this.page() - 1) * this.pageSize() + 1 : 0));
   readonly to = computed(() => Math.min(this.page() * this.pageSize(), this.filtered().length));
   readonly byType = computed(() => ['Warranty', 'Service Contract', 'AMC'].map((c) => {
-    const l = this.rows().filter((x) => x.type === c); return { c, n: l.length, amt: l.reduce((n, x) => n + x.amount, 0) };
+    const l = this.scoped().filter((x) => x.type === c); return { c, n: l.length, amt: l.reduce((n, x) => n + x.amount, 0) };
   }));
 
   setTab(t: Tab) { this.tab.set(t); this.page.set(1); }

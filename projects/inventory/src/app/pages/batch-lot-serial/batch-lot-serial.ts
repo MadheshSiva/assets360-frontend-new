@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   Barcode, Bell, Calendar, ChevronRight, CircleAlert, Download, EllipsisVertical, Eye, FileText, Funnel, History, Layers, LucideAngularModule,
   Network, Package, Pencil, Plus, Printer, Search, Settings, ShieldCheck, TriangleAlert, Upload, X, Zap
@@ -111,6 +112,8 @@ function generateSerials(b: Batch, prefix: string): Serial[] {
 })
 export class BatchLotSerialPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (History tab, by event date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs: Crumb[] = [{ label: 'Inventory', link: '/inventory' }, { label: 'Batch / Lot / Serial Number' }];
   protected readonly catalog = ITEM_CATALOG;
@@ -249,7 +252,7 @@ export class BatchLotSerialPage {
     const receipts = this.itemBatches().map((b) => ({
       itemCode: code, when: this.dateText(b.mfg), event: `Goods received (GRN) from ${b.supplier}`, reference: b.po, batchId: b.id, qty: b.received
     }));
-    return [...this.log().filter((e) => e.itemCode === code), ...HISTORY.filter((e) => e.itemCode === code), ...receipts];
+    return [...this.log().filter((e) => e.itemCode === code), ...HISTORY.filter((e) => e.itemCode === code), ...receipts].filter((e) => this.dateScope.matches(e.when));
   });
 
   // ---- Helpers ----

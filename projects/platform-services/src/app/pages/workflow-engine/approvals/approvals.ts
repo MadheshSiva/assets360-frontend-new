@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   CircleCheck, CircleX, Clock, Download, EllipsisVertical, FileText, Hourglass, History, LayoutGrid, List, ListChecks, LucideAngularModule,
   Paperclip, Plus, Search, Target, Undo2, Upload, UserCog, Users, X
@@ -45,6 +46,8 @@ const EMPTY_DELEGATION: DelegationForm = { to: '', scope: 'All Workflows', from:
 })
 export class ApprovalsPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (requests, by submitted date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = wfCrumbs('Approvals');
   protected readonly icons = {
@@ -69,6 +72,8 @@ export class ApprovalsPage {
 
   // ----- State -----
   protected readonly rows = signal<ApprovalRequest[]>(seedApprovals());
+  /** Requests submitted in the header date range */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.rows(), (r) => r.submitted));
   protected readonly history = signal<HistoryEntry[]>(SEED_HISTORY);
   protected readonly delegations = signal<Delegation[]>(SEED_DELEGATIONS);
   protected readonly tab = signal<TabKey>('my');
@@ -99,12 +104,24 @@ export class ApprovalsPage {
 
   protected readonly allQuery = signal('');
 
+  constructor() {
+    // New header date range: back to page 1, and untick requests out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        const inScope = new Set(this.scoped().map((r) => r.id));
+        this.checked.update((set) => new Set([...set].filter((id) => inScope.has(id))));
+      });
+    });
+  }
+
   // ----- Derived -----
   protected readonly workflows = computed(() => [...new Set(this.rows().map((r) => r.workflow))].sort());
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
-    return this.rows().filter(
+    return this.scoped().filter(
       (r) =>
         (this.module() === 'All' || r.module === this.module()) &&
         (this.workflow() === 'All' || r.workflow === this.workflow()) &&
@@ -133,13 +150,13 @@ export class ApprovalsPage {
   protected readonly checkedPending = computed(() => this.rows().filter((r) => this.checked().has(r.id) && r.status === 'Pending'));
 
   private count(status: ApprovalStatus): number {
-    return this.rows().filter((r) => r.status === status).length;
+    return this.scoped().filter((r) => r.status === status).length;
   }
 
   protected readonly kpis = computed<Kpi[]>(() => [
     { label: 'Pending Approval', value: String(this.count('Pending')), icon: Hourglass, tone: 'purple' },
-    { label: 'Approved (This Month)', value: String(APPROVAL_KPI_BASE.approvedThisMonth + this.count('Approved')), icon: CircleCheck, tone: 'green' },
-    { label: 'Rejected (This Month)', value: String(APPROVAL_KPI_BASE.rejectedThisMonth + this.count('Rejected')), icon: CircleX, tone: 'red' },
+    { label: 'Approved (This Month)', value: String((this.dateScope.isAll() ? APPROVAL_KPI_BASE.approvedThisMonth : 0) + this.count('Approved')), icon: CircleCheck, tone: 'green' },
+    { label: 'Rejected (This Month)', value: String((this.dateScope.isAll() ? APPROVAL_KPI_BASE.rejectedThisMonth : 0) + this.count('Rejected')), icon: CircleX, tone: 'red' },
     { label: 'Avg. Approval Time', value: `${APPROVAL_KPI_BASE.avgApprovalHrs} hrs`, icon: Clock, tone: 'blue' },
     { label: 'SLA Compliant', value: pct(APPROVAL_KPI_BASE.slaCompliant), icon: Target, tone: 'green' }
   ]);
@@ -156,7 +173,7 @@ export class ApprovalsPage {
   /** Pending work per approver (Team Approvals tab) */
   protected readonly team = computed(() => {
     const groups = new Map<string, ApprovalRequest[]>();
-    for (const r of this.rows().filter((x) => x.status === 'Pending')) groups.set(r.stage, [...(groups.get(r.stage) ?? []), r]);
+    for (const r of this.scoped().filter((x) => x.status === 'Pending')) groups.set(r.stage, [...(groups.get(r.stage) ?? []), r]);
     return [...groups.entries()]
       .map(([stage, list]) => ({
         stage,
@@ -171,7 +188,7 @@ export class ApprovalsPage {
 
   protected readonly allRows = computed(() => {
     const q = this.allQuery().trim().toLowerCase();
-    return this.rows().filter((r) => !q || `${r.id} ${r.title} ${r.requester} ${r.status}`.toLowerCase().includes(q));
+    return this.scoped().filter((r) => !q || `${r.id} ${r.title} ${r.requester} ${r.status}`.toLowerCase().includes(q));
   });
 
   // ----- Filters / paging -----

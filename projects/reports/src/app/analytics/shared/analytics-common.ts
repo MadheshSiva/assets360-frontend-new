@@ -1,5 +1,5 @@
 import { Directive, OnDestroy, effect, inject, untracked } from '@angular/core';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { ADMIN_LOCATIONS, ADMIN_PEOPLE, CURRENT_USER, ORGANIZATIONS } from './admin-common';
 
 // Entity lists (organizations, locations, categories, people) and figures come from the APIs (not wired yet).
@@ -64,6 +64,8 @@ export abstract class AnalyticsPage implements OnDestroy {
   organizations: string[] = RA_ORGANIZATIONS;
   /** Site chosen in the header */
   protected readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header (AnalyticsApiService limits the period to it; other pages filter their dated rows) */
+  protected readonly dateScope = inject(DateScopeService);
   private allLocations: string[] = RA_LOCATIONS;
   /** "Location" dropdown: its "All …" entry plus the locations within the header's site. */
   get locations(): string[] {
@@ -79,10 +81,11 @@ export abstract class AnalyticsPage implements OnDestroy {
   location = '';
 
   constructor() {
-    // header site changed: drop a location outside it, then let the page reload / rebuild what it shows
+    // header site or date range changed: drop a location outside the site, then let the page reload / rebuild what it shows
     let first = true;
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       if (first) {
         first = false;
         return;
@@ -94,7 +97,7 @@ export abstract class AnalyticsPage implements OnDestroy {
     });
   }
 
-  /** Called when the header's site changes. Pages that cache what they show rebuild it here; getter-based pages need nothing. */
+  /** Called when the header's site or date range changes. Pages that cache what they show rebuild it here; getter-based pages need nothing. */
   protected onSiteScopeChange(): void {}
 
   /** Period used for captions and exports: the selected one, or the default when none is picked. */

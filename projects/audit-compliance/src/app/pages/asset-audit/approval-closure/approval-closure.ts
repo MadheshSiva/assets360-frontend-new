@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import { RouterLink } from '@angular/router';
 import {
   Armchair, ChartColumn, Check, CircleCheck, CircleX, ClipboardCheck, Clock, Download, Laptop, Layers, LucideAngularModule, LucideIconData,
@@ -33,6 +34,8 @@ type CampaignState = 'Pending Approval' | 'Closed' | 'Rejected';
 })
 export class ApprovalClosurePage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (closed campaigns, by closed date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [AC_CRUMB, { label: 'Asset Audit', link: `${AC_BASE}/asset-audit` }, { label: 'Approval / Closure' }];
   protected readonly icons = { ClipboardCheck, Check, ChartColumn, Download, Settings, Search, Clock, RotateCcw, FolderCheck, CircleCheck, CircleX };
@@ -51,6 +54,8 @@ export class ApprovalClosurePage {
 
   protected readonly rows = signal<VarianceRow[]>(buildRows());
   protected readonly closed = signal<ClosedCampaign[]>(CLOSED_CAMPAIGNS);
+  /** Campaigns closed in the header date range */
+  protected readonly closedRows = computed(() => this.dateScope.filter(this.closed(), (c) => c.closedOn));
   protected readonly state = signal<CampaignState>('Pending Approval');
 
   /* ----- list ----- */

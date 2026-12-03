@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import { RouterLink } from '@angular/router';
 import {
   ChartColumnIncreasing, CircleCheck, Clock, Download, EllipsisVertical, Flag, Hourglass, Layers, LayoutGrid, List, LucideAngularModule, Paperclip,
@@ -9,7 +10,7 @@ import { Kpi, MkKpis, MkPageHead, MkToast, Toast, dateTimeLabel, num } from '../
 import { CURRENT_PHASES, INV_PHASES, INV_TYPES, IeeRecord, InvPhase, PEOPLE, PRIORITIES, REC_TYPES } from '../iee-data';
 import {
   IEE_BASE, IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeType, IeeView, KIND_ICONS, avatarOf, downloadText, ieeTone,
-  isoDateLabel, isoDateTimeLabel, pageRows
+  isoDateLabel, isoDateTimeLabel, pageRows, zeroBase
 } from '../iee-common';
 import { AVG_INVESTIGATION, EMPTY_START, INVESTIGATION_KPI_BASE, INV_DETAIL_TABS, InvDetailTab, InvForm, StartForm } from './investigation.data';
 
@@ -25,6 +26,8 @@ const NEXT_PHASE: Record<InvPhase, InvPhase> = { Investigation: 'Analysis', Anal
 export class InvestigationPage {
   protected readonly store = inject(IeeStore);
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by the record's created date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...IEE_CRUMBS, { label: 'Investigation' }];
   protected readonly base = IEE_BASE;
@@ -60,7 +63,7 @@ export class InvestigationPage {
 
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.store.lifecycle().filter((r) =>
+    return this.store.lifecycle().filter((r) => this.dateScope.matches(r.createdOn) &&
       (this.type() === 'All' || r.type === this.type()) &&
       (this.priority() === 'All' || r.priority === this.priority()) &&
       (this.phase() === 'All' || r.inv?.phase === this.phase()) &&
@@ -71,9 +74,10 @@ export class InvestigationPage {
   protected readonly selected = this.store.selected;
 
   protected readonly kpis = computed<Kpi[]>(() => {
-    const rows = this.store.lifecycle();
+    const rows = this.store.lifecycle().filter((r) => this.dateScope.matches(r.createdOn));
     const count = (fn: (r: IeeRecord) => boolean) => rows.filter(fn).length;
-    const b = INVESTIGATION_KPI_BASE;
+    // The base figures are for all dates; a header date range counts only its records
+    const b = this.dateScope.isAll() ? INVESTIGATION_KPI_BASE : zeroBase(INVESTIGATION_KPI_BASE);
     return [
       { label: 'Under Investigation', value: num(b.under + count((r) => r.inv?.phase !== 'Completed')), icon: Search, tone: 'white' },
       { label: 'In Progress', value: num(b.inProgress + count((r) => r.inv?.phase === 'Investigation')), icon: RefreshCw, tone: 'white' },
@@ -96,6 +100,11 @@ export class InvestigationPage {
   protected readonly candidates = computed(() => this.store.records().filter((r) => !r.inv && r.status !== 'Closed'));
 
   constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
     // Reload the form whenever another record is selected
     effect(() => {
       const r = this.selected();

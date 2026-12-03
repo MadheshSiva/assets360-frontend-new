@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -29,7 +29,7 @@ import {
   ClipboardCheck,
   ScrollText
 } from 'lucide-angular';
-import { AuthService } from 'shared-ui';
+import { AuthService, DateScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDateTime, initials, pillClass } from '../shared/insp-utils';
@@ -50,6 +50,20 @@ export class FindingSignoffPage implements OnInit {
   private readonly api = inject(InspectionApi);
   private readonly auth = inject(AuthService);
   readonly store = this.api.findings;
+  /** Date range chosen in the header: findings raised in it (the Signature Log by the time of each signature). */
+  private readonly dateScope = inject(DateScopeService);
+  private readonly dated = computed(() => this.store.items().filter((f) => this.dateScope.matches(f.createdAt)));
+
+  constructor() {
+    // a new header date range resets paging and the bulk selection
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.pager.page = 1;
+        this.checked.set(new Set());
+      });
+    });
+  }
 
   readonly icons = {
     Calendar, CalendarCheck, ChevronLeft, ChevronRight, CircleCheck, Clock, Download, FileSearch, History, Info, List, PenLine, Pencil,
@@ -112,7 +126,7 @@ export class FindingSignoffPage implements OnInit {
   );
 
   readonly kpis = computed(() => {
-    const rows = this.store.items();
+    const rows = this.dated();
     const total = rows.length;
     const signed = rows.filter((f) => this.state(f) === 'Signed').length;
     const pct = (n: number) => (total ? `${((n / total) * 100).toFixed(1)}%` : '0%');
@@ -131,8 +145,7 @@ export class FindingSignoffPage implements OnInit {
     const q = this.search().trim().toLowerCase();
     const st = this.statusFilter();
     const who = this.signerFilter();
-    return this.store
-      .items()
+    return this.dated()
       .filter(
         (f) =>
           (!q || `${f.findingCode} ${f.title} ${f.inspectionCode} ${f.assetName} ${f.inspectorName} ${f.verifierName}`.toLowerCase().includes(q)) &&
@@ -159,7 +172,7 @@ export class FindingSignoffPage implements OnInit {
     }
     return out.sort((a, b) => b.at.localeCompare(a.at)).filter((e) => {
       const q = this.search().trim().toLowerCase();
-      return !q || `${e.f.findingCode} ${e.who} ${e.kind}`.toLowerCase().includes(q);
+      return this.dateScope.matches(e.at) && (!q || `${e.f.findingCode} ${e.who} ${e.kind}`.toLowerCase().includes(q));
     });
   });
 

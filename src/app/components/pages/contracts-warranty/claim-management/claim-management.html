@@ -32,7 +32,7 @@
         }
         @case ('documents') {
           <div class="table-wrap"><table><thead><tr><th>Claim No.</th><th>Asset</th><th>Vendor</th><th>Documents</th></tr></thead>
-            <tbody>@for (x of rows(); track x.id) { <tr class="row" [class.sel]="x.id === selectedId()" (click)="selectedId.set(x.id)"><td><span class="clink">{{ x.no }}</span></td><td>{{ x.asset }}</td><td>{{ x.vendor }}</td><td>{{ docs.length }} files</td></tr> }</tbody></table></div>
+            <tbody>@for (x of scoped(); track x.id) { <tr class="row" [class.sel]="x.id === selectedId()" (click)="selectedId.set(x.id)"><td><span class="clink">{{ x.no }}</span></td><td>{{ x.asset }}</td><td>{{ x.vendor }}</td><td>{{ docs.length }} files</td></tr> }</tbody></table></div>
         }
         @case ('raise') {
           <div class="formgrid">

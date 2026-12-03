@@ -20,7 +20,7 @@ import {
 } from 'lucide-angular';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { apiErrorMessage } from '../services/asset-api';
-import { ASSET_RECORDS, SiteScopeService } from 'shared-ui';
+import { ASSET_RECORDS, DateScopeService, SiteScopeService } from 'shared-ui';
 import {
   CONDITION_MASTER,
   OPERATIONAL_STATUSES,
@@ -110,6 +110,8 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   private readonly search$ = new Subject<void>();
   /** Site chosen in the header (KPIs and lists cover that site) */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: the change history (and pending approvals count) follows it */
+  private readonly dateScope = inject(DateScopeService);
   private subs: Subscription[] = [];
   private listSub?: Subscription;
 
@@ -157,10 +159,11 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    // Header site changed: recount and reload from page 1 (the first run is the initial load in ngOnInit)
+    // Header site or date range changed: recount and reload from page 1 (the first run is the initial load in ngOnInit)
     let first = true;
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       if (first) return void (first = false);
       untracked(() => {
         if (this.detail && this.detail.siteName && !this.siteScope.matches(this.detail.siteName)) this.detail = null;

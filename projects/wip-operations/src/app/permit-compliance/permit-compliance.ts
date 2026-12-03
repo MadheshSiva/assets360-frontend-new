@@ -30,7 +30,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { Permit, PermitStatus } from './permit.model';
 
 type DetailTab = 'details' | 'checklist' | 'approvals' | 'linked' | 'documents' | 'activity';
@@ -133,11 +133,14 @@ export class PermitCompliance implements OnDestroy {
   /** Site chosen in the header; locations that name no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   private get sitePermits(): Permit[] {
-    return this.permits.filter((p) => !siteIdOf(p.location) || this.siteScope.matches(p.location));
+    return this.permits.filter((p) => (!siteIdOf(p.location) || this.siteScope.matches(p.location)) && this.dateScope.matches(p.validFrom));
   }
-  /** Close an open permit that the new site no longer shows. */
+  /** Date range chosen in the header: permits issued (valid from) in it. */
+  private readonly dateScope = inject(DateScopeService);
+  /** Close an open permit that the new site or date range no longer shows. */
   private readonly siteSync = effect(() => {
     this.siteScope.selected();
+    this.dateScope.value();
     untracked(() => { if (this.openId && !this.sitePermits.some((p) => p.id === this.openId)) this.closeDetail(); });
   });
 

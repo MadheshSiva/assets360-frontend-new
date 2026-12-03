@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { AuthService, SiteScopeService } from 'shared-ui';
+import { AuthService, DateScopeService, SiteScopeService, toTime } from 'shared-ui';
 import {
   CalibrationInstrument,
   Checklist,
@@ -116,16 +116,39 @@ export class InspectionApi {
     this.inspections.items().filter((i) => !i.siteName || this.siteScope.matches(i.siteName))
   );
 
-  /** Findings whose inspection is at the header's site; findings not linked to a placed inspection stay visible. */
+  /** Date range chosen in the header */
+  private readonly dateScope = inject(DateScopeService);
+
+  /**
+   * Header-site inspections that happened in the header's date range (completed, else started, else scheduled day).
+   * Upcoming inspections not yet started stay visible: they are a forward-looking schedule.
+   */
+  readonly datedInspections = computed(() => {
+    if (this.dateScope.isAll()) return this.scopedInspections();
+    const today = new Date().setHours(0, 0, 0, 0);
+    return this.scopedInspections().filter((i) => {
+      if (!i.startedAt && !i.completedAt) {
+        const t = toTime(i.scheduledStart ?? i.dueDate);
+        if (t !== null && t >= today) return true;
+      }
+      return this.dateScope.matches(i.completedAt ?? i.startedAt ?? i.scheduledStart ?? i.dueDate);
+    });
+  });
+
+  /**
+   * Findings whose inspection is at the header's site and that were raised in the header's date range; findings not
+   * linked to a placed inspection stay visible for the site.
+   */
   readonly scopedFindings = computed(() => {
-    if (this.siteScope.isAll()) return this.findings.items();
+    const rows = this.findings.items().filter((f) => this.dateScope.matches(f.createdAt));
+    if (this.siteScope.isAll()) return rows;
     const out = new Set(
       this.inspections
         .items()
         .filter((i) => !!i.siteName && !this.siteScope.matches(i.siteName))
         .map((i) => i.inspectionCode)
     );
-    return this.findings.items().filter((f) => !out.has(f.inspectionCode));
+    return rows.filter((f) => !out.has(f.inspectionCode));
   });
 
   private store<T extends InspectionAudit>(resource: string): ResourceStore<T> {

@@ -58,6 +58,8 @@ export interface Register {
   rows: Row[];
   /** Unique key of a row, e.g. assetId */
   idKey: string;
+  /** Column with the date the activity happened; the header date range filters the rows on it */
+  dateKey?: string;
   searchKeys: string[];
   searchPlaceholder: string;
   filters: Filter[];

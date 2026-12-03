@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ArrowLeftRight, ArrowRight, Box, Building2, CalendarDays, ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight, CircleCheck, Clock, Database,
   EllipsisVertical, Layers, Leaf, LucideAngularModule, LucideIconData, MapPin, Package, Pencil, Play, Plus, RefreshCw, Search, Settings, ShieldCheck,
@@ -38,6 +39,8 @@ const JOB_ICONS: Record<JobIcon, LucideIconData> = {
 export class DataSyncPage {
   private readonly toast = inject(Toast);
   private readonly store = inject(IntegrationStore);
+  /** Date range chosen in the header (sync runs, by run time) */
+  private readonly dateScope = inject(DateScopeService);
   private readonly timers: ReturnType<typeof setTimeout>[] = [];
 
   protected readonly crumbs = ieCrumbs('Data Sync');
@@ -66,6 +69,8 @@ export class DataSyncPage {
 
   protected readonly jobs = signal<SyncJob[]>(SYNC_JOBS.map((j) => ({ ...j })));
   protected readonly runs = signal<SyncRun[]>(SYNC_RUNS.map((r) => ({ ...r })));
+  /** Runs in the header date range (run times carry no year; the demo data is 2026) */
+  protected readonly scopedRuns = computed(() => this.dateScope.filter(this.runs(), (r) => r.time.replace(/^(\d{1,2} [A-Za-z]{3}),/, '$1 2026,')));
   protected readonly selectedId = signal('SYN-001');
   protected readonly checked = signal<Set<string>>(new Set());
   protected readonly query = signal('');
@@ -115,7 +120,7 @@ export class DataSyncPage {
   });
   protected readonly allOnPageChecked = computed(() => this.pageRows().length > 0 && this.pageRows().every((r) => this.checked().has(r.id)));
   protected readonly selected = computed(() => this.jobs().find((j) => j.id === this.selectedId()) ?? this.jobs()[0] ?? null);
-  protected readonly visibleRuns = computed(() => (this.showAllRuns() ? this.runs() : this.runs().slice(0, 5)));
+  protected readonly visibleRuns = computed(() => (this.showAllRuns() ? this.scopedRuns() : this.scopedRuns().slice(0, 5)));
 
   protected statusOf(j: SyncJob): string {
     return j.enabled ? j.result : 'Disabled';

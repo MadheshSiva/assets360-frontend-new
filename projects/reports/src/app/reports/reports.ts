@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ImportColumn, ImportFileModal } from 'shared-ui';
+import { DateScopeService, ImportColumn, ImportFileModal } from 'shared-ui';
 import { RowActions } from 'shared-ui';
 import { downloadReportAsExcel, downloadReportsAsWorkbook, GeneratedReportService, Report } from '../generated-report.service';
 
@@ -18,6 +18,8 @@ export type FrequencyFilter = 'Monthly' | 'Weekly' | 'Daily' | 'Once';
 export class Reports {
   private router = inject(Router);
   private generatedReportService = inject(GeneratedReportService);
+  /** Date range chosen in the header */
+  private dateScope = inject(DateScopeService);
 
   readonly importColumns: ImportColumn[] = [
     { key: 'slNo', label: 'Sl NO' },
@@ -61,7 +63,8 @@ export class Reports {
   }
 
   get filteredReports(): Report[] {
-    return this.reports.filter(r => r.recurrence === this.activeFilter);
+    // reports generated in the header's date range (not yet generated ones are kept)
+    return this.reports.filter(r => r.recurrence === this.activeFilter && this.dateScope.matches(r.generatedOn));
   }
 
   addReport() {

@@ -40,7 +40,7 @@ import {
   Radio,
   ScanLine,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { siteByName } from '../shared/master-data.data';
 import { apiErrorMessage } from '../shared/tracking-api';
 import { Candidate, CheckResult, Compat, DeviceKind, ExistingDevice, HistoryEvent, QUEUE, REASONS, SESSION, STOCK, blankDevice, checksFor, compatOf } from './replacement-data';
@@ -198,6 +198,8 @@ export class DeviceReplacement implements OnInit, OnDestroy {
 
   /** Site chosen in the header: the queue lists only its devices (the device being replaced, e.g. from a link, always stays). */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: the device history lists only events in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   private inScope(d: ExistingDevice): boolean {
     if (!d.site) return true;
@@ -291,7 +293,7 @@ export class DeviceReplacement implements OnInit, OnDestroy {
   }
 
   get historyEvents(): HistoryEvent[] {
-    return this.device.history;
+    return this.device.history.filter((e) => this.dateScope.matches(e.at)); // header date range
   }
 
   get historyPill(): { cls: string; text: string } {

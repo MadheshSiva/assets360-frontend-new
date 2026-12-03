@@ -4,7 +4,7 @@ import * as XLSX from 'xlsx';
 import { RA_PERIODS } from './analytics-common';
 import { DEMO_TECHNICIANS } from './analytics-demo';
 import { ANALYTICS_STATIC } from './analytics-static';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 
 // Report Analytics endpoint shapes shared by the analytics pages (options / filters / views / overview / export).
 // STATIC DEMO: no backend. AnalyticsApiService answers every call from the static data in analytics-static.ts
@@ -91,6 +91,8 @@ export interface DateQuery {
   datePreset?: string;
   from?: string;
   to?: string;
+  /** A previous-period (comparison) query: the header's date range does not apply to it. */
+  comparison?: boolean;
 }
 
 function ymd(d: Date): string {
@@ -142,7 +144,8 @@ export function previousQuery(p: PeriodDto): DateQuery {
   const from = p.previousFromUtc.slice(0, 10);
   const end = new Date(p.previousToUtc);
   end.setUTCDate(end.getUTCDate() - 1);
-  return { from, to: end.toISOString().slice(0, 10) };
+  // comparison: the previous period is not limited by the header's date range
+  return { from, to: end.toISOString().slice(0, 10), comparison: true };
 }
 
 /** Body date fields of a Save View request for the page Period filter. */
@@ -272,9 +275,19 @@ export class AnalyticsApiService {
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
 
-  /** The query plus the header's site (siteScope = its id; left out for All Sites). */
+  /** Date range chosen in the header */
+  private readonly dateScope = inject(DateScopeService);
+
+  /**
+   * The query plus the header's site (siteScope = its id; left out for All Sites) and date range (scopeFrom / scopeTo,
+   * yyyy-MM-dd inclusive; left out for All Dates and comparison queries), which limits the query's period.
+   */
   private scoped(query: AnalyticsQuery): AnalyticsQuery {
-    return this.siteScope.isAll() ? query : { ...query, siteScope: this.siteScope.selected() };
+    const sited = this.siteScope.isAll() ? query : { ...query, siteScope: this.siteScope.selected() };
+    const range = this.dateScope.range();
+    if (!range || query['comparison']) return sited;
+    const bounded = (t: number) => (Math.abs(t) < 8e15 ? ymd(new Date(t)) : undefined);
+    return { ...sited, scopeFrom: bounded(range[0]), scopeTo: bounded(range[1] - 1) };
   }
 
   private source(group: AnalyticsGroup) {

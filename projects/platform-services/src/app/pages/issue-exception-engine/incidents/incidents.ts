@@ -4,7 +4,7 @@ import {
   CircleAlert, CircleCheck, ClipboardList, Clock, Download, EllipsisVertical, LayoutGrid, Layers, List, LucideAngularModule, Paperclip, Pencil, Plus,
   RefreshCw, Search, Settings, TriangleAlert, Upload, X, ChartColumnIncreasing
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { Kpi, MkCard, MkKpis, MkPageHead, MkTimeline, MkToast, TimelineStep, Toast, dateTimeLabel, downloadCsv, nextId, num } from '../../../kit';
 import { CartesianChart, DonutChart, RA_COLORS } from '../../../kit/charts';
 import { CATEGORIES, IeeRecord, LOCATIONS, PEOPLE, PRIORITIES, REC_STATUSES, REC_TYPES, RecType, TREND_CLOSED, TREND_LABELS, TREND_REPORTED } from '../iee-data';
@@ -25,6 +25,8 @@ export class IncidentsPage {
   private readonly toast = inject(Toast);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header (by created date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...IEE_CRUMBS, { label: 'Incident / Defect / Issue' }];
   protected readonly icons = {
@@ -65,8 +67,8 @@ export class IncidentsPage {
   protected readonly size = signal(10);
 
   protected readonly records = this.store.records;
-  /** Records at the header site; records without a location stay visible */
-  protected readonly siteRecords = computed(() => this.records().filter((r) => !r.location || r.location === '–' || this.siteScope.matches(r.location)));
+  /** Records at the header site (records without a location stay visible), created in the header date range */
+  protected readonly siteRecords = computed(() => this.records().filter((r) => (!r.location || r.location === '–' || this.siteScope.matches(r.location)) && this.dateScope.matches(r.createdOn)));
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const t = this.tab();
@@ -84,8 +86,8 @@ export class IncidentsPage {
   protected readonly kpis = computed<Kpi[]>(() => {
     const rows = this.siteRecords();
     const count = (fn: (r: IeeRecord) => boolean) => rows.filter(fn).length;
-    // The base figures are for all sites; one site counts only its records
-    const b = this.siteScope.isAll() ? INCIDENT_KPI_BASE : { total: 0, open: 0, inProgress: 0, overdue: 0, resolved: 0 };
+    // The base figures are for all sites and dates; one site or date range counts only its records
+    const b = this.siteScope.isAll() && this.dateScope.isAll() ? INCIDENT_KPI_BASE : { total: 0, open: 0, inProgress: 0, overdue: 0, resolved: 0 };
     return [
       { label: 'Total Records', value: num(b.total + rows.length), icon: ClipboardList, tone: 'white' },
       { label: 'Open', value: num(b.open + count((r) => r.status === 'Open')), icon: CircleCheck, tone: 'white' },
@@ -155,9 +157,10 @@ export class IncidentsPage {
   protected readonly submitted = signal(false);
 
   constructor() {
-    // A new header site: back to page 1, and untick records of other sites
+    // A new header site or date range: back to page 1, and untick records out of scope
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page.set(1);
         const inScope = new Set(this.siteRecords().map((r) => r.ref));

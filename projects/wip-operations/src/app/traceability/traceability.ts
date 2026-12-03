@@ -1,4 +1,5 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { DateScopeService } from 'shared-ui';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -146,11 +147,15 @@ export class Traceability implements OnDestroy {
   get products(): string[] { return [...new Set(this.traces.map((t) => t.product))].sort(); }
   get batches(): string[] { return [...new Set(this.traces.map((t) => t.batch))].sort(); }
 
+  /** Date range chosen in the header: trace records created in it (both this and the page's own range apply). */
+  private readonly dateScope = inject(DateScopeService);
+
   get filtered(): Trace[] {
     const q = this.search.trim().toLowerCase();
     const cutoff = this.fRange ? Date.now() - this.fRange * 86_400_000 : 0;
     return this.traces.filter(
       (t) =>
+        this.dateScope.matches(t.createdOn) &&
         (!this.fType || t.type === this.fType) && (!this.fProduct || t.product === this.fProduct) && (!this.fBatch || t.batch === this.fBatch) &&
         (!cutoff || new Date(t.createdOn).getTime() >= cutoff) && (!q || `${t.id} ${t.batch} ${t.serial} ${t.product} ${t.job}`.toLowerCase().includes(q)),
     );

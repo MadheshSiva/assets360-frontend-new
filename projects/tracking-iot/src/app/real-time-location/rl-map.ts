@@ -6,6 +6,7 @@ import {
   distanceM, isLowConfidence, placeOf, pointAlong,
 } from './location-data';
 import { buildPlanArt } from './rl-plan-art';
+import { isLiveData } from 'shared-ui';
 
 type L = typeof Leaflet;
 
@@ -227,7 +228,8 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
     map.on('click', () => !el.classList.contains('md-busy') && this.zone.run(() => this.select.emit('')));
     this.zone.run(() => this.ready.emit(map));
     const tick = (t: number) => {
-      this.animate(t);
+      // markers move only while the header Live switch is on (paused, they hold their positions)
+      if (isLiveData()) this.animate(t);
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);

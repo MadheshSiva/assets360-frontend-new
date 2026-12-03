@@ -46,7 +46,7 @@ import {
   Battery,
   X,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { apiErrorMessage, demo } from '../shared/tracking-api';
 import { IoTDeviceDto, IoTDeviceLookupService, sameModel } from '../device-configuration/iot-device-lookup.service';
 import { FirmwareVersionApiService, FirmwareVersionDto } from '../firmware-connectivity/firmware-version-api.service';
@@ -170,6 +170,8 @@ export class DeviceHealth implements OnInit, OnDestroy {
   private technicians: Assignee[] = [];
   /** Site chosen in the header: every count, chart and row comes from `scoped`, which keeps only its devices. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: a device's health events are limited to it (devices are current state, not filtered). */
+  private readonly dateScope = inject(DateScopeService);
 
   /** Devices with no site stay visible; the site code names the common site better than the master-data name. */
   private inSiteScope(d: Device): boolean {
@@ -717,7 +719,8 @@ export class DeviceHealth implements OnInit, OnDestroy {
 
   get selEvents(): DevEvent[] {
     const d = this.selected;
-    return d ? this.events(d) : [];
+    // Header date range: only events that happened in it
+    return d ? this.events(d).filter((e) => this.dateScope.matches(this.now - e.min * 60000)) : [];
   }
 
   private addEvent(d: Device, e: DevEvent): void {

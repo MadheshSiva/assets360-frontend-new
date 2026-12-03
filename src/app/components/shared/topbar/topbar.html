@@ -56,6 +56,44 @@
     </ul>
   </div>
 
+  <!-- Date range for the whole app: every module shows only the activity in this range (icon button; range in its tooltip) -->
+  <div class="topbar-site topbar-date" (focusout)="$any($event).relatedTarget?.closest?.('.topbar-date') || (dateOpen = false)">
+    <button type="button" class="topbar-site__btn" [class.is-scoped]="!dateScope.isAll()" (click)="toggleDateMenu()"
+      aria-haspopup="dialog" [attr.aria-expanded]="dateOpen" [attr.aria-label]="'Date range: ' + dateScope.label()" [title]="'Date range: ' + dateScope.label()">
+      <svg class="topbar-site__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+      </svg>
+      <svg class="topbar-site__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </button>
+    <div class="topbar-site__menu topbar-date__menu" [class.has-custom]="customOpen" *ngIf="dateOpen" role="dialog" aria-label="Date range">
+      <ul role="listbox" aria-label="Date range">
+        <li *ngFor="let p of dateScope.presets">
+          <button type="button" role="option" [attr.aria-selected]="dateScope.value().preset === p.id" [class.is-active]="dateScope.value().preset === p.id" (click)="chooseDate(p.id)" [title]="presetDates(p.id)">
+            <span class="grow">{{ p.label }}</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" role="option" [attr.aria-selected]="dateScope.value().preset === 'custom'" [class.is-active]="dateScope.value().preset === 'custom' || customOpen" (click)="customOpen = !customOpen">
+            <span class="grow">Custom Range</span>
+          </button>
+        </li>
+      </ul>
+      <form class="topbar-date__custom" *ngIf="customOpen" (submit)="applyCustomDate(); $event.preventDefault()">
+        <label>From<input type="date" name="from" [(ngModel)]="customFrom" [max]="customTo || null" /></label>
+        <label>To<input type="date" name="to" [(ngModel)]="customTo" [min]="customFrom || null" /></label>
+        <button type="submit" class="topbar-date__apply" [disabled]="!customFrom && !customTo">Apply</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live data: real-time pages keep updating while Live; Paused holds what is on screen -->
+  <button type="button" class="topbar-live" [class.is-paused]="!liveData.live()" (click)="liveData.toggle()" [attr.aria-pressed]="liveData.live()"
+    [title]="liveData.live() ? 'Live data on: click to pause live updates' : 'Live updates paused: click to resume'">
+    <span class="topbar-live__dot" *ngIf="liveData.live()" aria-hidden="true"></span>
+    <svg *ngIf="!liveData.live()" class="topbar-live__pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+    <span class="topbar-live__text">{{ liveData.label() }}</span>
+  </button>
+
   <div class="topbar-spacer"></div>
 
   <!-- Light / dark theme for the whole app (follows the browser theme until clicked) -->
@@ -107,12 +145,6 @@
     </div>
   </div>
 
-  <button class="email-btn" type="button" aria-label="Messages">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </svg>
-  </button>
 
   <button class="notification-btn" type="button" aria-label="Notifications" (click)="toggleNotifications($event.currentTarget)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -123,12 +155,8 @@
   </button>
 
   <button type="button" class="admin-chip" [class.is-open]="isDropdownOpen" (click)="toggleAdminDropdown($event.currentTarget)"
-    aria-haspopup="menu" [attr.aria-expanded]="isDropdownOpen" aria-label="Account menu">
+    aria-haspopup="menu" [attr.aria-expanded]="isDropdownOpen" [attr.aria-label]="'Account menu: ' + displayName + ', ' + roleName" [title]="displayName + ' · ' + roleName">
     <span class="avatar">{{ initials }}</span>
-    <span class="chip-text">
-      <strong>{{ displayName }}</strong>
-      <span>{{ roleName }}</span>
-    </span>
     <svg class="chip-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
   </button>
 </div>

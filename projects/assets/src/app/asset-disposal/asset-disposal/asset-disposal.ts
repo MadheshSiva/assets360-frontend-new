@@ -1,7 +1,7 @@
 import { Component, HostListener, OnDestroy, effect, inject, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import * as XLSX from 'xlsx';
 import {
   LucideAngularModule,
@@ -32,7 +32,7 @@ import {
   Upload,
   X,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService, findAsset } from 'shared-ui';
 
 /**
  * DEMO MODE: asset disposal sample data until the Asset Disposal API returns requests, workflow steps, attachments and notes.
@@ -122,8 +122,8 @@ interface DisposalForm {
 
 export const DISPOSAL_METHODS: DisposalMethod[] = ['Recycle', 'Return to Vendor', 'Donate', 'Scrap', 'Sell', 'Auction'];
 const DISPOSAL_STATUSES: DisposalStatus[] = ['Draft', 'Pending', 'Approved', 'Completed', 'Rejected', 'Cancelled'];
-export const CATEGORIES = ['IT Equipment', 'Networking', 'Furniture', 'HVAC', 'Audio Visual', 'Electrical', 'Vehicles', 'Tools'];
-const LOCATIONS = ['Head Office', 'Data Centre', 'Main Building', 'Block A', 'Block B', 'Training Room', 'Finance Dept', 'Warehouse'];
+export const CATEGORIES = ['IT Equipment', 'Networking', 'Furniture', 'HVAC', 'Audio Visual', 'Electrical', 'Vehicles', 'Tools', 'Material Handling', 'Renewable Energy'];
+const LOCATIONS = ['Head Office', 'Data Centre', 'Main Building', 'Block A', 'Block B', 'Building B', 'Training Room', 'Finance Dept', 'Warehouse'];
 export const REASONS = ['End of Life', 'Damaged Beyond Repair', 'Obsolete', 'Replaced by Upgrade', 'Lost / Stolen', 'Surplus'];
 const CURRENT_USER = 'Rex Kumar';
 
@@ -151,18 +151,57 @@ const ROWS: Row[] = [
   ['Monitor 27"', 'MN-000412', 'IT Equipment', 'Block A', 'Block A - Control Room', 'Recycle', 'Completed', '2025-09-22T10:15', 'Nisha Patel', 'Damaged Beyond Repair', 'CN-0P2719-411', 'P2719H', 0],
 ];
 
-export const DISPOSALS: DisposalRequest[] = ROWS.map(
-  ([assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value], i) => ({
+function toRequest(
+  [assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value]: Row,
+  i: number,
+): DisposalRequest {
+  return {
     id: i + 1,
-    reference: `DISP-2025-${String(i + 1).padStart(3, '0')}`,
+    reference: `DISP-${requested.slice(0, 4)}-${String(i + 1).padStart(3, '0')}`,
     assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value,
     manufacturer: assetName.split(' ')[0],
     attachments: i === 0
       ? [{ name: 'Asset_Condition_Report.pdf', size: 248_000, added: requested }, { name: 'Laptop_Photo.jpg', size: 1_240_000, added: requested }]
       : [],
     notes: [],
-  }),
-);
+  };
+}
+
+/** Requests for registered assets (Asset Lifecycle seed: FLT-00033 Disposal Pending, UPS-00081 Retired, SOL-00462 Disposed). */
+const LINKED: [tag: string, method: DisposalMethod, status: DisposalStatus, requested: string, reason: string, value: number][] = [
+  ['UPS-00081', 'Recycle', 'Pending', '2026-11-26T10:00', 'End of Life', 800],
+  ['FLT-00033', 'Auction', 'Approved', '2026-11-20T09:30', 'End of Life', 1500],
+  ['SOL-00462', 'Recycle', 'Completed', '2026-11-05T11:15', 'Damaged Beyond Repair', 0],
+];
+
+function linkedRequest([tag, method, status, requested, reason, value]: (typeof LINKED)[number], i: number): DisposalRequest {
+  const a = findAsset(tag)!;
+  return {
+    ...toRequest([a.name, a.tag, a.category, a.site, `${a.site} - ${a.area}`, method, status, requested, a.custodian, reason, a.serialNumber ?? '', a.model, value], i),
+    manufacturer: a.manufacturer,
+    attachments: [{ name: 'Retirement_Assessment.pdf', size: 312_000, added: requested }],
+  };
+}
+
+// Newest first; the linked requests take the next ids so the existing references stay the same
+export const DISPOSALS: DisposalRequest[] = [
+  ...LINKED.map((l, i) => linkedRequest(l, ROWS.length + LINKED.length - 1 - i)),
+  ...ROWS.map(toRequest),
+];
+
+/** Disposal sub-views (route data `view`): each one narrows the list to its statuses while the Status filter is "All". */
+interface DisposalView {
+  key: string;
+  title: string;
+  statuses: DisposalStatus[];
+}
+
+const DISPOSAL_VIEWS: Record<string, DisposalView> = {
+  requests: { key: 'requests', title: 'Disposal Requests', statuses: [] },
+  approvals: { key: 'approvals', title: 'Disposal Approvals', statuses: ['Pending'] },
+  execution: { key: 'execution', title: 'Disposal Execution', statuses: ['Approved'] },
+  history: { key: 'history', title: 'Disposal History', statuses: ['Completed', 'Rejected', 'Cancelled'] },
+};
 
 /** Next reference number for a new request, e.g. "DISP-2025-019". */
 export function nextDisposalReference(requests: DisposalRequest[], year = new Date().getFullYear()): string {
@@ -210,6 +249,30 @@ export class AssetDisposal implements OnDestroy {
   readonly pageSizes = [10, 25, 50];
   private readonly router = inject(Router);
 
+  /** Tabs on the page (old sub-page URLs and ?view= open the matching tab). */
+  readonly views: DisposalView[] = Object.values(DISPOSAL_VIEWS);
+  private readonly route = inject(ActivatedRoute);
+  view: DisposalView =
+    DISPOSAL_VIEWS[this.route.snapshot.queryParamMap.get('view') ?? this.route.snapshot.data['view']] ?? DISPOSAL_VIEWS['requests'];
+
+  setView(v: DisposalView): void {
+    if (v.key === this.view.key) return;
+    this.view = v;
+    this.statusFilter = '';
+    this.onFilter();
+    this.router.navigate(['/assets/disposal'], { queryParams: v.key === 'requests' ? {} : { view: v.key }, replaceUrl: true });
+  }
+
+  /** Requests shown in a tab (header site applied, other filters not). */
+  viewCount(v: DisposalView): number {
+    return v.statuses.length ? this.siteRequests.filter((r) => v.statuses.includes(r.status)).length : this.siteRequests.length;
+  }
+
+  /** "All" option of the Status filter: the view's own statuses. */
+  get allStatusLabel(): string {
+    return this.view.statuses.length ? `All (${this.view.statuses.join(', ')})` : 'All Status';
+  }
+
   /** DEMO MODE: shared in-memory list until the Asset Disposal API is available. */
   readonly requests: DisposalRequest[] = DISPOSALS;
 
@@ -218,8 +281,11 @@ export class AssetDisposal implements OnDestroy {
 
   /** Requests at the header site. */
   get siteRequests(): DisposalRequest[] {
-    return this.requests.filter((r) => !r.location || this.siteScope.matches(r.location));
+    return this.requests.filter((r) => (!r.location || this.siteScope.matches(r.location)) && this.dateScope.matches(r.requested));
   }
+
+  /** Date range chosen in the header: requests raised in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   // Filters
   search = '';
@@ -235,7 +301,7 @@ export class AssetDisposal implements OnDestroy {
 
   checked = new Set<number>();
   /** Request shown in the side panel and the tabs under the table. */
-  selected: DisposalRequest | null = this.requests[0] ?? null;
+  selected: DisposalRequest | null = this.filtered[0] ?? null;
   tab: Tab = 'details';
   noteText = '';
 
@@ -249,9 +315,10 @@ export class AssetDisposal implements OnDestroy {
   rejectReason = '';
 
   constructor() {
-    // New header site: back to the first page, and the side panel moves off a request outside it
+    // New header site or date range: back to the first page, and the side panel moves off a request outside it
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page = 0;
         if (this.selected && !this.siteRequests.includes(this.selected)) this.selected = this.siteRequests[0] ?? null;
@@ -285,7 +352,7 @@ export class AssetDisposal implements OnDestroy {
     const q = this.search.trim().toLowerCase();
     return this.siteRequests.filter(
       (r) =>
-        (!this.statusFilter || r.status === this.statusFilter) &&
+        (this.statusFilter ? r.status === this.statusFilter : !this.view.statuses.length || this.view.statuses.includes(r.status)) &&
         (!this.methodFilter || r.method === this.methodFilter) &&
         (!this.categoryFilter || r.category === this.categoryFilter) &&
         (!this.locationFilter || r.location === this.locationFilter) &&
@@ -450,6 +517,7 @@ export class AssetDisposal implements OnDestroy {
     if (r.status === 'Draft') return this.showToast(`${r.reference} saved as draft.`);
     if (r.status !== 'Pending') return this.showToast(`${r.reference} is ${r.status.toLowerCase()} and can't go back to draft.`);
     r.status = 'Draft';
+    this.syncLifecycle();
     this.showToast(`${r.reference} moved back to draft.`);
   }
 
@@ -459,18 +527,24 @@ export class AssetDisposal implements OnDestroy {
     if (r.status !== 'Draft') return this.showToast(`${r.reference} is ${r.status.toLowerCase()} and can't be submitted.`);
     r.status = 'Pending';
     r.requested = nowStamp();
+    this.syncLifecycle();
     this.showToast(`${r.reference} submitted for approval.`);
   }
 
   approve(r: DisposalRequest): void {
     this.closeMenus();
+    if (r.status !== 'Pending') return this.showToast(`${r.reference} is ${r.status.toLowerCase()} and can't be approved.`);
     r.status = 'Approved';
+    this.syncLifecycle();
     this.showToast(`${r.reference} approved.`);
   }
 
+  /** Execution is a separate event from approval: only an approved request can be completed. */
   complete(r: DisposalRequest): void {
     this.closeMenus();
+    if (r.status !== 'Approved') return this.showToast(`${r.reference} must be approved before it can be marked as disposed.`);
     r.status = 'Completed';
+    this.syncLifecycle();
     this.showToast(`${r.reference} marked as disposed.`);
   }
 
@@ -483,9 +557,11 @@ export class AssetDisposal implements OnDestroy {
   confirmReject(): void {
     const r = this.rejectTarget;
     if (!r) return;
+    this.rejectTarget = null;
+    if (r.status !== 'Pending') return this.showToast(`${r.reference} is ${r.status.toLowerCase()} and can't be rejected.`);
     r.status = 'Rejected';
     if (this.rejectReason.trim()) r.notes.unshift({ text: `Rejected: ${this.rejectReason.trim()}`, by: CURRENT_USER, at: nowStamp() });
-    this.rejectTarget = null;
+    this.syncLifecycle();
     this.showToast(`${r.reference} rejected.`);
   }
 
@@ -493,7 +569,16 @@ export class AssetDisposal implements OnDestroy {
     this.closeMenus();
     if (r.status !== 'Draft' && r.status !== 'Pending') return this.showToast(`${r.reference} is ${r.status.toLowerCase()} and can't be cancelled.`);
     r.status = 'Cancelled';
+    this.syncLifecycle();
     this.showToast(`${r.reference} cancelled.`);
+  }
+
+  /**
+   * Lets Asset Lifecycle record the status change now (Approved → Disposal Pending, Completed → Disposed, …).
+   * Loaded lazily: lifecycle.data imports DISPOSALS from this file, so a static import would be circular.
+   */
+  private syncLifecycle(): void {
+    import('../../asset-lifecycle/lifecycle.data').then((m) => m.syncWithDisposal());
   }
 
   canCancel(r: DisposalRequest): boolean {

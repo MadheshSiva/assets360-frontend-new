@@ -65,6 +65,11 @@ export function avatarOf(name: string): string {
   return initials(name || '?');
 }
 
+/** KPI base with every figure 0 (the bases are all-dates totals, so a header date range drops them) */
+export function zeroBase<T extends Record<string, number>>(base: T): T {
+  return Object.fromEntries(Object.keys(base).map((k) => [k, 0])) as T;
+}
+
 /** Rows of one page; the page is clamped to the last page */
 export function pageRows<T>(rows: T[], page: number, size: number): T[] {
   const last = Math.max(1, Math.ceil(rows.length / size));

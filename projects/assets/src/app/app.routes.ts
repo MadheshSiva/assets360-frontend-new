@@ -16,6 +16,8 @@ import { UpdateStatusCondition } from './asset-status-condition-overview/update-
 import { AssetCriticality } from './asset-criticality/asset-criticality';
 import { CriticalityLanding } from './asset-criticality/landing/criticality-landing';
 import { legacyCriticalityRedirect } from './asset-criticality/legacy-redirect';
+import { CriticalityAssessmentForm } from './asset-criticality/assessment-form/assessment-form';
+import { CriticalityAssessmentView } from './asset-criticality/assessment-view/assessment-view';
 import { AssetHealthScore } from './asset-health-score/asset-health-score';
 import { AssetHealthOverview } from './asset-health-score/asset-health-overview';
 import { AssetBulk } from './asset-bulk/asset-bulk';
@@ -31,7 +33,7 @@ import { AssetAudit } from './asset-audit/asset-audit/asset-audit';
 import { NewassetAudit } from './asset-audit/newasset-audit/newasset-audit';
 import { AssetDisposal } from './asset-disposal/asset-disposal/asset-disposal';
 import { NewDisposal } from './asset-disposal/new-disposal/new-disposal';
-import { AssetLifecycle } from './asset-lifecycle/asset-lifecycle';
+import { LifecycleOverview } from './asset-lifecycle/lifecycle-overview';
 import { AssetMaintenanceTab } from './asset-maintenance-tab/asset-maintenance-tab';
 import { AssetDetailTab } from './asset-detail-tab/asset-detail-tab';
 
@@ -70,10 +72,20 @@ export const routes: Routes = [
   { path: 'service-requests/:id', component: ServiceRequest },
   { path: 'audit', component: AssetAudit },
   { path: 'audit/new-audit', component: NewassetAudit },
-  { path: 'disposal', component: AssetDisposal },
   { path: 'disposal/new-disposal', component: NewDisposal },
+  // Disposal sub-views: one list, preset to the view's statuses
+  { path: 'disposal', component: AssetDisposal, data: { view: 'requests' } },
+  { path: 'disposal/requests', component: AssetDisposal, data: { view: 'requests' } },
+  { path: 'disposal/approvals', component: AssetDisposal, data: { view: 'approvals' } },
+  { path: 'disposal/execution', component: AssetDisposal, data: { view: 'execution' } },
+  { path: 'disposal/history', component: AssetDisposal, data: { view: 'history' } },
   { path: 'custom-fields', component: AssetCustomFields },
-  { path: 'lifecycle', component: AssetLifecycle },
+  // Asset Lifecycle: overview (and one asset's lifecycle with ?tag=), events, analytics, replacement planning
+  { path: 'lifecycle', component: LifecycleOverview, data: { view: 'summary' } },
+  { path: 'lifecycle/overview', component: LifecycleOverview, data: { view: 'summary' } },
+  { path: 'lifecycle/events', component: LifecycleOverview, data: { view: 'events' } },
+  { path: 'lifecycle/analytics', component: LifecycleOverview, data: { view: 'analytics' } },
+  { path: 'lifecycle/replacement-planning', component: LifecycleOverview, data: { view: 'replacement' } },
   { path: 'documents', component: AssetDocuments },
   // Menu page: documents of every asset, uploaded to one or more assets at a time
   { path: 'all-documents', component: AssetDocuments, data: { allAssets: true } },
@@ -88,6 +100,10 @@ export const routes: Routes = [
   { path: 'asset-status-condition/update', component: UpdateStatusCondition },
   // Menu page: every asset's criticality; old ?tag= links redirect to the asset's page below
   { path: 'criticality', pathMatch: 'full', canMatch: [legacyCriticalityRedirect], component: CriticalityLanding },
+  // New assessment / reassessment (?asset=TAG) / edit draft or revise rejected (?id=CA-…)
+  { path: 'criticality/new', component: CriticalityAssessmentForm },
+  // One assessment with its approval workflow
+  { path: 'criticality/assessment/:id', component: CriticalityAssessmentView },
   // Asset detail tab: one asset's criticality
   { path: 'criticality/asset/:tag', component: AssetCriticality },
   // Old static menu pages, replaced by the overview pages above

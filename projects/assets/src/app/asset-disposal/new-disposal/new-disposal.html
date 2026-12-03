@@ -9,6 +9,7 @@
       <h1>New Disposal Request</h1>
       <p>{{ step === 5 ? 'Review the details below and submit the disposal request.' : 'Create a disposal request for end-of-life or unwanted assets.' }}</p>
     </div>
+    <a *ngIf="fromLifecycle" class="btn btn-outline" routerLink="/assets/lifecycle" [queryParams]="handoffTag ? { tag: handoffTag } : {}"><lucide-icon [img]="icons.ArrowLeft" [size]="17"></lucide-icon>Back to Asset Lifecycle</a>
   </div>
 
   <ol class="card stepper stepper--5">
@@ -43,6 +44,30 @@
                 </span>
               </label>
             </div>
+          </fieldset>
+          <!-- Read-only Asset Lifecycle information of the selected registered assets -->
+          <fieldset *ngFor="let c of lifecycleContexts" class="group">
+            <legend><lucide-icon [img]="icons.ShieldCheck" [size]="18"></lucide-icon>Lifecycle Context · {{ c.tag }}</legend>
+            <dl class="kv nd-kv">
+              <dt>Asset</dt><dd>{{ c.name }} ({{ c.tag }})</dd>
+              <dt>Category / Type</dt><dd>{{ c.category }} / {{ c.type }}</dd>
+              <dt>Lifecycle Stage</dt><dd>{{ c.stage }}</dd>
+              <dt>Operational Status / Condition</dt><dd>{{ c.status }} / {{ c.condition }}</dd>
+              <dt>Acquisition Date</dt><dd>{{ c.acquisitionDate ? (c.acquisitionDate | date: 'dd MMM yyyy') : '—' }}</dd>
+              <dt>Commissioning Date</dt><dd>{{ c.commissioningDate ? (c.commissioningDate | date: 'dd MMM yyyy') : '—' }}</dd>
+              <dt>Expected Useful Life</dt><dd><ng-container *ngIf="c.usefulLifeYears; else noLife">{{ c.usefulLifeYears }} years · {{ c.lifeUsed }}% used · planned replacement {{ c.plannedReplacement | date: 'dd MMM yyyy' }}</ng-container><ng-template #noLife>—</ng-template></dd>
+              <dt>Current Location</dt><dd>{{ c.location }}</dd>
+              <dt>Custodian</dt><dd>{{ c.custodian }}</dd>
+              <dt>Net Book Value (AED)</dt><dd>{{ c.bookValue | number: '1.2-2' }}</dd>
+              <dt>Before Closure</dt>
+              <dd>
+                <ul *ngIf="c.warnings.length; else noOpen">
+                  <li *ngFor="let w of c.warnings">{{ w }}</li>
+                </ul>
+                <ng-template #noOpen>No open work orders, contracts, dependencies or linked IoT tags.</ng-template>
+              </dd>
+            </dl>
+            <p *ngFor="let b of c.blockers" class="form-error" role="alert">{{ b }}</p>
           </fieldset>
           <fieldset class="group">
             <legend><lucide-icon [img]="icons.Pencil" [size]="18"></lucide-icon>Justification</legend>
@@ -99,7 +124,7 @@
                   <td class="ck" (click)="$event.stopPropagation()"><input type="checkbox" [checked]="included.has(a.tag)" (change)="toggleIncluded(a.tag)" [attr.aria-label]="'Select ' + a.tag" /></td>
                   <td>{{ page * pageSize + i + 1 }}</td>
                   <td>{{ a.assetName }}</td>
-                  <td class="nowrap">{{ a.tag }}</td>
+                  <td class="nowrap">{{ a.tag }}<small *ngIf="activeRef(a.tag) as ref" class="muted" [title]="'Already in active request ' + ref"> · {{ ref }}</small></td>
                   <td class="nowrap">{{ a.category }}</td>
                   <td class="nowrap">{{ a.model }}</td>
                   <td class="nowrap">{{ a.serial }}</td>
@@ -278,6 +303,17 @@
               </table>
             </div>
             <p class="nd-total"><span>Total Estimated Value (AED)</span><strong>{{ totalValue | number: '1.2-2' }}</strong></p>
+          </section>
+
+          <section *ngFor="let c of lifecycleContexts">
+            <h3>Lifecycle Context · {{ c.tag }}</h3>
+            <dl class="kv nd-kv">
+              <dt>Lifecycle Stage</dt><dd>{{ c.stage }}</dd>
+              <dt>Operational Status / Condition</dt><dd>{{ c.status }} / {{ c.condition }}</dd>
+              <dt>Net Book Value (AED)</dt><dd>{{ c.bookValue | number: '1.2-2' }}</dd>
+              <dt>Before Closure</dt><dd class="nd-pre">{{ c.warnings.length ? c.warnings.join('\n') : 'Nothing open.' }}</dd>
+            </dl>
+            <p *ngFor="let b of c.blockers" class="form-error" role="alert">{{ b }}</p>
           </section>
 
           <section>

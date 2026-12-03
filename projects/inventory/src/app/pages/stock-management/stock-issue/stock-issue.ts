@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ChartColumn, Check, CircleAlert, CircleCheck, Download, FileText, History, Layers, LucideAngularModule, Package, Plus, Save, ScanBarcode, Search,
   SquareArrowOutUpRight, Trash2, Undo2, User, Workflow, X
@@ -28,6 +29,8 @@ const stockKey = (bin: string, code: string) => `${bin}|${code}`;
 })
 export class StockIssuePage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (issue history and returns, by date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs: Crumb[] = [
     { label: 'Inventory', link: '/inventory' },
@@ -235,7 +238,7 @@ export class StockIssuePage {
   protected readonly historyNo = signal(ISSUE_HISTORY[0].no);
   protected readonly historyRows = computed(() => {
     const q = this.hq().trim().toLowerCase();
-    return this.history().filter((h) => !q || `${h.no} ${h.reference} ${h.issueTo} ${h.requestedBy} ${h.type}`.toLowerCase().includes(q));
+    return this.history().filter((h) => this.dateScope.matches(h.date) && (!q || `${h.no} ${h.reference} ${h.issueTo} ${h.requestedBy} ${h.type}`.toLowerCase().includes(q)));
   });
   protected readonly historyRec = computed(() => this.history().find((h) => h.no === this.historyNo()) ?? null);
   protected readonly historySteps = computed(() => workflowSteps(WORKFLOW, this.historyRec()?.status === 'Issued' ? 3 : 0));
@@ -269,6 +272,8 @@ export class StockIssuePage {
 
   // ===== Return (GRN) =====
   protected readonly returns = signal<ReturnRecord[]>([...RETURNS]);
+  /** Returns made in the header date range (the return form checks against all of them) */
+  protected readonly returnRows = computed(() => this.dateScope.filter(this.returns(), (r) => r.date));
   protected readonly issued = computed(() => this.history().filter((h) => h.status === 'Issued'));
   protected readonly rIssue = signal('');
   protected readonly rCode = signal('');
@@ -294,7 +299,7 @@ export class StockIssuePage {
     if (!this.rReason().trim()) e['reason'] = 'Enter a reason.';
     return e;
   });
-  protected readonly returnedQty = computed(() => sumBy(this.returns(), (r) => r.qty));
+  protected readonly returnedQty = computed(() => sumBy(this.returnRows(), (r) => r.qty));
 
   protected rErr(k: string): string {
     return this.rTried() ? (this.rErrors()[k] ?? '') : '';
@@ -329,6 +334,6 @@ export class StockIssuePage {
 
   protected exportReturns(): void {
     downloadCsv('stock-returns', ['Return No.', 'Date', 'Issue No.', 'Item Code', 'Item', 'Qty', 'UoM', 'Condition', 'Reason'],
-      this.returns().map((r) => [r.no, isoLabel(r.date), r.issueNo, r.code, r.name, r.qty, r.uom, r.condition, r.reason]));
+      this.returnRows().map((r) => [r.no, isoLabel(r.date), r.issueNo, r.code, r.name, r.qty, r.uom, r.condition, r.reason]));
   }
 }

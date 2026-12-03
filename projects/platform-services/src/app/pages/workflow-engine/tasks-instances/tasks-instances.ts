@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import { ActivatedRoute } from '@angular/router';
 import {
   Box, ChartColumn, CircleCheck, CirclePlay, ClipboardList, Clock, Download, EllipsisVertical, Eye, File, FileText, Hourglass, LayoutGrid,
@@ -49,6 +50,8 @@ const SEED = seedInstances();
 })
 export class TasksInstancesPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (instances, by created date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = wfCrumbs('Tasks / Instances');
   protected readonly icons = {
@@ -76,6 +79,8 @@ export class TasksInstancesPage {
 
   // ----- State -----
   protected readonly rows = signal<WorkflowInstance[]>(SEED);
+  /** Instances created in the header date range */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.rows(), (r) => r.created));
   protected readonly tab = signal<TabKey>('instances');
   protected readonly module = signal('All');
   protected readonly workflow = signal('All');
@@ -105,6 +110,15 @@ export class TasksInstancesPage {
   protected readonly listQuery = signal('');
 
   constructor() {
+    // New header date range: back to page 1, and untick instances out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        const inScope = new Set(this.scoped().map((r) => r.id));
+        this.checked.update((set) => new Set([...set].filter((id) => inScope.has(id))));
+      });
+    });
     // Other pages link here with ?id=WI-xxxxxx
     const id = inject(ActivatedRoute).snapshot.queryParamMap.get('id');
     if (id && SEED.some((r) => r.id === id)) this.selectedId.set(id);
@@ -115,7 +129,7 @@ export class TasksInstancesPage {
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
-    return this.rows().filter(
+    return this.scoped().filter(
       (r) =>
         (this.module() === 'All' || r.module === this.module()) &&
         (this.workflow() === 'All' || r.workflow === this.workflow()) &&
@@ -175,17 +189,20 @@ export class TasksInstancesPage {
   }
 
   // KPIs: design figure adjusted by the change in the rows on screen
-  protected readonly totalCount = computed(() => INSTANCE_KPI_BASE.total + this.rows().length - SEED.length);
+  // A header date range counts only the instances created in it (the design figures are for all dates)
+  protected readonly totalCount = computed(() => (this.dateScope.isAll() ? INSTANCE_KPI_BASE.total + this.rows().length - SEED.length : this.scoped().length));
   protected readonly kpis = computed<Kpi[]>(() => {
-    const rows = this.rows();
-    const delta = (s: InstanceStatus) => this.countOf(rows, s) - this.countOf(SEED, s);
-    const completed = INSTANCE_KPI_BASE.completed + delta('Completed');
+    const all = this.dateScope.isAll();
+    const rows = this.scoped();
+    const delta = (s: InstanceStatus) => this.countOf(rows, s) - (all ? this.countOf(SEED, s) : 0);
+    const base = all ? INSTANCE_KPI_BASE : { inProgress: 0, completed: 0, overdue: 0, dueToday: 0 };
+    const completed = base.completed + delta('Completed');
     return [
       { label: 'Total Instances', value: num(this.totalCount()), icon: Layers, tone: 'purple' },
-      { label: 'In Progress', value: num(INSTANCE_KPI_BASE.inProgress + delta('In Progress')), icon: CirclePlay, tone: 'green' },
+      { label: 'In Progress', value: num(base.inProgress + delta('In Progress')), icon: CirclePlay, tone: 'green' },
       { label: 'Completed', value: num(completed), icon: CircleCheck, tone: 'green' },
-      { label: 'Overdue', value: num(INSTANCE_KPI_BASE.overdue + delta('Overdue')), icon: TriangleAlert, tone: 'red' },
-      { label: 'Due Today', value: num(INSTANCE_KPI_BASE.dueToday + this.dueTodayOf(rows) - this.dueTodayOf(SEED)), icon: Clock, tone: 'blue' },
+      { label: 'Overdue', value: num(base.overdue + delta('Overdue')), icon: TriangleAlert, tone: 'red' },
+      { label: 'Due Today', value: num(base.dueToday + this.dueTodayOf(rows) - (all ? this.dueTodayOf(SEED) : 0)), icon: Clock, tone: 'blue' },
       { label: 'SLA Compliance', value: pct(INSTANCE_KPI_BASE.slaCompliance), icon: Target, tone: 'green' }
     ];
   });
@@ -222,7 +239,7 @@ export class TasksInstancesPage {
 
   protected readonly listRows = computed(() => {
     const q = this.listQuery().trim().toLowerCase();
-    return this.rows().filter((r) => !q || `${r.id} ${r.task} ${r.workflow} ${r.assignee} ${r.status}`.toLowerCase().includes(q));
+    return this.scoped().filter((r) => !q || `${r.id} ${r.task} ${r.workflow} ${r.assignee} ${r.status}`.toLowerCase().includes(q));
   });
 
   protected readonly slaRows = computed(() =>
@@ -245,7 +262,7 @@ export class TasksInstancesPage {
 
   protected readonly byWorkflow = computed(() =>
     this.workflows().map((w) => {
-      const list = this.rows().filter((r) => r.workflow === w);
+      const list = this.scoped().filter((r) => r.workflow === w);
       return {
         name: w, total: list.length, inProgress: this.countOf(list, 'In Progress'), pending: this.countOf(list, 'Pending'),
         overdue: this.countOf(list, 'Overdue'), completed: this.countOf(list, 'Completed')
@@ -265,7 +282,7 @@ export class TasksInstancesPage {
 
   protected readonly byAsset = computed(() => {
     const map = new Map<string, WorkflowInstance[]>();
-    for (const r of this.rows()) map.set(r.relatedCode, [...(map.get(r.relatedCode) ?? []), r]);
+    for (const r of this.scoped()) map.set(r.relatedCode, [...(map.get(r.relatedCode) ?? []), r]);
     return [...map.values()].map((list) => ({
       code: list[0].relatedCode, name: list[0].relatedName, kind: list[0].relatedKind, total: list.length,
       open: list.filter((r) => r.status !== 'Completed').length, workflows: [...new Set(list.map((r) => r.workflow))].join(', '),

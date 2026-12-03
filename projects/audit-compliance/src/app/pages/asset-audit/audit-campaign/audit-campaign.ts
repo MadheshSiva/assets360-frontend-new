@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   Calendar, CalendarDays, ChartColumn, ChartNoAxesCombined, CircleCheck, ClipboardCheck, ClipboardList, Download, EllipsisVertical, Eye, Files,
   ListChecks, LucideAngularModule, Pencil, Play, Plus, Search, Settings, Target, TriangleAlert, X, ChartPie
@@ -34,6 +35,8 @@ interface AuditTask {
 })
 export class AuditCampaignPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (campaigns, by start date); intersects the page's own period */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...AA_CRUMBS, { label: 'Audit Campaigns' }];
   protected readonly icons = {
@@ -71,13 +74,24 @@ export class AuditCampaignPage {
   protected readonly checked = signal<Set<string>>(new Set());
   protected readonly menuCode = signal<string | null>(null);
 
+  constructor() {
+    // New header date range: back to page 1, and untick campaigns out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        this.checked.update((set) => new Set([...set].filter((code) => this.dateScope.matches(this.campaigns().find((c) => c.code === code)?.start))));
+      });
+    });
+  }
+
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     return this.campaigns().filter((c) =>
       (this.status() === 'All' || c.status === this.status()) &&
       (this.location() === 'All' || c.locations.includes(this.location()) || c.locations === 'All Locations') &&
       (this.category() === 'All' || c.scope.includes(this.category()) || c.scope.startsWith('All Assets')) &&
-      this.inPeriod(c) &&
+      this.inPeriod(c) && this.dateScope.matches(c.start) &&
       (!q || `${c.code} ${c.name}`.toLowerCase().includes(q))
     );
   });
@@ -85,8 +99,8 @@ export class AuditCampaignPage {
   protected readonly pageStart = computed(() => (Math.min(this.page(), Math.max(1, Math.ceil(this.filtered().length / this.size()))) - 1) * this.size());
   protected readonly allChecked = computed(() => this.paged().length > 0 && this.paged().every((c) => this.checked().has(c.code)));
 
-  /** Campaigns counted in the figures (drafts are not live yet) */
-  private readonly live = computed(() => this.campaigns().filter((c) => c.status !== 'Draft'));
+  /** Campaigns counted in the figures (drafts are not live yet), started in the header date range */
+  private readonly live = computed(() => this.campaigns().filter((c) => c.status !== 'Draft' && this.dateScope.matches(c.start)));
   protected readonly liveTotal = computed(() => this.live().length);
   protected share(value: number): string {
     return `${Math.round((value / (this.liveTotal() || 1)) * 100)}%`;

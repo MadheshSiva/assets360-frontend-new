@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   CalendarDays, ChartColumn, ChartPie, Check, CircleCheck, CircleX, ClipboardCheck, ClipboardList, Download, EllipsisVertical, FilePen, FileText,
   History, Info, LucideAngularModule, Maximize2, Pencil, Plus, RefreshCw, Search, Settings, ShieldCheck, TriangleAlert, Upload, X, CircleAlert
@@ -23,6 +24,8 @@ const STATUS_TONES: Record<InsStatus, CpTone> = { Closed: 'blue', 'Action Open':
 })
 export class InspectionCompliancePage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (inspections, by the date performed; not yet performed ones stay) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [{ label: 'Audit & Compliance', link: '/audit-compliance' }, { label: 'Inspection Compliance' }];
   protected readonly icons = {
@@ -47,6 +50,8 @@ export class InspectionCompliancePage {
   ];
 
   protected readonly rows = signal<Inspection[]>(INS_SEED);
+  /** Inspections performed in the header date range, plus those not performed yet */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.rows(), (r) => r.actual));
   protected readonly view = signal<InsView>('main');
   protected readonly detailTab = signal<InsDetailTab>('details');
   protected readonly selectedId = signal<string>(INS_SEED[0]!.id);
@@ -66,7 +71,7 @@ export class InspectionCompliancePage {
 
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.rows().filter((r) =>
+    return this.scoped().filter((r) =>
       (this.type() === 'All' || r.type === this.type()) &&
       (this.status() === 'All' || r.status === this.status()) &&
       (this.location() === 'All' || r.location === this.location()) &&
@@ -80,7 +85,7 @@ export class InspectionCompliancePage {
   });
 
   protected readonly kpis = computed<Kpi[]>(() => {
-    const rows = this.rows();
+    const rows = this.scoped();
     const total = rows.length || 1;
     const comp = (c: Compliance) => rows.filter((r) => r.compliance === c).length;
     const inProgress = rows.filter((r) => r.status === 'In Progress').length;
@@ -150,15 +155,15 @@ export class InspectionCompliancePage {
     ...p, state: p.nextDue < CP_TODAY ? 'Overdue' : p.nextDue <= addDays(CP_TODAY, 30) ? 'Due Soon' : 'Scheduled'
   })));
   protected readonly templates = computed(() => this.types.map((t) => ({
-    type: t, name: `${t} Inspection Checklist`, items: checklistItems(t), used: this.rows().filter((r) => r.type === t).length
+    type: t, name: `${t} Inspection Checklist`, items: checklistItems(t), used: this.scoped().filter((r) => r.type === t).length
   })));
   protected readonly openTemplate = signal<InsType | null>(null);
-  protected readonly findingRows = computed(() => this.rows().filter((r) => r.compliance === 'Non-Compliant' || (r.compliance === 'Partial' && r.checklist.some((c) => c.result === 'Fail'))));
+  protected readonly findingRows = computed(() => this.scoped().filter((r) => r.compliance === 'Non-Compliant' || (r.compliance === 'Partial' && r.checklist.some((c) => c.result === 'Fail'))));
   protected readonly fPage = signal(1);
   protected readonly fSize = signal(6);
   protected readonly fPaged = computed(() => pageRows(this.findingRows(), this.fPage(), this.fSize()));
   protected readonly complianceSlices = computed(() => {
-    const n = (c: Compliance) => this.rows().filter((r) => r.compliance === c).length;
+    const n = (c: Compliance) => this.scoped().filter((r) => r.compliance === c).length;
     return [
       { name: 'Compliant', value: n('Compliant'), color: '#16a34a' },
       { name: 'Non-Compliant', value: n('Non-Compliant'), color: RA_COLORS.red },
@@ -167,12 +172,12 @@ export class InspectionCompliancePage {
     ];
   });
   protected readonly overallRate = computed(() => {
-    const done = this.rows().filter((r) => r.compliance === 'Compliant' || r.compliance === 'Non-Compliant');
+    const done = this.scoped().filter((r) => r.compliance === 'Compliant' || r.compliance === 'Non-Compliant');
     return done.length ? pct((done.filter((r) => r.compliance === 'Compliant').length / done.length) * 100) : '–';
   });
-  protected readonly byType = computed(() => breakdown(this.rows(), (r) => r.type, (r) => r.compliance === 'Compliant')
+  protected readonly byType = computed(() => breakdown(this.scoped(), (r) => r.type, (r) => r.compliance === 'Compliant')
     .map((b) => ({ ...b, rate: b.total ? Math.round((b.closed / b.total) * 100) : 0 })));
-  protected readonly byLocation = computed(() => breakdown(this.rows(), (r) => r.location, (r) => r.compliance === 'Compliant')
+  protected readonly byLocation = computed(() => breakdown(this.scoped(), (r) => r.location, (r) => r.compliance === 'Compliant')
     .map((b) => ({ ...b, rate: b.total ? Math.round((b.closed / b.total) * 100) : 0 })));
   /** Inspections per month (last 6 months) by outcome */
   protected readonly monthly = computed(() => {
@@ -182,7 +187,7 @@ export class InspectionCompliancePage {
       const d = new Date(Date.UTC(y!, m! - 1 - k, 1));
       months.push(d.toISOString().slice(0, 7));
     }
-    const done = this.rows().filter((r) => r.actual);
+    const done = this.scoped().filter((r) => r.actual);
     const count = (mo: string, c: Compliance) => done.filter((r) => r.actual!.startsWith(mo) && r.compliance === c).length;
     return {
       labels: months.map((mo) => new Date(`${mo}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })),
@@ -201,6 +206,16 @@ export class InspectionCompliancePage {
   protected form: InsForm = { ...EMPTY_INS_FORM };
 
   constructor() {
+    // New header date range: back to page 1, and untick inspections out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        this.fPage.set(1);
+        const inScope = new Set(this.scoped().map((r) => r.id));
+        this.checked.update((set) => new Set([...set].filter((id) => inScope.has(id))));
+      });
+    });
     // Reset the radio draft whenever another record is selected or the record changes
     effect(() => {
       const r = this.selected();

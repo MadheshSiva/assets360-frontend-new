@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   AirVent, CalendarDays, CircleCheck, Cog, Download, Droplet, Funnel, Gauge, LucideAngularModule, LucideIconData, Package,
   Plus, Search, Snowflake, TrendingUp, TriangleAlert, Truck, Upload, Wrench, X, Zap
@@ -39,6 +40,8 @@ const shortDate = (iso: string) => fmtDate(iso).slice(0, 6);
 })
 export class MeterManagementPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header: meter readings taken in it (the page's own range also applies). */
+  private readonly dateScope = inject(DateScopeService);
 
   readonly crumbs = [{ label: 'Maintenance', link: '/maintenance' }, { label: 'Meter Management' }];
   readonly types = METER_TYPES;
@@ -85,7 +88,7 @@ export class MeterManagementPage {
   /** Readings in the chosen window: `rangeDays` days back from the latest reading */
   readonly window = computed(() => {
     const m = this.selected();
-    return m ? m.series.slice(-(this.rangeDays() + 1)) : [];
+    return m ? m.series.slice(-(this.rangeDays() + 1)).filter((p) => this.dateScope.matches(p.date)) : [];
   });
 
   /** Chart points: thinned so every point carries a readable date label */

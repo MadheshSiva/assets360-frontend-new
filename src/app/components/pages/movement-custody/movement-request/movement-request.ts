@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -18,6 +18,8 @@ interface Req { no: string; date: string; type: MType; assets: number; from: str
 export class MovementRequest {
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: requests raised in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   readonly me = 'Rex Kumar';
   readonly rows = signal<Req[]>([
@@ -45,10 +47,10 @@ export class MovementRequest {
   fFrom = signal('Plant A › Store'); fTo = signal('Plant A › Line-02'); fDate = signal('2026-11-20');
 
   /** Records in the header site: either end names it (records naming no known site stay visible). */
-  readonly siteRows = computed(() => this.rows().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+  readonly siteRows = computed(() => this.rows().filter((r) => { if (!this.dateScope.matches(r.date)) return false; const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
 
   constructor() {
-    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+    effect(() => { this.siteScope.selected(); this.dateScope.value(); untracked(() => this.page.set(1)); });
   }
 
   readonly filtered = computed(() => {

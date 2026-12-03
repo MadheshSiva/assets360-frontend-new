@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import { RouterLink } from '@angular/router';
 import {
   ArrowRight, Calendar, ChartColumnIncreasing, CircleCheck, ClipboardList, EllipsisVertical, ExternalLink, LayoutGrid, List, LucideAngularModule,
@@ -8,7 +9,7 @@ import {
 import { Kpi, MkKpis, MkPageHead, MkToast, Toast, dateTimeLabel, num } from '../../../kit';
 import { DonutChart, RA_COLORS } from '../../../kit/charts';
 import { CAPA_STATUSES, CAPA_TYPES, CapaStatus, CapaTask, IeeRecord, PEOPLE, PRIORITIES } from '../iee-data';
-import { IEE_BASE, IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeView, avatarOf, ieeTone, isoDateLabel, pageRows } from '../iee-common';
+import { IEE_BASE, IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeView, avatarOf, ieeTone, isoDateLabel, pageRows, zeroBase } from '../iee-common';
 import {
   CAPA_DETAIL_TABS, CAPA_EFFECTIVENESS, CAPA_KPI_BASE, CAPA_WORKFLOW, CapaDetailTab, CapaForm, EMPTY_CAPA, NewCapaForm, TODAY_ISO
 } from './capa.data';
@@ -25,6 +26,8 @@ const WORKFLOW_ICONS: LucideIconData[] = [ClipboardList, User, Settings, ChartCo
 export class CapaPage {
   protected readonly store = inject(IeeStore);
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by the record's created date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...IEE_CRUMBS, { label: 'Corrective & Preventive Action (CAPA)' }];
   protected readonly base = IEE_BASE;
@@ -57,7 +60,7 @@ export class CapaPage {
   protected readonly menuRef = signal<string | null>(null);
   protected readonly checked = signal<Set<string>>(new Set());
 
-  protected readonly withCapa = computed(() => this.store.lifecycle().filter((r) => !!r.capa));
+  protected readonly withCapa = computed(() => this.store.lifecycle().filter((r) => !!r.capa && this.dateScope.matches(r.createdOn)));
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     return this.withCapa().filter((r) => {
@@ -74,7 +77,8 @@ export class CapaPage {
   protected readonly kpis = computed<Kpi[]>(() => {
     const rows = this.withCapa().map((r) => r.capa!);
     const count = (s: CapaStatus) => rows.filter((c) => c.status === s).length;
-    const b = CAPA_KPI_BASE;
+    // The base figures are for all dates; a header date range counts only its records
+    const b = this.dateScope.isAll() ? CAPA_KPI_BASE : zeroBase(CAPA_KPI_BASE);
     return [
       { label: 'Total CAPAs', value: num(b.total + rows.length), icon: ClipboardList, tone: 'white' },
       { label: 'Open', value: num(b.open + count('Open')), icon: CircleCheck, tone: 'white' },
@@ -118,6 +122,11 @@ export class CapaPage {
   protected readonly candidates = computed(() => this.store.records().filter((r) => !r.capa && r.status !== 'Closed'));
 
   constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
     effect(() => {
       const r = this.selected();
       untracked(() => {

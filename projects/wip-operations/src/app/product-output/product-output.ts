@@ -1,4 +1,5 @@
-import { Component, HostListener, OnDestroy } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import { DateScopeService } from 'shared-ui';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -129,10 +130,14 @@ export class ProductOutput implements OnDestroy {
 
   get products(): string[] { return [...new Set(this.records.map((r) => r.product))].sort(); }
 
+  /** Date range chosen in the header: production runs started in it. */
+  private readonly dateScope = inject(DateScopeService);
+
   get filtered(): Production[] {
     const q = this.search.trim().toLowerCase();
     return this.records.filter(
       (r) =>
+        this.dateScope.matches(r.start) &&
         (!this.fProcess || r.process === this.fProcess) && (!this.fProduct || r.product === this.fProduct) && (!this.fLine || r.line === this.fLine) && (!this.fStatus || r.status === this.fStatus) &&
         (!q || `${r.id} ${r.job} ${r.product}`.toLowerCase().includes(q)),
     );

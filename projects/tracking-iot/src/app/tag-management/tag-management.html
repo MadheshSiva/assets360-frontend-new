@@ -253,7 +253,7 @@
 
     <!-- History -->
     <ol *ngIf="panelTab === 'history'" class="ah ah--full">
-      <li *ngFor="let e of t.history"><span class="ah-dot"></span><span class="grow"><strong>{{ e.text }}</strong><small>{{ fmtWhen(e.at) }} · {{ e.by }}</small></span></li>
+      <li *ngFor="let e of tagHistory(t)"><span class="ah-dot"></span><span class="grow"><strong>{{ e.text }}</strong><small>{{ fmtWhen(e.at) }} · {{ e.by }}</small></span></li>
     </ol>
 
     <div class="panel-actions">

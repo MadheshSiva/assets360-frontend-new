@@ -8,7 +8,7 @@ import { WidgetDragHandle } from '../shared/widget-drag-handle/widget-drag-handl
 import { loadOrder, saveOrder, reorderByKey, moveWithinVisible } from '../shared/dashboard-widgets/widget-order.util';
 import { Dashboard as DashboardApi } from '../services/dashboard/dashboard';
 import { ModuleWidgetsApi, timeAgo } from '../services/dashboard/module-widgets';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 
 /** Donut ring segment (circle r=55 in the 140x140 SVG). */
 interface DonutSegment {
@@ -217,10 +217,11 @@ export class MainDashboard implements OnInit {
     private cd: ChangeDetectorRef,
     private router: Router,
   ) {
-    // the Dashboard service answers for the header's site: reload the widgets when it changes
+    // the Dashboard service answers for the header's site and date range: reload the widgets when they change
     let first = true;
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       if (first) {
         first = false;
         return;
@@ -241,6 +242,8 @@ export class MainDashboard implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header */
+  private readonly dateScope = inject(DateScopeService);
 
   /** Each widget's source; one failing call (null) blanks only its own widget. */
   private loadData(): void {
@@ -313,8 +316,9 @@ export class MainDashboard implements OnInit {
 
         const lastSeen = (a: { lastValidLocationAt: string | null; location: { at: string | null } | null }) =>
           Date.parse(a.lastValidLocationAt ?? a.location?.at ?? '') || 0;
-        // assets with no site keep showing
+        // assets with no site keep showing; only positions reported in the header's date range
         this.recentActivity = (realTime?.assets ?? []).filter((a) => !a.location?.siteName || this.siteScope.matches(a.location.siteName))
+          .filter((a) => this.dateScope.matches(a.lastValidLocationAt ?? a.location?.at))
           .sort((a, b) => lastSeen(b) - lastSeen(a))
           .slice(0, 5)
           .map((a) => {

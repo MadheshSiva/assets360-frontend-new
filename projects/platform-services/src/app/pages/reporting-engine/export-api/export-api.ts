@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   CalendarDays, ChartColumn, Check, CircleCheck, Clock, CodeXml, Copy, Database, Download, FileChartColumn, FileSpreadsheet, FileText, FileType, Info,
   KeyRound, ListChecks, LucideAngularModule, LucideIconData, Plus, Presentation, Rss, RotateCcw, Send, Settings, X
@@ -45,6 +46,8 @@ const FORMAT_ICONS: Record<ExportFormat, LucideIconData> = { pdf: FileText, xlsx
 })
 export class ExportApiPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (export history and API logs, by time) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly icons = { Download, CodeXml, Plus, Copy, Info, RotateCcw, Check, X, KeyRound, ListChecks, CalendarDays, Rss, Settings, ChartColumn };
   protected readonly pageIcon = Send;
@@ -82,6 +85,8 @@ export class ExportApiPage {
   form: ExportForm = blankExport();
   readonly submitted = signal(false);
   readonly history = signal<ExportRecord[]>(EXPORT_HISTORY.map((h) => ({ ...h })));
+  /** Exports made in the header date range */
+  readonly scopedHistory = computed(() => this.dateScope.filter(this.history(), (h) => h.at));
   readonly exportsThisMonth = signal(HEADLINE.exportsBase);
 
   // ===== API =====
@@ -95,7 +100,7 @@ export class ExportApiPage {
   readonly apiCalls = signal(HEADLINE.apiCalls);
   readonly logStatus = signal<'' | 'ok' | 'error'>('');
   readonly filteredLogs = computed(() =>
-    this.logs().filter((l) => !this.logStatus() || (this.logStatus() === 'ok' ? l.status < 400 : l.status >= 400)));
+    this.logs().filter((l) => this.dateScope.matches(l.time) && (!this.logStatus() || (this.logStatus() === 'ok' ? l.status < 400 : l.status >= 400))));
 
   /** curl sample for the selected endpoint (shown in Sample Request) */
   readonly sample = computed(() => {
@@ -234,7 +239,7 @@ export class ExportApiPage {
 
   exportHistory(): void {
     downloadCsv('export-history', ['ID', 'Report', 'Format', 'Date Range', 'Exported By', 'Exported At', 'Size'],
-      this.history().map((h) => [h.id, h.report, h.format, h.range, h.by, h.at, h.size]));
+      this.scopedHistory().map((h) => [h.id, h.report, h.format, h.range, h.by, h.at, h.size]));
   }
 
   // ----- feeds / scheduled / settings -----

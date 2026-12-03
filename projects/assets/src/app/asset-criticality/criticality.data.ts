@@ -17,16 +17,25 @@ export interface CriticalitySeed {
   history: [string, number, string, string][];
 }
 
-/** An assessment that is not approved yet (or was rejected), newer than the asset's current one. */
+/**
+ * An assessment that is not approved yet (or was rejected), newer than the asset's current one. Ratings follow the
+ * Standard Weighted Assessment template order: safety, operational, financial, environmental, compliance,
+ * redundancy, customer. Score and level are calculated from them with the configured scoring rules.
+ */
 export interface OpenAssessmentSeed {
   tag: string;
   status: 'Draft' | 'Submitted' | 'PendingApproval' | 'Rejected';
-  assessmentType: string;
+  trigger: string;
   date: string;
-  score: number;
-  level: string;
+  ratings: number[];
   assessedBy: string;
-  approvedBy: string | null;
+  justification: string;
+  failureConsequences: string;
+  alternativeAvailable: 'Yes' | 'No';
+  downtimeHours: number;
+  financialLoss: number;
+  /** Decisions already taken on the approval steps, in order: [decision, by, date, comments]. */
+  decisions: ['Approved' | 'Rejected', string, string, string][];
 }
 
 export const CRITICALITY_ORGANIZATION = 'Purple IQ';
@@ -61,11 +70,39 @@ export const CRITICALITY_SEED: CriticalitySeed[] = [
   { tag: 'UPS-00081', score: 76, assessmentDate: '2026-08-15', nextReview: '2027-02-15', approvedBy: 'IT Manager', department: 'IT', history: [['2026-02-15', 78.2, 'High', 'Rex Kumar'], ['2025-08-15', 79.4, 'High', 'Maintenance Team'], ['2025-02-15', 78.1, 'High', 'Rex Kumar'], ['2024-08-15', 75.3, 'High', 'Maintenance Team']] },
 ];
 
-/** Re-assessments waiting for approval, saved as draft or rejected. */
+/** Assessments waiting for approval, saved as draft or rejected. */
 export const OPEN_ASSESSMENTS: OpenAssessmentSeed[] = [
-  { tag: 'HVAC-00118', status: 'PendingApproval', assessmentType: 'Re-assessment', date: '2026-11-18', score: 81, level: 'Critical', assessedBy: 'Sara Ahmed', approvedBy: null },
-  { tag: 'GEN-00045', status: 'PendingApproval', assessmentType: 'Periodic Review', date: '2026-11-24', score: 86.5, level: 'Critical', assessedBy: 'Ahmed Basim', approvedBy: null },
-  { tag: 'FLT-00021', status: 'Submitted', assessmentType: 'Re-assessment', date: '2026-11-26', score: 69, level: 'High', assessedBy: 'Rashid Ali', approvedBy: null },
-  { tag: 'CCTV-00241', status: 'Draft', assessmentType: 'Periodic Review', date: '2026-11-20', score: 52, level: 'Medium', assessedBy: 'Ibrahim Khan', approvedBy: null },
-  { tag: 'FLT-00033', status: 'Rejected', assessmentType: 'Re-assessment', date: '2026-11-02', score: 41, level: 'Medium', assessedBy: 'Rashid Ali', approvedBy: 'Logistics Manager' },
+  {
+    tag: 'HVAC-00118', status: 'PendingApproval', trigger: 'Major process or service change', date: '2026-11-18', ratings: [5, 5, 4, 2, 4, 5, 4],
+    assessedBy: 'Sara Ahmed', alternativeAvailable: 'No', downtimeHours: 48, financialLoss: 420000,
+    justification: 'Chiller now also serves the new data hall in Building B; there is no standby chiller on that loop.',
+    failureConsequences: 'Loss of cooling to the data hall and level 3 offices; IT equipment shutdown within 40 minutes.',
+    decisions: [['Approved', 'Imran Shaikh', '2026-11-20', 'Ratings agree with the new load study.']],
+  },
+  {
+    tag: 'GEN-00045', status: 'PendingApproval', trigger: 'Periodic review due', date: '2026-11-24', ratings: [5, 5, 4, 2, 4, 5, 4],
+    assessedBy: 'Ahmed Basim', alternativeAvailable: 'No', downtimeHours: 12, financialLoss: 216000,
+    justification: '', failureConsequences: 'Loss of standby power during a mains outage; critical loads drop once UPS batteries are exhausted.',
+    decisions: [],
+  },
+  {
+    tag: 'FLT-00021', status: 'Submitted', trigger: 'Loss of redundancy / standby', date: '2026-11-26', ratings: [3, 4, 3, 1, 2, 3, 3],
+    assessedBy: 'Rashid Ali', alternativeAvailable: 'Yes', downtimeHours: 4, financialLoss: 6000,
+    justification: 'A second electric forklift (FLT-00033) is now available in the main warehouse as an alternative.',
+    failureConsequences: 'Slower loading of outbound orders until the second forklift is moved over.',
+    decisions: [],
+  },
+  {
+    tag: 'CCTV-00241', status: 'Draft', trigger: 'Periodic review due', date: '2026-11-20', ratings: [2, 3, 2, 1, 3, 3, 2],
+    assessedBy: 'Ibrahim Khan', alternativeAvailable: 'No', downtimeHours: 8, financialLoss: 2000,
+    justification: '', failureConsequences: 'Blind spot on the loading bay camera coverage.',
+    decisions: [],
+  },
+  {
+    tag: 'FLT-00033', status: 'Rejected', trigger: 'Major process or service change', date: '2026-11-02', ratings: [3, 3, 3, 1, 2, 3, 3],
+    assessedBy: 'Rashid Ali', alternativeAvailable: 'Yes', downtimeHours: 2, financialLoss: 3000,
+    justification: 'Forklift now used for the cold-store shift.',
+    failureConsequences: 'Cold-store pallets moved manually with the pallet jack.',
+    decisions: [['Rejected', 'Rex Kumar', '2026-11-05', 'Ratings are not supported by evidence; FLT-00021 can cover the cold store.']],
+  },
 ];

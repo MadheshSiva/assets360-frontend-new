@@ -52,6 +52,7 @@ export const MAINTENANCE_COST: FinPageConfig = {
     ],
     rows: RAW.map(([assetId, assetName, category, maintenanceType, cost, vendor, date, status]) => ({ assetId, assetName, category, maintenanceType, cost, vendor, date, status })),
     idKey: 'assetId',
+    dateKey: 'date',
     searchKeys: ['assetId', 'assetName', 'vendor'],
     searchPlaceholder: 'Search by Asset ID, name, vendor...',
     filters: [{ key: 'category', label: 'Asset Category' }, { key: 'maintenanceType', label: 'Maintenance Type' }, { key: 'status', label: 'Status' }],

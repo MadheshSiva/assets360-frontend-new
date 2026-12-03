@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ArrowRight, Calendar, ChartColumnIncreasing, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download, EllipsisVertical, LayoutGrid, List,
   LucideAngularModule, LucideIconData, Paperclip, Pencil, RefreshCw, Search, Settings, SquareCheckBig, Target, Upload, Users
@@ -7,7 +8,7 @@ import {
 import { Kpi, MkKpis, MkPageHead, MkToast, Toast, dateTimeLabel, num } from '../../../kit';
 import { IeeRecord, PEOPLE, PRIORITIES, REC_TYPES, VERIFY_METHODS } from '../iee-data';
 import {
-  IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeType, IeeView, KIND_ICONS, avatarOf, downloadText, ieeTone, isoDateTimeLabel, nowLocal, pageRows
+  IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeType, IeeView, KIND_ICONS, avatarOf, downloadText, ieeTone, isoDateTimeLabel, nowLocal, pageRows, zeroBase
 } from '../iee-common';
 import {
   AVG_CLOSURE_TIME, CLOSURE_DETAIL_TABS, CLOSURE_FILTERS, CLOSURE_KPI_BASE, CLOSURE_WORKFLOW, ClosureDetailTab, REOPENED, REOPENED_SHARE, ResolutionForm,
@@ -38,6 +39,8 @@ function durationLabel(from: string, to: Date): string {
 export class ClosurePage {
   protected readonly store = inject(IeeStore);
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by the record's created date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...IEE_CRUMBS, { label: 'Closure' }];
   protected readonly icons = {
@@ -70,7 +73,7 @@ export class ClosurePage {
   protected readonly menuRef = signal<string | null>(null);
   protected readonly checked = signal<Set<string>>(new Set());
 
-  protected readonly withClosure = computed(() => this.store.lifecycle().filter((r) => !!r.closure));
+  protected readonly withClosure = computed(() => this.store.lifecycle().filter((r) => !!r.closure && this.dateScope.matches(r.createdOn)));
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const s = this.status();
@@ -88,7 +91,8 @@ export class ClosurePage {
   protected readonly kpis = computed<Kpi[]>(() => {
     const rows = this.withClosure();
     const closed = rows.filter((r) => r.closure!.status === 'Closed').length;
-    const b = CLOSURE_KPI_BASE;
+    // The base figures are for all dates; a header date range counts only its records
+    const b = this.dateScope.isAll() ? CLOSURE_KPI_BASE : zeroBase(CLOSURE_KPI_BASE);
     return [
       { label: 'Total to Close', value: num(b.total + rows.length), icon: ClipboardList, tone: 'white' },
       { label: 'Closed', value: num(b.closed + closed), icon: CircleCheck, tone: 'white' },
@@ -111,6 +115,11 @@ export class ClosurePage {
   protected readonly submitted = signal(false);
 
   constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
     effect(() => {
       const r = this.selected();
       untracked(() => {

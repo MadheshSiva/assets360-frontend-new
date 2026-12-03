@@ -41,7 +41,7 @@ import {
   ACTIVITY, ActivityDay, CHANNELS, CURRENT_USER, FILE_TYPES, FileType, LIBRARY, LibraryReport, MODULES, OWNERS, PREVIEW_STATS, RECENT, SCHEDULES, SERIES, SITES,
   ScheduledReport, isoDate,
 } from './report-data';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { DrillDialog } from '../shared/drill-dialog/drill-dialog';
 import { Drill, DrillColumn, DrillRow, DrillValue, pct } from '../shared/drill-dialog/drill';
 
@@ -129,13 +129,17 @@ export class Report implements AfterViewInit, OnDestroy {
   private readonly today = new Date();
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: limits the reporting activity and recent activity */
+  private readonly dateScope = inject(DateScopeService);
 
   constructor() {
     this.selectedId = [...this.library].sort((a, b) => b.views - a.views)[0]?.id ?? '';
     // header site changed: drop a page site outside it and preview the site's most viewed report
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value(); // the activity chart's days change with the header's date range
       untracked(() => {
+        this.hoverDay = null;
         if (this.site && !this.siteScope.matches(this.site)) this.site = '';
         this.page = 0;
         if (!this.reports.some((r) => r.id === this.selectedId)) this.selectedId = this.topViewed[0]?.id ?? this.selectedId;
@@ -192,7 +196,9 @@ export class Report implements AfterViewInit, OnDestroy {
 
   private days(offset: number): ActivityDay[] {
     const n = Number(this.period);
-    return ACTIVITY.slice(Math.max(0, ACTIVITY.length - n * (offset + 1)), ACTIVITY.length - n * offset);
+    const list = ACTIVITY.slice(Math.max(0, ACTIVITY.length - n * (offset + 1)), ACTIVITY.length - n * offset);
+    // the current period keeps only the days in the header's date range (the previous one stays the comparison)
+    return offset ? list : this.dateScope.filter(list, (d) => d.date);
   }
 
   get kpis() {
@@ -236,7 +242,7 @@ export class Report implements AfterViewInit, OnDestroy {
     const step = max > 200 ? 50 : max > 80 ? 20 : max > 40 ? 10 : 5;
     const top = Math.ceil(max / step) * step;
     const plotH = CH - CP.t - CP.b;
-    const slot = (this.cw - CP.l - CP.r) / vals.length;
+    const slot = (this.cw - CP.l - CP.r) / Math.max(1, vals.length);
     const groupW = slot * 0.78;
     const barW = bars.length ? groupW / bars.length : 0;
     const x = (i: number) => CP.l + slot * i + slot / 2;
@@ -389,7 +395,7 @@ export class Report implements AfterViewInit, OnDestroy {
   }
 
   get recent() {
-    const list = [...RECENT].sort((a, b) => b.at.localeCompare(a.at));
+    const list = this.dateScope.filter(RECENT, (e) => e.at).sort((a, b) => b.at.localeCompare(a.at));
     return this.showAllRecent ? list : list.slice(0, 3);
   }
 

@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   Bell, Calendar, CircleArrowDown, CircleCheck, Clock, EllipsisVertical, ExternalLink, Eye, LayoutGrid, List, LucideAngularModule,
   Mail, RefreshCw, Save, Search, Target, Timer, TriangleAlert, X
@@ -52,10 +53,14 @@ export class BreachAlertsPage {
 
   // ===== Alerts =====
   protected readonly alerts = signal<BreachAlert[]>(buildAlerts());
+  /** Date range chosen in the header (alerts, by breached-since time) */
+  private readonly dateScope = inject(DateScopeService);
+  /** Alerts breached in the header date range */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.alerts(), (a) => a.since));
   protected readonly notices = signal<BreachNotice[]>([...RECENT_NOTICES]);
 
   protected readonly kpis = computed<Kpi[]>(() => {
-    const total = this.alerts().length;
+    const total = this.scoped().length;
     return [
       { label: 'Total Breaches', value: num(total), icon: TriangleAlert, tone: 'white', delta: BREACH_KPIS.delta, deltaGood: false },
       { label: 'At Risk (Potential)', value: num(BREACH_KPIS.atRisk), icon: Clock, tone: 'white' },
@@ -78,12 +83,24 @@ export class BreachAlertsPage {
   protected readonly selectedId = signal('BA-100478');
   protected readonly menuFor = signal<string | null>(null);
 
+  constructor() {
+    // New header date range: back to page 1, and untick alerts out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        const inScope = new Set(this.scoped().map((a) => a.id));
+        this.checked.update((ids) => ids.filter((id) => inScope.has(id)));
+      });
+    });
+  }
+
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     const s = this.serviceFilter();
     const p = this.priorityFilter();
     const st = this.statusFilter();
-    return this.alerts().filter(
+    return this.scoped().filter(
       (a) =>
         (s === 'All' || a.service === s) &&
         (p === 'All' || a.priority === p) &&
@@ -201,9 +218,9 @@ export class BreachAlertsPage {
   protected readonly rateFmt = (v: number) => `${v.toFixed(1)}%`;
   protected readonly prioritySlices = computed(() => {
     const colors: Record<string, string> = { High: RA_COLORS.red, Medium: '#f5c542', Low: '#93c5fd' };
-    return this.priorities.map((p) => ({ name: p, value: this.alerts().filter((a) => a.priority === p).length, color: colors[p] ?? RA_COLORS.grey }));
+    return this.priorities.map((p) => ({ name: p, value: this.scoped().filter((a) => a.priority === p).length, color: colors[p] ?? RA_COLORS.grey }));
   });
-  protected readonly share = (v: number) => pct((v / Math.max(1, this.alerts().length)) * 100);
+  protected readonly share = (v: number) => pct((v / Math.max(1, this.scoped().length)) * 100);
 
   // ===== Header actions =====
   refresh(): void {

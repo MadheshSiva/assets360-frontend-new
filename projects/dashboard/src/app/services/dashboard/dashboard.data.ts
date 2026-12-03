@@ -209,7 +209,7 @@ export function demoKpis(days: number, filters: DashboardFilters = {}): AssetDas
   const reporting = connected.filter(({ a }) => a.device!.network !== 'Offline');
   const located = reporting.length;
   const fresh = reporting.filter(({ a, i }) => minutesSinceSeen(a, i) <= 60).length;
-  const alerts = demoAlertsSince(days).filter((x) => inSites(DEMO_ASSETS.find((y) => y.tag === x.tag), filters)).length;
+  const alerts = demoAlertsSince(days).filter((x) => inSites(DEMO_ASSETS.find((y) => y.tag === x.tag), filters) && inDates(x.at, filters)).length;
   const scale = days <= 7 ? 1 : days <= 30 ? 2.4 : 5.1;
   return {
     days,
@@ -326,6 +326,13 @@ export function inSites(a: DemoAsset | undefined, f: DashboardFilters = {}): boo
   return !f.siteIds || (!!a && f.siteIds.includes(a.siteId));
 }
 
+/** The date (ms, ISO or local "yyyy-MM-ddTHH:mm") is in the header's date range; always true without one. */
+export function inDates(date: string | number | null | undefined, f: DashboardFilters = {}): boolean {
+  if (!f.dateRange || date === null || date === undefined) return true;
+  const t = typeof date === 'number' ? date : new Date(date).getTime();
+  return isNaN(t) || (t >= f.dateRange[0] && t < f.dateRange[1]);
+}
+
 /** The asset matches the dashboard's Site / Asset Type / network Status filters. */
 export function inFilters(a: DemoAsset, f: DashboardFilters = {}): boolean {
   return inSites(a, f) && (!f.siteId || a.siteId === f.siteId) && (!f.assetType || a.type === f.assetType) && (!f.status || networkOf(a).toLowerCase() === f.status.toLowerCase());
@@ -419,7 +426,8 @@ export function demoLocationUpdates(days: number, filters: DashboardFilters = {}
       let count = 0;
       let lastDay = -1;
       for (let d = days - 1; d >= 0; d--) {
-        const n = movesOn(a, i, d);
+        // days outside the header's date range have no moves
+        const n = inDates(today.getTime() - d * DAY, filters) ? movesOn(a, i, d) : 0;
         count += n;
         if (n) lastDay = d;
       }
@@ -646,7 +654,7 @@ export function demoEventsTimeline(days: number, filters: DashboardFilters = {})
       geofenceEvents: dayAlerts.filter((x) => x.event === 'Geofence Breach').length + Math.floor(noise(dayAgo, 9) * 4 * share),
       alerts: dayAlerts.length,
     };
-  });
+  }).filter((p) => inDates(p.date + 'T00:00', filters)); // only the days in the header's date range
   const sum = (k: keyof Omit<EventsTimelinePoint, 'date'>) => points.reduce((s, p) => s + p[k], 0);
   return {
     days,
@@ -689,7 +697,7 @@ const ALERT_MESSAGES: Record<string, string> = {
 export function demoDashboardAlerts(days: number, limit: number, filters: DashboardFilters = {}): DashboardAlert[] {
   const rows = demoAlertsSince(days)
     .map((x) => ({ x, a: DEMO_ASSETS.find((y) => y.tag === x.tag)! }))
-    .filter(({ a }) => inFilters(a, filters))
+    .filter(({ x, a }) => inFilters(a, filters) && inDates(x.at, filters))
     .map(({ x, a }) => ({
       alertId: x.id,
       raisedAt: new Date(x.at).toISOString(),

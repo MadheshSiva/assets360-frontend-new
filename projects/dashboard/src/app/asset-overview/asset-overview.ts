@@ -57,7 +57,7 @@ import {
   AssetAging, AssetDashboardCategories, AssetDashboardKpis, AssetPerformanceSummary, AssetStatusCounts, AssetTypeOption, ConnectedAssetDetail, Dashboard,
   HealthScores, InsightAsset, InsightAssetList, InsightEndpoint, LocationUpdateTag, LocationUpdates, MaintenanceDue, MaintenanceDueAsset, SiteOption, TopSite,
 } from '../services/dashboard/dashboard';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService, drift } from 'shared-ui';
 
 /** KPI window: "Last 30 days" for api/asset-performance/summary (vs. previous 30 days) and days=30 for api/asset-dashboard/kpis. */
 const KPI_DAYS = 30;
@@ -236,10 +236,11 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
     this.loadMaintenanceDue();
     this.qv.load();
     this.apply();
-    // the Dashboard service answers for the header's site: refetch every widget when it changes
+    // the Dashboard service answers for the header's site and date range: refetch every widget when they change
     let first = true;
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       if (first) {
         first = false;
         return;
@@ -263,6 +264,8 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
 
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header (limits the site map's location updates) */
+  private readonly dateScope = inject(DateScopeService);
 
   ngAfterViewInit(): void {
     this.initMap();
@@ -504,7 +507,8 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
       maintenance, maintenancePct: st && maintenance !== null ? pct(maintenance, st.totalAssets) : 0, maintenanceState: statusState,
       critical: crit?.count ?? null, criticalPct: crit ? pct(crit.count, crit.totalAssets) : 0, criticalState: state(crit, this.insightFailed.has('critical')),
       // null value with the summary loaded = no asset has a condition assessment yet
-      health: round(health?.value), healthState: perfState,
+      // live reading: moves a little while the header is Live (asset counts are a register and stay as they are)
+      health: health?.value === null || health?.value === undefined ? null : drift('ao.health', round(health.value) ?? 0, { step: 0.3, spread: 0.9, min: 0, max: 100 }), healthState: perfState,
       healthChange: round(health?.change), healthUnit: health?.changeUnit === 'points' ? ' pts' : '%',
     };
   }

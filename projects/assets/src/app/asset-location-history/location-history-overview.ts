@@ -23,7 +23,7 @@ import {
   Table,
   X,
 } from 'lucide-angular';
-import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, SiteScopeService, TODAY, findAsset } from 'shared-ui';
+import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, DateScopeService, SiteScopeService, TODAY, findAsset } from 'shared-ui';
 import { LocationHistory } from './location-history';
 import { GEOFENCE, LOCATION_SOURCES, Movement, MovementType, PLACES, Place, findPlace, historyOf, parseLocal, recordMovement, sourceShort, stamp } from './location-history.data';
 
@@ -160,6 +160,8 @@ export class LocationHistoryOverview {
   private readonly today = isoDay(TODAY);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: only location changes made in it are shown. */
+  private readonly dateScope = inject(DateScopeService);
 
   constructor() {
     inject(ActivatedRoute)
@@ -168,9 +170,10 @@ export class LocationHistoryOverview {
         this.tag = findAsset(p.get('tag'))?.tag ?? '';
         this.version++;
       });
-    // New header site: back to the first page
+    // New header site or date range: back to the first page
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => (this.page = 0));
     });
   }
@@ -228,7 +231,7 @@ export class LocationHistoryOverview {
   /** Location changes in the chosen range that match the filters. */
   get events(): LocationEvent[] {
     const from = this.rangeStart;
-    return this.matching.filter((e) => !from || e.m.at.slice(0, 10) >= from);
+    return this.matching.filter((e) => (!from || e.m.at.slice(0, 10) >= from) && this.dateScope.matches(e.m.at));
   }
 
   private get previousEvents(): LocationEvent[] {
@@ -245,7 +248,7 @@ export class LocationHistoryOverview {
       if (!this.assetMatches(asset)) continue;
       const own = this.allEvents.filter((e) => e.asset === asset);
       const current = own[0];
-      if (!current || !this.placeMatches(current) || (from && current.m.at.slice(0, 10) < from)) continue;
+      if (!current || !this.placeMatches(current) || (from && current.m.at.slice(0, 10) < from) || !this.dateScope.matches(current.m.at)) continue;
       rows.push({ asset, current, previous: current.from, changes: own.length });
     }
     const dir = this.sortAsc ? 1 : -1;

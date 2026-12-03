@@ -41,7 +41,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { apiErrorMessage } from '../shared/tracking-api';
 import {
   CAL_WINDOW_DAYS, INTERVALS, NOW, PARAMETERS, POINTS_BY_TYPE, Parameter, SENSORS, STATUSES, Sensor, SensorEvent, SensorStatus, SensorType,
@@ -166,6 +166,8 @@ export class SensorManagement implements OnInit, OnDestroy {
   private version = 0;
   /** Site chosen in the header: lists, KPIs, calibration and parameter counts and export show only its sensors. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: a sensor's readings and history are limited to it (sensors and calibration due dates are not). */
+  private readonly dateScope = inject(DateScopeService);
 
   /** Sensors with no site stay visible; the site code names the common site better than the master-data name. */
   private inScope(s: Sensor): boolean {
@@ -618,7 +620,12 @@ export class SensorManagement implements OnInit, OnDestroy {
   }
 
   history(s: Sensor): SensorEvent[] {
-    return historyOf(s);
+    return historyOf(s).filter((e) => this.dateScope.matches(e.at)); // header date range
+  }
+
+  /** The sensor's loaded readings in the header's date range (the "last reading" text uses them all). */
+  private readings(s: Sensor): { at: number; v: number | null }[] {
+    return this.dateScope.isAll() ? series(s) : series(s).filter((p) => this.dateScope.matches(p.at));
   }
 
   calCountdown(s: Sensor): string {
@@ -632,13 +639,13 @@ export class SensorManagement implements OnInit, OnDestroy {
   get chart() {
     const s = this.selected;
     if (!s) return null;
-    const key = `${s.id}|${s.reading}|${s.status}|${this.version}`;
-    if (this.chartCache?.key !== key) this.chartCache = { key, v: series(s).length >= 2 ? this.buildChart(s) : null };
+    const key = `${s.id}|${s.reading}|${s.status}|${this.version}|${JSON.stringify(this.dateScope.value())}`;
+    if (this.chartCache?.key !== key) this.chartCache = { key, v: this.readings(s).length >= 2 ? this.buildChart(s) : null };
     return this.chartCache.v;
   }
 
   private buildChart(s: Sensor) {
-    const pts = series(s);
+    const pts = this.readings(s);
     const vals = pts.map((p) => p.v).filter((v): v is number => v !== null);
     const max = Math.max(...vals, s.reading ?? 0, 1);
     const step = niceStep(max / 3);
@@ -684,7 +691,7 @@ export class SensorManagement implements OnInit, OnDestroy {
   get readingRows(): { at: number; v: number | null }[] {
     const s = this.selected;
     if (!s) return [];
-    const pts = series(s);
+    const pts = this.readings(s);
     const stepN = Math.max(1, Math.ceil(pts.length / 12));
     return pts.filter((_, i) => (pts.length - 1 - i) % stepN === 0).reverse().slice(0, 12);
   }
@@ -692,7 +699,7 @@ export class SensorManagement implements OnInit, OnDestroy {
   get readingStats(): { min: string; max: string; avg: string } | null {
     const s = this.selected;
     if (!s) return null;
-    const vals = series(s).map((p) => p.v).filter((v): v is number => v !== null);
+    const vals = this.readings(s).map((p) => p.v).filter((v): v is number => v !== null);
     if (!vals.length) return null;
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
     return { min: this.fmtValue(s, Math.min(...vals)), max: this.fmtValue(s, Math.max(...vals)), avg: this.fmtValue(s, avg) };

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   Barcode, ChartNoAxesColumn, ChevronDown, ChevronUp, CircleCheck, Clock, Download, EllipsisVertical, FileText, History, LucideAngularModule,
   LucideIconData, Package, Paperclip, Plus, Save, Search, Send, Settings, SlidersHorizontal, Trash2, Upload, Warehouse, Workflow, X, CircleX
@@ -61,6 +62,8 @@ function parseCsv(text: string): string[][] {
 })
 export class StockAdjustmentPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (adjustment history, by adjustment date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs: Crumb[] = [
     { label: 'Inventory', link: '/inventory' },
@@ -131,7 +134,7 @@ export class StockAdjustmentPage {
     return ITEM_CATALOG.filter((i) => !have.has(i.code) && (!q || `${i.code} ${i.name} ${i.category}`.toLowerCase().includes(q)));
   });
 
-  protected readonly historyRows = computed(() => this.history().map((a) => ({
+  protected readonly historyRows = computed(() => this.dateScope.filter(this.history(), (a) => a.header.date).map((a) => ({
     rec: a,
     net: sumBy(a.items, (l) => l.adjQty * l.unitCost),
     tone: STATUS_TONE[a.status]

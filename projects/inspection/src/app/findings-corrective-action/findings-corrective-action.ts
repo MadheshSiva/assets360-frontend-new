@@ -30,7 +30,7 @@ import {
   Wrench,
   X
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { downloadCsv, fmtDate, fmtDateTime, initials, isoDay } from '../shared/insp-utils';
@@ -68,6 +68,9 @@ export class FindingCorrectiveActionPage {
   private readonly api = inject(InspectionApi);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+
+  /** Date range chosen in the header: findings raised in it. */
+  private readonly dateScope = inject(DateScopeService);
   readonly icons = {
     Calendar, CalendarDays, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleDot, ClipboardList, Clock, Funnel,
     Info, Layers, List, MessageSquare, Paperclip, Plus, Search, Settings, Target, Upload, User, Wrench, X
@@ -126,6 +129,7 @@ export class FindingCorrectiveActionPage {
     // a new header site resets paging and the bulk selection
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page.set(1);
         this.checked.set(new Set());

@@ -227,7 +227,7 @@
 }
 @media (max-width: 1280px) {
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lo-grid { grid-template-columns: 1fr; }
+  .lo-grid { grid-template-columns: minmax(0, 1fr); }
   .side { display: grid; grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
@@ -240,3 +240,6 @@
 @media (max-width: 480px) {
   .kpis { grid-template-columns: 1fr; }
 }
+
+/* Cards never grow wider than the page: wide tables scroll sideways inside their card instead of being cut off */
+.lo-grid > * { min-width: 0; }

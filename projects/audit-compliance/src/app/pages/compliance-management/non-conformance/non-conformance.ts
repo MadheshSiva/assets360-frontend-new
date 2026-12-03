@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   CalendarDays, ChartColumn, ChartPie, CircleCheck, ClipboardList, CloudUpload, Download, EllipsisVertical, FileText, FireExtinguisher, Gauge, HardHat,
   History, LucideAngularModule, LucideIconData, Network, Paperclip, Pencil, Plus, RefreshCw, Search, Settings, ShieldAlert, Tag, Target, TriangleAlert,
@@ -39,6 +40,8 @@ interface GroupRow {
 })
 export class NonConformancePage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (NCs, by raised date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...CM2_CRUMBS, { label: 'Non-Conformance' }];
   protected readonly icons = {
@@ -63,6 +66,8 @@ export class NonConformancePage {
   protected readonly dtLabel = dtLabel;
 
   protected readonly ncs = signal<Nc[]>(structuredClone(SEED_NCS));
+  /** NCs raised in the header date range */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.ncs(), (n) => n.raisedOn));
 
   /* ----- tabs ----- */
   protected readonly tab = signal<NcTab>('list');
@@ -91,7 +96,7 @@ export class NonConformancePage {
 
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.ncs().filter((n) =>
+    return this.scoped().filter((n) =>
       (this.category() === 'All' || n.category === this.category()) &&
       (this.severity() === 'All' || n.severity === this.severity()) &&
       (this.status() === 'All' || n.status === this.status()) &&
@@ -109,7 +114,7 @@ export class NonConformancePage {
   protected readonly allChecked = computed(() => this.paged().length > 0 && this.paged().every((n) => this.checked().has(n.id)));
 
   protected readonly kpis = computed<Kpi[]>(() => {
-    const rows = this.ncs();
+    const rows = this.scoped();
     const total = rows.length;
     const n = (s: NcStatus) => rows.filter((x) => x.status === s).length;
     const share = (v: number) => `(${pct(total ? (v / total) * 100 : 0)})`;
@@ -125,7 +130,7 @@ export class NonConformancePage {
   /* ----- analysis tabs ----- */
   private group(key: (n: Nc) => string, names: string[]): GroupRow[] {
     return names.map((name) => {
-      const rows = this.ncs().filter((n) => key(n) === name);
+      const rows = this.scoped().filter((n) => key(n) === name);
       return {
         name, total: rows.length, closed: rows.filter((n) => n.status === 'Closed').length, overdue: rows.filter((n) => n.status === 'Overdue').length,
         open: rows.filter((n) => n.status === 'Open' || n.status === 'In Progress').length
@@ -137,9 +142,9 @@ export class NonConformancePage {
   protected readonly categorySlices = computed(() => this.byCategory().map((g, i) => ({ name: g.name, value: g.total, color: RA_SERIES_COLORS[i % RA_SERIES_COLORS.length]! })));
   protected readonly sourceMax = computed(() => Math.max(1, ...this.bySource().map((g) => g.total)));
   protected readonly severitySlices = computed(() => [
-    { name: 'High', value: this.ncs().filter((n) => n.severity === 'High').length, color: RA_COLORS.red },
-    { name: 'Medium', value: this.ncs().filter((n) => n.severity === 'Medium').length, color: RA_COLORS.orange },
-    { name: 'Low', value: this.ncs().filter((n) => n.severity === 'Low').length, color: RA_COLORS.blue }
+    { name: 'High', value: this.scoped().filter((n) => n.severity === 'High').length, color: RA_COLORS.red },
+    { name: 'Medium', value: this.scoped().filter((n) => n.severity === 'Medium').length, color: RA_COLORS.orange },
+    { name: 'Low', value: this.scoped().filter((n) => n.severity === 'Low').length, color: RA_COLORS.blue }
   ]);
   /** Raised vs closed per month, last six months */
   private readonly months = computed(() => {
@@ -151,17 +156,17 @@ export class NonConformancePage {
   });
   protected readonly trendLabels = computed(() => this.months().map(monthLabel));
   protected readonly trendSeries = computed(() => {
-    const rows = this.ncs();
+    const rows = this.scoped();
     return [
       { name: 'Raised', type: 'bar' as const, color: RA_COLORS.purple, values: this.months().map((k) => rows.filter((n) => n.raisedOn.startsWith(k)).length) },
       { name: 'Closed', type: 'line' as const, color: RA_COLORS.green, values: this.months().map((k) => rows.filter((n) => n.closedOn.startsWith(k)).length) }
     ];
   });
   protected readonly closureRate = computed(() => {
-    const total = this.ncs().length;
-    return pct(total ? (this.ncs().filter((n) => n.status === 'Closed').length / total) * 100 : 0);
+    const total = this.scoped().length;
+    return pct(total ? (this.scoped().filter((n) => n.status === 'Closed').length / total) * 100 : 0);
   });
-  protected readonly openCapas = computed(() => this.ncs().filter((n) => n.status !== 'Closed'));
+  protected readonly openCapas = computed(() => this.scoped().filter((n) => n.status !== 'Closed'));
   protected readonly capaPage = signal(1);
   protected readonly capaSize = signal(6);
   protected readonly capaPaged = computed(() => pageRows(this.openCapas(), this.capaPage(), this.capaSize()));
@@ -187,6 +192,16 @@ export class NonConformancePage {
   constructor() {
     const first = this.selected();
     if (first) this.select(first);
+    // New header date range: back to page 1, and untick NCs out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        this.capaPage.set(1);
+        const inScope = new Set(this.scoped().map((n) => n.id));
+        this.checked.update((set) => new Set([...set].filter((id) => inScope.has(id))));
+      });
+    });
   }
 
   protected setFilter(sig: { set(v: string): void }, value: string): void {

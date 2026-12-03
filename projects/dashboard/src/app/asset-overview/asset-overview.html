@@ -82,6 +82,8 @@
   <!-- ===== Row 1 ===== -->
     <section class="card io-pad ao-fill io-span-2" aria-labelledby="ao-cat">
       <h2 id="ao-cat" class="io-title"><lucide-icon [img]="icons.ClipboardList" [size]="18"></lucide-icon>Asset Portfolio by Category</h2>
+      <!-- Scrolls inside the card, so a long category list does not stretch this row of cards -->
+      <div class="ao-cat-scroll">
       <table class="ao-cat">
         <thead><tr><th>Category</th><th></th><th class="num">Asset Count</th><th class="num">Percentage</th></tr></thead>
         <tbody>
@@ -102,6 +104,7 @@
           <tr *ngIf="!byCategory.length"><td colspan="4" class="muted">{{ categoryData === null ? 'Loading categories…' : categoryData === 'error' ? 'Could not load categories.' : 'No data available' }}</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
 
     <section class="card io-pad ao-fill io-span-1" aria-labelledby="ao-hd">

@@ -1,5 +1,6 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import { Download, LucideAngularModule, RotateCcw, Search } from 'lucide-angular';
 import { Toast, dateTimeLabel, downloadCsv, num, pct } from '../../../kit';
 import { CHANNELS, DELIVERY_LOGS, DeliveryLog } from './notification-common.data';
@@ -15,6 +16,8 @@ import { NeChannels, NePager, matches, pageSlice, statusPill } from './notificat
 })
 export class NeDeliveryLogs {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by send time) */
+  private readonly dateScope = inject(DateScopeService);
   /** Optional rule name to start filtered on */
   readonly rule = input('');
 
@@ -25,14 +28,24 @@ export class NeDeliveryLogs {
   protected readonly statusPill = statusPill;
 
   protected readonly logs = signal<DeliveryLog[]>(DELIVERY_LOGS.map((l) => ({ ...l })));
+  /** Logs sent in the header date range */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.logs(), (l) => l.time));
   protected readonly query = signal('');
   protected readonly channel = signal('All');
   protected readonly status = signal('All');
   protected readonly page = signal(1);
   protected readonly size = signal(10);
 
+  constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
+  }
+
   protected readonly filtered = computed(() =>
-    this.logs().filter(
+    this.scoped().filter(
       (l) =>
         matches(this.query() || this.rule(), l.rule, l.recipient, l.id, l.detail) &&
         (this.channel() === 'All' || l.channel === this.channel()) &&
@@ -41,10 +54,10 @@ export class NeDeliveryLogs {
   );
   protected readonly rows = computed(() => pageSlice(this.filtered(), this.page(), this.size()));
 
-  protected readonly delivered = computed(() => this.logs().filter((l) => l.status === 'Delivered').length);
-  protected readonly failed = computed(() => this.logs().filter((l) => l.status === 'Failed').length);
-  protected readonly pending = computed(() => this.logs().filter((l) => l.status === 'Pending').length);
-  protected readonly rate = computed(() => pct((this.delivered() / Math.max(1, this.logs().length)) * 100));
+  protected readonly delivered = computed(() => this.scoped().filter((l) => l.status === 'Delivered').length);
+  protected readonly failed = computed(() => this.scoped().filter((l) => l.status === 'Failed').length);
+  protected readonly pending = computed(() => this.scoped().filter((l) => l.status === 'Pending').length);
+  protected readonly rate = computed(() => pct((this.delivered() / Math.max(1, this.scoped().length)) * 100));
   protected readonly num = num;
 
   protected setFilter(sig: 'query' | 'channel' | 'status', value: string): void {

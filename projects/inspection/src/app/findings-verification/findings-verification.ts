@@ -6,7 +6,7 @@ import {
   FileText, Info, Layers, Plus, Search, Settings, ShieldCheck, Upload, Wrench, X
 } from 'lucide-angular';
 import { AuthService } from 'shared-ui';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, fmtDateTime, initials, isoDay } from '../shared/insp-utils';
@@ -26,6 +26,9 @@ export class FindingVerificationPage {
   private readonly api = inject(InspectionApi);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+
+  /** Date range chosen in the header: findings raised in it. */
+  private readonly dateScope = inject(DateScopeService);
   private readonly auth = inject(AuthService);
   readonly icons = {
     CalendarDays, Check, CheckCircle, ChevronLeft, ChevronRight, CircleCheck, Clock, ClipboardCheck, Download, Eye, FileText, Info,
@@ -129,6 +132,7 @@ export class FindingVerificationPage {
     // a new header site resets paging and the bulk selection
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page.set(1);
         this.checked.set(new Set());

@@ -146,7 +146,7 @@
       <section class="card">
         <div class="card-head">
           <h2 class="card-title"><lucide-icon [img]="i.CalendarDays" [size]="20" />Recent Sync Runs</h2>
-          <button type="button" class="link" (click)="showAllRuns.set(!showAllRuns())">{{ showAllRuns() ? 'Show Latest 5' : 'View All Runs (' + runs().length + ')' }} ›</button>
+          <button type="button" class="link" (click)="showAllRuns.set(!showAllRuns())">{{ showAllRuns() ? 'Show Latest 5' : 'View All Runs (' + scopedRuns().length + ')' }} ›</button>
         </div>
         <div class="table-scroll runs-scroll">
           <table class="tbl tbl-compact">

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, from, map, of, throwError } from 'rxjs';
 import * as XLSX from 'xlsx';
-import { ASSET_RECORDS, AssetIconKey, AssetRecord, AssetStatus, AuthService, Criticality, assetLocation } from 'shared-ui';
+import { ASSET_RECORDS, AssetIconKey, AssetRecord, AssetStatus, AuthService, Criticality, DateScopeService, assetLocation } from 'shared-ui';
 import { ASSET_CRITICALITIES, HISTORY_SEED, IMPORT_FIELDS } from './asset-bulk-import.data';
 
 /**
@@ -203,6 +203,7 @@ function toDto(r: ImportRecordDto): ImportRecordDto {
 @Injectable({ providedIn: 'root' })
 export class AssetBulkImport {
   private readonly auth = inject(AuthService);
+  private readonly dateScope = inject(DateScopeService);
   private readonly sessions = new Map<string, ImportSession>();
   private readonly history$: ImportExportHistoryDto[] = HISTORY_SEED.map((h) => ({ ...h }));
   private seq = 0;
@@ -302,7 +303,9 @@ export class AssetBulkImport {
   /** Import / export jobs, newest first. */
   history(page = 1, pageSize = 10, _includeInProgress = false): Observable<ImportExportHistoryPage> {
     const start = (page - 1) * pageSize;
-    return of({ items: this.history$.slice(start, start + pageSize), total: this.history$.length }).pipe(delay(LATENCY));
+    // Date range chosen in the header: jobs run in it
+    const rows = this.dateScope.filter(this.history$, (h) => h.at);
+    return of({ items: rows.slice(start, start + pageSize), total: rows.length }).pipe(delay(LATENCY));
   }
 
   /** The import template: every field as a column ("*" = mandatory), with sample rows. */

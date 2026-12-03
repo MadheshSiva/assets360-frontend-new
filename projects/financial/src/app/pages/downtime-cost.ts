@@ -67,6 +67,7 @@ export const DOWNTIME_COST: FinPageConfig = {
     rows: RAW.map(([assetId, assetName, category, cause, startTime, endTime, costPerHour, location]) =>
       compute({ assetId, assetName, category, cause, startTime, endTime, costPerHour, status: 'Closed', location })),
     idKey: 'assetId',
+    dateKey: 'startTime',
     searchKeys: ['assetId', 'assetName', 'cause'],
     searchPlaceholder: 'Search by asset ID, asset name...',
     filters: [{ key: 'category', label: 'Asset Category' }, { key: 'cause', label: 'Downtime Cause' }, { key: 'status', label: 'Status' }],

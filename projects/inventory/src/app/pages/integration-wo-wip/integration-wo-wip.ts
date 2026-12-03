@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ArrowDown, ArrowLeftRight, Boxes, Box, CalendarDays, ChartColumn, ChartLine, Check, CircleCheck, Download, EllipsisVertical, Eye, Link,
   LucideAngularModule, RefreshCw, Search, Wrench, X
@@ -46,6 +47,8 @@ function parseIso(iso: string): Date {
 })
 export class IntegrationWoWipPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (transactions and requests, by date); intersects the page's own From / To */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly icons = {
     Link, Wrench, ChartLine, Box, ArrowLeftRight, Boxes, ChartColumn, Check, CircleCheck, Search, CalendarDays, Eye, EllipsisVertical, X,
@@ -92,7 +95,23 @@ export class IntegrationWoWipPage {
   protected readonly viewing = signal<Txn | null>(null);
   private syncCount = 0;
 
+  constructor() {
+    // New header date range: back to page 1, and untick transactions out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        this.checked.update((set) => new Set([...set].filter((id) => this.dateScope.matches(this.txns().find((t) => t.id === id)?.date))));
+      });
+    });
+  }
+
   protected readonly kpis = computed(() => {
+    // A header date range counts only its transactions (the design figures are for all dates)
+    if (!this.dateScope.isAll()) {
+      const scoped = this.dateScope.filter(this.txns(), (t) => t.date);
+      return { wo: linked(scoped, 'WO'), wip: linked(scoped, 'WIP'), reserved: reservedValue(scoped), issued: issuedValue(scoped) };
+    }
     const list = this.txns();
     return {
       wo: DESIGN_KPIS.woLinked + linked(list, 'WO') - SEED.wo,
@@ -118,7 +137,8 @@ export class IntegrationWoWipPage {
         (!source || t.source === source) &&
         (!status || t.status === status) &&
         (!from || t.date >= from) &&
-        (!to || t.date <= to)
+        (!to || t.date <= to) &&
+        this.dateScope.matches(t.date)
     );
   });
   protected readonly filteredTotal = computed(() => sumBy(this.filtered(), (t) => t.qty * t.unitCost));
@@ -131,14 +151,14 @@ export class IntegrationWoWipPage {
   protected readonly pageNumbers = computed(() => Array.from({ length: this.pageCount() }, (_, i) => i + 1));
   protected readonly allOnPageChecked = computed(() => this.paged().length > 0 && this.paged().every((t) => this.checked().has(t.id)));
 
-  protected readonly woRequests = computed(() => this.requests().filter((r) => r.source === 'WO'));
-  protected readonly wipRequests = computed(() => this.requests().filter((r) => r.source === 'WIP'));
+  protected readonly woRequests = computed(() => this.requests().filter((r) => r.source === 'WO' && this.dateScope.matches(r.date)));
+  protected readonly wipRequests = computed(() => this.requests().filter((r) => r.source === 'WIP' && this.dateScope.matches(r.date)));
   protected readonly pendingCount = computed(() => ({
     wo: this.woRequests().filter((r) => r.status === 'Pending').length,
     wip: this.wipRequests().filter((r) => r.status === 'Pending').length
   }));
 
-  protected readonly consumption = computed(() => this.txns().filter((t) => t.type === 'Consumption'));
+  protected readonly consumption = computed(() => this.txns().filter((t) => t.type === 'Consumption' && this.dateScope.matches(t.date)));
   protected readonly consumptionTotal = computed(() => sumBy(this.consumption(), (t) => t.qty * t.unitCost));
   protected readonly consumptionBySource = computed(() => ({
     wo: sumBy(this.consumption().filter((t) => t.source === 'WO'), (t) => t.qty * t.unitCost),

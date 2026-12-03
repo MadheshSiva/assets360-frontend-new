@@ -49,7 +49,7 @@ import {
   Pt, RULES, Rule, SCHEDULES, SEVERITIES, SITES, SITE_SLOTS, Severity, Slot, TEAMS, TREES, TRIGGERS, Trigger, UNITS_PER_100M, WORKFLOWS, ZONES, ZONE_COLORS,
   Zone, ZoneShape, ZoneType, assetGroup, startOfToday,
 } from './geofence-data';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import type * as Leaflet from 'leaflet';
 import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { GeofenceMap, MapAlert, MapMode } from './geofence-map';
@@ -177,6 +177,8 @@ export class GeofenceAlerts implements OnDestroy {
 
   /** Site chosen in the header: geofences, their rules and alert events, KPIs, map and export show only that site. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: alert events (KPIs, map alerts, recent list, history, export) are limited to it. */
+  private readonly dateScope = inject(DateScopeService);
 
   get scopedZones(): Zone[] {
     return this.siteScope.filter(this.zones, (z) => z.site);
@@ -192,15 +194,21 @@ export class GeofenceAlerts implements OnDestroy {
     return this.siteScope.isAll() ? this.rules : this.rules.filter((r) => this.zoneInScope(r.zoneId));
   }
 
-  private get scopedEvents(): AlertEvent[] {
+  private get siteEvents(): AlertEvent[] {
     return this.siteScope.isAll() ? this.events : this.events.filter((e) => this.zoneInScope(e.zoneId));
+  }
+
+  /** Events at the header's site that happened in the header's date range. */
+  private get scopedEvents(): AlertEvent[] {
+    return this.dateScope.isAll() ? this.siteEvents : this.siteEvents.filter((e) => this.dateScope.matches(e.ts));
   }
 
   constructor() {
     applySeedOutlines(this.zones);
-    // Header site changed: first page, drop geofence filters and a selection outside the site
+    // Header site or date range changed: first page, drop geofence filters and a selection outside the site
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.listPage = this.hPage = 0;
         if (this.ruleZone && !this.zoneInScope(this.ruleZone)) this.ruleZone = '';
@@ -223,7 +231,8 @@ export class GeofenceAlerts implements OnDestroy {
     const y0 = t0 - 86400000;
     const events = this.scopedEvents;
     const today = events.filter((e) => e.ts.getTime() >= t0).length;
-    const yesterday = events.filter((e) => e.ts.getTime() >= y0 && e.ts.getTime() < t0).length;
+    // yesterday is only the baseline of the change, so it ignores the header date range
+    const yesterday = this.siteEvents.filter((e) => e.ts.getTime() >= y0 && e.ts.getTime() < t0).length;
     const open = events.filter((e) => e.status === 'Unacknowledged').length;
     return {
       active: active.length,

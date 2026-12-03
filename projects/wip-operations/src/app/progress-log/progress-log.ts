@@ -29,7 +29,7 @@ import {
   Wrench,
   X,
 } from 'lucide-angular';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { Evidence, LogStatus, ProgressEntry, ProgressJob } from './progress-log.model';
 
 type DetailTab = 'overview' | 'entries' | 'stages' | 'tasks' | 'resources' | 'issues' | 'attachments' | 'history';
@@ -138,11 +138,17 @@ export class ProgressLog implements OnDestroy {
   /** Site chosen in the header; locations that name no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   private get siteJobs(): ProgressJob[] {
-    return this.jobs.filter((j) => !siteIdOf(j.location) || this.siteScope.matches(j.location));
+    return this.jobs.filter((j) => (!siteIdOf(j.location) || this.siteScope.matches(j.location)) && this.loggedInRange(j));
   }
-  /** Close an open job that the new site no longer shows. */
+  /** Date range chosen in the header: jobs with progress logged in it. */
+  private readonly dateScope = inject(DateScopeService);
+  private loggedInRange(j: ProgressJob): boolean {
+    return j.entries.length ? j.entries.some((e) => this.dateScope.matches(e.at)) : this.dateScope.matches(j.lastUpdate);
+  }
+  /** Close an open job that the new site or date range no longer shows. */
   private readonly siteSync = effect(() => {
     this.siteScope.selected();
+    this.dateScope.value();
     untracked(() => { if (this.openCode && !this.siteJobs.some((j) => j.code === this.openCode)) this.closeDetail(); });
   });
 

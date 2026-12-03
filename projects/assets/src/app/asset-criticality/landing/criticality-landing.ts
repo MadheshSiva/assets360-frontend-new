@@ -22,7 +22,7 @@ import {
   X,
 } from 'lucide-angular';
 import { Subject, Subscription, debounceTime, forkJoin } from 'rxjs';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { apiErrorMessage } from '../../services/asset-api';
 import { FilterSelect, FilterSelectOption } from '../../shared/filter-select/filter-select';
 import {
@@ -126,6 +126,8 @@ export class CriticalityLanding implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   /** Site chosen in the header (applied by the service) */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header (applied by the service to the Assessment History) */
+  private readonly dateScope = inject(DateScopeService);
   private readonly search$ = new Subject<void>();
   private subs: Subscription[] = [];
   private listSub?: Subscription;
@@ -161,10 +163,11 @@ export class CriticalityLanding implements OnInit, OnDestroy {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    // Header site changed: reload from page 1 (the first run is the initial load in ngOnInit)
+    // Header site or date range changed: reload from page 1 (the first run is the initial load in ngOnInit)
     let first = true;
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       if (first) return void (first = false);
       untracked(() => {
         this.selected = null;
@@ -332,9 +335,23 @@ export class CriticalityLanding implements OnInit, OnDestroy {
 
   // ===== Actions =====
 
-  openAsset(row: CriticalityAssetRow, assess = false): void {
-    const tag = row.assetTag || row.assetRegistrationId;
-    this.router.navigate(['/assets/criticality/asset', tag], assess ? { queryParams: { assess: 1 } } : {});
+  openAsset(row: CriticalityAssetRow): void {
+    this.router.navigate(['/assets/criticality/asset', row.assetTag || row.assetRegistrationId]);
+  }
+
+  /** Assess / Reassess: the New Assessment form for the asset, or its open assessment when there is one. */
+  assess(row: CriticalityAssetRow): void {
+    if (row.openAssessmentId) this.router.navigate(['/assets/criticality/assessment', row.openAssessmentId]);
+    else this.router.navigate(['/assets/criticality/new'], { queryParams: { asset: row.assetTag || row.assetRegistrationId } });
+  }
+
+  assessLabel(row: CriticalityAssetRow): string {
+    if (row.openAssessmentId) return row.approvalStatus === 'Draft' ? 'Open Draft' : 'Review';
+    return row.level ? 'Reassess' : 'Assess';
+  }
+
+  newAssessment(): void {
+    this.router.navigate(['/assets/criticality/new']);
   }
 
   showHistory(row: CriticalityAssetRow): void {
@@ -352,7 +369,7 @@ export class CriticalityLanding implements OnInit, OnDestroy {
   }
 
   openAssessment(a: CriticalityAssessmentRow): void {
-    this.router.navigate(['/assets/criticality/asset', a.assetTag || a.assetRegistrationId]);
+    this.router.navigate(['/assets/criticality/assessment', a.id]);
   }
 
   select(row: CriticalityAssetRow): void {
@@ -448,13 +465,13 @@ function buildKpis(k: CriticalityKpis): Kpi[] {
     { key: 'total', label: 'Total Assets', value: k.total, icon: Layers, apply: {} },
     ...levels.map((l) => ({
       key: 'level:' + l.name,
-      label: l.name,
+      label: l.name === 'Critical' ? 'Critical Assets' : `${l.name} Criticality`,
       value: l.count,
       color: l.color || LEVEL_COLORS[l.name.toLowerCase()],
       icon: ShieldAlert,
       apply: { level: l.name },
     })),
-    { key: 'unassessed', label: 'Unassessed', value: k.unassessed, icon: ClipboardList, color: '#9ca3af', apply: { level: 'Unassessed' } },
+    { key: 'unassessed', label: 'Unassessed Assets', value: k.unassessed, icon: ClipboardList, color: '#9ca3af', apply: { level: 'Unassessed' } },
     { key: 'pending', label: 'Pending Approvals', value: k.pendingApprovals, icon: History, apply: { approvalStatus: 'Pending' } },
     { key: 'overdue', label: 'Reassessment Overdue', value: k.reassessmentOverdue, icon: TriangleAlert, color: '#dc2626', apply: { overdue: true } },
   ];

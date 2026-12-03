@@ -29,7 +29,7 @@ import {
   Cpu,
   Package,
 } from 'lucide-angular';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { ConsumptionLine, ConsumptionRecord, ConsumptionStatus, IssueType } from './material.model';
 
 type DetailTab = 'details' | 'lines' | 'inventory' | 'cost' | 'attachments' | 'approvals';
@@ -134,11 +134,14 @@ export class MaterialConsumption implements OnDestroy {
   /** Site chosen in the header; locations that name no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   private get siteRecords(): ConsumptionRecord[] {
-    return this.records.filter((r) => !siteIdOf(r.location) || this.siteScope.matches(r.location));
+    return this.records.filter((r) => (!siteIdOf(r.location) || this.siteScope.matches(r.location)) && this.dateScope.matches(r.consumedAt));
   }
-  /** Close an open record that the new site no longer shows. */
+  /** Date range chosen in the header: consumption posted in it. */
+  private readonly dateScope = inject(DateScopeService);
+  /** Close an open record that the new site or date range no longer shows. */
   private readonly siteSync = effect(() => {
     this.siteScope.selected();
+    this.dateScope.value();
     untracked(() => { if (this.openRef && !this.siteRecords.some((r) => r.ref === this.openRef)) this.closeDetail(); });
   });
 

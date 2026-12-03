@@ -36,7 +36,7 @@ import {
 import {
   ASSETS, AssetState, LEVELS, LocEvent, SITE, TrackedAsset, ZONES, buildEvents, distanceM, isAlert, isLowConfidence, placeOf, trailFL008,
 } from './location-data';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService, isLiveData } from 'shared-ui';
 import type * as Leaflet from 'leaflet';
 import { MapDrawTools } from '../shared/map-draw-tools/map-draw-tools';
 import { LivePosition, MapLayers, RlMap, stateColor } from './rl-map';
@@ -69,6 +69,8 @@ export class RealTimeLocation implements OnDestroy {
 
   /** Site chosen in the header: the tracked assets here are all at SITE, so another site shows none of them. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: only the location events list is limited to it (live positions are not). */
+  private readonly dateScope = inject(DateScopeService);
   /** Asset asked for in the link (?asset=…): found and shown whatever the header's site. */
   private linkedId = '';
 
@@ -113,7 +115,8 @@ export class RealTimeLocation implements OnDestroy {
   private readonly openedAt = Date.now();
   private readonly events: LocEvent[] = buildEvents(this.openedAt);
   readonly trail = trailFL008(this.openedAt);
-  private timer = setInterval(() => this.tick++, 1000);
+  // "Last seen" clocks and refresh countdowns run only while the header Live switch is on
+  private timer = setInterval(() => isLiveData() && this.tick++, 1000);
   private toastTimer?: ReturnType<typeof setTimeout>;
   /** Locate action asked for in the link (?asset=…&action=…), run once the map is ready. */
   private pending: { id: string; action: LocateAction } | null = null;
@@ -426,9 +429,10 @@ export class RealTimeLocation implements OnDestroy {
 
   // ===== events =====
 
-  /** Events of the assets in the header's site scope. */
+  /** Events of the assets in the header's site scope, in the header's date range. */
   private get scopedEvents(): LocEvent[] {
-    return this.siteScope.matches(SITE) ? this.events : this.events.filter((e) => e.assetId === this.linkedId);
+    const events = this.siteScope.matches(SITE) ? this.events : this.events.filter((e) => e.assetId === this.linkedId);
+    return this.dateScope.isAll() ? events : events.filter((e) => this.dateScope.matches(e.at)); // header date range
   }
 
   get shownEvents(): LocEvent[] {

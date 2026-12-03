@@ -178,14 +178,16 @@ export class Sidebar {
       children: [
         { label: 'IoT & Tracking Overview', path: '/dashboard/iot-tracking-overview' },
         { label: 'Asset Overview', path: '/dashboard/asset-overview' },
-        // Hidden for now: the Reports dashboard's APIs are not ready
-        // { label: 'Reports', path: '/dashboard/reports' },
+        // Reports dashboard (runs on demo data until its APIs are ready)
+        { label: 'Reports', path: '/dashboard/reports' },
       ],
     },
     {
       label: 'Assets',
       path: '/assets',
       icon: Boxes,
+      // Expands in place; Asset Lifecycle and Asset Disposal are single pages with their views as tabs
+      inline: true,
       children: [
         { label: 'Asset Registration', path: '/assets/registration' },
         { label: 'Asset List', path: '/assets/list' },
@@ -204,11 +206,11 @@ export class Sidebar {
         { label: 'Asset Criticality', path: '/assets/criticality' },
         { label: 'Asset Health Score', path: '/assets/all-health-score' },
         { label: 'Asset Lifecycle', path: '/assets/lifecycle' },
+        { label: 'Asset Disposal', path: '/assets/disposal' },
         { label: 'Bulk Import / Export', path: '/assets/bulk-import-export' },
         { label: 'Asset Merge / Dedup', path: '/assets/merge-dedup' },
         // { label: 'Service Requests', path: '/assets/service-requests' },
         // { label: 'Asset Audit', path: '/assets/audit' },
-        // { label: 'Disposal', path: '/assets/disposal' },
       ]
     },
     {

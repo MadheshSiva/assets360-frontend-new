@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ChartColumn, Check, ClipboardList, Download, FileText, History, LucideAngularModule, MessageSquareText, Package, Plus, Save, ScanBarcode, Search, Trash2, Truck, Workflow, X
 } from 'lucide-angular';
@@ -25,6 +26,8 @@ const clone = (d: ReceiptDoc): ReceiptDoc => ({ ...d, lines: d.lines.map((l) => 
 })
 export class StockReceiptPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (receipt history and GRNs, by date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs: Crumb[] = [
     { label: 'Inventory', link: '/inventory' },
@@ -241,7 +244,7 @@ export class StockReceiptPage {
 
   protected readonly historyRows = computed(() => {
     const q = this.hq().trim().toLowerCase();
-    return this.history().filter((h) => (!this.hStatus() || h.status === this.hStatus()) && (!q || `${h.no} ${h.po} ${h.supplier} ${h.type}`.toLowerCase().includes(q)));
+    return this.history().filter((h) => this.dateScope.matches(h.date) && (!this.hStatus() || h.status === this.hStatus()) && (!q || `${h.no} ${h.po} ${h.supplier} ${h.type}`.toLowerCase().includes(q)));
   });
   protected readonly selectedRec = computed(() => this.history().find((h) => h.no === this.selectedNo()) ?? null);
   protected readonly selectedSteps = computed(() => workflowSteps(WORKFLOW, this.selectedRec()?.stage ?? 0));
@@ -279,9 +282,9 @@ export class StockReceiptPage {
   protected readonly grnStatuses = ['Pending QC', 'Inspected', 'Completed'];
   protected readonly grnRows = computed(() => {
     const q = this.gq().trim().toLowerCase();
-    return this.grns().filter((g) => (!this.gStatus() || g.status === this.gStatus()) && (!q || `${g.no} ${g.receipt} ${g.po} ${g.supplier}`.toLowerCase().includes(q)));
+    return this.grns().filter((g) => this.dateScope.matches(g.date) && (!this.gStatus() || g.status === this.gStatus()) && (!q || `${g.no} ${g.receipt} ${g.po} ${g.supplier}`.toLowerCase().includes(q)));
   });
-  protected readonly grnCounts = computed(() => this.grnStatuses.map((s) => ({ s, n: this.grns().filter((g) => g.status === s).length })));
+  protected readonly grnCounts = computed(() => this.grnStatuses.map((s) => ({ s, n: this.grns().filter((g) => g.status === s && this.dateScope.matches(g.date)).length })));
 
   protected grnTone(s: GrnRecord['status']): string {
     return s === 'Completed' ? 'green' : s === 'Inspected' ? 'blue' : 'amber';

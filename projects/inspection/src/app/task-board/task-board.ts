@@ -28,7 +28,7 @@ import {
   UserPlus,
   X
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi, apiErrorMessage } from '../shared/inspection-api';
 import { Inspection } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, initials, pillClass } from '../shared/insp-utils';
@@ -49,6 +49,8 @@ export class TaskBoardPage {
   private readonly router = inject(Router);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header */
+  private readonly dateScope = inject(DateScopeService);
   readonly store = this.api.inspections;
 
   readonly icons = {
@@ -76,9 +78,10 @@ export class TaskBoardPage {
 
   constructor() {
     this.store.load();
-    // a new header site resets paging and the bulk selection
+    // a new header site or date range resets paging and the bulk selection
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.pager.page = 1;
         this.checked.set(new Set());
@@ -86,9 +89,8 @@ export class TaskBoardPage {
     });
   }
 
-  readonly rows = computed(() =>
-    this.store.items().filter((i) => i.status !== 'Draft' && (!i.siteName || this.siteScope.matches(i.siteName)))
-  );
+  /** Header site and date range (upcoming inspections stay visible) */
+  readonly rows = computed(() => this.api.datedInspections().filter((i) => i.status !== 'Draft'));
 
   readonly inspectors = computed(() => [...new Set(this.rows().map((i) => i.assignedTo).filter(Boolean))].sort());
 

@@ -27,7 +27,7 @@ import {
   demoStatusCounts,
   demoUtilization,
 } from './dashboard.data';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 
 /** One tag in GET api/asset-dashboard/location-updates: how often it moved between gateways in the window. */
 export interface LocationUpdateTag {
@@ -263,6 +263,8 @@ export interface DashboardFilters {
   status?: string;
   /** Sites in the header's site scope (set by the service; omitted for All Sites). */
   siteIds?: string[];
+  /** The header's date range as [start, end) ms (set by the service; omitted for All Dates): dated activity outside it is left out. */
+  dateRange?: [number, number];
 }
 
 /** Response of GET api/asset-dashboard/health-scores (same donut shape as device-connectivity). */
@@ -389,10 +391,15 @@ export class Dashboard {
   /** Site chosen in the header: every widget answers for the demo sites that belong to it (All Sites: every site). */
   private readonly siteScope = inject(SiteScopeService);
 
-  /** The filters plus the demo sites in the header's site scope (unchanged for All Sites). */
+  /** Date range chosen in the header: alerts, location updates and events outside it are left out (All Dates: none). */
+  private readonly dateScope = inject(DateScopeService);
+
+  /** The filters plus the demo sites in the header's site scope and its date range (unchanged for All Sites / All Dates). */
   private scoped(filters: DashboardFilters = {}): DashboardFilters {
-    if (this.siteScope.isAll()) return filters;
-    return { ...filters, siteIds: DEMO_SITES.filter((s) => this.siteScope.matches(s.name)).map((s) => s.id) };
+    const range = this.dateScope.range();
+    const dated = range ? { ...filters, dateRange: range } : filters;
+    if (this.siteScope.isAll()) return dated;
+    return { ...dated, siteIds: DEMO_SITES.filter((s) => this.siteScope.matches(s.name)).map((s) => s.id) };
   }
 
   /** KPI cards for the last `days` days (7 | 30 | 90). */

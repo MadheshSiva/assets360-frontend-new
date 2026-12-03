@@ -5,7 +5,7 @@ import {
   LucideAngularModule, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, Database, Download, Ellipsis, FileText,
   Image, LayoutGrid, List, MapPin, Pencil, Play, Plus, Search, Settings, Share2, SquareCheckBig, Tag, User, Video, X, Camera
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { Pager, downloadCsv, fmtDate, fmtDateTime, isoDay, pillClass } from '../shared/insp-utils';
@@ -72,6 +72,9 @@ export class FindingEvidencePage {
   private readonly api = inject(InspectionApi);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+
+  /** Date range chosen in the header: findings raised in it. */
+  private readonly dateScope = inject(DateScopeService);
   readonly icons = {
     ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, Database, Download, Ellipsis, FileText, Image, LayoutGrid, List, MapPin,
     Pencil, Play, Plus, Search, Settings, Share2, SquareCheckBig, Tag, User, Video, X, Camera
@@ -162,6 +165,7 @@ export class FindingEvidencePage {
     // a new header site starts on page 1 with no finding selected
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page.set(1);
         this.selectedId.set(null);

@@ -66,7 +66,7 @@
 
           <div class="recent">
             <div class="between"><h3 class="sub-title">Recent Exports</h3><button type="button" class="link" (click)="exportHistory()">Download history</button></div>
-            @for (h of history().slice(0, 3); track h.id) {
+            @for (h of scopedHistory().slice(0, 3); track h.id) {
               <div class="recent-row"><span><b>{{ h.report }}</b><span class="cell-sub">{{ h.id }} · {{ h.at }} · {{ h.by }}</span></span><span class="pill pill--purple">{{ h.format }}</span></div>
             }
           </div>

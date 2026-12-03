@@ -1525,14 +1525,14 @@
 .topbar-site__menu {
   left: auto;
   right: 0;
-  min-width: 250px;
-  padding: 6px;
-  border-radius: 12px;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 10px;
 
   button {
-    gap: 12px;
-    padding: 9px 12px;
-    font-size: 0.938rem;
+    gap: 9px;
+    padding: 6px 10px;
+    font-size: 0.813rem;
     font-weight: 500;
 
     &:hover {
@@ -1549,8 +1549,8 @@
 
 .topbar-site__item-icon {
   flex: none;
-  width: 19px;
-  height: 19px;
+  width: 15px;
+  height: 15px;
 }
 
 /* ===== Appearance (palette button) ===== */
@@ -1750,4 +1750,246 @@
       box-shadow: none;
     }
   }
+}
+
+/* ===== Compact notifications panel ===== */
+.notifications-flyout { width: 300px; border-radius: 10px; }
+.notifications-header { padding: 9px 12px; }
+.notifications-header strong { font-size: 0.813rem; }
+.mark-read-btn { font-size: 0.688rem; }
+.notifications-list { max-height: 270px; }
+.notification-item { gap: 8px; padding: 8px 12px; }
+.notification-dot { width: 7px; height: 7px; }
+.notification-message { font-size: 0.75rem; line-height: 1.35; }
+.notification-time { font-size: 0.656rem; }
+.notifications-empty { padding: 16px 12px; font-size: 0.75rem; }
+.notifications-desktop { padding: 7px 12px; font-size: 0.688rem; }
+
+/* ===== Date range (calendar button next to Site; same button and list style) ===== */
+.topbar-date__menu {
+  min-width: 210px;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.topbar-date__custom {
+  display: grid;
+  gap: 7px;
+  margin-top: 5px;
+  padding: 8px 6px 4px;
+  border-top: 1px solid #ece9f5;
+
+  label {
+    display: grid;
+    gap: 3px;
+    font-size: 0.719rem;
+    font-weight: 600;
+    color: #6b7280;
+  }
+
+  input {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #1f1147;
+    font: inherit;
+    font-size: 0.781rem;
+
+    &:focus {
+      outline: 0;
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+  }
+}
+
+.topbar-date__menu .topbar-date__apply {
+  justify-content: center;
+  padding: 0;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--kb-7c3aed, #7c3aed), var(--kb-6d28d9, #6d28d9));
+  color: #fff;
+  font: inherit;
+  font-size: 0.781rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+:host-context([data-theme='dark']) {
+  .topbar-date__custom {
+    border-top-color: rgba(255, 255, 255, 0.1);
+
+    label {
+      color: rgba(237, 233, 254, 0.65);
+    }
+
+    input {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      color-scheme: dark;
+    }
+  }
+}
+
+/*
+ * Custom Range opens beside the list (on its right) instead of under it, so the dropdown stays short. The dropdown
+ * keeps its right edge under the calendar button, so it widens to the left and stays on screen.
+ */
+.topbar-date__menu.has-custom {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  width: max-content;
+
+  ul {
+    width: 170px;
+    flex: none;
+  }
+
+  .topbar-date__custom {
+    width: 200px;
+    flex: none;
+    align-content: start;
+    margin: 0 0 0 5px;
+    padding: 6px 4px 4px 11px;
+    border-top: 0;
+    border-left: 1px solid #ece9f5;
+  }
+}
+
+/* Apply keeps its purple on hover (the list's light hover background must not replace it) */
+.topbar-date__menu .topbar-date__apply:not(:disabled):hover {
+  background: linear-gradient(90deg, var(--kb-6d28d9, #6d28d9), #5b21b6);
+  color: #fff;
+}
+
+:host-context([data-theme='dark']) .topbar-date__menu.has-custom .topbar-date__custom {
+  border-left-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ===== Live data pill (People360 style): pulsing dot while live, pause icon when paused ===== */
+.topbar-live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 9px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font: inherit;
+  font-size: 0.844rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: #e4dcfd;
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+  }
+
+  &.is-paused {
+    background: #f3f4f6;
+    color: #6b7280;
+
+    &:hover {
+      background: #e5e7eb;
+    }
+  }
+}
+
+.topbar-live__dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: currentColor;
+    animation: topbar-live-pulse 1.6s ease-out infinite;
+  }
+}
+
+.topbar-live__pause {
+  width: 12px;
+  height: 12px;
+}
+
+@keyframes topbar-live-pulse {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-live__dot::after { animation: none; }
+}
+
+:host-context([data-theme='dark']) {
+  .topbar-live {
+    background: rgba(139, 92, 246, 0.2);
+    color: #ddd6fe;
+
+    &.is-paused {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(237, 233, 254, 0.7);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar-live { padding: 0 10px; }
+}
+
+/*
+ * Header controls keep their size when the header is short of room (icon buttons stay square, the account chip
+ * keeps its width); only the search box gives up space.
+ */
+.email-btn,
+.notification-btn,
+.topbar-appearance,
+.topbar-site,
+.topbar-live,
+.admin-chip {
+  flex-shrink: 0;
+}
+
+.topbar-search {
+  flex-shrink: 1;
+  min-width: 140px;
+}
+
+/* Narrower windows: drop the extras before anything is squeezed (shortcut hint, Live text, account name) */
+@media (max-width: 1240px) {
+  .topbar-search__kbd { display: none; }
+}
+
+@media (max-width: 1180px) {
+  .topbar-live { padding: 0 11px; }
+  .topbar-live__text { display: none; }
+  .chip-text { display: none; }
 }

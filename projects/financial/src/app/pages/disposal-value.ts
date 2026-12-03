@@ -58,6 +58,7 @@ export const DISPOSAL_VALUE: FinPageConfig = {
     rows: RAW.map(([assetId, assetName, category, disposalType, disposalDate, bookValue, disposalValue]) =>
       compute({ assetId, assetName, category, disposalType, disposalDate, bookValue, disposalValue, status: 'Completed' })),
     idKey: 'assetId',
+    dateKey: 'disposalDate',
     searchKeys: ['assetId', 'assetName', 'category'],
     searchPlaceholder: 'Search by asset ID, asset name...',
     filters: [{ key: 'category', label: 'Asset Category' }, { key: 'disposalType', label: 'Disposal Type' }, { key: 'status', label: 'Status' }],

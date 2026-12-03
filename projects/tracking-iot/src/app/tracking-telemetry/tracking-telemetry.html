@@ -154,7 +154,7 @@
 
         <!-- history -->
         <ol *ngIf="tab === 'history'" class="hist">
-          <li *ngFor="let h of a.history"><span class="hist-dot"></span><span class="grow"><strong>{{ h.text }}</strong><small>{{ historyTime(h.minsAgo) }} · {{ h.by }}</small></span></li>
+          <li *ngFor="let h of historyOf(a)"><span class="hist-dot"></span><span class="grow"><strong>{{ h.text }}</strong><small>{{ historyTime(h.minsAgo) }} · {{ h.by }}</small></span></li>
         </ol>
       </div>
     </section>

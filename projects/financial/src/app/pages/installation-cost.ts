@@ -77,6 +77,7 @@ export const INSTALLATION_COST: FinPageConfig = {
       });
     }),
     idKey: 'installationId',
+    dateKey: 'startDate',
     searchKeys: ['installationId', 'asset', 'site', 'vendor', 'project'],
     searchPlaceholder: 'Search by asset, project, site, vendor...',
     filters: [{ key: 'category', label: 'Asset Category' }, { key: 'status', label: 'Status' }, { key: 'site', label: 'Site' }, { key: 'period', label: 'Period' }],

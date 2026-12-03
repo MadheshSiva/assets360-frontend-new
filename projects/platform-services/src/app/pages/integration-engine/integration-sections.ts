@@ -1,5 +1,6 @@
 import { Component, Injectable, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   ChartNoAxesColumnIncreasing, Download, Layers, Link, LucideAngularModule, Pause, Play, Plus, Search, Send, Settings, Trash2, Waypoints, Workflow, Zap
 } from 'lucide-angular';
@@ -47,6 +48,8 @@ export class IeSection {
   readonly key = input.required<IeSectionKey>();
   protected readonly store = inject(IntegrationStore);
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (logs, by log time) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly Search = Search;
   protected readonly Plus = Plus;
@@ -222,12 +225,14 @@ export class IeSection {
   // ===== Logs & Monitoring =====
   protected readonly logQuery = signal('');
   protected readonly logLevel = signal<LogLevel | ''>('');
+  /** Logs written in the header date range */
+  protected readonly scopedLogs = computed(() => this.dateScope.filter(this.store.logs(), (l) => l.time));
   protected readonly logRows = computed(() => {
     const q = this.logQuery().trim().toLowerCase();
-    return this.store.logs().filter((l) =>
+    return this.scopedLogs().filter((l) =>
       (!q || `${l.source} ${l.message}`.toLowerCase().includes(q)) && (!this.logLevel() || l.level === this.logLevel()));
   });
-  protected readonly logCount = (level: LogLevel) => this.store.logs().filter((l) => l.level === level).length;
+  protected readonly logCount = (level: LogLevel) => this.scopedLogs().filter((l) => l.level === level).length;
 
   protected exportLogs(): void {
     downloadCsv('integration-logs', ['Time', 'Level', 'Source', 'Message', 'Duration (ms)'],

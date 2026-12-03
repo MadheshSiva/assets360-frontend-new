@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { DateScopeService } from 'shared-ui';
 import { AuditCategory, AuditEvent, AuditFilters, AuditOutcome, SavedAuditFilter } from './audit-log.model';
 import { AUDIT_CATEGORIES, AUDIT_DAY, PREVIOUS_DAY_STATS, seedAuditEvents } from './audit-log.data';
 import { toCsv } from './audit-log.util';
@@ -87,6 +88,8 @@ export function auditErrorMessage(err: unknown): string {
 
 @Injectable({ providedIn: 'root' })
 export class AuditLogService {
+  /** Date range chosen in the header (by event time); intersects the page's own From / To */
+  private readonly dateScope = inject(DateScopeService);
   /** Frozen: logs are immutable, nothing in the UI can change them. */
   private readonly events: readonly AuditEvent[] = Object.freeze(seedAuditEvents().map((e) => Object.freeze(withChanges(e))));
   /** Saved filters are kept for this session only. */
@@ -117,6 +120,7 @@ export class AuditLogService {
       return (
         (!f.from || day >= f.from) &&
         (!f.to || day <= f.to) &&
+        this.dateScope.matches(e.timestamp) &&
         (!f.eventType || e.event === f.eventType) &&
         (!f.module || e.module === f.module) &&
         (!f.user || e.user === f.user) &&

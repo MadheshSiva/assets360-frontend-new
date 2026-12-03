@@ -20,7 +20,7 @@ import {
   Upload,
   X,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService, toTime } from 'shared-ui';
 /**
  * DEMO MODE: asset audit sample data (DEMO MODE) until the Asset Audit API returns audit type, location, status, auditor and findings.
  * The first ten rows match the design; the rest fill out the list so filters and paging have something to work with.
@@ -144,7 +144,15 @@ export class AssetAudit implements OnDestroy {
 
   /** Audits at the header site ("All Locations" audits belong to every site). */
   get siteAudits(): AssetAuditRecord[] {
-    return this.audits.filter((a) => !a.location || a.location === 'All Locations' || this.siteScope.matches(a.location));
+    return this.audits.filter((a) => (!a.location || a.location === 'All Locations' || this.siteScope.matches(a.location)) && this.auditInRange(a));
+  }
+
+  /** Date range chosen in the header: audits done (else scheduled) in it; upcoming audits not yet done stay visible. */
+  private readonly dateScope = inject(DateScopeService);
+  private auditInRange(a: AssetAuditRecord): boolean {
+    if (a.completed) return this.dateScope.matches(a.completed);
+    const t = toTime(a.scheduled);
+    return (t !== null && t >= new Date().setHours(0, 0, 0, 0)) || this.dateScope.matches(a.scheduled);
   }
 
   // Filters
@@ -179,9 +187,10 @@ export class AssetAudit implements OnDestroy {
     // Message handed over by the New Audit page after saving
     const message = this.router.getCurrentNavigation()?.extras.state?.['toast'];
     if (typeof message === 'string') this.showToast(message);
-    // New header site: back to the first page
+    // New header site or date range: back to the first page
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => (this.page = 0));
     });
   }

@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, effect, inject, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,7 +6,7 @@ import {
   ArrowUpDown, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Download, EllipsisVertical, Eye, FileSpreadsheet, FileText,
   House, LayoutGrid, List, LucideAngularModule, Paperclip, Pencil, Play, Plus, Search, Trash2, Upload, X
 } from 'lucide-angular';
-import { FINANCIAL_BASE_PATH, FINANCIAL_MENU } from 'shared-ui';
+import { DateScopeService, FINANCIAL_BASE_PATH, FINANCIAL_MENU } from 'shared-ui';
 import { CartesianChart, ChartSeries, ChartSlice, DonutChart, RA_SERIES_COLORS, compactNumber } from '../charts';
 import {
   downloadCsv, formatCell, isNumericType, parseCsv, signTone, slugify, statusTone, sumBy, toNumber, todayLabel
@@ -49,6 +49,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export class FinPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly store = inject(FinStore);
+  /** Date range chosen in the header: filters registers with a `dateKey` and the report history */
+  private readonly dateScope = inject(DateScopeService);
 
   @ViewChild('importInput') importInput?: ElementRef<HTMLInputElement>;
 
@@ -94,6 +96,20 @@ export class FinPage implements OnInit {
   // Custom report builder
   builderSlug = '';
   builderCols = new Set<string>();
+
+  constructor() {
+    // New header date range: back to page 1, untick rows out of range, and redraw the register and widgets
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        if (!this.config) return;
+        this.page = 1;
+        const inScope = new Set(this.scopedRows.map((r) => this.idOf(r)));
+        this.checked = new Set([...this.checked].filter((id) => inScope.has(id)));
+        this.refresh();
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.config = this.route.snapshot.data['config'] as FinPageConfig;
@@ -147,6 +163,17 @@ export class FinPage implements OnInit {
     return this.config.tabs[this.tab];
   }
 
+  /** Register rows in the header date range (all rows when the register has no `dateKey`) */
+  get scopedRows(): Row[] {
+    const key = this.reg?.dateKey;
+    return key ? this.rows.filter((r) => this.dateScope.matches(String(r[key] ?? ''))) : this.rows;
+  }
+
+  /** Report runs generated in the header date range */
+  get reportRuns(): ReportRun[] {
+    return this.dateScope.filter(this.store.reportHistory, (r) => r.generatedOn);
+  }
+
   idOf(row: Row): string {
     return String(row[this.reg?.idKey ?? 'id'] ?? '');
   }
@@ -160,7 +187,7 @@ export class FinPage implements OnInit {
         this.filterOptions[f.key] = [...new Set(this.rows.map((r) => String(r[f.key] ?? '')).filter(Boolean))].sort();
       }
       const q = this.search.trim().toLowerCase();
-      let list = this.rows.filter((r) => {
+      let list = this.scopedRows.filter((r) => {
         if (q && !reg.searchKeys.some((k) => String(r[k] ?? '').toLowerCase().includes(q))) return false;
         return reg.filters.every((f) => !this.filterValues[f.key] || String(r[f.key] ?? '') === this.filterValues[f.key]);
       });
@@ -178,7 +205,9 @@ export class FinPage implements OnInit {
       this.filtered = list;
       if (this.page > this.pageCount) this.page = this.pageCount;
       this.paged = list.slice((this.page - 1) * this.pageSize, this.page * this.pageSize);
-      if (this.selectedId && !this.rows.some((r) => this.idOf(r) === this.selectedId)) this.selectedId = this.rows.length ? this.idOf(this.rows[0]) : null;
+      // The selected row stays within the header date range
+      const inRange = this.scopedRows;
+      if (this.selectedId && !inRange.some((r) => this.idOf(r) === this.selectedId)) this.selectedId = inRange.length ? this.idOf(inRange[0]) : null;
     }
     this.layout = this.resolve(this.layoutForTab());
   }
@@ -206,7 +235,7 @@ export class FinPage implements OnInit {
     const row = this.selected;
     return rows.map((r) => ({
       cols: r.cols,
-      cells: r.cells.map((cell) => cell.map((w: WidgetDef) => (typeof w === 'function' ? w(row, this.rows) : w)).filter((w): w is Widget => !!w))
+      cells: r.cells.map((cell) => cell.map((w: WidgetDef) => (typeof w === 'function' ? w(row, this.scopedRows) : w)).filter((w): w is Widget => !!w))
     }));
   }
 

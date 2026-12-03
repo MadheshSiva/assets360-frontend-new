@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MovementNav } from '../movement-nav/movement-nav';
-import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 
 type ReqStatus = 'Pending' | 'Approved' | 'Rejected' | 'In Progress';
 type MoveType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -45,6 +45,8 @@ const cnc = (n: number, loc: string) => asset('CNC-0012' + n, 'CNC Machine', 'Pr
 export class AssetMovementApproval {
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: requests raised in it. */
+  private readonly dateScope = inject(DateScopeService);
 
   readonly requests = signal<MoveRequest[]>([
     { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', qty: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', priority: 'Normal', by: 'Ahmed Khan', approver: 'Oday Aljundi', aging: '2h 15m', status: 'Pending',
@@ -98,10 +100,10 @@ export class AssetMovementApproval {
   showAllAssets = signal(false);
 
   /** Requests in the header site: either end names it (requests naming no known site stay visible). */
-  readonly siteRequests = computed(() => this.requests().filter((r) => { const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
+  readonly siteRequests = computed(() => this.requests().filter((r) => { if (!this.dateScope.matches(r.date)) return false; const ends = [r.from, r.to].filter((t) => siteIdOf(t)); return !ends.length || ends.some((t) => this.siteScope.matches(t)); }));
 
   constructor() {
-    effect(() => { this.siteScope.selected(); untracked(() => this.page.set(1)); });
+    effect(() => { this.siteScope.selected(); this.dateScope.value(); untracked(() => this.page.set(1)); });
   }
 
   readonly pendingCount = computed(() => this.siteRequests().filter((r) => r.status === 'Pending').length);

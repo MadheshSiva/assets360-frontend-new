@@ -83,6 +83,7 @@ export const CAPITALIZATION: FinPageConfig = {
     rows: RAW.map(([assetId, assetName, category, acquisition, installation, other, capDate, location, poNo, insNo]) =>
       compute({ assetId, assetName, category, acquisition, installation, other, capDate, status: 'Capitalized', location, poNo, insNo, usefulLife: 10 })),
     idKey: 'assetId',
+    dateKey: 'capDate',
     searchKeys: ['assetId', 'assetName', 'poNo', 'insNo', 'location'],
     searchPlaceholder: 'Search by asset, tag, PO, project...',
     filters: [{ key: 'category', label: 'Asset Category' }, { key: 'status', label: 'Status' }, { key: 'period', label: 'Period' }],

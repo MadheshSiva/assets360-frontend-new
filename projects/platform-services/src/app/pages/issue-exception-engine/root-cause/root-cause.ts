@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import { RouterLink } from '@angular/router';
 import {
   ChartColumn, ChartColumnIncreasing, CircleCheck, ClipboardList, ExternalLink, Funnel, Hourglass, Leaf, LucideAngularModule, LucideIconData, Network,
@@ -7,7 +8,7 @@ import {
 } from 'lucide-angular';
 import { Kpi, MkKpis, MkPageHead, MkToast, Toast, dateTimeLabel, num } from '../../../kit';
 import { FISHBONE_KEYS, FishboneKey, IeeRecord, PEOPLE, RCA_STATUSES, Why } from '../iee-data';
-import { IEE_BASE, IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeView, avatarOf, ieeTone, isoDateLabel, pageRows } from '../iee-common';
+import { IEE_BASE, IEE_CRUMBS, IeeExtraView, IeePager, IeeStatus, IeeStore, IeeTabs, IeeView, avatarOf, ieeTone, isoDateLabel, pageRows, zeroBase } from '../iee-common';
 import {
   AVG_RCA_CLOSURE, EMPTY_RCA, FISHBONE_BOTTOM, FISHBONE_TOP, NewRcaForm, RCA_KPI_BASE, RCA_PAGE_SIZE, RCA_TABS, RECURRENCE_PREVENTED, RcaTab
 } from './root-cause.data';
@@ -26,6 +27,8 @@ const FISH_ICONS: Record<FishboneKey, LucideIconData> = {
 export class RootCausePage {
   protected readonly store = inject(IeeStore);
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (by the record's created date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [...IEE_CRUMBS, { label: 'Root Cause (RCA)' }];
   protected readonly base = IEE_BASE;
@@ -53,7 +56,7 @@ export class RootCausePage {
   protected readonly size = signal(RCA_PAGE_SIZE);
 
   /** Records that have an RCA */
-  protected readonly withRca = computed(() => this.store.lifecycle().filter((r) => !!r.rca));
+  protected readonly withRca = computed(() => this.store.lifecycle().filter((r) => !!r.rca && this.dateScope.matches(r.createdOn)));
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
     return this.withRca().filter((r) =>
@@ -67,7 +70,8 @@ export class RootCausePage {
   protected readonly kpis = computed<Kpi[]>(() => {
     const rows = this.withRca();
     const count = (s: string) => rows.filter((r) => r.rca!.status === s).length;
-    const b = RCA_KPI_BASE;
+    // The base figures are for all dates; a header date range counts only its records
+    const b = this.dateScope.isAll() ? RCA_KPI_BASE : zeroBase(RCA_KPI_BASE);
     return [
       { label: 'Total RCAs', value: num(b.total + rows.length), icon: ClipboardList, tone: 'white' },
       { label: 'Completed', value: num(b.completed + count('Completed')), icon: CircleCheck, tone: 'white' },
@@ -92,6 +96,11 @@ export class RootCausePage {
   protected readonly candidates = computed(() => this.store.records().filter((r) => !r.rca && r.status !== 'Closed'));
 
   constructor() {
+    // New header date range: back to page 1
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => this.page.set(1));
+    });
     effect(() => {
       const rca = this.selected()?.rca;
       untracked(() => {

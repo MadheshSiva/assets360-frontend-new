@@ -30,7 +30,7 @@ import {
   ChevronRight,
   Calendar
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { InspectionApi } from '../shared/inspection-api';
 import { InspectionFinding } from '../shared/inspection.models';
 import { downloadCsv, fmtDate, fmtDateTime, isoDay } from '../shared/insp-utils';
@@ -73,6 +73,9 @@ export class FindingDefectsPage {
   private readonly api = inject(InspectionApi);
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
+
+  /** Date range chosen in the header: findings raised in it. */
+  private readonly dateScope = inject(DateScopeService);
   readonly icons = { ChartColumn, Check, CircleAlert, CircleCheck, CircleDot, Clock, ClipboardList, Download, Funnel, Image, Info, Layers, List, MapPin, Plus, Search, Settings, Target, Upload, User, Wrench, X, Box, ChevronLeft, ChevronRight, Calendar };
   readonly fmtDate = fmtDate;
   readonly fmtDateTime = fmtDateTime;
@@ -104,8 +107,8 @@ export class FindingDefectsPage {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   private readonly locByInspection = computed(() => new Map(this.api.inspections.items().map((i) => [i.inspectionCode, i])));
-  /** Inspections / findings at the site chosen in the header */
-  private readonly scopedInspections = this.api.scopedInspections;
+  /** Inspections / findings at the site and in the date range chosen in the header */
+  private readonly scopedInspections = this.api.datedInspections;
   readonly scopedFindings = this.api.scopedFindings;
 
   constructor() {
@@ -114,6 +117,7 @@ export class FindingDefectsPage {
     // a new header site resets paging and the bulk selection
     effect(() => {
       this.siteScope.selected();
+      this.dateScope.value();
       untracked(() => {
         this.page.set(1);
         this.checked.set(new Set());

@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { DateScopeService } from 'shared-ui';
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
 
@@ -60,10 +61,18 @@ export class LocationHistory {
   pageSize = signal(10);
   page = signal(1);
 
+  /** Date range chosen in the header: location events in it. */
+  private readonly dateScope = inject(DateScopeService);
+
+  constructor() {
+    effect(() => { this.dateScope.value(); untracked(() => this.page.set(1)); });
+  }
+
   readonly filtered = computed(() => {
     const f = this.applied();
     return this.rows.filter(
       (r) =>
+        this.dateScope.matches(r.date) &&
         (!f.location || (r.from + (r.to ?? '')).includes(f.location)) &&
         (!f.type || r.type === f.type) &&
         (!f.event || r.type === f.event) &&

@@ -26,8 +26,8 @@ import {
   X,
 } from 'lucide-angular';
 import { combineLatest } from 'rxjs';
-import { AuthService, SiteScopeService } from 'shared-ui';
-import { CriticalityApiService } from './criticality-api.service';
+import { SiteScopeService } from 'shared-ui';
+import { CriticalityApiService, CriticalityAssessment, statusText } from './criticality-api.service';
 import {
   ASSET_RECORDS,
   ASSET_TYPE_ICONS,
@@ -65,16 +65,6 @@ interface RelatedRow {
   crit: CriticalityData | null;
 }
 
-interface AssessmentForm {
-  date: string;
-  assessedBy: string;
-  approvedBy: string;
-  likelihood: number;
-  consequence: number;
-  criteria: CriticalityCriterion[];
-  remarks: string;
-}
-
 type InfoForm = Pick<
   CriticalityData,
   'method' | 'reviewFrequency' | 'validUntil' | 'nextReview' | 'assessedBy' | 'approvedBy' | 'department' | 'assetGroup' | 'remarks'
@@ -98,24 +88,6 @@ const RADAR = { cx: 210, cy: 120, r: 78, labelR: 104 };
 
 /** Criticality of each asset, kept in memory so edits survive moving between tabs (DEMO MODE). */
 const CRITICALITY = new Map<string, CriticalityData>();
-
-/** A re-assessment submitted by a user who cannot approve it: the current criticality stays until it is approved. */
-export interface PendingAssessment {
-  date: string;
-  score: number;
-  level: CriticalityLevel;
-  assessedBy: string;
-}
-
-/** Pending re-assessment per asset tag (DEMO MODE, in memory). */
-const PENDING = new Map<string, PendingAssessment>();
-
-/** Roles whose re-assessments apply at once; anyone else's wait for approval. */
-const APPROVER_ROLES = ['Administrator', 'Asset Manager'];
-
-export function criticalityLevel(score: number): CriticalityLevel {
-  return score >= 80 ? 'Critical' : score >= 60 ? 'High' : score >= 40 ? 'Medium' : 'Low';
-}
 
 function weighted(c: CriticalityCriterion): number {
   return (c.weight * c.score) / 5;
@@ -151,7 +123,6 @@ export class AssetCriticality implements OnDestroy {
   readonly levels = LEVELS;
   readonly scale = SCALE;
   readonly radar = RADAR;
-  readonly scoreSteps = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   readonly mitigationStatuses: MitigationStatus[] = ['Open', 'In Progress', 'Completed'];
   readonly assessmentMethods = ['Risk Matrix (Weighted)', 'Risk Matrix (Simple)', 'FMECA', 'Expert Judgement'];
   readonly reviewFrequencies = ['Every 3 Months', 'Every 6 Months', 'Every 12 Months'];
@@ -159,7 +130,6 @@ export class AssetCriticality implements OnDestroy {
   @ViewChild('subtabsEl') private subtabsEl?: ElementRef<HTMLElement>;
 
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
   private readonly critApi = inject(CriticalityApiService);
 
   /** The asset named by ?tag=; when it is missing or unknown the page shows a "not found" message. */
@@ -199,12 +169,9 @@ export class AssetCriticality implements OnDestroy {
   // ===== Menus & modals =====
   actionsOpen = false;
   rowMenuTag: string | null = null;
-  assessForm: AssessmentForm | null = null;
   infoForm: InfoForm | null = null;
   mitigationForm: MitigationForm | null = null;
   formError = '';
-  /** Asset whose re-assessment dialog opens once its page has loaded. */
-  private assessOnLoad: string | null = null;
 
   toast = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
@@ -215,15 +182,25 @@ export class AssetCriticality implements OnDestroy {
   private readonly siteScope = inject(SiteScopeService);
 
   constructor() {
-    // /assets/criticality/asset/:tag (old ?tag= links are redirected here); ?assess=1 opens the Re-assess dialog.
+    // /assets/criticality/asset/:tag (old ?tag= links are redirected here); ?assess=1 opens the assessment form.
     const route = inject(ActivatedRoute);
+    const destroyRef = inject(DestroyRef);
     combineLatest([route.paramMap, route.queryParamMap])
-      .pipe(takeUntilDestroyed(inject(DestroyRef)))
+      .pipe(takeUntilDestroyed(destroyRef))
       .subscribe(([params, query]) => {
         const tag = params.get('tag') ?? query.get('tag');
-        if (query.get('assess') === '1' && tag) this.assessOnLoad = tag;
+        if (query.get('assess') === '1' && tag) {
+          this.router.navigate(['/assets/criticality/new'], { queryParams: { asset: tag }, replaceUrl: true });
+          return;
+        }
         this.load(tag);
       });
+    // An assessment approved elsewhere in this session shows here at once
+    this.critApi.changes$.pipe(takeUntilDestroyed(destroyRef)).subscribe((a) => {
+      const state = CRITICALITY.get(a.assetTag);
+      if (state) this.applyPublished(a.assetTag, state);
+      this.open = this.critApi.openFor(this.record.tag);
+    });
     this.loadList();
   }
 
@@ -245,7 +222,8 @@ export class AssetCriticality implements OnDestroy {
     this.related = [];
     this.subTab = 'details';
     this.closeMenus();
-    this.assessForm = this.infoForm = this.mitigationForm = null;
+    this.infoForm = this.mitigationForm = null;
+    this.open = this.critApi.openFor(record.tag);
     this.loading = true;
     loadAssetDetail(record.tag).then((detail) => {
       if (this.requestedTag !== record.tag) return; // the user moved on to another asset
@@ -255,10 +233,6 @@ export class AssetCriticality implements OnDestroy {
         this.related = detail.relationships.links
           .filter((l) => findAsset(l.tag))
           .map((l) => ({ asset: findAsset(l.tag)!, relation: `${l.type} (${l.direction})`, crit: CRITICALITY.get(l.tag) ?? null }));
-      }
-      if (this.assessOnLoad === record.tag) {
-        this.assessOnLoad = null;
-        this.openAssessment();
       }
     });
   }
@@ -270,7 +244,34 @@ export class AssetCriticality implements OnDestroy {
       state = cloneDetail(fromFile);
       CRITICALITY.set(tag, state);
     }
+    this.applyPublished(tag, state);
     return state;
+  }
+
+  /** Merges assessments approved in Asset Criticality (newer than the data file) into the asset's criticality. */
+  private applyPublished(tag: string, crit: CriticalityData): void {
+    for (const a of this.critApi.takeUnappliedPublished(tag)) {
+      if (!a.proposedLevel || a.score == null) continue;
+      crit.history = [
+        {
+          date: crit.assessmentDate, score: crit.score, level: crit.level, likelihood: crit.likelihood, consequence: crit.consequence,
+          assessedBy: crit.assessedBy, approvedBy: crit.approvedBy, remarks: crit.remarks,
+        },
+        ...crit.history,
+      ];
+      Object.assign(crit, {
+        score: a.score,
+        level: a.proposedLevel as CriticalityLevel,
+        assessmentDate: a.assessmentDate,
+        validUntil: a.risk.nextReviewDate || crit.validUntil,
+        nextReview: a.risk.nextReviewDate,
+        assessedBy: a.assessedBy,
+        approvedBy: a.approvedBy ?? crit.approvedBy,
+        method: a.templateName + ' v' + a.templateVersion,
+        criteria: a.criteria.map((c) => ({ key: c.key, name: c.name, weight: c.weight, score: c.rating ?? 0, justification: c.justification || a.justification })),
+        remarks: a.risk.remarks || a.justification || crit.remarks,
+      });
+    }
   }
 
   /** Loads every asset's criticality for the list (each file is fetched once and cached). */
@@ -288,10 +289,10 @@ export class AssetCriticality implements OnDestroy {
 
   // ===== Header helpers =====
 
-  /** Re-assessment of this asset waiting for approval, if any. */
-  get pending(): PendingAssessment | null {
-    return PENDING.get(this.record.tag) ?? null;
-  }
+  /** Open assessment of this asset (draft or waiting for approval); the current criticality stays until it is approved. */
+  open: CriticalityAssessment | null = null;
+
+  readonly statusText = statusText;
 
   get headerLevel(): CriticalityLevel {
     return this.crit?.level ?? this.asset.criticality;
@@ -421,96 +422,25 @@ export class AssetCriticality implements OnDestroy {
 
   viewAsset(tag: string, assess = false): void {
     this.closeMenus();
-    if (assess) this.assessOnLoad = tag;
-    this.router.navigate(['/assets/criticality/asset', tag]).then(() => {
-      if (tag === this.record.tag && assess && !this.loading) {
-        this.assessOnLoad = null;
-        this.openAssessment();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    if (assess) {
+      this.reassess(tag);
+      return;
+    }
+    this.router.navigate(['/assets/criticality/asset', tag]).then(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
+  /** New Assessment form for the asset, or its open assessment when there is one (one open assessment per asset). */
+  reassess(tag: string): void {
+    const open = this.critApi.openFor(tag);
+    if (open) this.router.navigate(['/assets/criticality/assessment', open.id]);
+    else this.router.navigate(['/assets/criticality/new'], { queryParams: { asset: tag } });
   }
 
   // ===== Re-assessment =====
 
   openAssessment(): void {
     this.closeMenus();
-    if (!this.crit) return;
-    this.formError = '';
-    this.assessForm = {
-      date: this.today,
-      assessedBy: CURRENT_USER,
-      approvedBy: this.crit.approvedBy,
-      likelihood: this.crit.likelihood,
-      consequence: this.crit.consequence,
-      criteria: this.crit.criteria.map((c) => ({ ...c })),
-      remarks: '',
-    };
-  }
-
-  get formScore(): number {
-    return Math.round((this.assessForm?.criteria.reduce((s, c) => s + weighted(c), 0) ?? 0) * 10) / 10;
-  }
-
-  get formLevel(): CriticalityLevel {
-    return criticalityLevel(this.formScore);
-  }
-
-  saveAssessment(): void {
-    const f = this.assessForm;
-    const crit = this.crit;
-    if (!f || !crit) return;
-    if (!f.date || !f.assessedBy.trim() || !f.approvedBy.trim()) {
-      this.formError = 'Enter the assessment date, assessed by and approved by.';
-      return;
-    }
-    if (f.criteria.some((c) => !c.justification.trim())) {
-      this.formError = 'Give a justification for every criterion.';
-      return;
-    }
-    const months = crit.reviewFrequency === 'Every 3 Months' ? 3 : crit.reviewFrequency === 'Every 12 Months' ? 12 : 6;
-    const approved = APPROVER_ROLES.includes(this.auth.getUser()?.roleName ?? 'Administrator');
-    const status = this.critApi.recordAssessment(this.record.tag, {
-      date: f.date,
-      score: this.formScore,
-      level: this.formLevel,
-      assessedBy: f.assessedBy.trim(),
-      approvedBy: f.approvedBy.trim(),
-      nextReview: addMonths(f.date, months),
-      approved,
-    });
-    // Saved for approval: the asset keeps its current criticality until it is approved.
-    if (status === 'PendingApproval') {
-      PENDING.set(this.record.tag, { date: f.date, score: this.formScore, level: this.formLevel, assessedBy: f.assessedBy.trim() });
-      this.assessForm = null;
-      this.showToast(`Assessment submitted for approval: ${this.formScore} / 100 (${this.formLevel}). The current criticality stays until it is approved.`);
-      return;
-    }
-    PENDING.delete(this.record.tag);
-    // The current assessment moves into the review history
-    crit.history = [
-      {
-        date: crit.assessmentDate, score: crit.score, level: crit.level, likelihood: crit.likelihood, consequence: crit.consequence,
-        assessedBy: crit.assessedBy, approvedBy: crit.approvedBy, remarks: crit.remarks,
-      },
-      ...crit.history,
-    ];
-    const previous = crit.level;
-    Object.assign(crit, {
-      score: this.formScore,
-      level: this.formLevel,
-      assessmentDate: f.date,
-      validUntil: addMonths(f.date, 12),
-      nextReview: addMonths(f.date, months),
-      assessedBy: f.assessedBy.trim(),
-      approvedBy: f.approvedBy.trim(),
-      likelihood: Number(f.likelihood),
-      consequence: Number(f.consequence),
-      criteria: f.criteria.map((c) => ({ ...c, score: Number(c.score), justification: c.justification.trim() })),
-      remarks: f.remarks.trim() || crit.remarks,
-    });
-    this.assessForm = null;
-    this.showToast(previous === crit.level ? `Assessment saved: ${crit.score} / 100 (${crit.level}).` : `Criticality changed from ${previous} to ${crit.level}.`);
+    this.reassess(this.record.tag);
   }
 
   // ===== Additional information =====
@@ -667,7 +597,7 @@ export class AssetCriticality implements OnDestroy {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.closeMenus();
-    this.assessForm = this.infoForm = this.mitigationForm = null;
+    this.infoForm = this.mitigationForm = null;
   }
 
   tabClick(tab: AssetTabLink): void {

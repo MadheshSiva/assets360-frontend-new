@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
-import { AuthService, SiteScopeService } from 'shared-ui';
+import { AuthService, DateScopeService, SiteScopeService } from 'shared-ui';
 import { APPROVAL_LEVELS, STATUS_CONDITION_ASSETS, STATUS_CONDITION_CHANGES, lookupsFor } from './status-condition.data';
 
 /** Operational Status Master (Administration › Master Data › Asset Status & Condition). */
@@ -421,6 +421,8 @@ function clearPending(change: StatusConditionChange): void {
 export class StatusConditionService {
   private readonly auth = inject(AuthService);
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: with siteScoped, status / condition changes are also limited to it (by last update). */
+  private readonly dateScope = inject(DateScopeService);
 
   /** True when a record of this site is in the header site (records without a site always are). */
   private inSite(site: string | null | undefined): boolean {
@@ -449,7 +451,7 @@ export class StatusConditionService {
         outOfService: assets.filter((a) => a.status === 'Out of Service').length,
         poorOrCritical: assets.filter((a) => a.condition === 'Poor' || a.condition === 'Critical').length,
         assessmentsDue: assets.filter((a) => a.lifecycleState === 'In Service' && !!a.nextAssessmentDue && a.nextAssessmentDue.slice(0, 10) <= dueIso).length,
-        pendingApprovals: STATUS_CONDITION_CHANGES.filter((c) => c.state === 'Pending Approval' && (!siteScoped || this.inSite(c.siteName))).length,
+        pendingApprovals: STATUS_CONDITION_CHANGES.filter((c) => c.state === 'Pending Approval' && (!siteScoped || (this.inSite(c.siteName) && this.dateScope.matches(c.updatedAt ?? c.createdAt)))).length,
         assessmentDueWithinDays: DUE_WITHIN_DAYS,
       };
     });
@@ -509,7 +511,7 @@ export class StatusConditionService {
           (filters.kind !== 'status' || (!!c.newStatus && c.newStatus !== c.previousStatus)) &&
           (filters.kind !== 'condition' || !!c.newCondition) &&
           (!filters.site || c.siteName === filters.site) &&
-          (!filters.siteScoped || this.inSite(c.siteName)) &&
+          (!filters.siteScoped || (this.inSite(c.siteName) && this.dateScope.matches(c.updatedAt ?? c.createdAt))) &&
           (!filters.from || (c.updatedAt ?? '').slice(0, 10) >= filters.from) &&
           (!filters.to || (c.updatedAt ?? '').slice(0, 10) <= filters.to) &&
           (!filters.assetRegistrationId || c.assetRegistrationId === filters.assetRegistrationId),

@@ -1,7 +1,7 @@
 import { Component, HostListener, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import * as XLSX from 'xlsx';
 import {
   LucideAngularModule,
@@ -53,12 +53,49 @@ import {
   nowStamp,
 } from '../asset-disposal/asset-disposal';
 import { CURRENT_USER, EMPLOYEES, isoDate } from '../../asset-assignment/asset-assignment-data';
+// Imported after asset-disposal: lifecycle.data reads DISPOSALS when it loads
+import {
+  activeDisposal,
+  conditionOf,
+  disposalChecks,
+  lifecycleOf,
+  lifeUsed,
+  netBookValue,
+  plannedReplacement,
+  stageName,
+  stageOf,
+  syncWithDisposal,
+} from '../../asset-lifecycle/lifecycle.data';
+import { findAsset } from 'shared-ui';
 
 /** DEMO MODE: asset register shown in the Select Assets step until the Asset API serves it. */
 interface CandidateAsset extends DisposalItem {
   locationDetail: string;
   manufacturer: string;
   status: AssetStatus;
+}
+
+/** Read-only Asset Lifecycle information for a registered asset (shown on Request Details and Review). */
+interface LifecycleContext {
+  tag: string;
+  name: string;
+  category: string;
+  type: string;
+  stage: string;
+  status: string;
+  condition: string;
+  acquisitionDate: string | null;
+  commissioningDate: string | null;
+  usefulLifeYears: number | null;
+  plannedReplacement: string | null;
+  lifeUsed: number | null;
+  location: string;
+  custodian: string;
+  bookValue: number;
+  /** Open work orders, contracts, dependencies and linked IoT tags to resolve before closure. */
+  warnings: string[];
+  /** Reasons the request can't be raised. */
+  blockers: string[];
 }
 
 type AssetStatus = 'Active' | 'Inactive' | 'In Store';
@@ -235,7 +272,11 @@ export class NewDisposal implements OnDestroy {
   };
   readonly steps = STEPS;
   readonly reasons = REASONS;
-  readonly categories = CATEGORIES;
+
+  /** Categories, plus a registered asset's own category when it isn't in the list. */
+  get categories(): string[] {
+    return !this.category || CATEGORIES.includes(this.category) ? CATEGORIES : [...CATEGORIES, this.category];
+  }
   readonly priorities = PRIORITIES;
   readonly methods = DISPOSAL_METHODS;
   readonly methodCards = METHOD_CARDS;
@@ -248,6 +289,22 @@ export class NewDisposal implements OnDestroy {
   readonly pageSizes = [10, 25, 50];
 
   private readonly router = inject(Router);
+
+  /** Opened from Asset Lifecycle (?asset=TAG&from=lifecycle). */
+  readonly fromLifecycle: boolean;
+  /** Asset handed over in the query string. */
+  handoffTag = '';
+  /** Candidate list: the demo register plus any registered assets picked by tag. */
+  private readonly pool: CandidateAsset[] = [...POOL];
+  /** Lifecycle information of the registered assets in the pool, by tag. */
+  private readonly lifecycle = new Map<string, LifecycleContext>();
+
+  constructor() {
+    const q = inject(ActivatedRoute).snapshot.queryParamMap;
+    this.fromLifecycle = q.get('from') === 'lifecycle';
+    const tag = q.get('asset')?.trim().toUpperCase();
+    if (tag) this.preselect(tag);
+  }
 
   step = 1;
 
@@ -318,7 +375,8 @@ export class NewDisposal implements OnDestroy {
         if (!this.justification.trim()) return 'Enter the justification / remarks.';
         return '';
       case 2:
-        return this.chosen.length ? '' : 'Select at least one asset.';
+        if (!this.chosen.length) return 'Select at least one asset.';
+        return this.activeRequestError() || this.blockerError();
       case 3:
         if (!this.method) return 'Choose the disposal method.';
         if (!this.vendor) return 'Choose the vendor.';
@@ -329,6 +387,7 @@ export class NewDisposal implements OnDestroy {
         if (!this.approvals.length) return 'Add at least one approver.';
         if (this.approvals.some((a) => !a.approver)) return 'Choose an approver for every approval level.';
         if (this.approvals.some((a) => !a.level.trim())) return 'Name every approval level.';
+        if (!this.files.length) return 'Attach at least one supporting document.';
         return '';
       default:
         return '';
@@ -371,8 +430,33 @@ export class NewDisposal implements OnDestroy {
     if (this.step < STEPS.length) this.goStep(this.step + 1);
   }
 
+  /** An asset that already has an open request (Draft / Pending / Approved) can't get another one. */
+  private activeRequestError(): string {
+    for (const a of this.chosen) {
+      // Matches DISPOSALS by request tag and multi-asset items, for registered and demo assets alike
+      const open = activeDisposal(a.tag);
+      if (open) return `${a.assetName} (${a.tag}) already has an active disposal request ${open.reference} (${open.status}).`;
+    }
+    return '';
+  }
+
+  /** Lifecycle blockers of registered assets (e.g. not retired yet, already disposed). */
+  private blockerError(): string {
+    for (const a of this.chosen) {
+      const asset = findAsset(a.tag);
+      const blocker = asset && disposalChecks(asset).blockers[0];
+      if (blocker) return `${a.tag}: ${blocker}`;
+    }
+    return '';
+  }
+
+  /** Open request reference shown beside an asset in the list. */
+  activeRef(tag: string): string {
+    return activeDisposal(tag)?.reference ?? '';
+  }
+
   back(): void {
-    if (this.step === 1) return void this.router.navigate(['/assets/disposal']);
+    if (this.step === 1) return void this.leave();
     this.error = '';
     this.step--;
   }
@@ -422,12 +506,12 @@ export class NewDisposal implements OnDestroy {
   readonly manufacturers = MANUFACTURERS;
 
   get chosen(): CandidateAsset[] {
-    return POOL.filter((a) => this.included.has(a.tag));
+    return this.pool.filter((a) => this.included.has(a.tag));
   }
 
   get filteredAssets(): CandidateAsset[] {
     const q = this.assetSearch.trim().toLowerCase();
-    const rows = (this.listTab === 'selected' ? this.chosen : POOL).filter(
+    const rows = (this.listTab === 'selected' ? this.chosen : this.pool).filter(
       (a) =>
         (!this.categoryFilter || a.category === this.categoryFilter) &&
         (!this.locationFilter || a.location === this.locationFilter) &&
@@ -487,7 +571,63 @@ export class NewDisposal implements OnDestroy {
   private select(tag: string): void {
     this.included.add(tag);
     // The first asset picked sets the category when none was chosen
-    if (!this.category) this.category = POOL.find((a) => a.tag === tag)?.category ?? '';
+    if (!this.category) this.category = this.pool.find((a) => a.tag === tag)?.category ?? '';
+  }
+
+  // ===== Registered assets & Asset Lifecycle hand-off =====
+
+  /** Adds a registered asset (asset master + lifecycle record) to the candidate list; null when the tag isn't registered. */
+  private addRegistered(tag: string): CandidateAsset | null {
+    const a = findAsset(tag);
+    if (!a) return null;
+    const rec = lifecycleOf(a.tag);
+    const stage = stageOf(a.tag);
+    const bookValue = rec ? netBookValue(rec, stage) : 0;
+    const checks = disposalChecks(a);
+    this.lifecycle.set(a.tag, {
+      tag: a.tag, name: a.name, category: a.category, type: a.type, stage: stageName(stage), status: a.status, condition: conditionOf(a),
+      acquisitionDate: rec?.acquisitionDate ?? a.purchaseDate ?? null, commissioningDate: rec?.commissioningDate ?? null,
+      usefulLifeYears: rec?.usefulLifeYears ?? null, plannedReplacement: rec ? plannedReplacement(rec) : null, lifeUsed: rec ? lifeUsed(rec) : null,
+      location: `${a.site} - ${a.area}`, custodian: a.custodian, bookValue, warnings: checks.warnings, blockers: checks.blockers,
+    });
+    const existing = this.pool.find((c) => c.tag === a.tag);
+    if (existing) return existing;
+    const candidate: CandidateAsset = {
+      assetName: a.name, tag: a.tag, category: a.category, model: a.model, serial: a.serialNumber ?? '', location: a.site,
+      locationDetail: `${a.site} - ${a.area}`, manufacturer: a.manufacturer, condition: conditionOf(a),
+      status: a.status === 'In Storage' ? 'In Store' : a.status === 'Disposed' ? 'Inactive' : 'Active',
+      // Net book value is the request's book value for the financial assessment
+      value: bookValue,
+    };
+    this.pool.unshift(candidate);
+    return candidate;
+  }
+
+  /** Pre-selects the handed-over asset and fills the request from its lifecycle record. */
+  private preselect(tag: string): void {
+    const c = this.addRegistered(tag) ?? this.pool.find((a) => a.tag === tag);
+    if (!c) return this.showToast(`Asset ${tag} was not found in the register.`);
+    this.handoffTag = c.tag;
+    this.select(c.tag);
+    this.category = c.category;
+    this.title = `Disposal – ${c.assetName}`;
+    this.reason = 'End of Life';
+    const ctx = this.lifecycle.get(c.tag);
+    if (ctx?.lifeUsed != null) {
+      this.justification = `${c.assetName} (${c.tag}) is ${ctx.stage} with ${ctx.lifeUsed}% of its ${ctx.usefulLifeYears}-year service life used `
+        + `(planned replacement ${ctx.plannedReplacement}). Net book value AED ${ctx.bookValue.toLocaleString('en-US')}.`;
+    }
+  }
+
+  /** Lifecycle information of the selected registered assets. */
+  get lifecycleContexts(): LifecycleContext[] {
+    return this.chosen.map((a) => this.lifecycle.get(a.tag)).filter((c): c is LifecycleContext => !!c);
+  }
+
+  /** Cancel / Back: return to Asset Lifecycle when the request came from there. */
+  private leave(): void {
+    if (this.fromLifecycle) this.router.navigate(['/assets/lifecycle'], { queryParams: { tag: this.handoffTag || null } });
+    else this.router.navigate(['/assets/disposal']);
   }
 
   onFilter(): void {
@@ -527,7 +667,9 @@ export class NewDisposal implements OnDestroy {
   /** Selects the register assets whose tags are listed and reports any that weren't found. */
   private selectTags(tags: string[]): void {
     const wanted = new Set(tags.map((t) => t.trim().toUpperCase()).filter(Boolean));
-    const found = POOL.filter((a) => wanted.has(a.tag));
+    // Registered assets (asset master) join the list when their tag is entered
+    wanted.forEach((t) => this.pool.some((a) => a.tag === t) || this.addRegistered(t));
+    const found = this.pool.filter((a) => wanted.has(a.tag));
     found.forEach((a) => this.select(a.tag));
     const missing = wanted.size - found.length;
     this.showToast(`${found.length} asset${found.length === 1 ? '' : 's'} selected${missing ? `, ${missing} tag${missing === 1 ? '' : 's'} not found` : ''}.`);
@@ -657,6 +799,13 @@ export class NewDisposal implements OnDestroy {
       this.error = 'Enter the request title before saving a draft.';
       return;
     }
+    // A draft is an active request too
+    const active = this.activeRequestError();
+    if (active) {
+      this.step = 2;
+      this.error = active;
+      return;
+    }
     this.save('Draft');
   }
 
@@ -702,6 +851,7 @@ export class NewDisposal implements OnDestroy {
       items,
     };
     DISPOSALS.unshift(created);
+    syncWithDisposal();
     this.router.navigate(['/assets/disposal']);
   }
 

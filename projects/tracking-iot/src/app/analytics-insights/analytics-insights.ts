@@ -21,7 +21,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-angular';
-import { SiteScopeService } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 import { ASSET_TYPES, Analytics, Conn, Filters, HEALTHS, Health, IotDevice, Param, SITES, TECHS, TODAY, VIBRATION_BASELINE, analyze, isoOf } from './analytics-data';
 
 type RangePreset = '7' | '30' | '90' | 'month' | 'custom';
@@ -120,6 +120,8 @@ export class AnalyticsInsights implements OnDestroy {
 
   /** Site chosen in the header: every KPI, chart, site table and export covers only its sites. */
   private readonly siteScope = inject(SiteScopeService);
+  /** Date range chosen in the header: the analysed period is limited to it. */
+  private readonly dateScope = inject(DateScopeService);
 
   constructor() {
     this.setPreset('30');
@@ -173,6 +175,12 @@ export class AnalyticsInsights implements OnDestroy {
   get filters(): Filters {
     const f: Filters = { site: this.site, from: this.from, to: this.to, assetType: this.assetType, tech: this.tech };
     if (!this.siteScope.isAll()) f.sites = this.sites.filter((s) => this.siteScope.matches(s));
+    // Header date range: the period covers only the days inside both ranges
+    const r = this.dateScope.range();
+    if (r) {
+      if (r[0] > new Date(f.from + 'T00:00').getTime()) f.from = isoOf(new Date(r[0]));
+      if (r[1] - 86_400_000 < new Date(f.to + 'T00:00').getTime()) f.to = isoOf(new Date(r[1] - 86_400_000));
+    }
     return f;
   }
 

@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DateScopeService } from 'shared-ui';
 import {
   CalendarDays, Check, CircleCheck, ClipboardList, Download, EllipsisVertical, FileText, History, Info, Layers, Link2, LucideAngularModule, MapPin,
   Paperclip, Pencil, Plus, RefreshCw, Search, Settings, Shield, ShieldCheck, TriangleAlert, Upload, User, X, ChartColumn, ClipboardCheck
@@ -20,6 +21,8 @@ import {
 })
 export class PreventiveActionPage {
   private readonly toast = inject(Toast);
+  /** Date range chosen in the header (preventive actions, by identified date: the first step date) */
+  private readonly dateScope = inject(DateScopeService);
 
   protected readonly crumbs = [
     { label: 'Audit & Compliance', link: '/audit-compliance' },
@@ -47,6 +50,8 @@ export class PreventiveActionPage {
   protected readonly effOptions: PaEffectiveness[] = ['Effective', 'Not Effective', 'Pending'];
 
   protected readonly rows = signal<PreventiveAction[]>(PA_SEED);
+  /** Actions identified in the header date range */
+  protected readonly scoped = computed(() => this.dateScope.filter(this.rows(), (r) => r.stepDates[0]));
   protected readonly view = signal<PaView>('main');
   protected readonly detailTab = signal<PaDetailTab>('details');
   protected readonly selectedId = signal<string>(PA_SEED[0]!.id);
@@ -64,9 +69,22 @@ export class PreventiveActionPage {
   protected readonly headMenu = signal(false);
   protected readonly checked = signal<Set<string>>(new Set());
 
+  constructor() {
+    // New header date range: back to page 1, and untick actions out of range
+    effect(() => {
+      this.dateScope.value();
+      untracked(() => {
+        this.page.set(1);
+        this.effPage.set(1);
+        const inScope = new Set(this.scoped().map((r) => r.id));
+        this.checked.update((set) => new Set([...set].filter((id) => inScope.has(id))));
+      });
+    });
+  }
+
   protected readonly filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    return this.rows().filter((r) =>
+    return this.scoped().filter((r) =>
       (this.type() === 'All' || r.category === this.type()) &&
       (this.source() === 'All' || r.source === this.source()) &&
       (this.status() === 'All' || r.status === this.status()) &&
@@ -80,7 +98,7 @@ export class PreventiveActionPage {
   });
 
   protected readonly kpis = computed<Kpi[]>(() => {
-    const rows = this.rows();
+    const rows = this.scoped();
     const total = rows.length || 1;
     const count = (s: PaStatus) => rows.filter((r) => r.status === s).length;
     const dueSoon = rows.filter((r) => r.status !== 'Closed' && r.status !== 'Overdue' && dueWithin30(r.due)).length;
@@ -106,13 +124,13 @@ export class PreventiveActionPage {
   }
 
   /* ----- secondary views ----- */
-  protected readonly byCategory = computed<Breakdown[]>(() => breakdown(this.rows(), (r) => r.category, (r) => r.status === 'Closed'));
-  protected readonly bySource = computed<Breakdown[]>(() => breakdown(this.rows(), (r) => r.source, (r) => r.status === 'Closed'));
+  protected readonly byCategory = computed<Breakdown[]>(() => breakdown(this.scoped(), (r) => r.category, (r) => r.status === 'Closed'));
+  protected readonly bySource = computed<Breakdown[]>(() => breakdown(this.scoped(), (r) => r.source, (r) => r.status === 'Closed'));
   protected readonly riskMatrix = computed(() => this.categories.map((c) => ({
     name: c,
-    cells: this.priorities.map((p) => this.rows().filter((r) => r.category === c && r.priority === p && r.status !== 'Closed').length)
+    cells: this.priorities.map((p) => this.scoped().filter((r) => r.category === c && r.priority === p && r.status !== 'Closed').length)
   })));
-  protected readonly closedRows = computed(() => this.rows().filter((r) => r.status === 'Closed'));
+  protected readonly closedRows = computed(() => this.scoped().filter((r) => r.status === 'Closed'));
   protected readonly effPage = signal(1);
   protected readonly effSize = signal(6);
   protected readonly effPaged = computed(() => pageRows(this.closedRows(), this.effPage(), this.effSize()));
@@ -135,7 +153,7 @@ export class PreventiveActionPage {
     const colors: Record<PaStatus, string> = {
       Open: RA_COLORS.sky, Planned: RA_COLORS.violet, 'In Progress': RA_COLORS.blue, Overdue: RA_COLORS.red, Closed: RA_COLORS.green
     };
-    return this.statuses.map((s) => ({ name: s, value: this.rows().filter((r) => r.status === s).length, color: colors[s] }));
+    return this.statuses.map((s) => ({ name: s, value: this.scoped().filter((r) => r.status === s).length, color: colors[s] }));
   });
 
   /* ----- detail / drawer state ----- */

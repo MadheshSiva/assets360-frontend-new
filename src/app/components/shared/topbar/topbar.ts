@@ -23,7 +23,7 @@ import {
 } from 'lucide-angular';
 import { Router, NavigationEnd, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
-import { AccessService, AuthService, DesktopAlertsService, SiteScopeService } from 'shared-ui';
+import { AccessService, AuthService, DateScopeService, DatePreset, DesktopAlertsService, LiveDataService, SiteScopeService, dateScopeRange } from 'shared-ui';
 import { environment } from '../../../../environments/environment';
 import { NotificationService, AppNotification } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
@@ -122,6 +122,46 @@ export class Topbar {
   chooseSite(id: string): void {
     this.siteScope.select(id);
     this.siteOpen = false;
+  }
+
+  // ---- live data for the whole app (header Live pill)
+  readonly liveData = inject(LiveDataService);
+
+  // ---- date range for the whole app (header calendar selector)
+  readonly dateScope = inject(DateScopeService);
+  dateOpen = false;
+  customOpen = false;
+  customFrom = '';
+  customTo = '';
+
+  toggleDateMenu(): void {
+    this.dateOpen = !this.dateOpen;
+    if (!this.dateOpen) return;
+    // the custom range shows the dates already chosen
+    const v = this.dateScope.value();
+    this.customOpen = v.preset === 'custom';
+    this.customFrom = v.preset === 'custom' ? v.from ?? '' : '';
+    this.customTo = v.preset === 'custom' ? v.to ?? '' : '';
+  }
+
+  chooseDate(preset: Exclude<DatePreset, 'custom'>): void {
+    this.dateScope.select({ preset });
+    this.dateOpen = false;
+  }
+
+  /** Tooltip with the dates a preset covers today, e.g. "04 Nov 2026 – 03 Dec 2026" (shows how Last 30 Days and This Month differ). */
+  presetDates(preset: Exclude<DatePreset, 'custom'>): string {
+    const r = dateScopeRange({ preset });
+    if (!r) return 'Every date';
+    const fmt = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const last = r[1] - 86_400_000;
+    return r[0] === last ? fmt(r[0]) : `${fmt(r[0])} – ${fmt(last)}`;
+  }
+
+  applyCustomDate(): void {
+    if (!this.customFrom && !this.customTo) return;
+    this.dateScope.select({ preset: 'custom', from: this.customFrom, to: this.customTo });
+    this.dateOpen = false;
   }
 
   // ---- page search (Ctrl+K): the pages of the sidebar menu
@@ -273,7 +313,7 @@ export class Topbar {
       // The flyout is position: fixed, so it uses viewport coordinates (no scroll offset): it always opens right under
       // the bell, however far the page is scrolled. Its right edge lines up with the bell, kept on screen.
       const rect = triggerEl.getBoundingClientRect();
-      const width = Math.min(340, window.innerWidth - 24);
+      const width = Math.min(300, window.innerWidth - 24);
       this.notificationsFlyoutPosition = {
         top: rect.bottom + 8,
         left: Math.max(12, rect.right - width)
