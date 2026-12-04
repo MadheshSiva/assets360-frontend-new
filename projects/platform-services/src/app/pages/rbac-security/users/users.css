@@ -20,6 +20,6 @@
 .ikv > div:last-child { border-bottom: 0; }
 .ikv dt { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--mp-ink); }
 .ikv dt lucide-icon { color: var(--mp-accent); }
-.ikv dd { margin: 0; overflow-wrap: anywhere; }
+.ikv dd { margin: 0; overflow-wrap: break-word; }
 .role-select { flex: 1 1 180px; width: auto; }
 .vtl li > div { font-size: 13px; }

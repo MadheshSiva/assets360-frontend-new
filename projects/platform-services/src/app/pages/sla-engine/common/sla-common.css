@@ -62,3 +62,16 @@
 .pbar b { font-size: 14px; color: var(--mp-ink); margin-bottom: 4px; }
 .pbar-fill { width: 72%; border-radius: 4px 4px 0 0; }
 .pbar small { position: absolute; bottom: -20px; font-size: 13px; font-weight: 600; color: var(--mp-ink); }
+
+/*
+ * SLA Engine pages: card rows follow the space the page really has (sidebar included). Three-card rows become the
+ * first card full width with the other two side by side underneath; two-card rows stack when narrow.
+ */
+.mk { container: sla / inline-size; }
+@container sla (max-width: 1500px) {
+  .row.row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .row.row--3 > :first-child { grid-column: 1 / -1; }
+}
+@container sla (max-width: 1000px) {
+  .row, .row.row--3 { grid-template-columns: minmax(0, 1fr) !important; }
+}

@@ -6,6 +6,8 @@
   <cal-tabs [tabs]="tabs" [active]="view()" (pick)="view.set($event)" />
 
   @if (view() === 'working') {
+    <mk-kpis [items]="kpis()" />
+
     <div class="row wc-layout">
       <!-- Calendar list -->
       <section class="card">
@@ -212,7 +214,6 @@
       </section>
     </div>
 
-    <mk-kpis [items]="kpis()" />
   } @else {
     <cal-engine-views [view]="view()" />
   }

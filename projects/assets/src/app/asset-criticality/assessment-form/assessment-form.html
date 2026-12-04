@@ -39,11 +39,21 @@
           <label class="field"><span class="field-label">Assessment ID</span>
             <input class="control" [value]="existingId || 'Generated on save'" readonly />
           </label>
-          <label class="field caf-span-2"><span class="field-label">Asset ID / Name <em>*</em></span>
-            <input class="control" list="caf-assets" name="asset" [ngModel]="assetQuery" (ngModelChange)="onAssetQuery($event)"
-              placeholder="Search by asset ID or name…" [readonly]="!!existingId" autocomplete="off" />
-            <datalist id="caf-assets"><option *ngFor="let a of assets" [value]="assetLabel(a)"></option></datalist>
-          </label>
+          <div class="field caf-span-2"><label class="field-label" for="caf-asset">Asset ID / Name <em>*</em></label>
+            <div class="caf-combo">
+              <input id="caf-asset" class="control caf-combo-input" name="asset" [ngModel]="assetQuery" (ngModelChange)="onAssetQuery($event); assetMenu = true; assetActive = 0"
+                placeholder="Search by asset ID or name…" [readonly]="!!existingId" autocomplete="off" role="combobox" aria-autocomplete="list"
+                aria-controls="caf-asset-list" [attr.aria-expanded]="assetMenu && !existingId"
+                (focus)="openAssetMenu()" (click)="openAssetMenu()" (blur)="assetMenu = false" (keydown)="onAssetKey($event)" />
+              <ul *ngIf="assetMenu && !existingId" id="caf-asset-list" class="caf-combo-list" role="listbox">
+                <li *ngFor="let a of assetMatches; let i = index" role="option" [class.is-active]="i === assetActive" [class.is-selected]="a.tag === asset?.tag"
+                  [attr.aria-selected]="a.tag === asset?.tag" (mousedown)="$event.preventDefault(); chooseAsset(a.tag)" (mouseenter)="assetActive = i">
+                  <span class="caf-combo-tag">{{ a.tag }}</span><span class="caf-combo-name">{{ a.name }}</span>
+                </li>
+                <li *ngIf="!assetMatches.length" class="caf-combo-empty">No asset matches “{{ assetQuery }}”.</li>
+              </ul>
+            </div>
+          </div>
           <label class="field"><span class="field-label">Category / Type</span>
             <input class="control" [value]="asset ? asset.category + ' / ' + asset.type : ''" readonly />
           </label>
@@ -65,7 +75,7 @@
           <label class="field"><span class="field-label">Assessment Type</span>
             <input class="control" [value]="asset ? (current ? 'Reassessment' : 'Initial') : ''" readonly />
           </label>
-          <label class="field"><span class="field-label">{{ current ? 'Reassessment Trigger' : 'Reason' }} <em>*</em></span>
+          <label class="field caf-span-2"><span class="field-label">{{ current ? 'Reassessment Trigger' : 'Reason' }} <em>*</em></span>
             <select class="control" name="trigger" [(ngModel)]="input.trigger">
               <option value="" disabled>Select…</option>
               <option *ngFor="let t of triggers" [value]="t">{{ t }}</option>
@@ -100,9 +110,6 @@
               <option *ngFor="let t of templates" [value]="t.code">{{ t.name }} ({{ t.industry }}) · v{{ t.version }}{{ asset && t.categories.includes(asset.category) ? ' · recommended for ' + asset.category : '' }}</option>
             </select>
           </label>
-          <div class="field caf-span-2"><span class="field-label">Scoring model</span>
-            <span class="caf-readonly muted">Σ (rating ÷ 5 × weight). Rating 1 = lowest impact, 5 = highest; the lowest possible score is 20.</span>
-          </div>
         </div>
         <p *ngFor="let e of templateProblems" class="caf-warn" role="alert"><lucide-icon [img]="icons.TriangleAlert" [size]="15"></lucide-icon>{{ e }}</p>
 
@@ -168,6 +175,8 @@
           <label class="field caf-span-2"><span class="field-label">Safety / Environmental Consequences</span>
             <textarea class="control" rows="2" name="safetyEnv" [(ngModel)]="input.risk.safetyEnvConsequences"></textarea>
           </label>
+        </div>
+        <div class="caf-grid caf-grid--end">
           <div class="field"><span class="field-label">Alternative Equipment Available</span>
             <span class="caf-radios">
               <label><input type="radio" name="alt" value="Yes" [(ngModel)]="input.risk.alternativeAvailable" /> Yes</label>
@@ -177,12 +186,14 @@
           <label class="field"><span class="field-label">Estimated Downtime Impact (hours)</span>
             <input type="number" min="0" class="control" name="downtime" [(ngModel)]="input.risk.downtimeHours" />
           </label>
-          <label class="field"><span class="field-label">Estimated Financial Loss</span>
+          <label class="field caf-span-2"><span class="field-label">Estimated Financial Loss</span>
             <span class="caf-money">
               <select class="control" name="currency" [(ngModel)]="input.risk.currency"><option>AED</option><option>USD</option><option>EUR</option></select>
               <input type="number" min="0" class="control" name="loss" [(ngModel)]="input.risk.financialLoss" />
             </span>
           </label>
+        </div>
+        <div class="caf-grid caf-grid--end caf-grid--hints">
           <label class="field"><span class="field-label">Related Risk Assessment</span>
             <select class="control" name="riskRef" [(ngModel)]="input.risk.riskReference">
               <option value="">None</option>
@@ -191,8 +202,10 @@
           </label>
           <label class="field"><span class="field-label">Next Reassessment Date <em>*</em></span>
             <input type="date" class="control" name="nextReview" [ngModel]="nextReviewShown" (ngModelChange)="setNextReview($event)" />
-            <small class="muted" *ngIf="!nextReviewTouched && preview?.proposedLevel">Default for {{ preview?.proposedLevel }} assets</small>
-            <button *ngIf="nextReviewTouched" type="button" class="link-btn caf-small" (click)="resetNextReview()">Use the default for the level</button>
+            <span class="caf-field-hint">
+              <small class="muted" *ngIf="!nextReviewTouched && preview?.proposedLevel">Default for {{ preview?.proposedLevel }} assets</small>
+              <button *ngIf="nextReviewTouched" type="button" class="link-btn caf-small" (click)="resetNextReview()">Use the default for the level</button>
+            </span>
           </label>
           <div class="field caf-span-2"><span class="field-label">Supporting Documents</span>
             <span class="caf-docs">

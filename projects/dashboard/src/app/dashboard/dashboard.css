@@ -32,7 +32,7 @@
 }
 
 .dash-btn-primary:hover {
-  background: #3d20b0;
+  background: #4122b8;
 }
 
 .dash-btn-outline {
@@ -1144,12 +1144,12 @@ td {
 }
 
 .btn-primary {
-  background: #2563eb;
+  background: #4f2bd8;
   color: #fff;
 }
 
 .btn-primary:hover {
-  background: #1d4ed8;
+  background: #4122b8;
 }
 
 @media (max-width: 720px) {

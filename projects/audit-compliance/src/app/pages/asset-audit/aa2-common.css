@@ -29,7 +29,7 @@
 /* "Label : value" rows of the detail cards */
 .kvc { display: grid; grid-template-columns: max-content 14px minmax(0, 1fr); gap: 9px 8px; margin: 0; font-size: 13px; align-items: center; }
 .kvc .k { color: var(--mp-ink); font-weight: 500; }
-.kvc .v { color: var(--mp-ink); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.kvc .v { color: var(--mp-ink); font-weight: 600; overflow-wrap: break-word; min-width: 0; }
 .kvc .colon { color: var(--mp-ink); }
 
 /* Soft tag pills (module / category / variance) */

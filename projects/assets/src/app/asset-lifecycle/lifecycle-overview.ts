@@ -419,11 +419,17 @@ export class LifecycleOverview {
   stageForm: TransitionInput = { to: '', date: '', reason: '', approvalRef: '', fields: {} };
   stageErrors: string[] = [];
   stagePickTag = '';
+  /** Searchable asset picker (the list opens inside the dialog). */
+  stageQuery = '';
+  stageMenu = false;
+  stageActive = 0;
 
   openStage(tag = ''): void {
     this.menuTag = '';
     this.stageAsset = tag ? findAsset(tag) ?? null : null;
     this.stagePickTag = tag;
+    this.stageQuery = this.stageAsset ? this.stageLabel(this.stageAsset) : '';
+    this.stageMenu = false;
     this.stageForm = { to: '', date: toIsoDate(TODAY), reason: '', approvalRef: '', fields: {} };
     this.stageErrors = [];
     this.stageOpen = true;
@@ -435,6 +441,60 @@ export class LifecycleOverview {
     this.stageAsset = findAsset(this.stagePickTag) ?? null;
     this.stageForm.to = '';
     this.stageErrors = [];
+  }
+
+  stageLabel(a: AssetRecord): string {
+    return `${a.tag} · ${a.name}`;
+  }
+
+  /** Assets matching the typed text (all of them while the box shows the picked asset). */
+  get stageMatches(): AssetRecord[] {
+    const q = this.stageQuery.trim().toLowerCase();
+    const all = this.stageAssetOptions;
+    if (!q || (this.stageAsset && this.stageQuery === this.stageLabel(this.stageAsset))) return all;
+    return all.filter((a) => a.tag.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+  }
+
+  openStageMenu(): void {
+    this.stageMenu = true;
+    const i = this.stageAsset ? this.stageMatches.findIndex((a) => a.tag === this.stageAsset!.tag) : 0;
+    this.stageActive = Math.max(0, i);
+  }
+
+  onStageQuery(value: string): void {
+    this.stageQuery = value;
+    this.stageMenu = true;
+    this.stageActive = 0;
+    // Typing over the picked asset clears it until another one is chosen.
+    if (this.stageAsset && value !== this.stageLabel(this.stageAsset)) {
+      this.stagePickTag = '';
+      this.pickStageAsset();
+    }
+  }
+
+  chooseStageAsset(tag: string): void {
+    this.stagePickTag = tag;
+    this.pickStageAsset();
+    if (this.stageAsset) this.stageQuery = this.stageLabel(this.stageAsset);
+    this.stageMenu = false;
+  }
+
+  onStageKey(e: KeyboardEvent): void {
+    const list = this.stageMatches;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!this.stageMenu) return this.openStageMenu();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      this.stageActive = list.length ? (this.stageActive + step + list.length) % list.length : 0;
+      setTimeout(() => document.querySelector('#lc-asset-list .is-active')?.scrollIntoView({ block: 'nearest' }));
+    } else if (e.key === 'Enter' && this.stageMenu) {
+      e.preventDefault();
+      const a = list[this.stageActive];
+      if (a) this.chooseStageAsset(a.tag);
+    } else if (e.key === 'Escape' && this.stageMenu) {
+      e.stopPropagation();
+      this.stageMenu = false;
+    }
   }
 
   get stageAssetOptions(): AssetRecord[] {

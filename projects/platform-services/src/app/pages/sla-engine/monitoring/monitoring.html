@@ -17,7 +17,7 @@
   @if (view(); as v) {
     <sla-config [view]="v" />
   } @else {
-    <div class="row" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.95fr)">
+    <div class="row row--3" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.95fr)">
       <section class="card">
         <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.ChartColumn" [size]="20" />SLA Compliance Trend</h2><span class="badge">{{ latest() }}%</span></div>
         <ra-cartesian-chart [labels]="trend().labels" [series]="trendSeries()" [min]="90" [max]="100" [format]="pctFmt" [height]="200" [legend]="false" ariaLabel="SLA compliance trend" />

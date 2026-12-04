@@ -33,3 +33,24 @@
   .details { grid-template-columns: minmax(0, 1fr); }
   .usage { grid-template-columns: minmax(0, 1fr); }
 }
+
+/*
+ * Layout follows the space the page really has (the sidebar takes ~270px): Meter List and Meter Details go full
+ * width, one under the other, when side by side would squeeze them.
+ */
+.mk { container: mm / inline-size; }
+@container mm (max-width: 1320px) {
+  .mm-top { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* Meter Details card: picture + details on top, Status and "Used For" underneath when the card is narrow */
+.mm-top > section:last-child { container: md / inline-size; }
+@container md (max-width: 760px) {
+  .details { grid-template-columns: auto minmax(0, 1fr); }
+  .side { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .side .used-for { flex: 1 1 260px; }
+}
+@container md (max-width: 460px) {
+  .details { grid-template-columns: minmax(0, 1fr); }
+  .details .thumb { justify-self: start; }
+}

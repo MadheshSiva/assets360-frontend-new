@@ -37,3 +37,10 @@
   .audit li { grid-template-columns: 14px minmax(0, 1fr); }
   .audit li > span:last-child { grid-column: 2; }
 }
+
+/* Summary cards + main action button: cards stay on one row, button without the white box */
+.kpi-row { align-items: center; --kpi-min: 150px; }
+.kpi-action { padding: 0; background: none; border: 0; border-radius: 0; justify-content: flex-end; }
+@media (max-width: 1100px) {
+  .kpi-action { padding: 0; justify-content: flex-end; }
+}

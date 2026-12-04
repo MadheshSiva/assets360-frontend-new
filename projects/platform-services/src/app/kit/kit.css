@@ -148,7 +148,7 @@
 /* ===== Key / value grids ===== */
 .kvs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 13px; }
 .kvs dt { color: var(--mp-ink); font-weight: 600; }
-.kvs dd { margin: 0; color: var(--mp-text); min-width: 0; overflow-wrap: anywhere; }
+.kvs dd { margin: 0; color: var(--mp-text); min-width: 0; overflow-wrap: break-word; }
 .kvs--muted dt { color: var(--mp-muted); font-weight: 500; }
 .fact-strip { display: grid; grid-template-columns: repeat(var(--facts, 7), minmax(0, 1fr)); gap: 0; padding: 10px 6px; background: #fff; border: 1px solid var(--mp-border); border-radius: 12px; }
 .fact { display: flex; align-items: center; gap: 10px; padding: 4px 12px; min-width: 0; border-right: 1px solid #f0eef6; }
@@ -243,3 +243,9 @@
   .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); }
   .timeline { overflow-x: auto; grid-template-columns: repeat(var(--steps, 5), 90px); }
 }
+
+/* Summary cards: one row of equal cards sized by the space the page really has; they wrap evenly (never 4 + 1
+   squeezed by the sidebar) and a figure + unit stays inside its card */
+.kpis { grid-template-columns: repeat(auto-fit, minmax(var(--kpi-min, 190px), 1fr)); }
+.kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; overflow-wrap: normal; }
+.kpi-value small { white-space: nowrap; }

@@ -101,3 +101,21 @@
   .aa-kpis { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .radio-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/*
+ * Summary cards: same size as the other modules' cards (46px icon tile, 22px figure) and all five on one row of
+ * equal cards; they wrap evenly only when there's no room.
+ */
+.aa-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.aa-kpi { gap: 12px; padding: 12px 14px; }
+.aa-kpi-icon { width: 46px; height: 46px; }
+.aa-kpi-icon svg { width: 22px; height: 22px; }
+.aa-kpi-label { font-size: 12.5px; line-height: 1.3; }
+.aa-kpi-value { font-size: 22px; }
+.aa-kpi-value small { font-size: 13px; }
+
+/* Figure + percentage, e.g. "1,025 (82.0%)": the percentage moves under the number when the card is narrow,
+   instead of running out of the card */
+.aa-kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; white-space: normal; }
+.aa-kpi-value small { white-space: nowrap; }
+.aa-kpi-text { flex: 1 1 auto; }

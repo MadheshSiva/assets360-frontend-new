@@ -3,7 +3,7 @@
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 24px; } .head p { margin: 4px 0 0; color: #6b6478; font-size: 14px; } .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { border: 1px solid #6d28d9; color: #4c1d95; background: #fff; border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
-.btn:hover { background: #f3edff; } .btn.primary { background: #6d28d9; color: #fff; } .btn.primary:hover { background: #5b21b6; }
+.btn:hover { background: #f3edff; } .btn.primary { background: #4f2bd8; color: #fff; } .btn.primary:hover { background: #4122b8; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .kpi { border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; } .kpi strong { font-size: 24px; } .kpi span { font-size: 14px; color: #3d3650; }
 .kpi.lilac { background: #ece4fb; } .kpi.green { background: #dcf5e6; } .kpi.blue { background: #dcebfb; } .kpi.amber { background: #ffeed6; } .kpi.red { background: #fde0e0; }

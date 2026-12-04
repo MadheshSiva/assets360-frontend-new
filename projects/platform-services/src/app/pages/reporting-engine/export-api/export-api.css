@@ -52,3 +52,22 @@
   .formats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .api-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Cards size their insides by their own width (the sidebar takes room, so screen-width rules come too late) */
+.ex-card { container: ex-card / inline-size; }
+.api-card { container: api-card / inline-size; }
+.fmt b { max-width: 100%; overflow-wrap: break-word; text-align: center; }
+.api-ov { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+
+/* Export Format tiles: 3 per row when the card is narrow, so "PowerPoint" stays inside its tile */
+@container ex-card (max-width: 620px) {
+  .formats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* API card: endpoints table and Integration Details stack; tabs go 2 per row when tight */
+@container api-card (max-width: 900px) {
+  .api-ov { grid-template-columns: minmax(0, 1fr); }
+}
+@container api-card (max-width: 700px) {
+  .api-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

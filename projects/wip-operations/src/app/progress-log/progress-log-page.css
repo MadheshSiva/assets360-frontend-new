@@ -79,3 +79,14 @@
 .pl-head > .pl-kpis { order: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; flex: 0 1 auto; min-width: 0; }
 .pl-head > .btn-primary { order: 3; flex: none; margin-left: auto; align-self: flex-start; white-space: nowrap; margin-top: 15px; }
 @media (max-width: 900px) { .jm-head.pl-head { flex-wrap: wrap; } .pl-head > .pl-kpis { order: 4; flex: 1 1 100%; justify-content: flex-start; } }
+
+/*
+ * Header: icon, title and Add Progress on the first line; the five figure cards in their own full-width row of
+ * equal cards underneath (they wrapped 3 + 2 beside a squeezed title before).
+ */
+.jm-head.pl-head { flex-wrap: wrap; align-items: center; row-gap: 14px; }
+.pl-head > .grow { flex: 1 1 280px; min-width: 0; }
+.pl-head h1 { white-space: nowrap; }
+.pl-head > .btn-primary { order: 2; margin-top: 0; align-self: center; }
+.pl-head > .pl-kpis { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; justify-content: stretch; }
+.pl-head > .pl-kpis .kpi { min-width: 0; }

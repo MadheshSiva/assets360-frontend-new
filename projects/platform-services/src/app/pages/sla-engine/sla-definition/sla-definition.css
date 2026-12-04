@@ -64,3 +64,16 @@
   .flow-arrow { display: none; }
   .flow-box { flex: 1 1 40%; }
 }
+
+/* SLA Flow: steps share the card width evenly with their labels on readable lines; they wrap two per row only
+   when the card is really narrow */
+.card:has(> .sla-flow) { container-type: inline-size; }
+.flow-box { padding: 14px 8px; text-align: center; }
+.flow-box span { line-height: 1.35; overflow-wrap: break-word; }
+@container (max-width: 560px) {
+  .sla-flow { flex-wrap: wrap; }
+  .flow-arrow { display: none; }
+  .flow-box { flex: 1 1 40%; }
+}
+/* SLA Target Summary: values stay on one line */
+.target-sum th, .target-sum .time { white-space: nowrap; }

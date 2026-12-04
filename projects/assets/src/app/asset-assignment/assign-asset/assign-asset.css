@@ -311,3 +311,26 @@ button.tree-row { gap: 6px; padding: 6px 4px; }
   .form-grid--2, .loc-card .form-grid, .site-kv { grid-template-columns: minmax(0, 1fr); }
   .emp-row { flex-wrap: wrap; }
 }
+
+/*
+ * Wizards (Assign Asset, Bulk Assignment, New Disposal): layout follows the space the page really has (the sidebar
+ * takes ~270px), not the browser width, so zoomed-in or laptop screens don't squeeze the form next to the side panel.
+ */
+.aa-page { container: wz / inline-size; }
+.wz-head { flex-wrap: wrap; }
+.wz-head > .grow { flex: 1 1 260px; min-width: 0; }
+
+@container wz (max-width: 1180px) {
+  .wz-grid { grid-template-columns: minmax(0, 1fr); }
+  .wz-side { contain: none; overflow: visible; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container wz (max-width: 860px) {
+  .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container wz (max-width: 560px) {
+  .stepper, .form-grid, .form-grid--2, .form-grid--4 { grid-template-columns: minmax(0, 1fr); }
+}

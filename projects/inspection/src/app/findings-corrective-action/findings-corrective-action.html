@@ -239,7 +239,7 @@
         <div class="dd-foot">
           <label class="btn btn-accent-outline" style="cursor:pointer"><lucide-icon [img]="icons.Paperclip" [size]="16"></lucide-icon>Add Evidence<input type="file" multiple hidden (change)="addEvidence(s, $event)" /></label>
           <button type="button" class="btn btn-accent-outline" (click)="remarkOpen.set(!remarkOpen())"><lucide-icon [img]="icons.MessageSquare" [size]="16"></lucide-icon>Add Remarks</button>
-          <div class="split">
+          <div class="fca-split">
             <button type="button" class="btn btn-primary" (click)="advance(s)"><lucide-icon [img]="icons.CircleCheck" [size]="16"></lucide-icon>Update Status</button>
             <button type="button" class="btn btn-primary" aria-label="Choose status" (click)="menuOpen.set(!menuOpen())"><lucide-icon [img]="icons.ChevronDown" [size]="16"></lucide-icon></button>
             @if (menuOpen()) {

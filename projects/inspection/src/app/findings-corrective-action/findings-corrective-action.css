@@ -84,9 +84,11 @@
 .linked { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--ip-accent-soft); font-size: 13px; line-height: 1.6; }
 .dd-foot { display: flex; gap: 10px; padding: 12px 16px 16px; position: relative; flex-wrap: wrap; }
 .dd-foot .btn { flex: 1 1 auto; }
-.split { display: flex; flex: 1.3 1 auto; position: relative; }
-.split .btn:first-child { flex: 1; border-radius: 8px 0 0 8px; }
-.split .btn:last-child { border-radius: 0 8px 8px 0; border-left: 1px solid rgba(255,255,255,.4); padding: 0 10px; flex: 0 0 auto; }
+/* Update Status split button: own class (the shared .split is a two-column page layout with a 14px gap) so both halves join */
+.fca-split { display: flex; flex: 1.3 1 auto; gap: 0; position: relative; }
+.fca-split > .btn:first-of-type { flex: 1 1 auto; border-radius: 8px 0 0 8px; }
+.fca-split > .btn:nth-of-type(2) { flex: 0 0 auto; padding: 0 12px; border: 0; border-left: 1px solid rgba(255, 255, 255, 0.4); border-radius: 0 8px 8px 0; }
+.fca-split > .btn:nth-of-type(2):focus-visible { outline: 2px solid var(--ip-accent); outline-offset: 2px; }
 .menu { position: absolute; bottom: 44px; right: 0; background: #fff; border: 1px solid var(--ip-border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); z-index: 5; min-width: 170px; overflow: hidden; }
 .menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 14px; font: inherit; font-size: 13px; cursor: pointer; }
 .menu button:hover, .menu button.on { background: var(--ip-accent-soft); color: var(--ip-accent); }
@@ -100,3 +102,8 @@
 .trk-bar { height: 8px; border-radius: 4px; background: var(--ip-control); overflow: hidden; min-width: 90px; }
 .trk-bar i { display: block; height: 100%; background: var(--ip-good); }
 @media (max-width: 600px) { .ca-form { grid-template-columns: 1fr; } }
+
+/* Figure + unit / percentage: the small part moves under the number when the card is narrow, instead of running
+   out of the card */
+.kpis6 .kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; white-space: normal; }
+.kpis6 .kpi-value small, .kpis6 .kpi-value span { white-space: nowrap; }

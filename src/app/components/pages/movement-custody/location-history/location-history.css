@@ -4,7 +4,7 @@
 h1 { margin: 0; font-size: 24px; } .head p { margin: 4px 0 0; color: #6b6478; font-size: 14px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { border: 1px solid #6d28d9; color: #4c1d95; background: #fff; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.btn:hover { background: #f3edff; } .btn.primary { background: #6d28d9; color: #fff; padding: 8px 24px; } .btn.primary:hover { background: #5b21b6; }
+.btn:hover { background: #f3edff; } .btn.primary { background: #4f2bd8; color: #fff; padding: 8px 24px; } .btn.primary:hover { background: #4122b8; }
 .btn.icon { padding: 8px 12px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .kpi { border-radius: 10px; padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; }

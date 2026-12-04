@@ -109,7 +109,7 @@
 .kvc { display: grid; grid-template-columns: max-content 10px minmax(0, 1fr); gap: 8px 10px; margin: 0; font-size: 13px; align-items: baseline; }
 .kvc dt { color: var(--mp-ink); font-weight: 500; }
 .kvc .sep { color: var(--mp-ink); }
-.kvc dd { margin: 0; color: var(--mp-ink); font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.kvc dd { margin: 0; color: var(--mp-ink); font-weight: 500; min-width: 0; overflow-wrap: break-word; }
 .ext { display: inline-flex; align-items: center; gap: 6px; color: var(--mp-accent); font-weight: 600; text-decoration: underline; }
 
 .hl { display: inline-block; padding: 3px 10px; border-radius: 5px; font-weight: 700; }
@@ -162,3 +162,38 @@
   .dp-2, .dp-2--even { grid-template-columns: minmax(0, 1fr); }
   .dp-head { flex-wrap: wrap; }
 }
+
+/* Figure + unit / percentage: the small part moves under the number when the card is narrow, instead of running
+   out of the card */
+.cm-kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; white-space: normal; }
+.cm-kpi-value small, .cm-kpi-value span { white-space: nowrap; }
+
+/*
+ * Summary cards: same as every Audit & Compliance card (solid icon tile via the app-wide rule, 46px tile with a
+ * 22px icon, 22px figure) and one row of equal cards that wraps evenly only when there's no room.
+ */
+.cm-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.cm-kpi { gap: 12px; padding: 12px 14px; }
+.cm-kpi-icon { width: 46px; height: 46px; }
+.cm-kpi-icon svg { width: 22px; height: 22px; }
+.cm-kpi-label { font-size: 12.5px; line-height: 1.3; }
+.cm-kpi-value { font-size: 22px; }
+.cm-kpi-value small { margin-left: 0; font-size: 13px; }
+.cm-kpi-text { flex: 1 1 auto; }
+
+/*
+ * Detail panel: its inner boxes (details + Description, Key Contacts + …) go one under the other, full width,
+ * whenever the panel itself is narrow — side by side squeezed their text into one-word columns.
+ */
+.dp { container: cm-dp / inline-size; }
+@container cm-dp (max-width: 760px) {
+  .dp-2, .dp-2--even { grid-template-columns: minmax(0, 1fr); }
+}
+/* Contact rows: name + e-mail on one line block, phone underneath when there isn't room beside it */
+.contacts li { grid-template-columns: auto minmax(0, 1fr); }
+.contacts li > .nowrap { grid-column: 2; }
+@container cm-dp (min-width: 520px) {
+  .contacts li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .contacts li > .nowrap { grid-column: auto; }
+}
+.kvc dd { overflow-wrap: break-word; }

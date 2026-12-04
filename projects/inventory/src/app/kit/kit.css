@@ -243,3 +243,13 @@
   .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); }
   .timeline { overflow-x: auto; grid-template-columns: repeat(var(--steps, 5), 90px); }
 }
+
+/*
+ * Tab underline: same dark brand gradient as the sidebar. The tab row's scrollbar is hidden (it showed as a thick
+ * lavender line under the tabs); tabs still scroll sideways with the trackpad / Shift + wheel when they don't fit.
+ */
+.utab.active::after {
+  background: linear-gradient(180deg, var(--kb-2b0f63, #2b0f63) 0%, var(--kb-22094f, #22094f) 55%, var(--kb-1a0740, #1a0740) 100%);
+}
+.utabs { scrollbar-width: none; }
+.utabs::-webkit-scrollbar { display: none; }

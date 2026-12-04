@@ -95,6 +95,9 @@ export class CriticalityAssessmentForm implements OnDestroy {
   existingId: string | null = null;
   copiedFrom: string | null = null;
   assetQuery = '';
+  /** Asset picker dropdown (replaces the browser datalist, which opened full-height and out of place). */
+  assetMenu = false;
+  assetActive = 0;
   asset: AssetRecord | null = null;
   current: CriticalityAssessment | null = null;
   openOther: CriticalityAssessment | null = null;
@@ -144,6 +147,43 @@ export class CriticalityAssessmentForm implements OnDestroy {
 
   get assessorOptions(): string[] {
     return [...new Set([this.actor.name, ...CRITICALITY_PEOPLE.map((p) => p.name)])];
+  }
+
+  /** Assets matching the typed text (all assets while the field shows the picked asset). */
+  get assetMatches(): AssetRecord[] {
+    const q = this.assetQuery.trim().toLowerCase();
+    if (!q || (this.asset && this.assetQuery === this.assetLabel(this.asset))) return this.assets;
+    return this.assets.filter((a) => a.tag.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+  }
+
+  openAssetMenu(): void {
+    if (this.existingId) return;
+    this.assetMenu = true;
+    const i = this.asset ? this.assetMatches.findIndex((a) => a.tag === this.asset!.tag) : 0;
+    this.assetActive = Math.max(0, i);
+  }
+
+  chooseAsset(tag: string): void {
+    this.pickAsset(tag);
+    this.assetMenu = false;
+  }
+
+  onAssetKey(e: KeyboardEvent): void {
+    if (this.existingId) return;
+    const list = this.assetMatches;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!this.assetMenu) return this.openAssetMenu();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      this.assetActive = list.length ? (this.assetActive + step + list.length) % list.length : 0;
+      setTimeout(() => document.querySelector('#caf-asset-list .is-active')?.scrollIntoView({ block: 'nearest' }));
+    } else if (e.key === 'Enter' && this.assetMenu) {
+      e.preventDefault();
+      const a = list[this.assetActive];
+      if (a) this.chooseAsset(a.tag);
+    } else if (e.key === 'Escape') {
+      this.assetMenu = false;
+    }
   }
 
   assetLabel(a: AssetRecord): string {

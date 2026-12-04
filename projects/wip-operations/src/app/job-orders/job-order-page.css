@@ -64,7 +64,7 @@
 .si--ok { background: #22a95b; border-color: #22a95b; color: #fff; }
 .si--warn { border: 0; color: #d97706; font-size: 15px; }
 
-.overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgb(17 24 39 / 45%); padding: 16px; }
+.overlay { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; background: rgb(17 24 39 / 45%); padding: 16px; }
 .dialog { width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 16px 18px; }
 
 @media (max-width: 1200px) { .ov-grid { grid-template-columns: 1fr; } .ov-bottom { grid-template-columns: 1fr 1fr; } }

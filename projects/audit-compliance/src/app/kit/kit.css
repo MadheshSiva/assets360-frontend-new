@@ -41,7 +41,7 @@
 .kpi-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 50px; height: 50px; border-radius: 12px; background: #fff; }
 .kpi-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--mp-ink); }
-.kpi-value { font-size: 22px; font-weight: 800; color: var(--mp-ink); letter-spacing: -0.01em; line-height: 1.15; overflow-wrap: anywhere; }
+.kpi-value { font-size: 22px; font-weight: 800; color: var(--mp-ink); letter-spacing: -0.01em; line-height: 1.15; overflow-wrap: break-word; }
 .kpi-value small { font-size: 13px; font-weight: 700; }
 .kpi-sub { font-size: 11.5px; color: var(--mp-muted); }
 .kpi-delta { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; }
@@ -148,7 +148,7 @@
 /* ===== Key / value grids ===== */
 .kvs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 13px; }
 .kvs dt { color: var(--mp-ink); font-weight: 600; }
-.kvs dd { margin: 0; color: var(--mp-text); min-width: 0; overflow-wrap: anywhere; }
+.kvs dd { margin: 0; color: var(--mp-text); min-width: 0; overflow-wrap: break-word; }
 .kvs--muted dt { color: var(--mp-muted); font-weight: 500; }
 .fact-strip { display: grid; grid-template-columns: repeat(var(--facts, 7), minmax(0, 1fr)); gap: 0; padding: 10px 6px; background: #fff; border: 1px solid var(--mp-border); border-radius: 12px; }
 .fact { display: flex; align-items: center; gap: 10px; padding: 4px 12px; min-width: 0; border-right: 1px solid #f0eef6; }
@@ -243,3 +243,15 @@
   .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); }
   .timeline { overflow-x: auto; grid-template-columns: repeat(var(--steps, 5), 90px); }
 }
+
+/*
+ * Summary cards (CAPA, Audit Trail, Inspection Compliance, Reports, Approval & Closure): same size as every
+ * Audit & Compliance card and one row of equal cards; figure + unit stays inside the card.
+ */
+.kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.kpi { padding: 12px 14px; }
+.kpi-icon { width: 46px; height: 46px; }
+.kpi-icon svg { width: 22px; height: 22px; }
+.kpi-value { font-size: 22px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+.kpi-value small { white-space: nowrap; }
+.kpi-text { flex: 1 1 auto; }

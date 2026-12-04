@@ -34,7 +34,7 @@
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 0; margin: 0; font-size: 13px; }
 .facts dt { padding-right: 14px; font-weight: 500; color: var(--mp-ink); }
 .facts dt::after { content: ':'; float: right; margin-right: -10px; }
-.facts dd { margin: 0; padding-left: 14px; font-weight: 500; color: var(--mp-ink); overflow-wrap: anywhere; }
+.facts dd { margin: 0; padding-left: 14px; font-weight: 500; color: var(--mp-ink); overflow-wrap: break-word; }
 .status-card { padding: 12px 14px; border-radius: 10px; background: #f3f0fc; }
 .status-card h4 { margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--mp-ink); }
 .big-status { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 21px; font-weight: 800; }

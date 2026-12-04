@@ -16,3 +16,11 @@
 @media (max-width: 1100px) {
   .kpi-action { padding: 12px; justify-content: center; }
 }
+
+/* Summary cards + Configure Module: the four cards fit on one row (smaller minimum card width), and the button
+   sits on its own — no white box around it — centred beside them, or right-aligned under them when narrow */
+.kpi-row { align-items: center; --kpi-min: 150px; }
+.kpi-action { padding: 0; background: none; border: 0; border-radius: 0; justify-content: flex-end; }
+@media (max-width: 1100px) {
+  .kpi-action { padding: 0; justify-content: flex-end; }
+}

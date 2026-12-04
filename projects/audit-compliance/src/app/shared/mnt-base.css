@@ -51,8 +51,8 @@
 /* ===== Buttons ===== */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid transparent; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-primary { background: var(--mp-accent); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--mp-accent-hover); }
+.btn-primary { background: #4f2bd8; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #4122b8; }
 .btn-outline { background: #fff; border-color: var(--mp-control); color: var(--mp-ink); }
 .btn-outline:hover:not(:disabled) { border-color: var(--mp-accent-border); }
 .btn-accent-outline { background: #fff; border-color: var(--mp-accent); color: var(--mp-accent); }
@@ -98,7 +98,7 @@ textarea.control { height: auto; min-height: 80px; padding: 8px 10px; resize: ve
 /* ===== Key / value ===== */
 .kv { display: grid; grid-template-columns: minmax(110px, 0.85fr) minmax(0, 1.3fr); gap: 9px 12px; font-size: 12.5px; margin: 0; }
 .kv dt { color: var(--mp-muted); }
-.kv dd { margin: 0; color: var(--mp-text); min-width: 0; overflow-wrap: anywhere; }
+.kv dd { margin: 0; color: var(--mp-text); min-width: 0; overflow-wrap: break-word; }
 
 /* ===== Alerts, toast ===== */
 .alert { padding: 10px 14px; border-radius: 8px; background: var(--mp-bad-soft); color: var(--mp-bad); font-size: 13px; }

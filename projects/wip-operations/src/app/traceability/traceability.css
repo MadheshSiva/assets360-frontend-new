@@ -76,3 +76,13 @@
 }
 @media (max-width: 1000px) { .jm-head.tr-head { flex-wrap: wrap; } .tr-kpis { flex: 1 1 100%; justify-content: flex-start; } .tr-grid { grid-template-columns: 1fr; } }
 @media print { .jm-head, .filters, .table-card, .grid-cards, .form-tabs, .form-head .btn, .form-head .icon-btn { display: none !important; } }
+
+/*
+ * Header: icon and title on the first line; the figure cards in their own full-width row of equal cards underneath
+ * (they wrapped unevenly beside a squeezed title before).
+ */
+.jm-head.tr-head { flex-wrap: wrap; align-items: center; row-gap: 14px; }
+.tr-head > .grow { flex: 1 1 280px; min-width: 0; }
+.tr-head h1 { white-space: nowrap; }
+.tr-head > .tr-kpis { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; justify-content: stretch; margin: 0; }
+.tr-head > .tr-kpis .kpi { min-width: 0; }

@@ -204,7 +204,7 @@
       </section>
     </div>
 
-    <div class="row" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) minmax(0, 1.1fr)">
+    <div class="row row--3" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr) minmax(0, 1.1fr)">
       <section class="card">
         <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.Bell" [size]="20" />Breach Trend</h2></div>
         <ra-cartesian-chart [labels]="trendLabels" [series]="trendSeries" [max]="50" [rightMax]="5" [rightFormat]="rateFmt" [showValues]="true" [height]="210" ariaLabel="Breach trend" />

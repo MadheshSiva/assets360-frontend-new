@@ -86,7 +86,7 @@
 /* "Label : value" rows */
 .kvc { display: grid; grid-template-columns: max-content auto minmax(0, 1fr); gap: 7px 10px; margin: 0; font-size: 13px; align-items: center; }
 .kvc dt { color: var(--mp-ink); font-weight: 500; }
-.kvc dd { margin: 0; color: var(--mp-ink); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.kvc dd { margin: 0; color: var(--mp-ink); font-weight: 600; min-width: 0; overflow-wrap: break-word; }
 .kvc .colon { color: var(--mp-muted); }
 .ref-link { display: inline-flex; align-items: center; gap: 5px; color: var(--mp-accent); font-weight: 700; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: none; }
 .ref-link:hover { text-decoration: underline; }
@@ -140,3 +140,10 @@
 @media (max-width: 640px) {
   .dp-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Detail panel: inner boxes go one under the other, full width, whenever the panel itself is narrow */
+.dp { container: cm-dp / inline-size; }
+@container cm-dp (max-width: 760px) {
+  .dp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.kvc dd { overflow-wrap: break-word; }

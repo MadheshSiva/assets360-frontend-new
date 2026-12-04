@@ -99,3 +99,16 @@
 .lc-check b { display: flex; align-items: center; gap: 6px; }
 .lc-check ul { margin: 6px 0 0; padding-left: 18px; }
 .lc-check--red { background: #fef2f2; color: #b91c1c; }
+
+/* Update Stage: searchable asset picker; the list opens in the dialog, under the box */
+.lc-combo-input {
+  padding-right: 32px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+.lc-combo-list { max-height: 220px; margin: 2px 0 0; padding: 4px; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1); }
+.lc-combo-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; font-size: 0.844rem; cursor: pointer; }
+.lc-combo-list li.is-active { background: #f5f3ff; }
+.lc-combo-list li.is-selected .lc-combo-tag { color: #6d28d9; }
+.lc-combo-tag { flex: 0 0 auto; min-width: 96px; font-weight: 700; color: #111827; }
+.lc-combo-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #374151; }
+.lc-combo-list li.lc-combo-empty { color: #6b7280; cursor: default; }

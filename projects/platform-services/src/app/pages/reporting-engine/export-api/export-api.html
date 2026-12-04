@@ -10,7 +10,7 @@
     @case ('export') {
       <div class="row" style="grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.4fr)">
         <!-- Report export -->
-        <section class="card">
+        <section class="card ex-card">
           <h2 class="card-title big"><lucide-icon [img]="icons.Download" [size]="24" />Report Export</h2>
           <p class="card-desc">Export any report or dashboard data in your preferred format.</p>
           <div class="form-grid">
@@ -73,7 +73,7 @@
         </section>
 
         <!-- API integration -->
-        <section class="card">
+        <section class="card api-card">
           <div class="card-head">
             <div>
               <h2 class="card-title big"><lucide-icon [img]="icons.CodeXml" [size]="24" />API Integration</h2>
@@ -89,7 +89,7 @@
 
           @switch (apiTab()) {
             @case ('overview') {
-              <div class="row" style="grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr)">
+              <div class="row api-ov">
                 <div>
                   <h3 class="sub-title accent">Key Endpoints</h3>
                   <div class="table-scroll">

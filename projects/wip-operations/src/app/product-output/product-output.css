@@ -82,3 +82,13 @@
 @media (max-width: 1500px) { .po-row--bottom { grid-template-columns: 1fr 1fr; } .po-row--bottom > .panel:last-child { grid-column: 1 / -1; } }
 @media (max-width: 1100px) { .po-grid, .po-row--top { grid-template-columns: 1fr; } .jm-head.po-head { flex-wrap: wrap; } .po-kpis { flex: 1 1 100%; justify-content: flex-start; } }
 @media (max-width: 700px) { .po-row--bottom { grid-template-columns: 1fr; } }
+
+/*
+ * Header: icon and title on the first line; the figure cards in their own full-width row of equal cards underneath
+ * (they wrapped unevenly beside a squeezed title before).
+ */
+.jm-head.po-head { flex-wrap: wrap; align-items: center; row-gap: 14px; }
+.po-head > .grow { flex: 1 1 280px; min-width: 0; }
+.po-head h1 { white-space: nowrap; }
+.po-head > .po-kpis { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; justify-content: stretch; margin: 0; }
+.po-head > .po-kpis .kpi { min-width: 0; }

@@ -342,11 +342,18 @@
     </div>
     <div class="modal-body">
       <p class="hint">The change is recorded as a lifecycle event (previous stage, new stage, reason, effective date, user and approval reference). Disposal Pending and Disposed are set by the Disposal module.</p>
-      <label class="field"><span class="field-label">Asset <em>*</em></span>
-        <select class="control" [(ngModel)]="stagePickTag" (ngModelChange)="pickStageAsset()" name="lc-asset">
-          <option value="">Select asset</option>
-          <option *ngFor="let a of stageAssetOptions" [value]="a.tag">{{ a.tag }} · {{ a.name }}</option>
-        </select></label>
+      <div class="field"><label class="field-label" for="lc-asset">Asset <em>*</em></label>
+        <input id="lc-asset" class="control lc-combo-input" name="lc-asset" [ngModel]="stageQuery" (ngModelChange)="onStageQuery($event)"
+          placeholder="Search by asset ID or name…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="lc-asset-list"
+          [attr.aria-expanded]="stageMenu" (focus)="openStageMenu()" (click)="openStageMenu()" (blur)="stageMenu = false" (keydown)="onStageKey($event)" />
+        <ul *ngIf="stageMenu" id="lc-asset-list" class="lc-combo-list" role="listbox">
+          <li *ngFor="let a of stageMatches; let i = index" role="option" [class.is-active]="i === stageActive" [class.is-selected]="a.tag === stageAsset?.tag"
+            [attr.aria-selected]="a.tag === stageAsset?.tag" (mousedown)="$event.preventDefault(); chooseStageAsset(a.tag)" (mouseenter)="stageActive = i">
+            <span class="lc-combo-tag">{{ a.tag }}</span><span class="lc-combo-name">{{ a.name }}</span>
+          </li>
+          <li *ngIf="!stageMatches.length" class="lc-combo-empty">No asset matches “{{ stageQuery }}”.</li>
+        </ul>
+      </div>
       <div class="lc-from" *ngIf="stageAsset">Current stage: <span class="lc-stage" [style.--c]="stageColor(currentStage)">{{ stageName(currentStage) }}</span></div>
       <label class="field" *ngIf="stageAsset"><span class="field-label">New Stage <em>*</em></span>
         <select class="control" [(ngModel)]="stageForm.to" name="lc-to">

@@ -468,3 +468,157 @@ input.control[readonly] {
 @media (max-width: 900px) {
   .caf-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Long dropdown values stay on one line (cut with …) instead of wrapping out of the box */
+select.control {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Asset picker */
+.caf-combo {
+  position: relative;
+}
+
+.caf-combo-input:not([readonly]) {
+  padding-right: 32px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+
+.caf-combo-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 264px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.caf-combo-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 0.844rem;
+  cursor: pointer;
+}
+
+.caf-combo-list li.is-active {
+  background: var(--sc-accent-soft);
+}
+
+.caf-combo-list li.is-selected .caf-combo-tag {
+  color: var(--sc-accent);
+}
+
+.caf-combo-tag {
+  flex: 0 0 auto;
+  min-width: 96px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.caf-combo-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #374151;
+}
+
+.caf-combo-list li.caf-combo-empty {
+  color: var(--sc-text-muted);
+  cursor: default;
+}
+
+/* Step C: rows whose labels wrap to two lines keep their boxes on one line */
+.caf-grid--end {
+  align-items: end;
+}
+
+.caf-radios {
+  height: 38px;
+  min-height: 0;
+}
+
+.caf-radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.caf-radios input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--sc-accent);
+}
+
+.caf-money {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.caf-docs {
+  min-height: 38px;
+}
+
+.caf-docs label.btn {
+  height: 38px;
+}
+
+/* No spinner arrows on number boxes */
+.caf-main input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.caf-main input[type='number']::-webkit-inner-spin-button,
+.caf-main input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hint under a box (Next Reassessment Date) sits in the row gap, so the boxes in its row stay level */
+.caf-grid--hints {
+  row-gap: 28px;
+}
+
+.caf-grid--hints .field {
+  position: relative;
+}
+
+.caf-field-hint {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  white-space: nowrap;
+}
+
+/* Layout follows the space the page has (sidebar included), not the browser width */
+.sc-page { container: caf / inline-size; }
+
+@container caf (max-width: 1180px) {
+  .caf-layout { grid-template-columns: minmax(0, 1fr); }
+  .caf-side { position: static; }
+}
+
+@container caf (max-width: 900px) {
+  .caf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .caf-stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container caf (max-width: 560px) {
+  .caf-grid { grid-template-columns: minmax(0, 1fr); }
+  .caf-span-2 { grid-column: auto; }
+}

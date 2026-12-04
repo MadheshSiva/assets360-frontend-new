@@ -93,7 +93,7 @@
 .cp-kv { display: grid; grid-template-columns: max-content auto minmax(0, 1fr); gap: 7px 10px; margin: 0; font-size: 13px; }
 .cp-kv dt { color: var(--mp-ink); font-weight: 500; }
 .cp-kv .colon { color: var(--mp-ink); }
-.cp-kv dd { margin: 0; color: var(--mp-ink); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.cp-kv dd { margin: 0; color: var(--mp-ink); font-weight: 600; min-width: 0; overflow-wrap: break-word; }
 .cp-kv a, .cp-kv .link { display: inline-flex; align-items: center; gap: 4px; }
 
 /* Step progress with dates (Identify → Implement → Verify → Close) */
@@ -160,3 +160,15 @@ label.btn { position: relative; }
 @media (max-width: 1000px) {
   .cp-split { grid-template-columns: minmax(0, 1fr); }
 }
+
+/*
+ * Detail panels (Inspection Compliance, Corrective / Preventive Action): the details list keeps at least 360px;
+ * when the panel can't fit it beside the picture, the picture moves underneath instead of squeezing the values
+ * into one-word columns. Same for paired boxes (Compliance Summary + …).
+ */
+.cp-detail-grid { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.cp-detail-grid > :first-child { flex: 1 1 360px; min-width: 0; }
+.cp-detail-grid > :not(:first-child) { flex: 0 1 170px; min-width: 130px; }
+.cp-two { display: flex; flex-wrap: wrap; }
+.cp-two > * { flex: 1 1 280px; min-width: 0; }
+.cp-kv dt { white-space: nowrap; }

@@ -48,7 +48,7 @@
 .ne-dtabs .utab { padding: 9px 12px; font-size: 13.5px; flex: 1 0 auto; justify-content: center; }
 .ne-kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 14px; margin: 0; font-size: 13.5px; }
 .ne-kv dt { color: var(--mp-ink); font-weight: 500; }
-.ne-kv dd { margin: 0; color: var(--mp-ink); min-width: 0; overflow-wrap: anywhere; }
+.ne-kv dd { margin: 0; color: var(--mp-ink); min-width: 0; overflow-wrap: break-word; }
 .ne-desc { padding: 10px 14px; border-radius: 8px; background: var(--mp-bg-soft); font-size: 13.5px; line-height: 1.45; }
 .ne-section-title { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 15px; font-weight: 800; color: #3b2bd6; }
 .ne-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }

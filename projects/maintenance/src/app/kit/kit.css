@@ -243,3 +243,12 @@
   .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); }
   .timeline { overflow-x: auto; grid-template-columns: repeat(var(--steps, 5), 90px); }
 }
+
+/* Key figure cards wrap by the space they really have (sidebar included), never squeezing labels word by word */
+.kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.kpi-value { white-space: nowrap; overflow-wrap: normal; }
+
+/* Figure + unit / percentage: the small part moves under the number when the card is narrow, instead of running
+   out of the card */
+.kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; white-space: normal; }
+.kpi-value small, .kpi-value span { white-space: nowrap; }

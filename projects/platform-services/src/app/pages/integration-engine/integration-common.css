@@ -70,3 +70,17 @@
 .ie-pages button { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; cursor: pointer; color: var(--mp-ink); }
 .ie-pages button.on { background: var(--mp-accent); color: #fff; }
 .ie-pages button:disabled { opacity: 0.4; cursor: default; }
+
+/* Architecture diagrams follow the card's own width (the sidebar takes room, so the screen-width rule above comes too late) */
+.card:has(> .arch) { container: arch-card / inline-size; }
+.arch { align-items: stretch; }
+.arch-arrow { align-self: center; }
+.arch-box { min-width: 0; overflow-wrap: break-word; }
+@container arch-card (max-width: 900px) {
+  .arch { grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1.25fr) 30px minmax(0, 1fr); }
+}
+@container arch-card (max-width: 560px) {
+  .arch { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .arch-arrow { transform: rotate(90deg); }
+  .arch-box { min-height: 0; }
+}

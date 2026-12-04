@@ -162,7 +162,7 @@ export class TagManagement implements OnInit, OnDestroy {
     { key: 'audit', label: 'Audit Trail', hint: 'Every registration, assignment, replacement and status change across all tags, with who made it.' },
   ];
 
-  view: View = 'assignments';
+  view: View = 'ids';
   search = '';
   techFilter: Tech | '' = '';
   statusFilter: TagStatus | '' = '';

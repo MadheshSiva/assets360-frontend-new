@@ -156,3 +156,36 @@
   .lf { grid-template-columns: minmax(0, 1fr); }
   .lf .field-error { grid-column: 1; }
 }
+
+/* Steps fill the bar and wrap when there isn't room; the number badge keeps its round shape */
+.stepper { display: flex; flex-wrap: wrap; }
+.step { flex: 1 1 auto; }
+.step-no { flex: 0 0 auto; }
+.step.on { background: #4f2bd8; }
+.step.on .step-no { color: #4f2bd8; }
+@media (max-width: 1100px) {
+  .stepper { overflow-x: visible; }
+}
+
+/*
+ * Work Order Details: labels sit above their boxes so every box gets the full column width (label-left made the
+ * boxes too narrow: values were cut off, long options wrapped and the arrows fell outside the box).
+ */
+#sec-details { container: wod / inline-size; }
+.details-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); align-items: stretch; }
+.details-grid .lf { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.details-grid .lf .field-error { grid-column: 1; }
+.details-grid .field-label .req { margin-left: 2px; }
+/* Middle column: Description stretches so both side columns and the middle end level */
+.details-grid > .stack:nth-child(2) > .field:last-child { flex: 1 1 auto; display: flex; flex-direction: column; }
+.details-grid > .stack:nth-child(2) .area { flex: 1 1 auto; min-height: 120px; resize: none; }
+/* Dropdown values stay on one line, cut with … when long */
+select.control { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@container wod (max-width: 760px) {
+  .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .details-grid > .stack:nth-child(2) { grid-column: 1 / -1; order: -1; }
+}
+@container wod (max-width: 460px) {
+  .details-grid { grid-template-columns: minmax(0, 1fr); }
+}

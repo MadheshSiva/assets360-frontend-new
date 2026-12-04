@@ -63,3 +63,8 @@
 @media (max-width: 1400px) { .kpis6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1200px) { .fd-split { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .kpis6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sel { width: 100%; flex: 1 1 100%; } .dd-grid { grid-template-columns: 1fr; } }
+
+/* Figure + unit / percentage: the small part moves under the number when the card is narrow, instead of running
+   out of the card */
+.kpis6 .kpi-value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; white-space: normal; }
+.kpis6 .kpi-value small, .kpis6 .kpi-value span { white-space: nowrap; }
