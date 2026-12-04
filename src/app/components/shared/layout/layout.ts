@@ -6,11 +6,12 @@ import { filter } from 'rxjs';
 import { Topbar } from '../topbar/topbar';
 import { Sidebar } from '../sidebar/sidebar';
 import { ScrollReveal } from './scroll-reveal';
+import { AssetQuickPanel } from '../asset-quick-panel/asset-quick-panel';
 
 @Component({
   standalone: true,
   selector: 'app-layout',
-  imports: [CommonModule, RouterOutlet, Topbar, Sidebar],
+  imports: [CommonModule, RouterOutlet, Topbar, Sidebar, AssetQuickPanel],
   templateUrl: './layout.html',
   styleUrls: ['./layout.css']
 })
