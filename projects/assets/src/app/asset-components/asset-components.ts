@@ -23,6 +23,7 @@ import {
   Eye,
   Fan,
   FileText,
+  FolderTree,
   Fuel,
   Gauge,
   History,
@@ -77,6 +78,8 @@ export interface AssetComponent {
   description: string;
   icon: keyof AssetComponents['componentIcons'];
   children: AssetComponent[];
+  /** Structure node (a grouping added with "Add Structure"), not a physical part. */
+  structure?: boolean;
   /** Maintenance plan and history, created on first visit to the Maintenance tab. */
   maintenance?: MaintenanceData;
   /** Service log, created on first visit to the Service History tab. */
@@ -305,6 +308,7 @@ export const COMPONENT_ICONS = {
   enclosure: Box,
   cable: Cable,
   generic: Cog,
+  structure: FolderTree,
 };
 
 const EMPTY_FORM: ComponentForm = {
@@ -377,6 +381,11 @@ export class AssetComponents {
   editing: AssetComponent | null = null;
   form: ComponentForm = { ...EMPTY_FORM };
   formSubmitted = false;
+
+  /** "Add Structure" popup */
+  structureOpen = false;
+  structureForm: { name: string; parentId: number | null; linkedId: number | null; description: string } = { name: '', parentId: null, linkedId: null, description: '' };
+  structureSubmitted = false;
 
   deleteTarget: AssetComponent | null = null;
 
@@ -684,6 +693,7 @@ export class AssetComponents {
   onEscape(): void {
     this.openMenu = null;
     this.formOpen = false;
+    this.structureOpen = false;
     this.deleteTarget = null;
   }
 
@@ -756,7 +766,7 @@ export class AssetComponents {
   saveForm(): void {
     this.formSubmitted = true;
     const f = this.form;
-    if (!f.name.trim() || !f.tag.trim() || this.isTagTaken(f.tag) || this.lifeInvalid || this.datesInvalid) return;
+    if (!f.name.trim() || (!f.tag.trim() && !this.editing?.structure) || this.isTagTaken(f.tag) || this.lifeInvalid || this.datesInvalid) return;
 
     const { parentId, ...rest } = f;
     const values = {
@@ -807,6 +817,68 @@ export class AssetComponents {
     if (n.includes('module') || n.includes('controller')) return 'cpu';
     if (n.includes('cable') || n.includes('wiring')) return 'cable';
     return 'generic';
+  }
+
+  // ===== Add structure =====
+
+  openAddStructure(): void {
+    this.openMenu = null;
+    this.editing = null;
+    this.structureForm = { name: '', parentId: this.groupId, linkedId: null, description: '' };
+    this.structureSubmitted = false;
+    this.structureOpen = true;
+  }
+
+  /** Components (not structure nodes) that can be placed under the new structure. */
+  get linkOptions(): { id: number; label: string }[] {
+    const out: { id: number; label: string }[] = [];
+    this.walk(this.asset.components, (c) => {
+      if (!c.structure) out.push({ id: c.id, label: c.tag ? `${c.name} (${c.tag})` : c.name });
+    });
+    return out;
+  }
+
+  /** The linked component can't be the chosen parent or sit above it (it moves under the new structure). */
+  get structureLinkInvalid(): boolean {
+    const linked = this.find(this.structureForm.linkedId);
+    const parent = this.find(this.structureForm.parentId);
+    return !!linked && !!parent && this.isInSubtree(parent, linked);
+  }
+
+  saveStructure(): void {
+    this.structureSubmitted = true;
+    const f = this.structureForm;
+    const name = f.name.trim();
+    if (!name || this.structureLinkInvalid) return;
+
+    const parent = this.find(f.parentId);
+    const siblings = parent ? parent.children : this.asset.components;
+    const created: AssetComponent = {
+      ...EMPTY_FORM,
+      id: nextId++,
+      name,
+      description: f.description.trim(),
+      icon: 'structure',
+      structure: true,
+      children: [],
+    };
+    delete (created as Partial<ComponentForm>).parentId;
+    siblings.push(created);
+
+    // The linked component moves under the new structure node.
+    const linked = this.find(f.linkedId);
+    if (linked) {
+      const from = this.parentOf(linked.id)?.children ?? this.asset.components;
+      from.splice(from.indexOf(linked), 1);
+      created.children.push(linked);
+      this.expanded.add(created.id);
+    }
+
+    if (parent) this.expanded.add(parent.id);
+    this.groupId = created.id;
+    this.detailId = null;
+    this.structureOpen = false;
+    this.showToast(`${name} added${parent ? ` to ${parent.name}` : ''}.`);
   }
 
   // ===== Remove =====

@@ -46,7 +46,48 @@
 }
 
 .aqp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 18px 20px 10px;
+}
+
+/* Close (X) on the right of the panel title */
+.aqp-close {
+  display: inline-flex;
+  flex: none;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.aqp-close:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.aqp-close:focus-visible {
+  outline: 2px solid #6d28d9;
+  outline-offset: 2px;
+}
+
+.aqp-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+:root[data-theme='dark'] .aqp-close {
+  background: #1f1832;
+  border-color: #3a3054;
+  color: #e5e7eb;
 }
 
 .aqp-head h2 {
