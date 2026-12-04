@@ -1,0 +1,107 @@
+<!-- Panel: slides in from the right edge, below the header -->
+<aside id="asset-quick-panel" class="aqp-panel" [class.is-open]="open()" [attr.aria-hidden]="!open()" [attr.inert]="open() ? null : ''" aria-label="Assets">
+  @if (view(); as v) {
+    <!-- Asset 360° View of the clicked asset -->
+    <div class="a360">
+      <div class="a360-banner">
+        <button type="button" class="a360-back" (click)="backToList()" aria-label="Back to asset list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <span class="a360-banner__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+        </span>
+        <h2>Asset 360° View <small>(Single Asset Page)</small></h2>
+      </div>
+
+      <div class="a360-body">
+        <section class="a360-asset" aria-label="Asset summary">
+          <div class="a360-photo">
+            @if (v.image && !imageFailed()) {
+              <img [src]="v.image" [alt]="v.name" (error)="imageFailed.set(true)" />
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+            }
+          </div>
+          <strong class="a360-tag">{{ v.tag }}</strong>
+          <span class="a360-name">{{ v.name }}</span>
+          <dl>
+            <div><dt>Type</dt><dd>: {{ v.type }}</dd></div>
+            <div><dt>Status</dt><dd>: <span class="a360-pill a360-pill--{{ v.statusTone }}">{{ v.status }}</span></dd></div>
+            <div><dt>Location</dt><dd>: {{ v.location }}</dd></div>
+          </dl>
+          <div class="a360-health">Health Score: <b class="a360-health--{{ v.healthTone }}">{{ v.health }}%</b></div>
+        </section>
+
+        <div class="a360-grid">
+          @for (s of v.sections; track s.key) {
+            <section class="a360-card a360-card--{{ s.theme }}" [attr.aria-label]="s.title">
+              <h3>{{ s.title }}</h3>
+              <ul>
+                @for (i of s.items; track i.label) {
+                  <li>
+                    <span class="a360-label">{{ i.label }}</span>
+                    @if (i.value) {
+                      @if (i.tone) { <span class="a360-pill a360-pill--{{ i.tone }}">{{ i.value }}</span> }
+                      @else { <span class="a360-value">{{ i.value }}</span> }
+                    }
+                  </li>
+                }
+              </ul>
+              <button type="button" class="a360-open" (click)="openSection(s)">View details
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              </button>
+            </section>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <header class="aqp-head">
+      <div>
+        <h2>Assets</h2>
+        <span class="aqp-sub">{{ total() }} assets in Asset List</span>
+      </div>
+    </header>
+
+    <div class="aqp-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+      </svg>
+      <input #searchBox type="search" placeholder="Find by asset name or tag / ID…" aria-label="Find asset by name or tag / ID"
+        autocomplete="off" [value]="query()" (input)="onSearch(searchBox.value)" />
+      @if (query()) {
+        <button type="button" class="aqp-clear" aria-label="Clear search" (click)="clearSearch()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      }
+    </div>
+
+    <div class="aqp-table-wrap">
+      <table class="aqp-table">
+        <thead>
+          <tr><th scope="col">Asset Name</th><th scope="col">Asset Tag / ID</th></tr>
+        </thead>
+        <tbody>
+          @for (a of rows(); track a.tag) {
+            <tr class="aqp-row" tabindex="0" (click)="showAsset(a)" (keydown.enter)="showAsset(a)" [attr.aria-label]="'Open ' + a.name + ' 360° view'">
+              <td>{{ a.name }}</td><td class="aqp-tag">{{ a.tag }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="2" class="aqp-empty">No asset matches “{{ query() }}”.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="aqp-foot">Showing {{ rows().length }} of {{ total() }}</footer>
+  }
+</aside>
+
+<!-- Tab: fixed in the bottom-right corner; sits on the panel's left edge while it is open -->
+<button type="button" class="aqp-tab" [class.is-open]="open()" (click)="toggle()" aria-controls="asset-quick-panel"
+  [attr.aria-expanded]="open()" [attr.aria-label]="open() ? 'Collapse asset panel' : 'Expand asset panel'"
+  [title]="open() ? 'Collapse' : 'Expand – Assets'">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @if (open()) { <path d="m6 17 5-5-5-5M13 17l5-5-5-5" /> } @else { <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" /> }
+  </svg>
+</button>
