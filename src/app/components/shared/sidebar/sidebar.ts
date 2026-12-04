@@ -176,10 +176,20 @@ export class Sidebar {
       icon: LayoutDashboard,
       landing: '/dashboard/iot-tracking-overview',
       children: [
-        { label: 'IoT & Tracking Overview', path: '/dashboard/iot-tracking-overview' },
+        { label: 'Executive Dashboard', path: '/dashboard/executive-dashboard' },
+        { label: 'Role-based Dashboard', path: '/dashboard/role-based-dashboard' },
         { label: 'Asset Overview', path: '/dashboard/asset-overview' },
+        { label: 'Maintenance Overview', path: '/dashboard/maintenance-overview' },
+        { label: 'Inspection Overview', path: '/dashboard/inspection-overview' },
+        { label: 'WIP / Operations Overview', path: '/dashboard/wip-operations-overview' },
+        { label: 'Compliance Overview', path: '/dashboard/compliance-overview' },
+        { label: 'Financial Overview', path: '/dashboard/financial-overview' },
+        { label: 'IoT & Tracking Overview', path: '/dashboard/iot-tracking-overview' },
+        { label: 'Alerts & Notifications', path: '/dashboard/alerts-notifications' },
+        { label: 'KPIs & Insights', path: '/dashboard/kpis-insights' },
         // Reports dashboard (runs on demo data until its APIs are ready)
         { label: 'Reports', path: '/dashboard/reports' },
+        { label: 'My Tasks / Approvals', path: '/dashboard/my-tasks-approvals' },
       ],
     },
     {
