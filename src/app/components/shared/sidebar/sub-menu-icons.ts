@@ -33,7 +33,17 @@ const RULES: [RegExp, LucideIconData][] = [
   [/^inspection compliance$/i, FileSearch],
   [/^audit trail$/i, History],
   [/^reports$/i, FileText],
-  // Dashboards & overviews
+  // Dashboards & overviews (exact labels of the Dashboard menu first)
+  [/^executive dashboard$/i, Briefcase],
+  [/^role-based dashboard$/i, UserCog],
+  [/^maintenance overview$/i, Wrench],
+  [/^inspection overview$/i, FileSearch],
+  [/^wip \/ operations overview$/i, Factory],
+  [/^compliance overview$/i, ShieldCheck],
+  [/^financial overview$/i, CircleDollarSign],
+  [/^alerts & notifications$/i, Bell],
+  [/^kpis & insights$/i, ChartPie],
+  [/^my tasks \/ approvals$/i, ListChecks],
   [/iot & tracking overview/i, Radar],
   [/asset overview|^overview$/i, LayoutDashboard],
   [/interactive dashboards|kpi dashboard/i, LayoutGrid],
