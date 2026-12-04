@@ -226,9 +226,9 @@
           <ng-template #period>
             <label class="field"><span class="field-label">Assignment Type <em>*</em></span><select class="control" [(ngModel)]="w.transfer"><option *ngFor="let t of transferTypes" [value]="t">{{ t }}</option></select></label>
             <label class="field"><span class="field-label">From Date <em>*</em></span><input class="control" type="date" [(ngModel)]="w.from" /></label>
-            <div class="period-to">
-              <label class="field"><span class="field-label">To Date <em *ngIf="!w.openEnded">*</em></span><input class="control" type="date" [(ngModel)]="w.to" [disabled]="w.openEnded" /></label>
-              <label class="check"><input type="checkbox" [(ngModel)]="w.openEnded" (ngModelChange)="onOpenEnded()" />Open Ended</label>
+            <div class="field period-to">
+              <span class="field-label period-to-label"><span>To Date <em *ngIf="!w.openEnded">*</em></span><label class="check check--inline"><input type="checkbox" [(ngModel)]="w.openEnded" (ngModelChange)="onOpenEnded()" />Open Ended</label></span>
+              <input class="control" type="date" aria-label="To Date" [(ngModel)]="w.to" [disabled]="w.openEnded" />
             </div>
           </ng-template>
 

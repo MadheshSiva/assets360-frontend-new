@@ -132,7 +132,7 @@ const RULES: [RegExp, LucideIconData][] = [
   [/total cost|tco/i, CircleDollarSign],
   [/financial/i, ChartColumn],
   // Reports & analytics
-  [/standard reports|generated reports|custom reports/i, FileClock],
+  [/standard reports|custom reports/i, FileClock],
   [/asset performance/i, TrendingUp],
   [/analytics/i, ChartColumn],
   [/data export|api/i, Download],

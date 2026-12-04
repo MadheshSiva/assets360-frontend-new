@@ -108,9 +108,9 @@
       <div class="card-head">
         <span class="icon-tile"><lucide-icon [img]="icons.ComponentIcon" [size]="18"></lucide-icon></span>
         <h3 class="grow">Component Structure</h3>
-        <button type="button" class="btn btn-primary btn-sm" (click)="openAdd()">
+        <button type="button" class="btn btn-primary btn-sm" (click)="openAddStructure()">
           <lucide-icon [img]="icons.Plus" [size]="15"></lucide-icon>
-          Add Component
+          Add Structure
         </button>
       </div>
 
@@ -225,7 +225,7 @@
                   </button>
                 </span>
               </td>
-              <td class="mono">{{ c.tag }}</td>
+              <td class="mono">{{ c.tag || '–' }}</td>
               <td>{{ c.model || '–' }}</td>
               <td><span class="pill" [ngClass]="statusClass(c.status)"><span class="dot"></span>{{ c.status }}</span></td>
               <td class="col-actions" (click)="$event.stopPropagation()">
@@ -398,8 +398,8 @@
           </label>
           <label class="field">
             <span class="field-label">Component Tag <em>*</em></span>
-            <input class="control mono" name="tag" [(ngModel)]="form.tag" [class.is-invalid]="formSubmitted && (!form.tag.trim() || isTagTaken(form.tag))" maxlength="20" />
-            <span *ngIf="formSubmitted && !form.tag.trim()" class="error">Tag is required.</span>
+            <input class="control mono" name="tag" [(ngModel)]="form.tag" [class.is-invalid]="formSubmitted && ((!form.tag.trim() && !editing?.structure) || isTagTaken(form.tag))" maxlength="20" />
+            <span *ngIf="formSubmitted && !form.tag.trim() && !editing?.structure" class="error">Tag is required.</span>
             <span *ngIf="isTagTaken(form.tag)" class="error">Already used on this asset.</span>
           </label>
           <label class="field">
@@ -472,6 +472,46 @@
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" (click)="formOpen = false">Cancel</button>
         <button type="submit" class="btn btn-primary">{{ editing ? 'Save Changes' : 'Add Component' }}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Add structure modal ===== -->
+  <div *ngIf="structureOpen" class="overlay" (click)="structureOpen = false">
+    <form class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="cmp-structure-title" (click)="$event.stopPropagation()" (ngSubmit)="saveStructure()" novalidate>
+      <div class="modal-head">
+        <h2 id="cmp-structure-title">Add Structure</h2>
+        <button type="button" class="icon-btn" (click)="structureOpen = false" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18"></lucide-icon></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span class="field-label">Structure Name <em>*</em></span>
+          <input class="control" name="structureName" [(ngModel)]="structureForm.name" [class.is-invalid]="structureSubmitted && !structureForm.name.trim()" maxlength="80" />
+          <span *ngIf="structureSubmitted && !structureForm.name.trim()" class="error">Structure name is required.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Parent</span>
+          <select class="control" name="structureParent" [(ngModel)]="structureForm.parentId">
+            <option [ngValue]="null">{{ asset.name }} (top level)</option>
+            <option *ngFor="let o of parentOptions" [ngValue]="o.id">{{ o.label }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Linked Component</span>
+          <select class="control" name="structureLinked" [(ngModel)]="structureForm.linkedId" [class.is-invalid]="structureLinkInvalid">
+            <option [ngValue]="null">None</option>
+            <option *ngFor="let o of linkOptions" [ngValue]="o.id">{{ o.label }}</option>
+          </select>
+          <span *ngIf="structureLinkInvalid" class="error">Can't link the parent or a component above it.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Description</span>
+          <textarea class="control" name="structureDescription" rows="2" [(ngModel)]="structureForm.description" maxlength="300"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" (click)="structureOpen = false">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Structure</button>
       </div>
     </form>
   </div>
