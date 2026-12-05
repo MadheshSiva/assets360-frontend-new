@@ -1,14 +1,16 @@
 <section class="jm-page">
-  <div class="jm-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.Users" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>Resource Management</h1>
     </div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Users" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total Resources</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ activeCount }}</strong><span>Active</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CirclePause" [size]="22"></lucide-icon></span><div><strong>{{ countAvail('On Leave') }}</strong><span>On Leave</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.CalendarCheck" [size]="22"></lucide-icon></span><div><strong>{{ countAvail('On Job') }}</strong><span>On Job</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.Wrench" [size]="22"></lucide-icon></span><div><strong>{{ countAvail('In Maintenance') }}</strong><span>In Maintenance</span></div></div>
+    <div class="wip-kpis">
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Users" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total Resources</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ activeCount }}</strong><span>Active</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CirclePause" [size]="22"></lucide-icon></span><div><strong>{{ countAvail('On Leave') }}</strong><span>On Leave</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.CalendarCheck" [size]="22"></lucide-icon></span><div><strong>{{ countAvail('On Job') }}</strong><span>On Job</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.Wrench" [size]="22"></lucide-icon></span><div><strong>{{ countAvail('In Maintenance') }}</strong><span>In Maintenance</span></div></div>
+    </div>
     <span class="menu-wrap">
       <button type="button" class="btn btn-primary" (click)="addMenu = !addMenu; $event.stopPropagation()" aria-haspopup="menu"><lucide-icon [img]="icons.Plus" [size]="18"></lucide-icon>Add Resource<lucide-icon [img]="icons.ChevronDown" [size]="15"></lucide-icon></button>
       <div *ngIf="addMenu" class="menu" role="menu" (click)="$event.stopPropagation()">

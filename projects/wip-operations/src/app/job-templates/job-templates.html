@@ -1,14 +1,16 @@
 <section class="jm-page">
   <!-- ===== Header ===== -->
-  <div class="jm-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.FileText" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>Job Master (Template)</h1>
     </div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Briefcase" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total Templates</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Active') }}</strong><span>Active</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.Pause" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Draft') }}</strong><span>Draft</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Inactive') }}</strong><span>Inactive</span></div></div>
+    <div class="wip-kpis">
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Briefcase" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total Templates</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Active') }}</strong><span>Active</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.Pause" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Draft') }}</strong><span>Draft</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Inactive') }}</strong><span>Inactive</span></div></div>
+    </div>
     <button type="button" class="btn btn-primary" (click)="openCreate()"><lucide-icon [img]="icons.Plus" [size]="18"></lucide-icon>New Job Template</button>
   </div>
 

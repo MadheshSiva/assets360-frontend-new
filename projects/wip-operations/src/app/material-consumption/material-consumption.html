@@ -1,13 +1,15 @@
 <section class="jm-page">
-  <div class="jm-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.Layers" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>Material Consumption</h1>
     </div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.ClipboardList" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Consumptions</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Posted') }}</strong><span>Posted</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CircleAlert" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Pending') }}</strong><span>Pending</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Rejected') }}</strong><span>Rejected</span></div></div>
+    <div class="wip-kpis">
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.ClipboardList" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Consumptions</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Posted') }}</strong><span>Posted</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CircleAlert" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Pending') }}</strong><span>Pending</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ countOf('Rejected') }}</strong><span>Rejected</span></div></div>
+    </div>
     <button type="button" class="btn btn-primary" (click)="openCreate()"><lucide-icon [img]="icons.Plus" [size]="18"></lucide-icon>Record Consumption</button>
   </div>
 

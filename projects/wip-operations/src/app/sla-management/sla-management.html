@@ -1,14 +1,16 @@
 <section class="jm-page">
-  <div class="jm-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.Wrench" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>SLA Management</h1>
     </div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.FileText" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total SLAs</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ activeCount }}</strong><span>Active</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CircleAlert" [size]="22"></lucide-icon></span><div><strong>{{ expiring }}</strong><span>Expiring (30 Days)</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ breachedCount }}</strong><span>Breached</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.ChartColumn" [size]="22"></lucide-icon></span><div><strong>{{ overall }}%</strong><span>Overall Compliance</span></div></div>
+    <div class="wip-kpis">
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.FileText" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total SLAs</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ activeCount }}</strong><span>Active</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CircleAlert" [size]="22"></lucide-icon></span><div><strong>{{ expiring }}</strong><span>Expiring (30 Days)</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ breachedCount }}</strong><span>Breached</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.ChartColumn" [size]="22"></lucide-icon></span><div><strong>{{ overall }}%</strong><span>Overall Compliance</span></div></div>
+    </div>
   </div>
 
   <!-- Filters -->

@@ -1,10 +1,10 @@
 <section class="jm-page">
-  <div class="jm-head tr-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.Network" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>Traceability</h1>
     </div>
-    <div class="tr-kpis">
+    <div class="wip-kpis">
       <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Boxes" [size]="22"></lucide-icon></span><div><strong>{{ summary.batches.toLocaleString('en-US') }}</strong><span>Batches</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.Check" [size]="22"></lucide-icon></span><div><strong>{{ summary.traceable.toLocaleString('en-US') }}</strong><span>Traceable ({{ summary.traceablePct }}%)</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CircleAlert" [size]="22"></lucide-icon></span><div><strong>{{ summary.exceptions }}</strong><span>Exceptions</span></div></div>

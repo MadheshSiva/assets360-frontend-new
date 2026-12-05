@@ -1,14 +1,16 @@
 <section class="jm-page">
-  <div class="jm-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.Waypoints" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>Process Stage / Routing <lucide-icon [img]="icons.Info" [size]="16"></lucide-icon></h1>
     </div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Settings" [size]="22"></lucide-icon></span><div><strong>{{ processes.length }}</strong><span>Processes</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Database" [size]="22"></lucide-icon></span><div><strong>{{ totalStages }}</strong><span>Stages</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Route" [size]="22"></lucide-icon></span><div><strong>{{ routingRules }}</strong><span>Routing Rules</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ activeCount }}</strong><span>Active</span></div></div>
-    <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ inactiveCount }}</strong><span>Inactive</span></div></div>
+    <div class="wip-kpis">
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Settings" [size]="22"></lucide-icon></span><div><strong>{{ processes.length }}</strong><span>Processes</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Database" [size]="22"></lucide-icon></span><div><strong>{{ totalStages }}</strong><span>Stages</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Route" [size]="22"></lucide-icon></span><div><strong>{{ routingRules }}</strong><span>Routing Rules</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ activeCount }}</strong><span>Active</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ inactiveCount }}</strong><span>Inactive</span></div></div>
+    </div>
     <button type="button" class="btn btn-primary" (click)="openAdd()"><lucide-icon [img]="icons.Plus" [size]="18"></lucide-icon>Add Stage / Routing</button>
   </div>
 

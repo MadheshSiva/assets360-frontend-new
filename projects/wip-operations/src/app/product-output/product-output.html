@@ -1,10 +1,10 @@
 <section class="jm-page">
-  <div class="jm-head po-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.ChartColumn" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>Production / Output</h1>
     </div>
-    <div class="po-kpis">
+    <div class="wip-kpis">
       <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Target" [size]="22"></lucide-icon></span><div><strong>{{ n(summary.planned) }}</strong><span>Planned Output</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ n(summary.actual) }}</strong><span>Actual Output</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.Target" [size]="22"></lucide-icon></span><div><strong>{{ summary.yield }}%</strong><span>Yield</span></div></div>
