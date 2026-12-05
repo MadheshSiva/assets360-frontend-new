@@ -25,5 +25,5 @@
 .wip-kpis > .kpi > div { min-width: 0; }
 .wip-kpis > .kpi .kpi-ic { flex: none; }
 /* One KPI card height on every WIP page: room for a 2-line label; icon and text block vertically centred. */
-.wip-kpis > .kpi { min-height: 92px; }
-.wip-kpis > .kpi span:not(.kpi-ic) { white-space: normal; }
+.wip-kpis > .kpi { min-height: 96px; }
+.wip-kpis > .kpi span:not(.kpi-ic) { white-space: normal; line-height: 1.35; }
