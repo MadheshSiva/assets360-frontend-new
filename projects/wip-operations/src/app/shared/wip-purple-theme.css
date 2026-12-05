@@ -17,7 +17,7 @@
 .jm-head.wip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .jm-head.wip-head > .jm-head-icon { order: 0; flex: none; }
 .jm-head.wip-head > .grow { order: 1; flex: 1 1 0; min-width: 0; }
-.jm-head.wip-head h1 { white-space: nowrap; }
+.jm-head.wip-head h1 { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .jm-head.wip-head > .btn-primary,
 .jm-head.wip-head > .menu-wrap { order: 2; flex: none; margin: 0 0 0 auto; align-self: center; white-space: nowrap; }
 .jm-head.wip-head > .wip-kpis { order: 3; flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
