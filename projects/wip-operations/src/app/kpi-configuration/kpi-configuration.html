@@ -1,20 +1,19 @@
 <section class="jm-page">
-  <div class="jm-head kc-head">
+  <div class="jm-head wip-head">
     <span class="jm-head-icon"><lucide-icon [img]="icons.Target" [size]="26"></lucide-icon></span>
     <div class="grow">
       <h1>KPI Configuration</h1>
     </div>
+    <div class="wip-kpis">
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.ChartColumn" [size]="22"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total KPIs</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--green"><lucide-icon [img]="icons.CircleCheck" [size]="22"></lucide-icon></span><div><strong>{{ countStatus('Active') }}</strong><span>Active KPIs</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.CirclePause" [size]="22"></lucide-icon></span><div><strong>{{ countStatus('Paused') }}</strong><span>Paused</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.CircleX" [size]="22"></lucide-icon></span><div><strong>{{ countStatus('Inactive') }}</strong><span>Inactive</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Target" [size]="22"></lucide-icon></span><div><strong>{{ overallPerformance }}%</strong><span>Overall Performance</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.TrendingUp" [size]="22"></lucide-icon></span><div><strong>+{{ vsPrevious }}%</strong><span>vs. Previous Period</span></div></div>
+    </div>
   </div>
 
-  <!-- KPI tiles -->
-  <div class="kc-tiles">
-    <div class="tile tile--blue"><span class="tile-ic"><lucide-icon [img]="icons.ChartColumn" [size]="34"></lucide-icon></span><div><strong>{{ total }}</strong><span>Total KPIs</span></div></div>
-    <div class="tile tile--green"><span class="tile-ic"><lucide-icon [img]="icons.CircleCheck" [size]="34"></lucide-icon></span><div><strong>{{ countStatus('Active') }}</strong><span>Active KPIs</span></div></div>
-    <div class="tile tile--amber"><span class="tile-ic"><lucide-icon [img]="icons.CirclePause" [size]="34"></lucide-icon></span><div><strong>{{ countStatus('Paused') }}</strong><span>Paused</span></div></div>
-    <div class="tile tile--red"><span class="tile-ic"><lucide-icon [img]="icons.CircleX" [size]="34"></lucide-icon></span><div><strong>{{ countStatus('Inactive') }}</strong><span>Inactive</span></div></div>
-    <div class="tile tile--purple"><span class="tile-ic"><lucide-icon [img]="icons.Target" [size]="34"></lucide-icon></span><div><strong>{{ overallPerformance }}%</strong><span>Overall Performance</span></div></div>
-    <div class="tile tile--sky"><span class="tile-ic"><lucide-icon [img]="icons.TrendingUp" [size]="34"></lucide-icon></span><div><strong>+{{ vsPrevious }}%</strong><span>vs. Previous Period</span></div></div>
-  </div>
 
   <nav class="tabs kc-tabs" role="tablist" aria-label="KPI sections">
     <button type="button" role="tab" *ngFor="let x of tabs" class="tab" [class.is-active]="tab === x.key" [attr.aria-selected]="tab === x.key" (click)="tab = x.key">{{ x.label }}</button>
