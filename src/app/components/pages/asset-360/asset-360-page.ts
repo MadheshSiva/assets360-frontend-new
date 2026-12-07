@@ -75,7 +75,7 @@ interface TabLink {
   selector: 'app-asset-360-page',
   imports: [LucideAngularModule, RouterLink],
   templateUrl: './asset-360-page.html',
-  styleUrl: './asset-360-page.css'
+  styleUrls: ['./asset-360-page.css', './asset-360-tabs.css']
 })
 export class Asset360PageComponent {
   private readonly route = inject(ActivatedRoute);
