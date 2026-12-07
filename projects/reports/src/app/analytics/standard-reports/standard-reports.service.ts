@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
-import * as XLSX from 'xlsx';
 import { AuthService } from 'shared-ui';
 import { CURRENT_USER, money, percent } from '../shared/analytics-common';
 import {
@@ -268,7 +267,8 @@ function movementData(report: StandardReport): { totalRecords: number; truncated
 }
 
 /** The filtered list as a workbook (xlsx) or CSV text. */
-function listFile(reports: StandardReport[], format: 'xlsx' | 'csv'): Blob {
+async function listFile(reports: StandardReport[], format: 'xlsx' | 'csv'): Promise<Blob> {
+  const XLSX = await import('xlsx');
   const rows = reports.map((r) => ({
     'Report ID': r.id,
     'Report Name': r.name,
@@ -471,7 +471,7 @@ export class StandardReportsService {
 
   /** The whole filtered table (every page) as xlsx or csv. */
   exportList(query: StandardReportQuery, format: 'xlsx' | 'csv'): Observable<Blob> {
-    return defer(() => of(listFile(this.matching(query), format)));
+    return defer(async () => listFile(this.matching(query), format));
   }
 
   private userEmail(): string {

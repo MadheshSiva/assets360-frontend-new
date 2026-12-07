@@ -721,11 +721,13 @@ textarea.control--sm {
 /* ============ Action bar (full width of the content area) ============ */
 .reg-footer {
   flex: 0 0 auto;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 -12px 0 -14px;
+  /* left bleed only: a negative right margin was clipped by the page (overflow-x: hidden) */
+  margin: 0 0 0 -14px;
   padding: 12px 16px;
   border-top: 1px solid var(--reg-border);
   background: #fff;

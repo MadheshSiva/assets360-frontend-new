@@ -93,3 +93,6 @@ textarea.control { height: auto; min-height: 72px; padding: 8px 10px; resize: ve
 .hl--warn { background: #fff3cd; color: #7a5a00; font-weight: 600; }
 .mt { margin-top: 12px; }
 .upload { cursor: pointer; }
+
+/* Inside key / value lists the value column is narrow: let SLA chips and reference links wrap instead of overflowing the page */
+.kvs .sla, .kvs .ref-link { white-space: normal; }

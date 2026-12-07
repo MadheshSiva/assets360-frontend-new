@@ -53,6 +53,10 @@
 
 .layout-content {
   flex: 1;
+  /* Very wide screens (2560): the page stops growing at 100rem (2000 px at the 20 px root) and centres in the remaining width */
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
   padding-top: 3px;
   background: #f5f8fc;
   overflow-x: hidden;

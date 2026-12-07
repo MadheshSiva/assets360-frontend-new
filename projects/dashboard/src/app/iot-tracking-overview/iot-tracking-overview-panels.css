@@ -127,7 +127,7 @@
 .io-qv-meta small { font-weight: 400; color: var(--io-muted); }
 .io-qv-meta lucide-icon { grid-row: span 2; color: var(--io-accent); }
 .io-qv-meta .heart { color: #16a34a; }
-.io-qv-tabs { display: flex; gap: 2px; margin-bottom: 8px; border-bottom: 1px solid var(--io-border); }
+.io-qv-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 8px; border-bottom: 1px solid var(--io-border); }
 .io-qv-tabs button { padding: 7px 8px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 0.75rem; color: var(--io-text-2); white-space: nowrap; cursor: pointer; }
 .io-qv-tabs button.is-active { border-bottom-color: var(--io-accent); font-weight: 700; color: var(--io-accent); }
 .io-qv-kv { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 7px 8px; margin: 0; font-size: 0.719rem; }

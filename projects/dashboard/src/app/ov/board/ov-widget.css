@@ -54,6 +54,8 @@
 .stats .name { flex: 1 1 auto; }
 .stats b { font-weight: 700; }
 .stats.boxed { border-radius: 8px; background: #f7f8fb; }
+.stats li { min-width: 0; }
+.stats li b { overflow-wrap: anywhere; }
 
 /* ===== Table ===== */
 .w-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

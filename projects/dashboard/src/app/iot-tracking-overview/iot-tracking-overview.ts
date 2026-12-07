@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import L from 'leaflet';
-import * as XLSX from 'xlsx';
 import {
   LucideAngularModule,
   ArrowDown,
@@ -1117,7 +1116,8 @@ export class IotTrackingOverview implements AfterViewInit, OnDestroy {
     this.router.navigate([path]);
   }
 
-  exportReport(): void {
+  async exportReport(): Promise<void> {
+    const XLSX = await import('xlsx');
     const k = this.kpis;
     const f = this.firmware;
     const book = XLSX.utils.book_new();

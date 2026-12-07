@@ -46,7 +46,8 @@
 .pv-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; }
 .trend { position: relative; padding-top: 6px; }
 .trend-badge { position: absolute; right: 4px; top: 0; z-index: 1; padding: 2px 8px; border-radius: 5px; background: var(--mp-accent); color: #fff; font-size: 12px; font-weight: 700; }
-.pv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pv-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.pv-actions .btn { min-width: 0; }
 .full-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: center; }
 
 @media (max-width: 1400px) {
