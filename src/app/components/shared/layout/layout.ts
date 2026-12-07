@@ -7,6 +7,7 @@ import { Topbar } from '../topbar/topbar';
 import { Sidebar } from '../sidebar/sidebar';
 import { ScrollReveal } from './scroll-reveal';
 import { FormReveal } from './form-reveal';
+import { OverflowGuard } from './overflow-guard';
 import { AssetQuickPanel } from '../asset-quick-panel/asset-quick-panel';
 
 @Component({
@@ -27,6 +28,7 @@ export class Layout implements AfterViewInit {
   private readonly router = inject(Router);
   private reveal?: ScrollReveal;
   private formReveal?: FormReveal;
+  private overflowGuard?: OverflowGuard;
 
   @HostBinding('class.sidebar-collapsed') get isSidebarCollapsed() { return this.collapsed; }
 
@@ -43,11 +45,13 @@ export class Layout implements AfterViewInit {
       this.reveal.start();
       this.formReveal = new FormReveal();
       this.formReveal.start();
+      this.overflowGuard = new OverflowGuard(this.content.nativeElement);
+      this.overflowGuard.start();
     });
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.reveal?.pageOpened());
-    this.destroyRef.onDestroy(() => { this.reveal?.stop(); this.formReveal?.stop(); });
+    this.destroyRef.onDestroy(() => { this.reveal?.stop(); this.formReveal?.stop(); this.overflowGuard?.stop(); });
   }
 
   onCollapseChange(value: boolean): void {
