@@ -49,14 +49,6 @@ main.layout-content :has(> :is(.kpi, .stat-card, .kpi-card)):not(:has(> :not(.kp
   main.layout-content :has(> :nth-child(6):last-child:is(.kpi, .stat-card, .kpi-card)):not(:has(> :not(.kpi, .stat-card, .kpi-card))) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
-/* Buttons with an icon and a label: icon and text on one centre line (only single-line buttons, list rows keep their layout) */
-main.layout-content :is(.btn, button.btn, a.btn, .btn-primary, .btn-ghost, .btn-secondary):has(> svg, > lucide-icon, > i) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-}
-
 /* Wide tables scroll inside their own container, never the page */
 main.layout-content :is(.table-wrap, .table-scroll, .io-table-wrap) { max-width: 100%; overflow-x: auto; }
 /* ... and keep the header row visible when the container scrolls vertically */
