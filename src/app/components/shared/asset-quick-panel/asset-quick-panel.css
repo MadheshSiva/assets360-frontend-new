@@ -235,12 +235,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 46px;
-  padding: 0 0 0 4px;
+  width: 42px;
+  height: 64px;
+  padding: 0 0 0 6px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-right: 0;
-  border-radius: 28px 0 0 28px;
+  border-radius: 34px 0 0 34px;
   background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
   color: #fff;
   cursor: pointer;
@@ -255,23 +255,25 @@
 }
 
 .aqp-tab svg {
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
   transition: transform 0.2s var(--aqp-ease);
 }
 
 .aqp-tab:hover {
-  width: 36px;
+  width: 50px;
   background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
   box-shadow: -6px 6px 20px rgba(109, 40, 217, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .aqp-tab:hover svg {
-  transform: translateX(-2px);
+  transform: translateX(-3px);
 }
 
 .aqp-tab.is-open:hover svg {
-  transform: translateX(2px);
+  transform: translateX(3px);
 }
 
 .aqp-tab:focus-visible {
@@ -281,7 +283,7 @@
 
 @keyframes aqp-tab-pulse {
   0%, 100% { box-shadow: -4px 4px 14px rgba(109, 40, 217, 0.35), 0 0 0 0 rgba(139, 92, 246, 0.45); }
-  50% { box-shadow: -4px 4px 14px rgba(109, 40, 217, 0.35), 0 0 0 7px rgba(139, 92, 246, 0); }
+  50% { box-shadow: -4px 4px 14px rgba(109, 40, 217, 0.35), 0 0 0 9px rgba(139, 92, 246, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
