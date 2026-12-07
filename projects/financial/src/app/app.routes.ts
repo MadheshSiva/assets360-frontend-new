@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { FINANCIAL_MENU } from 'shared-ui';
-import { ContactAdminPage } from './shared/contact-admin';
 import { FinPage } from './shared/fin-page/fin-page';
 import { FIN_PAGES } from './pages';
 
@@ -12,6 +11,6 @@ export const routes: Routes = [
   ...FINANCIAL_MENU.map((m) =>
     FIN_PAGES[m.slug]
       ? { path: m.slug, component: FinPage, data: { config: FIN_PAGES[m.slug] } }
-      : { path: m.slug, component: ContactAdminPage, data: { title: m.label } }
+      : { path: m.slug, loadComponent: () => import('./shared/contact-admin').then((m) => m.ContactAdminPage), data: { title: m.label } }
   )
 ];

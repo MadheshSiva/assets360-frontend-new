@@ -1,8 +1,9 @@
 @import 'tailwindcss';
+@import './styles/piq-page-layout.css';
 
 :root {
-  --piq-sidebar-width: 270px;
-  --piq-sidebar-collapsed-width: 72px;
+  --piq-sidebar-width: 16.875rem; /* 270 px at the 16 px root; scales with the adaptive root so long menu names never wrap into each other on large screens */
+  --piq-sidebar-collapsed-width: 4.5rem; /* 72 px at the 16 px root */
   --piq-font: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --piq-card-border: 1px solid #d4d6da;
   /* Sidebar background (deep purple, top to bottom) */

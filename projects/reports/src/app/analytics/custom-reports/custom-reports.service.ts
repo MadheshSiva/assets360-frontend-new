@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SiteScopeService } from 'shared-ui';
-import { Observable, delay, of, throwError } from 'rxjs';
-import * as XLSX from 'xlsx';
+import { Observable, delay, from, of, switchMap, throwError } from 'rxjs';
 import { DATA_SOURCES, FIELD_GROUPS, RA_MODULES, SCHEDULES, VISIBILITIES, blankDefinition } from './custom-reports.data';
 import {
   ASSET_ROWS, DEMO_MODULES, DEMO_USER, FIELD_GROUP_SPECS, FieldGroupSpec, SOURCE_SPECS, SourceSpec, dubaiStamp, seedReports
@@ -361,6 +360,12 @@ export class CustomReportsService {
 
   /** The report's data (every row up to its row limit) as an Excel workbook or CSV file. */
   exportData(id: string, format: 'xlsx' | 'csv'): Observable<Blob> {
+    // xlsx (~600 KB) is loaded on first Excel export, not with the page (CSV needs no library)
+    if (format === 'csv') return this.exportDataWith(undefined as never, id, format);
+    return from(import('xlsx')).pipe(switchMap((XLSX) => this.exportDataWith(XLSX, id, format)));
+  }
+
+  private exportDataWith(XLSX: typeof import('xlsx'), id: string, format: 'xlsx' | 'csv'): Observable<Blob> {
     const r = this.find(id);
     if (!r) return fail(404, 'The report no longer exists.');
     if (!r.sourceKey || !outputColumns(r).length) return fail(400, 'Select at least one field before exporting the report.', 'selectedFields');

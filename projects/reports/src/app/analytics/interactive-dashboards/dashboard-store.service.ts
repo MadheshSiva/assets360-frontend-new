@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SiteScopeService } from 'shared-ui';
-import { Observable, delay, of, throwError } from 'rxjs';
-import * as XLSX from 'xlsx';
+import { Observable, delay, from, of, switchMap, throwError } from 'rxjs';
 import { money, percent } from '../shared/analytics-common';
 import { RA_COLORS, RA_SERIES_COLORS, compactNumber } from '../shared/charts';
 import {
@@ -279,6 +278,11 @@ export class DashboardStore {
 
   /** Every widget as an xlsx workbook (a Summary sheet with the filters, then one sheet per widget). */
   export(d: Dashboard, f: DashFilters): Observable<Blob> {
+    // xlsx (~600 KB) is loaded on first export, not with the page
+    return from(import('xlsx')).pipe(switchMap((XLSX) => this.exportWith(XLSX, d, f)));
+  }
+
+  private exportWith(XLSX: typeof import('xlsx'), d: Dashboard, f: DashFilters): Observable<Blob> {
     const r = this.record(d.id);
     if (!r) return fail('This dashboard no longer exists.');
     const scope = scopeOf(f, r.defaultFilters, this.siteScope.selected());
