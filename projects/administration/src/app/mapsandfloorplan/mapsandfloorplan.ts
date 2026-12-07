@@ -1,7 +1,7 @@
 import { Component, DestroyRef, HostListener, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Box, ChevronDown, Clock, Layers, LucideAngularModule, LucideIconData, MapPin, MapPinned, Plus, Settings, Shield, SquareStack } from 'lucide-angular';
+import { Box, Check, ChevronDown, Clock, Layers, LucideAngularModule, LucideIconData, MapPin, MapPinned, Plus, RotateCcw, Settings, Shield, SquareStack } from 'lucide-angular';
 import { ADMINISTRATION_BASE_PATH, ADMINISTRATION_MENU, MAPS_FLOOR_PLANS_TABS } from 'shared-ui';
 import { MapsTabId } from './maps.data';
 import { MapsStore } from './maps.store';
@@ -43,7 +43,7 @@ export class Mapsandfloorplan {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly icons = { ChevronDown, MapPin, MapPinned, Plus };
+  readonly icons = { Check, ChevronDown, MapPin, MapPinned, Plus, RotateCcw };
   readonly basePath = `${ADMINISTRATION_BASE_PATH}/${MODULE.slug}`;
   readonly tabs = MAPS_FLOOR_PLANS_TABS.map((c) => ({ id: c.slug as MapsTabId, label: c.label, icon: TAB_ICONS[c.slug as MapsTabId] ?? Box }));
 
@@ -51,6 +51,8 @@ export class Mapsandfloorplan {
   /** Map Library header: Upload Map dialog and its options menu. */
   uploadOpen = false;
   uploadMenu = false;
+  /** Floor Plans header: Bulk Actions menu. */
+  bulkMenu = false;
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe((params) => {
@@ -68,6 +70,22 @@ export class Mapsandfloorplan {
   @HostListener('document:click')
   closeMenus(): void {
     this.uploadMenu = false;
+    this.bulkMenu = false;
+  }
+
+  toggleBulkMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.bulkMenu = !this.bulkMenu;
+  }
+
+  /** Draft plans on the location picked in the tree. */
+  get draftsHere() {
+    return this.store.plansOf(this.store.selectedFloorId).filter((p) => p.status === 'Draft');
+  }
+
+  publishDraftsHere(): void {
+    this.bulkMenu = false;
+    this.draftsHere.forEach((p) => this.store.publishPlan(p));
   }
 
   toggleUploadMenu(event: MouseEvent): void {

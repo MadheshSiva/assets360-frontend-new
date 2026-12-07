@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy, inject } from '@angular/core';
-import { EMPTY, Observable, Subscription, catchError, defer, finalize, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, Subject, Subscription, catchError, defer, finalize, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { ToastTone } from '../shared/admin-common';
 import { LocationSources, MapsApiService, PlotDto, toPlotItem } from './maps-api.service';
 import {
@@ -87,6 +87,12 @@ export class MapsStore implements OnDestroy {
 
   /** Map Library tab: the map catalogue (cards + details), or the live map of the selected plan. */
   libraryView: 'catalog' | 'map' = 'catalog';
+  /** Zones & Geofences page header: Create Zone / Create Geofence, handled by the Zones tab. */
+  readonly zoneRequest = new Subject<'zone' | 'geofence'>();
+  /** Device & Asset Plotting page header: Auto Plot, or plot one item (its id), handled by the Plotting tab. */
+  readonly plotRequest = new Subject<string>();
+  /** Settings page header: Save Changes / Reset to Default. */
+  readonly settingsRequest = new Subject<'save' | 'reset'>();
   selectedFloorId = '';
   selectedPlanId = '';
   selectedZoneId: string | null = null;
@@ -621,6 +627,17 @@ export class MapsStore implements OnDestroy {
     // Zone view: "BuildingA2 – Floor2 – zone1"
     const zone = id === this.selectedFloorId ? this.mdmZone : undefined;
     return zone ? `${title} – ${zone.label.replace(/\s*\(.*\)$/, '')}` : title;
+  }
+
+  /** Site / building of a location (the location itself unless it is a floor) - for the site, then floor pickers. */
+  parentIdOf(id = this.selectedFloorId): string {
+    const path = this.pathOf(id);
+    return path.at(-1)?.kind === 'floor' ? (path.at(-2)?.id ?? id) : id;
+  }
+
+  /** Floors directly under a site / building. */
+  floorsUnder(parentId: string): { id: string; label: string; kind: LocationKind }[] {
+    return this.floors.filter((f) => f.kind === 'floor' && this.pathOf(f.id).at(-2)?.id === parentId);
   }
 
   selectedKind(): LocationKind {

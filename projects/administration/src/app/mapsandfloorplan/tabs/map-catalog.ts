@@ -281,6 +281,11 @@ export class MapCatalog {
 
   editPlan(p: FloorPlan): void {
     this.menuFor = null;
+    // Floor Plans shows published maps only
+    if (p.status !== 'Published') {
+      this.store.notify(`${p.name} is ${p.status.toLowerCase()} - publish it (⋯ › Publish) to edit it in Floor Plans`, 'error');
+      return;
+    }
     this.focus(p);
     this.edit.emit(p);
   }

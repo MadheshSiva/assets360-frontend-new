@@ -46,3 +46,15 @@
 .head-split__main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .head-split__caret { width: 42px; padding: 0; justify-content: center; border-left: 1px solid rgba(255, 255, 255, 0.3); border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .head-split .menu { min-width: 190px; }
+.head-btn--plain { background: #fff; border-color: var(--adm-border); color: #0f172a; }
+.head-btn--plain:hover { border-color: #c9bcf5; }
+.page-head__actions .menu button:disabled { opacity: 0.5; cursor: not-allowed; }
+.head-btn--plain { background: #fff; border-color: var(--adm-border); color: #0f172a; }
+.head-btn--plain:hover { border-color: #c9bcf5; }
+.page-head__actions .menu button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.head-plot-menu {
+  max-height: 320px;
+  overflow: auto;
+  min-width: 260px;
+}
