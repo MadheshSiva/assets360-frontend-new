@@ -721,6 +721,8 @@ textarea.control--sm {
 /* ============ Action bar (full width of the content area) ============ */
 .reg-footer {
   flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -65,7 +65,8 @@
 .closure-kv dt:last-of-type, .closure-kv dd:last-of-type { border-bottom: 0; }
 
 .reopen { display: flex; flex-direction: column; gap: 10px; }
-.closure-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.closure-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.closure-actions .btn { min-width: 0; }
 .closure-actions .btn { height: 46px; }
 
 /* ===== WO-2026-01473 approval review ===== */
