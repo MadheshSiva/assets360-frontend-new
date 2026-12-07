@@ -227,6 +227,7 @@
 }
 
 /* ---------- tab ---------- */
+/* Slim handle on the right edge: small enough not to cover page content, grows on hover / focus */
 .aqp-tab {
   position: fixed;
   right: 0;
@@ -236,59 +237,73 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 64px;
-  padding: 0 0 0 6px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-right: 0;
-  border-radius: 34px 0 0 34px;
-  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  width: 18px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  background: #4f2bd8;
   color: #fff;
   cursor: pointer;
-  box-shadow: -4px 4px 14px rgba(109, 40, 217, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  animation: aqp-tab-pulse 2.6s ease-in-out infinite;
-  transition: right 0.3s var(--aqp-ease), width 0.2s var(--aqp-ease), background 0.15s ease, box-shadow 0.2s ease;
+  opacity: 0.8;
+  box-shadow: -2px 2px 8px rgba(79, 43, 216, 0.25);
+  transition: right 0.3s var(--aqp-ease), width 0.18s var(--aqp-ease), opacity 0.15s ease, box-shadow 0.18s ease;
 }
 
 .aqp-tab.is-open {
   right: min(var(--aqp-w), calc(100vw - 56px));
-  animation: none;
+  opacity: 1;
 }
 
 .aqp-tab svg {
-  width: 26px;
-  height: 26px;
+  width: 14px;
+  height: 14px;
   stroke-width: 2.6;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-  transition: transform 0.2s var(--aqp-ease);
+  transition: transform 0.18s var(--aqp-ease);
 }
 
-.aqp-tab:hover {
-  width: 50px;
-  background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
-  box-shadow: -6px 6px 20px rgba(109, 40, 217, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+.aqp-tab:hover,
+.aqp-tab:focus-visible {
+  width: 30px;
+  opacity: 1;
+  box-shadow: -4px 4px 14px rgba(79, 43, 216, 0.35);
 }
 
 .aqp-tab:hover svg {
-  transform: translateX(-3px);
+  transform: translateX(-2px);
 }
 
 .aqp-tab.is-open:hover svg {
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 .aqp-tab:focus-visible {
-  outline: 3px solid #c4b5fd;
+  outline: 2px solid #c4b5fd;
   outline-offset: 2px;
 }
 
-@keyframes aqp-tab-pulse {
-  0%, 100% { box-shadow: -4px 4px 14px rgba(109, 40, 217, 0.35), 0 0 0 0 rgba(139, 92, 246, 0.45); }
-  50% { box-shadow: -4px 4px 14px rgba(109, 40, 217, 0.35), 0 0 0 9px rgba(139, 92, 246, 0); }
+/* Hover label so the handle explains itself */
+.aqp-tab::after {
+  content: attr(data-label);
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #1e1b4b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .aqp-tab { animation: none; }
+.aqp-tab:hover::after,
+.aqp-tab:focus-visible::after {
+  opacity: 1;
 }
 
 /* ---------- Asset 360° View ---------- */
@@ -636,13 +651,8 @@
 }
 
 :root[data-theme='dark'] .aqp-tab {
-  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  background: #7c3aed;
   color: #fff;
-  border-color: rgba(196, 181, 253, 0.35);
-}
-
-:root[data-theme='dark'] .aqp-tab:hover {
-  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
 }
 
 :root[data-theme='dark'] .a360-body {
@@ -681,14 +691,18 @@
 }
 
 @media (max-width: 640px) {
+  /* Touch screens: a little wider so it is easy to tap */
   .aqp-tab {
-    width: 48px;
-    height: 48px;
-    border-radius: 24px 0 0 24px;
+    width: 22px;
+    height: 52px;
   }
 
   .aqp-tab.is-open {
     right: min(var(--aqp-w), calc(100vw - 48px));
+  }
+
+  .aqp-tab::after {
+    display: none;
   }
 
   .aqp-panel {

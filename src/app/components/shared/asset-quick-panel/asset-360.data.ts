@@ -34,13 +34,13 @@ export interface A360View {
 
 /* ---------- small deterministic helpers: the same asset always shows the same sample values ---------- */
 
-function seedOf(text: string): number {
+export function seedOf(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
-function rng(tag: string): (min: number, max: number) => number {
+export function rng(tag: string): (min: number, max: number) => number {
   let s = seedOf(tag) || 1;
   return (min, max) => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
@@ -50,11 +50,11 @@ function rng(tag: string): (min: number, max: number) => number {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function fmt(d: Date): string {
+export function fmt(d: Date): string {
   return `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-function addDays(d: Date, days: number): Date {
+export function addDays(d: Date, days: number): Date {
   const r = new Date(d);
   r.setDate(r.getDate() + days);
   return r;
@@ -64,12 +64,12 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
-function aed(v: number): string {
+export function aed(v: number): string {
   return `AED ${v.toLocaleString('en-US')}`;
 }
 
 /** Rough purchase price by asset type, so the financial figures look plausible */
-const BASE_COST: Record<string, number> = {
+export const BASE_COST: Record<string, number> = {
   Generator: 420000, Chiller: 380000, UPS: 160000, Forklift: 140000, 'Fire System': 95000, 'Air Conditioner': 18000, Laptop: 6500,
   CCTV: 2400, Transformer: 520000, 'Solar Panel': 1200, AHU: 210000, 'Pallet Jack': 28000
 };
@@ -80,11 +80,11 @@ export function healthOf(asset: AssetRecord): number {
   return Math.min(98, base + r(0, 12));
 }
 
-function toneOfHealth(h: number): A360Item['tone'] {
+export function toneOfHealth(h: number): A360Item['tone'] {
   return h >= 80 ? 'green' : h >= 60 ? 'amber' : 'red';
 }
 
-function toneOfStatus(status: string): A360Item['tone'] {
+export function toneOfStatus(status: string): A360Item['tone'] {
   if (status === 'Active') return 'green';
   if (status === 'Disposed') return 'red';
   if (status === 'Checked Out' || status === 'In Storage') return 'blue';
