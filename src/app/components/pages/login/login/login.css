@@ -39,7 +39,7 @@
   right: 0;
   height: 100%;
   aspect-ratio: 1536 / 1024;
-  background: url('/login-bg-img.jpeg') center / cover no-repeat;
+  background: url('/login-bg-img.webp') center / cover no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
 }
