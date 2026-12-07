@@ -1,0 +1,400 @@
+page,button,opens,before: first field in view,before: focused,after: first field in view,after: focused
+/administration/checklist-templates,Add Item,inline,True,False,True,True
+/administration/checklist-templates,Add Section,inline,False,False,True,True
+/administration/checklist-templates,Add technician remarks.,inline,False,False,True,True
+/administration/checklist-templates,Create Template,inline,True,False,True,True
+/administration/checklist-templates,Import,shows toast / no form,,,,
+/administration/data-import-export,Import Template,shows toast / no form,,,,
+/administration/data-import-export,New Export,inline,True,True,True,True
+/administration/data-import-export,New Import,shows toast / no form,,,,
+/administration/data-import-export,New import job,shows toast / no form,,,,
+/administration/data-import-export,Schedule,inline,True,False,True,False
+/administration/integration-api,Add Integration,shows toast / no form,,,,
+/administration/integration-api,Create API Key,overlay,True,False,True,True
+/administration/integration-api,Import,shows toast / no form,,,,
+/administration/maps-floor-plans,Import from GIS,shows toast / no form,,,,
+/administration/maps-floor-plans,Upload Map,overlay,True,False,True,True
+/administration/maps-floor-plans,Upload Map,overlay,True,False,True,True
+/administration/notification-templates,Create Template,shows toast / no form,,,,
+/administration/notification-templates,Import,shows toast / no form,,,,
+/administration/numbering-sequence,Create Sequence,inline,False,False,True,True
+/administration/numbering-sequence,Import,shows toast / no form,,,,
+/administration/organization,Add Location,inline,True,False,True,True
+/administration/organization,Import,shows toast / no form,,,,
+/administration/role-access-control,Create,shows toast / no form,,,,
+/administration/role-access-control,Create Role,shows toast / no form,,,,
+/administration/role-access-control,Import,shows toast / no form,,,,
+/administration/system-configuration,Import Configuration,shows toast / no form,,,,
+/administration/user-management,Add User,inline,True,False,True,True
+/administration/user-management,Import,shows toast / no form,,,,
+/administration/workflow-builder,Add Node,shows toast / no form,,,,
+/administration/workflow-builder,Create Workflow,overlay,True,False,True,True
+/administration/workflow-builder,Import,shows toast / no form,,,,
+/assets/all-documents,Upload Document,overlay,True,False,True,True
+/assets/all-images,Upload Images,inline,True,False,True,True
+/assets/asset-relationships,Add Relationship,overlay,True,False,True,True
+/assets/asset-relationships,Import,shows toast / no form,,,,
+/assets/categories,Add Subcategory,overlay,True,False,True,True
+/assets/categories,Add top-level category,overlay,True,False,True,True
+/assets/components,Add Component,overlay,True,False,True,True
+/assets/components,Add Structure,overlay,True,False,True,True
+/assets/criticality,New Assessment,inline,True,False,True,True
+/assets/custom-fields,Add Custom Field,inline,False,False,True,True
+/assets/custom-fields,Add New Category,inline,True,False,True,True
+/assets/custom-fields,Import Fields,shows toast / no form,,,,
+/assets/disposal,New Disposal Request,inline,True,False,True,True
+/assets/hierarchy,Add to asset hierarchy,shows toast / no form,,,,
+/assets/list,Register Asset,inline,True,False,True,True
+/assets/registration,Add Images,shows toast / no form,,,,
+/assets/registration,Add Photo,shows toast / no form,,,,
+/assets/types-models,Add Type,overlay,True,False,True,True
+/audit-compliance/asset-audit/audit-campaign,Create Campaign,overlay,True,False,True,True
+/audit-compliance/asset-audit/reconciliation,Import Audit,shows toast / no form,,,,
+/audit-compliance/audit-trail,Schedule Report,overlay,True,False,True,True
+/audit-compliance/capa-management/corrective-action,Create Corrective Action,overlay,True,False,True,True
+/audit-compliance/capa-management/corrective-action,Import,shows toast / no form,,,,
+/audit-compliance/capa-management/preventive-action,Create Preventive Action,overlay,True,False,True,True
+/audit-compliance/capa-management/preventive-action,Import,shows toast / no form,,,,
+/audit-compliance/compliance-management/certification,Add Certification,overlay,True,False,True,True
+/audit-compliance/compliance-management/certification,Import,shows toast / no form,,,,
+/audit-compliance/compliance-management/expiry-renewal,Add Item,overlay,True,False,True,True
+/audit-compliance/compliance-management/non-conformance,Create NC,overlay,True,False,True,True
+/audit-compliance/compliance-management/non-conformance,Import,shows toast / no form,,,,
+/audit-compliance/compliance-management/permit-management,Create Permit,overlay,True,False,True,True
+/audit-compliance/compliance-management/regulation-standard,Add Regulation,overlay,True,False,True,True
+/audit-compliance/compliance-management/regulation-standard,Import,shows toast / no form,,,,
+/audit-compliance/compliance-management/regulatory-authority,Add Authority,overlay,True,False,True,True
+/audit-compliance/compliance-management/regulatory-authority,Add Contact,overlay,True,False,True,True
+/audit-compliance/compliance-management/regulatory-authority,Import,shows toast / no form,,,,
+/audit-compliance/inspection-compliance,Create Inspection,overlay,True,False,True,True
+/audit-compliance/inspection-compliance,Import,shows toast / no form,,,,
+/audit-compliance/reports,Schedule Report,overlay,True,False,True,True
+/contracts-warranty/alerts-notifications,Create Rule,shows toast / no form,,,,
+/contracts-warranty/amc-service-contract,Create AMC,shows toast / no form,,,,
+/contracts-warranty/amc-service-contract,Import,shows toast / no form,,,,
+/contracts-warranty/amc-service-contract,Schedule Service,shows toast / no form,,,,
+/contracts-warranty/claim-management,+ Add,shows toast / no form,,,,
+/contracts-warranty/claim-management,Raise Claim,inline,True,False,True,True
+/contracts-warranty/claim-management,Raise Claim,shows toast / no form,True,False,,
+/contracts-warranty/coverage-terms,Add Coverage,shows toast / no form,,,,
+/contracts-warranty/coverage-terms,Import,shows toast / no form,,,,
+/contracts-warranty/expiry-renewal,Create Renewal,shows toast / no form,,,,
+/contracts-warranty/sla-management,Create SLA,shows toast / no form,,,,
+/contracts-warranty/sla-management,Import,shows toast / no form,,,,
+/contracts-warranty/vendor-management,Add Vendor,shows toast / no form,,,,
+/contracts-warranty/vendor-management,Import,shows toast / no form,,,,
+/contracts-warranty/warranty-management,Add Warranty,shows toast / no form,,,,
+/contracts-warranty/warranty-management,Create Renewal,shows toast / no form,,,,
+/contracts-warranty/warranty-management,Import,shows toast / no form,,,,
+/dashboard/asset-overview,Register Asset,inline,True,False,True,True
+/dashboard/iot-tracking-overview,Register Device,inline,False,False,True,True
+/dashboard/my-tasks-approvals,Create Inspection,shows toast / no form,,,,
+/dashboard/my-tasks-approvals,Create Work Order,shows toast / no form,,,,
+/dashboard/my-tasks-approvals,Raise Purchase Request,shows toast / no form,,,,
+/dashboard/my-tasks-approvals,Schedule Maintenance,shows toast / no form,,,,
+/dashboard/reports,Add Asset Health Summary to favorites,shows toast / no form,,,,
+/dashboard/reports,Add Failed Checklist Items to favorites,shows toast / no form,,,,
+/dashboard/reports,Create Report,inline,False,False,True,True
+/dashboard/reports,Create Report,inline,False,False,True,True
+/dashboard/reports,Schedule Report,inline,False,False,True,True
+/financial/accumulated-depreciation,Import,shows toast / no form,,,,
+/financial/acquisition-cost,Add Acquisition,overlay,True,False,True,True
+/financial/acquisition-cost,Import,shows toast / no form,,,,
+/financial/budget-capex-planning,Create Plan,overlay,True,False,True,True
+/financial/budget-capex-planning,Import,shows toast / no form,,,,
+/financial/capitalization,Import,shows toast / no form,,,,
+/financial/depreciation-method,Add Method,overlay,True,False,True,True
+/financial/depreciation-method,Import,shows toast / no form,,,,
+/financial/disposal-value,Add Disposal,overlay,True,False,True,True
+/financial/disposal-value,Import,shows toast / no form,,,,
+/financial/downtime-cost,Add Downtime,overlay,True,False,True,True
+/financial/downtime-cost,Import,shows toast / no form,,,,
+/financial/energy-cost,Add Reading,overlay,True,False,True,True
+/financial/energy-cost,Import,shows toast / no form,,,,
+/financial/financial-reports,Schedule,overlay,True,False,True,True
+/financial/installation-cost,Add Installation,overlay,True,False,True,True
+/financial/installation-cost,Import,shows toast / no form,,,,
+/financial/labor-cost,Add Labor Entry,overlay,True,False,True,True
+/financial/labor-cost,Import,shows toast / no form,,,,
+/financial/maintenance-cost,Add Cost,overlay,True,False,True,True
+/financial/maintenance-cost,Import,shows toast / no form,,,,
+/financial/replacement-planning,Create Plan,overlay,True,False,True,True
+/financial/replacement-planning,Import,shows toast / no form,,,,
+/financial/spare-parts-costs,Add Consumption,overlay,True,False,True,True
+/financial/spare-parts-costs,Import,shows toast / no form,,,,
+/financial/total-cost-of-ownership,Add TCO,overlay,True,False,True,True
+/financial/total-cost-of-ownership,Import,shows toast / no form,,,,
+/inspection/calibration,Add Instrument,overlay,True,False,True,True
+/inspection/calibration,Create Calibration Task,overlay,True,False,True,True
+/inspection/calibration,Import,shows toast / no form,,,,
+/inspection/calibration,Schedule & Reminder,shows toast / no form,,,,
+/inspection/checklists,Create Checklist,overlay,True,False,True,True
+/inspection/checklists,Create New Version,shows toast / no form,,,,
+/inspection/checklists,Import,shows toast / no form,,,,
+/inspection/findings/corrective-action,Add Corrective Action,overlay,True,False,True,True
+/inspection/findings/corrective-action,Add Evidence,shows toast / no form,,,,
+/inspection/findings/corrective-action,Add Remarks,inline,True,False,True,True
+/inspection/findings/defects,Add Finding / Defect,overlay,True,False,True,True
+/inspection/findings/defects,Add Photo / File,overlay,True,False,True,True
+/inspection/findings/evidence,Add Evidence,shows toast / no form,,,,
+/inspection/findings/severity,Add Finding,overlay,True,False,True,True
+/inspection/inspection-types,Add Inspection Type,shows toast / no form,,,,
+/inspection/notification-templates,New Template,shows toast / no form,,,,
+/inspection/numbering-sequences,New Sequence,shows toast / no form,,,,
+/inspection/plans-schedules,Create Plan,shows toast / no form,,,,
+/inspection/plans-schedules,Create Plan,shows toast / no form,,,,
+/inspection/plans-schedules,Schedule Calendar,shows toast / no form,,,,
+/inspection/report-templates,Add,click error,,,,
+/inspection/report-templates,Create New Version,shows toast / no form,,,,
+/inspection/report-templates,New Template,overlay,True,False,True,True
+/inspection/signatures-stamps,Add Signature,shows toast / no form,,,,
+/inspection/tasks,Add Action,inline,False,False,True,True
+/inspection/tasks,Add Findings,inline,False,False,True,True
+/inspection/tasks,Create Task,inline,True,False,True,True
+/inspection/working-calendar,Add Holiday,overlay,True,False,True,True
+/inspection/working-calendar,Add Holiday,overlay,True,False,True,True
+/inspection/working-calendar,Import,shows toast / no form,,,,
+/inspection/working-calendar,New working schedule,inline,True,False,True,True
+/inventory/batch-lot-serial,Add Batch/Lot,overlay,True,False,True,True
+/inventory/batch-lot-serial,Create Batch/Lot,overlay,True,False,True,True
+/inventory/batch-lot-serial,Import Serial Numbers,shows toast / no form,,,,
+/inventory/batch-lot-serial,Register Serial,overlay,True,False,True,True
+/inventory/item-category,Add Category,shows toast / no form,,,,
+/inventory/item-category,Import,shows toast / no form,,,,
+/inventory/item-master,Add Item,overlay,True,False,True,True
+/inventory/item-master,Import,shows toast / no form,,,,
+/inventory/minimum-reorder-level,Create Purchase Request (44 Items),shows toast / no form,,,,
+/inventory/minimum-reorder-level,Import,shows toast / no form,,,,
+/inventory/spare-parts-consumables,Add Item,overlay,True,False,True,True
+/inventory/spare-parts-consumables,Create Purchase Request,shows toast / no form,,,,
+/inventory/spare-parts-consumables,Import,shows toast / no form,,,,
+/inventory/stock-management/reservation,Add,shows toast / no form,,,,
+/inventory/stock-management/reservation,Add Items,click error,,,,
+/inventory/stock-management/reservation,Import,shows toast / no form,,,,
+/inventory/stock-management/reservation,New Reservation,shows toast / no form,,,,
+/inventory/stock-management/stock-adjustment,Add,shows toast / no form,,,,
+/inventory/stock-management/stock-adjustment,Add Items,overlay,True,False,True,True
+/inventory/stock-management/stock-adjustment,Import,shows toast / no form,,,,
+/inventory/stock-management/stock-adjustment,New Adjustment,shows toast / no form,,,,
+/inventory/stock-management/stock-issue,Add Items,overlay,True,False,True,True
+/inventory/stock-management/stock-receipt,Add,shows toast / no form,,,,
+/inventory/stock-management/stock-receipt,Add Items,overlay,True,False,True,True
+/inventory/stock-management/stock-transfer,Add,shows toast / no form,,,,
+/inventory/stock-management/stock-transfer,Add Items,overlay,True,False,True,True
+/inventory/stock-management/stock-transfer,Import,shows toast / no form,,,,
+/inventory/stock-management/stock-transfer,New Transfer,shows toast / no form,,,,
+/inventory/supplier,Add Supplier,overlay,True,False,True,True
+/inventory/supplier,Import,shows toast / no form,,,,
+/inventory/unit-cost,Add Unit Cost,overlay,True,False,True,True
+/inventory/unit-cost,Import,shows toast / no form,,,,
+/inventory/warehouse-store-bin,Add Bin,overlay,True,False,True,True
+/inventory/warehouse-store-bin,Add Warehouse,shows toast / no form,,,,
+/inventory/warehouse-store-bin,Import,shows toast / no form,,,,
+/maintenance/compliance-inspection,Schedule Inspection,overlay,True,False,True,True
+/maintenance/failure-codes-rca,Add Action,overlay,True,False,True,True
+/maintenance/failure-codes-rca,Add Failure Code,overlay,True,False,True,True
+/maintenance/maintenance-types/breakdown,Add,shows toast / no form,,,,
+/maintenance/maintenance-types/breakdown,Add resource,inline,True,False,True,True
+/maintenance/maintenance-types/breakdown,Create Work Order,shows toast / no form,,,,
+/maintenance/maintenance-types/condition-based,Add Rule,overlay,True,False,True,True
+/maintenance/maintenance-types/condition-based,Add Rule,overlay,True,False,True,True
+/maintenance/maintenance-types/condition-based,Create Work Order Rule,overlay,True,False,True,True
+/maintenance/maintenance-types/corrective,Create Work Order,shows toast / no form,,,,
+/maintenance/maintenance-types/corrective,Create from Issue,shows toast / no form,,,,
+/maintenance/maintenance-types/emergency,Create Emergency WO,shows toast / no form,,,,
+/maintenance/maintenance-types/predictive,Add Condition,inline,True,False,True,True
+/maintenance/maintenance-types/predictive,Create Model,overlay,True,False,True,True
+/maintenance/maintenance-types/predictive,Create Rule,overlay,True,False,True,True
+/maintenance/maintenance-types/preventive,Add Assets,overlay,True,False,True,True
+/maintenance/meter-management,Add,shows toast / no form,,,,
+/maintenance/meter-management,Add Meter,overlay,True,False,True,True
+/maintenance/meter-management,Import Readings,shows toast / no form,,,,
+/maintenance/technician-team,Add Technician,overlay,True,False,True,True
+/maintenance/technician-team,Create Team,overlay,True,False,True,True
+/maintenance/technician-team,Import,shows toast / no form,,,,
+/maintenance/vendor-amc,Add Vendor,overlay,True,False,True,True
+/maintenance/vendor-amc,Create AMC,overlay,True,False,True,True
+/maintenance/vendor-amc,Import,shows toast / no form,,,,
+/maintenance/work-order/closure-approval,Add Attachment,shows toast / no form,,,,
+/maintenance/work-order/create-schedule,Add Item,inline,True,False,True,True
+/maintenance/work-order/create-schedule,Add Task,inline,True,False,True,True
+/maintenance/work-order/create-schedule,Create & Approve,shows toast / no form,,,,
+/maintenance/work-order/create-schedule,Create & Schedule,shows toast / no form,,,,
+/maintenance/work-order/labor-cost,Add Cost,overlay,True,False,True,True
+/maintenance/work-order/labor-cost,Add Cost,overlay,True,False,True,True
+/maintenance/work-order/labor-cost,Add Labor,overlay,True,False,True,True
+/maintenance/work-order/labor-cost,Add Labor,overlay,True,False,True,True
+/maintenance/work-order/spare-parts-tools,Add Item,shows toast / no form,,,,
+/maintenance/work-order/spare-parts-tools,Create PR For low-stock items,shows toast / no form,,,,
+/maintenance/work-order/tasks-checklist,Create Task,overlay,True,False,True,True
+/maintenance/work-order/tasks-checklist,Import,shows toast / no form,,,,
+/master-data-management/asset/asset-model,Add Asset Model,inline,True,False,True,True
+/master-data-management/asset/asset-sub-type,Add Asset Sub Type,inline,True,False,True,True
+/master-data-management/asset/asset-type,Add Asset Type,inline,True,False,True,True
+/master-data-management/asset/category-subcategory,Add,overlay,True,False,True,True
+/master-data-management/asset/category-subcategory,Add Category,inline,True,False,True,True
+/master-data-management/asset/condition,Add Condition,inline,True,False,True,True
+/master-data-management/asset/condition,New,shows toast / no form,,,,
+/master-data-management/asset/criticality,Add Criticality,inline,True,False,True,True
+/master-data-management/asset/criticality-configuration,New Template,shows toast / no form,,,,
+/master-data-management/asset/lifecycle-configuration,Add Stage,inline,True,False,True,True
+/master-data-management/asset/manufacturer,Add Manufacturer,inline,True,False,True,True
+/master-data-management/compliance/certification-type,Add Certification Type,inline,True,False,True,True
+/master-data-management/compliance/permit-type,Add Permit Type,inline,True,False,True,True
+/master-data-management/compliance/regulation,Add Regulation,inline,True,False,True,True
+/master-data-management/compliance/standard,Add Standard,inline,True,False,True,True
+/master-data-management/inventory/item,Add Item,inline,True,False,True,True
+/master-data-management/inventory/item-category,Add Category,inline,True,False,True,True
+/master-data-management/inventory/stock-status,Add Stock Status,inline,True,False,True,True
+/master-data-management/inventory/uom,Add UOM,inline,True,False,True,True
+/master-data-management/inventory/warehouse-store-bin,Add Warehouse,inline,True,False,True,True
+/master-data-management/maintenance/checklist,Add Checklist,inline,True,False,True,True
+/master-data-management/maintenance/failure-code,Add Failure Code,inline,True,False,True,True
+/master-data-management/maintenance/maintenance-type,Add Maintenance Type,inline,True,False,True,True
+/master-data-management/maintenance/priority-severity,Add Priority / Severity,inline,True,False,True,True
+/master-data-management/maintenance/task-template,Add Task Template,inline,True,False,True,True
+/master-data-management/maintenance/work-type,Add Work Type,inline,True,False,True,True
+/master-data-management/organization/building-floor-zone,Add Building / Floor / Zone,inline,True,False,True,True
+/master-data-management/organization/business-unit,Add Business Unit,inline,True,False,True,True
+/master-data-management/organization/department,Add Department,inline,True,False,True,True
+/master-data-management/organization/location,Add Location,inline,True,False,True,True
+/master-data-management/organization/organization,Add Organization,inline,True,False,True,True
+/master-data-management/organization/site,Add Site,inline,True,False,True,True
+/master-data-management/people/employee,Add Employee,inline,True,False,True,True
+/master-data-management/people/shift,Add Shift,inline,True,False,True,True
+/master-data-management/people/skill,Add Skill,inline,True,False,True,True
+/master-data-management/people/team,Add Team,inline,True,False,True,True
+/master-data-management/people/technician,Add Technician,inline,True,False,True,True
+/master-data-management/security/module-access-master,Add Module Access,inline,True,False,True,True
+/master-data-management/security/permission-master,Add Permission,inline,True,False,True,True
+/master-data-management/security/permission-master,Create Asset,inline,True,False,True,True
+/master-data-management/security/role-master,Add Role,inline,True,False,True,True
+/master-data-management/security/user-management,Add User,inline,True,False,True,True
+/master-data-management/system-configuration/api-sync-status,Add Sync Status,inline,True,False,True,True
+/master-data-management/system-configuration/chart-type,Add Chart Type,inline,True,False,True,True
+/master-data-management/system-configuration/update-source,Add Update Source,inline,True,False,True,True
+/master-data-management/vendor/amc-vendor,Add AMC Vendor,inline,True,False,True,True
+/master-data-management/vendor/service-provider,Add Service Provider,inline,True,False,True,True
+/master-data-management/vendor/supplier,Add Supplier,inline,True,False,True,True
+/platform-services/calendar-engine/holiday-calendar,Add Holiday,shows toast / no form,,,,
+/platform-services/calendar-engine/working-calendar,Create Working Calendar,overlay,True,False,True,True
+/platform-services/checklist-engine/checklist-items,Add Checklist Item,shows toast / no form,,,,
+/platform-services/checklist-engine/checklist-items,Import / Export,shows toast / no form,,,,
+/platform-services/checklist-engine/reusable-across-modules,New template,overlay,True,False,True,True
+/platform-services/checklist-engine/templates,Create Template,overlay,True,False,True,True
+/platform-services/checklist-engine/templates,Create Version,shows toast / no form,,,,
+/platform-services/checklist-engine/templates,Import / Export,shows toast / no form,,,,
+/platform-services/document-engine/access-control,Create Group,overlay,True,False,True,True
+/platform-services/document-engine/access-control,Upload – All Documents,click error,,,,
+/platform-services/document-engine/access-control,Upload – Assets,click error,,,,
+/platform-services/document-engine/access-control,Upload – HR,click error,,,,
+/platform-services/document-engine/access-control,Upload – Maintenance,click error,,,,
+/platform-services/document-engine/document-storage,Upload Document,overlay,True,False,True,True
+/platform-services/document-engine/link-to-records,Add Document,shows toast / no form,,,,
+/platform-services/document-engine/version-control,Create New Version,overlay,True,False,True,True
+/platform-services/document-engine/version-control,Upload New Version,overlay,True,False,True,True
+/platform-services/integration-engine/apis,Create API,overlay,True,False,True,True
+/platform-services/integration-engine/apis,Import / Export,shows toast / no form,,,,
+/platform-services/integration-engine/data-sync,Create Sync Job,overlay,True,False,True,True
+/platform-services/integration-engine/erp-integration,Add ERP,overlay,True,False,True,True
+/platform-services/integration-engine/erp-integration,Create Flow,overlay,True,False,True,True
+/platform-services/integration-engine/third-party-systems,Add Integration,overlay,True,False,True,True
+/platform-services/iot-engine/device-integration,Add Integration,overlay,True,False,True,True
+/platform-services/issue-exception-engine/capa,Create CAPA,overlay,True,False,True,True
+/platform-services/issue-exception-engine/closure,Upload,shows toast / no form,,,,
+/platform-services/issue-exception-engine/incidents,Create Incident / Defect / Issue,overlay,True,False,True,True
+/platform-services/issue-exception-engine/investigation,Add,shows toast / no form,,,,
+/platform-services/issue-exception-engine/root-cause,New RCA,overlay,True,False,True,True
+/platform-services/notification-engine/channels,Create Notification Rule,overlay,True,False,True,True
+/platform-services/notification-engine/channels,Import CSV,shows toast / no form,,,,
+/platform-services/notification-engine/escalation,Add Level,inline,True,False,True,True
+/platform-services/notification-engine/escalation,Create Escalation Rule,overlay,True,False,True,True
+/platform-services/notification-engine/escalation,Import CSV,shows toast / no form,,,,
+/platform-services/notification-engine/escalation,Schedule-Based,inline,True,False,True,True
+/platform-services/notification-engine/event-based,+ Add condition,inline,True,False,True,True
+/platform-services/notification-engine/event-based,Create Event Rule,shows toast / no form,,,,
+/platform-services/notification-engine/event-based,Import CSV,shows toast / no form,,,,
+/platform-services/notification-engine/event-based,Schedule-Based,inline,True,False,True,True
+/platform-services/notification-engine/templates,Create Template,overlay,True,False,True,True
+/platform-services/notification-engine/templates,Import / Export,inline,True,False,True,True
+/platform-services/numbering-engine/all-modules,Import / Export Configuration,shows toast / no form,,,,
+/platform-services/numbering-engine/auto-numbering,Add Token,shows toast / no form,,,,
+/platform-services/numbering-engine/auto-numbering,Create Numbering Rule,overlay,True,False,True,True
+/platform-services/numbering-engine/configurable-format,Create Format,overlay,True,False,True,True
+/platform-services/rbac-security/roles-permissions,Create,shows toast / no form,,,,
+/platform-services/rbac-security/roles-permissions,Create Role,overlay,True,False,True,True
+/platform-services/rbac-security/users,Add User,overlay,True,False,True,True
+/platform-services/rbac-security/users,Import Users,shows toast / no form,,,,
+/platform-services/reporting-engine/dashboards,Create Dashboard,overlay,True,False,True,True
+/platform-services/reporting-engine/export-api,Create API Key,overlay,True,False,True,True
+/platform-services/signature-engine/approval,New Approval Request,overlay,True,False,True,True
+/platform-services/signature-engine/digital-signature,New Signing Request,overlay,True,False,True,True
+/platform-services/signature-engine/stamp,Create New Stamp,shows toast / no form,,,,
+/platform-services/sla-engine/sla-definition,Create Incident,shows toast / no form,,,,
+/platform-services/sla-engine/sla-definition,Create SLA,overlay,True,False,True,True
+/platform-services/workflow-engine/approvals,New Request,overlay,True,False,True,True
+/platform-services/workflow-engine/sla-escalation,Create SLA Rule,overlay,True,False,True,True
+/platform-services/workflow-engine/tasks-instances,Create Task,overlay,True,False,True,True
+/reports-analytics/asset-performance,Create work order,overlay,True,False,True,True
+/reports-analytics/asset-performance,Create work order,overlay,True,False,True,True
+/reports-analytics/custom-reports,Add calculated field,overlay,True,False,True,True
+/reports-analytics/custom-reports,Create Custom Report,shows toast / no form,,,,
+/reports-analytics/custom-reports,Import Template,shows toast / no form,,,,
+/reports-analytics/data-export-api,Add API Connection,overlay,True,False,True,True
+/reports-analytics/data-export-api,Create Export,shows toast / no form,,,,
+/reports-analytics/inspection-analytics,Create action plan,overlay,True,False,True,True
+/reports-analytics/inspection-analytics,Create action plan,overlay,True,False,True,True
+/reports-analytics/interactive-dashboards,Add Widget,overlay,True,False,True,True
+/reports-analytics/interactive-dashboards,Create Dashboard,overlay,True,False,True,True
+/reports-analytics/kpi-dashboard,Add KPI,overlay,True,False,True,True
+/reports-analytics/kpi-dashboard,Create KPI,overlay,True,False,True,True
+/reports-analytics/maintenance-analytics,Create action plan,overlay,True,False,True,True
+/reports-analytics/maintenance-analytics,Create action plan,overlay,True,False,True,True
+/reports-analytics/maintenance-analytics,Create action plan,overlay,True,False,True,True
+/reports-analytics/maintenance-analytics,Create action plan,overlay,True,False,True,True
+/reports-analytics/predictive-analytics,Create work order,overlay,True,False,True,True
+/reports-analytics/predictive-analytics,Create work order,overlay,True,False,True,True
+/reports-analytics/standard-reports,New report,overlay,True,False,True,True
+/reports-analytics/standard-reports,Schedule,overlay,True,False,True,True
+/reports-analytics/standard-reports,Schedule,overlay,True,False,True,True
+/reports-analytics/standard-reports,Schedule,overlay,True,False,True,True
+/reports-analytics/standard-reports,Schedule,overlay,True,False,True,True
+/reports-analytics/wip-production-analytics,Create action plan,overlay,True,False,True,True
+/tracking-iot/analytics-insights,Create Report,shows toast / no form,,,,
+/tracking-iot/device-health,Add Device Health,overlay,True,False,True,True
+/tracking-iot/device-maintenance,Create Service Request,overlay,True,False,True,True
+/tracking-iot/device-management,Add Device,overlay,True,False,True,True
+/tracking-iot/device-management,Import Devices,overlay,True,False,True,True
+/tracking-iot/device-replacement,Create Replacement Request,shows toast / no form,,,,
+/tracking-iot/device-type-model,Add Device Model,overlay,True,False,True,True
+/tracking-iot/device-type-model,Add Device Model,overlay,True,False,True,True
+/tracking-iot/device-type-model,Add device type,overlay,True,False,True,True
+/tracking-iot/device-type-model,Import Models,overlay,True,False,True,True
+/tracking-iot/firmware-connectivity,Add Firmware,overlay,True,False,True,True
+/tracking-iot/firmware-connectivity,Create Update Campaign,overlay,True,False,True,True
+/tracking-iot/geofence-alerts,Create Geofence,overlay,True,False,True,True
+/tracking-iot/real-time-location,Create Alert,overlay,True,False,True,True
+/tracking-iot/sensor-management,Add Sensor,overlay,True,False,True,True
+/tracking-iot/sensor-management,Import Sensors,overlay,True,False,True,True
+/tracking-iot/tag-management,Import Tags,overlay,True,False,True,True
+/tracking-iot/tag-management,Register Tag ID,overlay,True,False,True,True
+/wip-operations/alerts-notifications,Create Alert Rule,overlay,True,False,True,True
+/wip-operations/asset-linking,New Linking,overlay,True,False,True,True
+/wip-operations/job-orders,New Job Order,overlay,True,False,True,True
+/wip-operations/job-templates,New Job Template,inline,True,False,True,True
+/wip-operations/kpi-configuration,Add KPI,overlay,True,False,True,True
+/wip-operations/kpi-configuration,Import,shows toast / no form,,,,
+/wip-operations/location-management,Add Location,shows toast / no form,,,,
+/wip-operations/permit-compliance,New Permit,overlay,True,False,True,True
+/wip-operations/process-master/details,New Process,overlay,True,False,True,True
+/wip-operations/process-master/routing,Add Stage / Routing,overlay,True,False,True,True
+/wip-operations/product-output,Add Production,overlay,True,False,True,True
+/wip-operations/progress-log,Add Progress,overlay,True,False,True,True
+/wip-operations/progress-log,Add update,overlay,True,False,True,True
+/wip-operations/progress-log,Add update,overlay,True,False,True,True
+/wip-operations/progress-log,Add update,overlay,True,False,True,True
+/wip-operations/progress-log,Add update,overlay,True,False,True,True
+/wip-operations/resources,Add Resource,shows toast / no form,,,,
+/wip-operations/sla-management,New SLA,overlay,True,False,True,True
+/wip-operations/task-master,New Task,overlay,True,False,True,True
+/wip-operations/traceability,New Trace,overlay,True,False,True,True
