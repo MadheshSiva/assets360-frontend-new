@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import L from 'leaflet';
-import * as XLSX from 'xlsx';
 import {
   LucideAngularModule,
   ArrowDown,
@@ -1086,7 +1085,8 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
     this.router.navigate(['/assets/overview'], { queryParams: { id: a.registrationId, tag: a.tag } });
   }
 
-  exportReport(): void {
+  async exportReport(): Promise<void> {
+    const XLSX = await import('xlsx');
     const k = this.kpis;
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet([

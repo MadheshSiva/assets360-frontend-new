@@ -2,7 +2,6 @@ import { AfterViewInit, Component, ElementRef, HostListener, NgZone, OnDestroy, 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import * as XLSX from 'xlsx';
 import {
   LucideAngularModule,
   ArrowDown,
@@ -610,7 +609,8 @@ export class Report implements AfterViewInit, OnDestroy {
   }
 
   /** Downloads the report's summary in its own format (PDF reports go out as a printable sheet). */
-  download(r: LibraryReport): void {
+  async download(r: LibraryReport): Promise<void> {
+    const XLSX = await import('xlsx');
     this.menuOpen = '';
     const rows = [
       { Field: 'Report ID', Value: r.id }, { Field: 'Report Name', Value: r.name }, { Field: 'Module', Value: r.module }, { Field: 'Site', Value: r.site },
@@ -639,7 +639,8 @@ export class Report implements AfterViewInit, OnDestroy {
     w.print();
   }
 
-  exportAll(): void {
+  async exportAll(): Promise<void> {
+    const XLSX = await import('xlsx');
     const book = XLSX.utils.book_new();
     const k = this.kpis;
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet([

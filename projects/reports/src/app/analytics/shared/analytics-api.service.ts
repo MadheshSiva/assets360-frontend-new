@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
-import * as XLSX from 'xlsx';
 import { RA_PERIODS } from './analytics-common';
 import { DEMO_TECHNICIANS } from './analytics-demo';
 import { ANALYTICS_STATIC } from './analytics-static';
@@ -349,7 +348,8 @@ export class AnalyticsApiService {
 
   /** Builds the Excel workbook of every section for the filters and saves it (in the browser). */
   export(group: AnalyticsGroup, query: AnalyticsQuery): Observable<void> {
-    return defer(() => {
+    return defer(async () => {
+      const XLSX = await import('xlsx');
       const workbook = XLSX.utils.book_new();
       const used = new Set<string>();
       for (const sheet of overviewSheets(this.source(group).overview(this.scoped(query)))) {
@@ -361,7 +361,7 @@ export class AnalyticsApiService {
       }
       if (!workbook.SheetNames.length) XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet([{ Note: 'No data for the selected filters.' }]), 'Summary');
       XLSX.writeFile(workbook, `${group}-${new Date().toISOString().slice(0, 10)}.xlsx`);
-      return of(undefined);
+      return undefined;
     });
   }
 
