@@ -58,3 +58,6 @@ main.layout-content :is(.table-wrap, .table-scroll):is(.scroll-y, .grow-area, .f
 
 /* Key / value lists (dl.kvs): the value column may shrink, long values and chips wrap instead of pushing the page wider */
 main.layout-content dl.kvs > dd { min-width: 0; overflow-wrap: anywhere; }
+
+/* Screen-reader-only text keeps its static position, so inside a wide scrolling table it sat beyond the viewport and made the whole page scroll sideways */
+main.layout-content .sr-only { left: 0; }
