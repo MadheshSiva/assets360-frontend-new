@@ -193,6 +193,7 @@ export class FloorPlansTab {
 
   open(p: FloorPlan, tab: string): void {
     this.store.selectPlan(p.id);
+    if (tab === 'map-library') this.store.libraryView = 'map';
     this.goTo.emit(tab);
   }
 

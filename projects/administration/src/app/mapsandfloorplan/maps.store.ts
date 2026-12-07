@@ -85,6 +85,8 @@ export class MapsStore implements OnDestroy {
   summary: MapsSummary = { ...EMPTY_SUMMARY };
   zoneOptions: ZoneOptions = DEFAULT_ZONE_OPTIONS;
 
+  /** Map Library tab: the map catalogue (cards + details), or the live map of the selected plan. */
+  libraryView: 'catalog' | 'map' = 'catalog';
   selectedFloorId = '';
   selectedPlanId = '';
   selectedZoneId: string | null = null;

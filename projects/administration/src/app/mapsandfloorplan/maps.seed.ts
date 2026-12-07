@@ -35,6 +35,9 @@ interface Room {
  * A simple architectural floor plan: outer walls, rooms (in % of the plan), door gaps, a 5 m grid and a title block.
  * The picture's aspect ratio follows the plan's real width / height.
  */
+/** Text inside the SVG: & < > must be escaped, or the browser drops the whole picture (e.g. "Print & Copy"). */
+const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 function floorPlanSvg(title: string, widthM: number, heightM: number, rooms: Room[], extras = ''): string {
   const W = 1200;
   const H = Math.round((W * heightM) / widthM);
@@ -55,7 +58,7 @@ function floorPlanSvg(title: string, widthM: number, heightM: number, rooms: Roo
         `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${r.fill ?? '#ffffff'}" stroke="#334155" stroke-width="4"/>` +
         `<line x1="${x + w / 2 - door / 2}" y1="${y + h}" x2="${x + w / 2 + door / 2}" y2="${y + h}" stroke="${r.fill ?? '#ffffff'}" stroke-width="6"/>` +
         `<path d="M${x + w / 2 - door / 2} ${y + h} A${door} ${door} 0 0 1 ${x + w / 2 + door / 2} ${y + h - door}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>` +
-        `<text x="${x + w / 2}" y="${y + h / 2}" font-size="${Math.max(13, Math.min(22, w / 9))}" text-anchor="middle" dominant-baseline="middle" fill="#475569" font-family="Arial, sans-serif">${r.label}</text>`
+        `<text x="${x + w / 2}" y="${y + h / 2}" font-size="${Math.max(13, Math.min(22, w / 9))}" text-anchor="middle" dominant-baseline="middle" fill="#475569" font-family="Arial, sans-serif">${xml(r.label)}</text>`
       );
     })
     .join('');
@@ -67,7 +70,7 @@ function floorPlanSvg(title: string, widthM: number, heightM: number, rooms: Roo
     extras +
     `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" fill="none" stroke="#1e293b" stroke-width="8"/>` +
     `<g font-family="Arial, sans-serif"><rect x="${W - 330}" y="${H - 64}" width="314" height="48" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>` +
-    `<text x="${W - 318}" y="${H - 36}" font-size="17" font-weight="bold" fill="#1e293b">${title}</text>` +
+    `<text x="${W - 318}" y="${H - 36}" font-size="17" font-weight="bold" fill="#1e293b">${xml(title)}</text>` +
     `<text x="${W - 318}" y="${H - 22}" font-size="11" fill="#64748b">${widthM} m × ${heightM} m · Purple IQ Facilities</text></g>` +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

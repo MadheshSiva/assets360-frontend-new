@@ -27,3 +27,6 @@
 /* One KPI card height on every WIP page: room for a 2-line label; icon and text block vertically centred. */
 .wip-kpis > .kpi { min-height: 96px; }
 .wip-kpis > .kpi span:not(.kpi-ic) { white-space: normal; line-height: 1.35; }
+
+/* Popups (all WIP pages): space between the title / close (X) row and the first field */
+.dialog > .form-head { margin-bottom: 18px; }
