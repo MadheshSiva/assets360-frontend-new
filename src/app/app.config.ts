@@ -1,4 +1,5 @@
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID } from '@angular/core';
+import { appLocale } from './i18n/locale';
 import { provideRouter, TitleStrategy } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
@@ -8,6 +9,7 @@ import { ProcessAutomationService } from './components/pages/process-automation/
 export const appConfig: ApplicationConfig = {
   providers: [
     ProcessAutomationService,
+    { provide: LOCALE_ID, useFactory: appLocale },
     provideRouter(routes),
     { provide: TitleStrategy, useClass: FixedTitleStrategy },
     provideHttpClient(withInterceptors([authInterceptor]))

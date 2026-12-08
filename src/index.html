@@ -6,6 +6,19 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" href="PurpleIQLOGOPurpleBright.png">
+  <script>
+    // Language (src/app/i18n/i18n.ts): set lang/dir and start the dictionary download before the app loads, and hide the
+    // app until the first translation pass is done (4 s safety timeout) so there is no flash of English / left-to-right.
+    try {
+      var l = localStorage.getItem('a360.lang'), h = document.documentElement;
+      if (/^(ar|hi|ta|fr|es|de)$/.test(l)) {
+        h.lang = l; if (l === 'ar') h.dir = 'rtl'; h.classList.add('i18n-pending');
+        setTimeout(function () { h.classList.remove('i18n-pending'); }, 4000);
+        window.__a360i18n = { lang: l, p: fetch('/i18n/' + l + '.json?v=20261208b', { cache: 'force-cache' }) };
+      }
+    } catch (e) {}
+  </script>
+  <style>html.i18n-pending app-root { visibility: hidden; }</style>
   <!-- fonts are self-hosted (public/fonts): no external request -->
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/redhat-display-latin.woff2" as="font" type="font/woff2" crossorigin>
