@@ -2034,3 +2034,42 @@
     color: #4f2bd8;
   }
 }
+
+/* People360 header: name + role beside the avatar (hidden on narrow screens), 62 px bar with the shared border colour */
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  max-width: 150px;
+  text-align: start;
+
+  b {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #12142b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  small {
+    font-size: 12px;
+    color: #6b7090;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 1350px) {
+  .user-meta {
+    display: none;
+  }
+}
+
+.topbar-shell {
+  border-bottom-color: #e6e7f0;
+}

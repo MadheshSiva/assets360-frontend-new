@@ -14,8 +14,7 @@ html[dir='rtl'] .sidebar {
 html[dir='rtl'] .main-area {
   margin-left: 0;
   margin-right: var(--piq-side-w);
-  padding-left: 16px;
-  padding-right: 20px;
+  padding: 18px 28px 24px 24px;
   transition-property: margin-right;
 }
 html[dir='rtl'] .topbar-bar {
