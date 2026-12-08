@@ -27,7 +27,7 @@ import { AccessService, AuthService, DateScopeService, DatePreset, DesktopAlerts
 import { environment } from '../../../../environments/environment';
 import { NotificationService, AppNotification } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
-import { I18n, LANGUAGES, Lang, currentLang } from '../../../i18n/i18n';
+import { LANGUAGES, LANG_KEY, Lang, currentLang } from '../../../i18n/i18n';
 import { Accent } from '../../services/dark-contrast';
 import { AlertPopups } from '../alert-popups/alert-popups';
 
@@ -234,7 +234,6 @@ export class Topbar {
   readonly icons = { Check, ChevronRight, CircleQuestionMark, ExternalLink, Eye, EyeOff, FileText, Globe, Landmark, Lock, LogOut, Settings, Sparkles, User, Users, X };
   readonly sites = ['All Sites', 'Head Office', 'Dubai Plant', 'Abu Dhabi', 'Sharjah Warehouse', 'Al Ain Depot', 'Central Store'];
   readonly languages = LANGUAGES;
-  private readonly i18n = inject(I18n);
   langForm: Lang = currentLang();
   get currentLanguage() {
     return LANGUAGES.find((l) => l.code === currentLang()) ?? LANGUAGES[0];
@@ -436,14 +435,15 @@ export class Topbar {
     return this.landingPages.find((p) => p.path === this.prefs.landing)?.label ?? 'Dashboard';
   }
 
-  /** Save in the language dialog: applies the language at once (no reload) and remembers it in this browser. */
-  async saveLanguage(): Promise<void> {
+  /** Save in the language dialog. The page reloads so text, dates, times and numbers all switch together. */
+  saveLanguage(): void {
     const code = this.langForm;
     this.dialog = '';
     if (code === currentLang()) return;
-    await this.i18n.set(code);
-    // set() keeps the previous language when the dictionary cannot be loaded
-    if (currentLang() !== code) this.showToast('Could not load that language. Please try again.');
+    try {
+      localStorage.setItem(LANG_KEY, code);
+    } catch {}
+    location.reload();
   }
 
   setSite(site: string): void {
