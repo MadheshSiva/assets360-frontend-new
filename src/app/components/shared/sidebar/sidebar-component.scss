@@ -828,10 +828,10 @@
 }
 
 .nav-item {
-  min-height: 40px;
+  min-height: 38px;
   gap: 12px;
   padding: 0 10px;
-  border-radius: 12px;
+  border-radius: 10px;
   color: rgba(237, 233, 254, 0.82);
   font-size: var(--p360-fs-nav, 12.4px);
   font-weight: 500;
@@ -1109,7 +1109,7 @@
 }
 
 .nav-item {
-  min-height: 44px;
+  min-height: 38px;
   color: rgba(255, 255, 255, 0.92);
 
   &:hover:not(.active) {
@@ -1171,7 +1171,7 @@
 }
 
 .nav-dropdown-item {
-  min-height: 38px;
+  min-height: 32px;
   color: rgba(255, 255, 255, 0.88);
   font-size: var(--p360-fs-subnav, 12.3px);
 

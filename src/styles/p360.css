@@ -2,7 +2,7 @@
  * People360 look for the whole app (tokens + shared component rules).
  * Reference: People360 design-system export (tokens.scss, styles.scss, app-shell.scss). The shell's stylesheet is global, so every
  * federated remote gets this. Only sizes, typography, radius, borders and shadows are set; markup, logic and data are untouched.
- * Page-level rules are scoped to main.layout-content so dialogs / drawers rendered elsewhere keep their own look unless listed.
+ * Page-level rules are scoped to main.layout-content:not(#p360) so dialogs / drawers rendered elsewhere keep their own look unless listed.
  * Colours: the accent follows --p360-primary (violet) so a future accent theme only changes the variables below.
  */
 :root {
@@ -83,45 +83,45 @@ textarea {
 }
 
 /* ---------- page header ---------- */
-main.layout-content h1 {
+main.layout-content:not(#p360) h1 {
   font-size: var(--p360-fs-page-title) !important;
   font-weight: 700 !important;
   letter-spacing: -0.4px !important;
   line-height: 1.2 !important;
   color: var(--p360-text) !important;
 }
-main.layout-content :is(.sub, .subtitle, .page-sub, .head-sub, .page-subtitle) {
+main.layout-content:not(#p360) :is(.sub, .subtitle, .page-sub, .head-sub, .page-subtitle) {
   font-size: var(--p360-fs-page-subtitle);
   color: var(--p360-text-2);
 }
-main.layout-content :is(.crumbs, .breadcrumb, .breadcrumbs) {
+main.layout-content:not(#p360) :is(.crumbs, .breadcrumb, .breadcrumbs) {
   font-size: 14px;
   color: var(--p360-text-3);
 }
 
 /* ---------- cards ---------- */
-main.layout-content :is(.card, .panel) {
+main.layout-content:not(#p360) :is(.card, .panel) {
   border: 1px solid var(--p360-border);
   border-radius: var(--p360-r-card);
   box-shadow: var(--p360-sh-card);
 }
-main.layout-content :is(.card-title, .card-head h2, .card-head h3, .panel-title, .panel-head h2, .panel-head h3) {
+main.layout-content:not(#p360) :is(.card-title, .card-head h2, .card-head h3, .panel-title, .panel-head h2, .panel-head h3) {
   font-size: var(--p360-fs-card-title);
   font-weight: 600;
   color: var(--p360-text);
 }
 
-/* ---------- KPI tiles (kpi / kpi-card / stat-card / stat and their icon + text parts) ---------- */
-main.layout-content :is(.kpi, .kpi-card, .stat-card, .stat) {
+/* ---------- KPI tiles (kpi / kpi-card / stat-card / io-kpi ... and their icon + text parts) ---------- */
+main.layout-content:not(#p360) :is(.kpi, .kpi-card, .stat-card, .stat, [class~='io-kpi'], [class~='kpi--white']) {
   border: 1px solid var(--p360-border);
   border-radius: var(--p360-r-card);
   box-shadow: var(--p360-sh-card);
   gap: 12px;
 }
-main.layout-content :is(.kpis, .kpi-row, .wip-kpis, .stats, .tiles, .stat-cards) {
+main.layout-content:not(#p360) :is(.kpis, .kpi-row, .wip-kpis, .stats, .tiles, .stat-cards, [class*='io-grid']) {
   gap: var(--p360-tile-gap);
 }
-main.layout-content :is(.kpi-ic, .kpi-icon, .kpi__icon, .stat__icon) {
+main.layout-content:not(#p360) :is([class*='kpi-ic'], [class*='kpi__icon'], [class*='kpi-icon'], .stat__icon) {
   width: var(--p360-kpi-icon) !important;
   height: var(--p360-kpi-icon) !important;
   min-width: var(--p360-kpi-icon);
@@ -130,25 +130,25 @@ main.layout-content :is(.kpi-ic, .kpi-icon, .kpi__icon, .stat__icon) {
   display: grid;
   place-items: center;
 }
-main.layout-content :is(.kpi-ic, .kpi-icon, .kpi__icon, .stat__icon) :is(svg, lucide-icon, .icon) {
+main.layout-content:not(#p360) :is([class*='kpi-ic'], [class*='kpi__icon'], [class*='kpi-icon'], .stat__icon) :is(svg, lucide-icon, .icon) {
   width: 22px !important;
   height: 22px !important;
 }
-main.layout-content :is(.kpi-value, .stat__value, .kpi-num, .stat-value) {
+main.layout-content:not(#p360) :is([class*='kpi-value'], .stat__value, [class*='kpi-num'], .stat-value) {
   font-size: var(--p360-fs-kpi-value) !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
 }
-main.layout-content :is(.kpi-label, .stat__label, .stat-label) {
+main.layout-content:not(#p360) :is([class*='kpi-label'], .stat__label, .stat-label) {
   font-size: var(--p360-fs-kpi-label) !important;
   font-weight: 400 !important;
   color: var(--p360-text-2);
 }
 
 /* ---------- buttons ---------- */
-main.layout-content :is(.btn, button.btn, a.btn, .btn-primary, .btn-outline, .btn-ghost, .btn-accent-outline) {
+main.layout-content:not(#p360) :is(.btn, button.btn, a.btn, .btn-primary, .btn-outline, .btn-ghost, .btn-accent-outline) {
   font-size: var(--p360-fs-button);
   font-weight: 600;
   border-radius: var(--p360-r-btn);
@@ -158,81 +158,81 @@ main.layout-content :is(.btn, button.btn, a.btn, .btn-primary, .btn-outline, .bt
   padding: 8px 14px;
   line-height: 1.25;
 }
-main.layout-content :is(.btn-sm, .btn.sm, .btn--sm) {
+main.layout-content:not(#p360) :is(.btn-sm, .btn.sm, .btn--sm) {
   min-height: 0;
   padding: 4px 10px !important;
   font-size: 11.5px !important;
 }
-main.layout-content :is(.btn-primary, .btn--primary, .btn.primary, .btn.btn-primary) {
+main.layout-content:not(#p360) :is(.btn-primary, .btn--primary, .btn.primary, .btn.btn-primary) {
   background: var(--p360-primary-grad);
   color: #fff;
   border: 0;
   box-shadow: var(--p360-sh-btn-primary);
 }
-main.layout-content :is(.btn-primary, .btn--primary, .btn.primary, .btn.btn-primary):hover:not(:disabled) {
+main.layout-content:not(#p360) :is(.btn-primary, .btn--primary, .btn.primary, .btn.btn-primary):hover:not(:disabled) {
   filter: brightness(1.08);
 }
-main.layout-content :is(.btn-outline, .btn-accent-outline, .btn.outline) {
+main.layout-content:not(#p360) :is(.btn-outline, .btn-accent-outline, .btn.outline) {
   background: var(--p360-card);
   border: 1px solid var(--p360-primary-line);
   color: var(--p360-primary);
 }
-main.layout-content :is(.btn-outline, .btn-accent-outline, .btn.outline):hover:not(:disabled) {
+main.layout-content:not(#p360) :is(.btn-outline, .btn-accent-outline, .btn.outline):hover:not(:disabled) {
   background: var(--p360-primary-soft);
 }
-main.layout-content :is(.btn-ghost, .btn--ghost) {
+main.layout-content:not(#p360) :is(.btn-ghost, .btn--ghost) {
   border: 1px solid var(--p360-border);
   background: var(--p360-card);
   color: var(--p360-text-2);
 }
-main.layout-content :is(.btn, .btn-primary, .btn-outline, .btn-ghost) :is(svg, lucide-icon) {
+main.layout-content:not(#p360) :is(.btn, .btn-primary, .btn-outline, .btn-ghost) :is(svg, lucide-icon) {
   width: 16px;
   height: 16px;
 }
 
 /* ---------- inputs ---------- */
-main.layout-content :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), select, textarea) {
+main.layout-content:not(#p360) :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), select, textarea) {
   font-size: var(--p360-fs-input);
   border-radius: var(--p360-r-input);
   border-color: var(--p360-border);
 }
-main.layout-content :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), select, textarea):focus {
+main.layout-content:not(#p360) :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), select, textarea):focus {
   outline: 2px solid var(--p360-primary-soft);
   border-color: var(--p360-primary);
 }
-main.layout-content label {
+main.layout-content:not(#p360) label {
   font-size: 12px;
 }
 
 /* ---------- tables ---------- */
-main.layout-content table {
+main.layout-content:not(#p360) table {
   font-size: var(--p360-fs-table);
 }
-main.layout-content table th {
-  background: var(--p360-th-bg);
-  font-size: var(--p360-fs-table);
-  font-weight: 600;
-  color: var(--p360-text-3);
+main.layout-content:not(#p360) table th {
+  background: var(--p360-th-bg) !important;
+  font-size: var(--p360-fs-table) !important;
+  font-weight: 600 !important;
+  color: var(--p360-text-3) !important;
   padding: 9px 10px;
   border-bottom: 1px solid var(--p360-border);
 }
-main.layout-content table td {
-  font-size: var(--p360-fs-table);
+main.layout-content:not(#p360) table td {
+  font-size: var(--p360-fs-table) !important;
   padding: 9px 10px;
   border-bottom: 1px solid var(--p360-row-line);
 }
-main.layout-content table tbody tr:hover td {
+main.layout-content:not(#p360) table tbody tr:hover td {
   background: var(--p360-row-hover);
 }
 
 /* ---------- tabs (segmented control) ---------- */
-main.layout-content .tabs {
+main.layout-content:not(#p360) .tabs {
   background: var(--p360-tabs-track);
   border-radius: var(--p360-r-btn);
   padding: 3px;
   gap: 0;
 }
-main.layout-content .tabs > button {
+main.layout-content:not(#p360) .tabs > button {
   border: 1px solid transparent;
   background: none;
   border-radius: 6px;
@@ -241,7 +241,7 @@ main.layout-content .tabs > button {
   color: var(--p360-text-3);
   box-shadow: none;
 }
-main.layout-content .tabs > button:is(.on, .active, [aria-selected='true']) {
+main.layout-content:not(#p360) .tabs > button:is(.on, .active, [aria-selected='true']) {
   background: var(--p360-card);
   border-color: var(--p360-primary);
   color: var(--p360-primary);
@@ -249,7 +249,7 @@ main.layout-content .tabs > button:is(.on, .active, [aria-selected='true']) {
 }
 
 /* ---------- tags / chips ---------- */
-main.layout-content :is(.chip, .tag, .pill, .badge) {
+main.layout-content:not(#p360) :is(.chip, .tag, .pill, .badge) {
   border-radius: var(--p360-r-pill);
   font-size: var(--p360-fs-tag);
 }
@@ -269,4 +269,26 @@ main.layout-content :is(.chip, .tag, .pill, .badge) {
 :is(.modal-head, .drawer-head) h3 {
   font-size: 16px;
   font-weight: 600;
+}
+
+/* ---------- dark mode (data-theme="dark" on <html>): reference dark palette ---------- */
+:root[data-theme='dark'] {
+  --p360-bg: #0f1018;
+  --p360-card: #171822;
+  --p360-surface-2: #1d1e2a;
+  --p360-text: #e8e9f2;
+  --p360-text-2: #c3c5d8;
+  --p360-text-3: #a9acc4;
+  --p360-muted: #a2a5bb;
+  --p360-border: #2c2e3e;
+  --p360-row-line: #232536;
+  --p360-hover: #262836;
+  --p360-primary: #a78bfa;
+  --p360-primary-soft: #2e2550;
+  --p360-primary-line: #5b4aa8;
+  --p360-th-bg: #1d1e2a;
+  --p360-row-hover: #20212e;
+  --p360-row-selected: #272342;
+  --p360-tabs-track: #1d1e2a;
+  --p360-sh-card: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
