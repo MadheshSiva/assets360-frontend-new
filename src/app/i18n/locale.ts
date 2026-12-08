@@ -12,18 +12,21 @@ import { LANG_KEY } from './i18n';
 
 const LOCALES: Record<string, string> = { ar: 'ar-AE', hi: 'hi-IN', ta: 'ta-IN', fr: 'fr-FR', es: 'es-ES', de: 'de-DE' };
 const DATA: Record<string, () => Promise<{ default: unknown }>> = {
-  ar: () => import('@angular/common/locales/ar'),
-  hi: () => import('@angular/common/locales/hi'),
-  ta: () => import('@angular/common/locales/ta'),
-  fr: () => import('@angular/common/locales/fr'),
-  es: () => import('@angular/common/locales/es'),
-  de: () => import('@angular/common/locales/de'),
+  ar: () => import('./locale-data/ar'),
+  hi: () => import('./locale-data/hi'),
+  ta: () => import('./locale-data/ta'),
+  fr: () => import('./locale-data/fr'),
+  es: () => import('./locale-data/es'),
+  de: () => import('./locale-data/de'),
 };
+
+let registered = false;
 
 /** Locale tag for the saved language ('en-US' for English / unknown). */
 export function appLocale(): string {
   try {
-    return LOCALES[localStorage.getItem(LANG_KEY) ?? ''] ?? 'en-US';
+    const l = LOCALES[localStorage.getItem(LANG_KEY) ?? ''];
+    return l && registered ? l : 'en-US'; // never hand Angular a locale whose data did not load
   } catch {
     return 'en-US';
   }
@@ -31,11 +34,12 @@ export function appLocale(): string {
 
 /** Call once before bootstrapping Angular. No-op for English. */
 export async function installLocale(): Promise<void> {
-  const loc = appLocale();
-  if (loc === 'en-US') return;
+  const loc = LOCALES[(() => { try { return localStorage.getItem(LANG_KEY) ?? ''; } catch { return ''; } })()];
+  if (!loc) return;
   const lang = loc.slice(0, 2);
   try {
     registerLocaleData((await DATA[lang]()).default as any);
+    registered = true;
   } catch {
     return; // locale data failed to load: keep the English formats
   }
