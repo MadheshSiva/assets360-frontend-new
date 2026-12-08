@@ -30,7 +30,7 @@ export const currentLang = signal<Lang>('en');
 export const DICT_VERSION = '20261208a';
 const RTL: Lang[] = ['ar'];
 const ATTRS = ['placeholder', 'title', 'aria-label'];
-const SKIP = 'script, style, textarea, code, pre, [data-no-i18n], [contenteditable="true"]';
+const SKIP = 'script, style, code, pre, [data-no-i18n], [contenteditable="true"]';
 
 const NUM = /(?<![A-Za-z{\d])\d+(?:[.,:]\d+)*(?![}\d])/g;
 const SEP = /( · | • | — | – | - | \| |: |, | \/ )/;
@@ -213,7 +213,7 @@ export class I18n {
     const cur = n.data;
     const p = this.texts.get(n);
     if (p && cur === p.t) return; // our own write
-    if (!/[A-Za-z]/.test(cur) || n.parentElement?.closest(SKIP)) {
+    if (!/[A-Za-z]/.test(cur) || n.parentElement?.closest(SKIP) || n.parentElement?.tagName === 'TEXTAREA') {
       this.texts.delete(n);
       return;
     }
