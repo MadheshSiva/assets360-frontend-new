@@ -1993,3 +1993,44 @@
   .topbar-live__text { display: none; }
   .chip-text { display: none; }
 }
+
+/* Language dialog */
+.lang-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lang-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  text-align: start;
+  color: #111827;
+  cursor: pointer;
+  strong {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    color: #6b7280;
+  }
+  &:hover {
+    border-color: #c9c3f6;
+    background: #faf9ff;
+  }
+  &.is-on {
+    border-color: #4f2bd8;
+    background: #f3f0ff;
+    color: #4f2bd8;
+  }
+}

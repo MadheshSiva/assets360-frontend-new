@@ -27,11 +27,12 @@ import { AccessService, AuthService, DateScopeService, DatePreset, DesktopAlerts
 import { environment } from '../../../../environments/environment';
 import { NotificationService, AppNotification } from '../../services/notification.service';
 import { ThemeService } from '../../services/theme.service';
+import { I18n, LANGUAGES, Lang, currentLang } from '../../../i18n/i18n';
 import { Accent } from '../../services/dark-contrast';
 import { AlertPopups } from '../alert-popups/alert-popups';
 
-type ProfileSection = '' | 'language' | 'site' | 'help';
-type ProfileDialog = '' | 'profile' | 'preferences' | 'whatsNew' | 'docs' | 'password';
+type ProfileSection = '' | 'site' | 'help';
+type ProfileDialog = '' | 'language' | 'profile' | 'preferences' | 'whatsNew' | 'docs' | 'password';
 
 interface Profile {
   displayName: string;
@@ -232,7 +233,12 @@ export class Topbar {
 
   readonly icons = { Check, ChevronRight, CircleQuestionMark, ExternalLink, Eye, EyeOff, FileText, Globe, Landmark, Lock, LogOut, Settings, Sparkles, User, Users, X };
   readonly sites = ['All Sites', 'Head Office', 'Dubai Plant', 'Abu Dhabi', 'Sharjah Warehouse', 'Al Ain Depot', 'Central Store'];
-  readonly languages = [{ code: 'en', label: 'English', ready: true }, { code: 'ar', label: 'العربية (Arabic)', ready: false }];
+  readonly languages = LANGUAGES;
+  private readonly i18n = inject(I18n);
+  langForm: Lang = currentLang();
+  get currentLanguage() {
+    return LANGUAGES.find((l) => l.code === currentLang()) ?? LANGUAGES[0];
+  }
   readonly landingPages = [
     { path: '/dashboard', label: 'Dashboard' },
     { path: '/assets/list', label: 'Asset List' },
@@ -399,6 +405,7 @@ export class Topbar {
     this.pwError = '';
     if (d === 'profile') this.profileForm = { ...this.profile };
     if (d === 'preferences') this.prefsForm = { ...this.prefs };
+    if (d === 'language') this.langForm = currentLang();
     if (d === 'password') this.pw = { current: '', next: '', confirm: '', show: false };
     if (d === 'whatsNew') {
       this.whatsNewSeen = true;
@@ -429,11 +436,14 @@ export class Topbar {
     return this.landingPages.find((p) => p.path === this.prefs.landing)?.label ?? 'Dashboard';
   }
 
-  setLanguage(code: string): void {
-    const lang = this.languages.find((l) => l.code === code);
-    if (!lang?.ready) return;
-    this.section = '';
-    this.showToast(`Language set to ${lang.label}.`);
+  /** Save in the language dialog: applies the language at once (no reload) and remembers it in this browser. */
+  async saveLanguage(): Promise<void> {
+    const code = this.langForm;
+    this.dialog = '';
+    if (code === currentLang()) return;
+    await this.i18n.set(code);
+    // set() keeps the previous language when the dictionary cannot be loaded
+    if (currentLang() !== code) this.showToast('Could not load that language. Please try again.');
   }
 
   setSite(site: string): void {

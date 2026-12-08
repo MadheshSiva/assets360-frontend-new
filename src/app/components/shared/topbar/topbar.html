@@ -177,12 +177,8 @@
     <button type="button" role="menuitem" class="flyout-row" (click)="open('profile')"><lucide-icon [img]="icons.User" [size]="17"></lucide-icon><span class="grow">My Profile</span></button>
     <button type="button" role="menuitem" class="flyout-row" (click)="open('preferences')"><lucide-icon [img]="icons.Settings" [size]="17"></lucide-icon><span class="grow">Preferences</span></button>
 
-    <button type="button" role="menuitem" class="flyout-row" [class.is-open]="section === 'language'" [attr.aria-expanded]="section === 'language'" (click)="toggleSection('language')">
-      <lucide-icon [img]="icons.Globe" [size]="17"></lucide-icon><span class="grow">Language</span><span class="row-value">English</span><lucide-icon class="row-arrow" [img]="icons.ChevronRight" [size]="16"></lucide-icon></button>
-    <div *ngIf="section === 'language'" class="flyout-sub">
-      <button *ngFor="let l of languages" type="button" class="sub-row" [disabled]="!l.ready" (click)="setLanguage(l.code)">
-        <span class="grow">{{ l.label }}</span><small *ngIf="!l.ready">Coming soon</small><lucide-icon *ngIf="l.code === 'en'" [img]="icons.Check" [size]="16"></lucide-icon></button>
-    </div>
+    <button type="button" role="menuitem" class="flyout-row" (click)="open('language')">
+      <lucide-icon [img]="icons.Globe" [size]="17"></lucide-icon><span class="grow">Language</span><span class="row-value" data-no-i18n>{{ currentLanguage.native }}</span><lucide-icon class="row-arrow" [img]="icons.ChevronRight" [size]="16"></lucide-icon></button>
 
     <button type="button" role="menuitem" class="flyout-row" [class.is-open]="section === 'site'" [attr.aria-expanded]="section === 'site'" (click)="toggleSection('site')">
       <lucide-icon [img]="icons.Users" [size]="17"></lucide-icon><span class="grow">Switch Tenant / Site</span><span class="row-value">{{ site }}</span><lucide-icon class="row-arrow" [img]="icons.ChevronRight" [size]="16"></lucide-icon></button>
@@ -216,7 +212,7 @@
 <div *ngIf="dialog" class="acct-overlay" (click)="closeDialog()">
   <div class="acct-modal" role="dialog" aria-modal="true" aria-labelledby="acct-title" (click)="$event.stopPropagation()">
     <div class="acct-head">
-      <h2 id="acct-title">{{ dialog === 'profile' ? 'My Profile' : dialog === 'preferences' ? 'Preferences' : dialog === 'whatsNew' ? "What's New" : dialog === 'docs' ? 'Documentation' : 'Change Password' }}</h2>
+      <h2 id="acct-title">{{ dialog === 'profile' ? 'My Profile' : dialog === 'preferences' ? 'Preferences' : dialog === 'whatsNew' ? "What's New" : dialog === 'docs' ? 'Documentation' : dialog === 'language' ? 'Language' : 'Change Password' }}</h2>
       <button type="button" class="acct-close" (click)="closeDialog()" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18"></lucide-icon></button>
     </div>
 
@@ -236,6 +232,17 @@
         <label><input type="radio" name="tf" value="12h" [(ngModel)]="prefsForm.timeFormat" />12-hour (2:30 PM)</label>
         <label><input type="radio" name="tf" value="24h" [(ngModel)]="prefsForm.timeFormat" />24-hour (14:30)</label></fieldset>
       <label class="acct-check"><input type="checkbox" [(ngModel)]="prefsForm.notifySound" name="snd" />Play a sound for new notifications</label>
+      <div class="acct-foot"><button type="button" class="acct-btn" (click)="closeDialog()">Cancel</button><button type="submit" class="acct-btn acct-btn--primary">Save</button></div>
+    </form>
+
+    <form *ngIf="dialog === 'language'" class="acct-body" (ngSubmit)="saveLanguage()">
+      <p class="acct-muted">Choose the language for the menus, pages and labels. It is remembered on this browser.</p>
+      <div class="lang-list" role="radiogroup" aria-label="Language">
+        <button *ngFor="let l of languages" type="button" role="radio" class="lang-opt" [class.is-on]="langForm === l.code" [attr.aria-checked]="langForm === l.code" (click)="langForm = l.code">
+          <span class="grow"><strong>{{ l.name }}</strong><small data-no-i18n>{{ l.native }}</small></span>
+          <lucide-icon *ngIf="langForm === l.code" [img]="icons.Check" [size]="16"></lucide-icon></button>
+      </div>
+      <p *ngIf="langForm !== 'en'" class="acct-muted">Translations are machine-generated and still need native review. Unknown text stays in English.</p>
       <div class="acct-foot"><button type="button" class="acct-btn" (click)="closeDialog()">Cancel</button><button type="submit" class="acct-btn acct-btn--primary">Save</button></div>
     </form>
 
