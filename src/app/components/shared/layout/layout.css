@@ -10,7 +10,7 @@
   --piq-side-w: var(--piq-sidebar-width, 280px);
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--app-zoom, 1));
   font-family: var(--piq-font);
   background: #f5f5fb;
 
@@ -23,7 +23,7 @@
   display: flex;
   position: relative;
   flex: 1;
-  min-height: calc(100vh - var(--piq-topbar-h));
+  min-height: calc((100vh / var(--app-zoom, 1)) - var(--piq-topbar-h));
 }
 
 .main-area {

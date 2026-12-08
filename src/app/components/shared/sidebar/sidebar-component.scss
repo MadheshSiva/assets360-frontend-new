@@ -535,7 +535,7 @@
   position: fixed;
   top: 0;
   left: 280px; /* same as sidebar */
-  height: 100vh;
+  height: calc(100vh / var(--app-zoom, 1));
   width: 270px;
   overflow-y: auto;
 
