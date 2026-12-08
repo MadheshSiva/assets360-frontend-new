@@ -14,7 +14,7 @@
       if (/^(ar|hi|ta|fr|es|de)$/.test(l)) {
         h.lang = l; if (l === 'ar') h.dir = 'rtl'; h.classList.add('i18n-pending');
         setTimeout(function () { h.classList.remove('i18n-pending'); }, 4000);
-        window.__a360i18n = { lang: l, p: fetch('/i18n/' + l + '.json?v=20261208a', { cache: 'force-cache' }) };
+        window.__a360i18n = { lang: l, p: fetch('/i18n/' + l + '.json?v=20261208b', { cache: 'force-cache' }) };
       }
     } catch (e) {}
   </script>

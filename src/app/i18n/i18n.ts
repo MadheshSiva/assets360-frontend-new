@@ -27,7 +27,7 @@ export const LANGUAGES: { code: Lang; name: string; native: string }[] = [
 /** Language in effect (read by the user menu). */
 export const currentLang = signal<Lang>('en');
 /** Bump when a public/i18n/<lang>.json changes (dictionaries are cached with force-cache). Keep in sync with index.html. */
-export const DICT_VERSION = '20261208a';
+export const DICT_VERSION = '20261208b';
 const RTL: Lang[] = ['ar'];
 const ATTRS = ['placeholder', 'title', 'aria-label'];
 const SKIP = 'script, style, code, pre, [data-no-i18n], [contenteditable="true"]';
