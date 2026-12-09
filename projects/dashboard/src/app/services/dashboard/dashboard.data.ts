@@ -1,7 +1,7 @@
 /**
- * STATIC DEMO: the asset register, sites and IoT devices behind every dashboard widget.
- * The 20 assets match the Assets module (same tags, names, makers and custodians); every Dashboard service
- * response is derived from them so the KPIs, donuts, maps and drill-downs agree with each other.
+ * STATIC DEMO: the asset register, site and IoT devices behind every dashboard widget. Demo context: the Chennai Plant with
+ * 10 tracked trolleys (tags Trolley_01..10), 10 motherboards, 3 gateways + 2 repeaters and zones ZONE_1..ZONE_4.
+ * Every Dashboard service response is derived from these 20 assets so the KPIs, donuts, maps and drill-downs agree.
  * Times are relative to when the page loads, so "last seen", alerts and location updates always look current.
  */
 import type {
@@ -50,6 +50,8 @@ export interface DemoSite {
   color: string;
   image: 'factory' | 'warehouse';
   gateways: string[];
+  /** Signal repeaters that extend the gateways' range. */
+  repeaters: string[];
 }
 
 export interface DemoAsset {
@@ -108,40 +110,72 @@ export const DEMO_CLIENT_ID = 'demo-client';
 export const LATEST_FIRMWARE_VERSION = 'v4.2.1';
 
 export const DEMO_SITES: DemoSite[] = [
-  { id: 'site-hq', name: 'Head Office', code: 'HQ', type: 'Office Campus', city: 'Dubai', country: 'United Arab Emirates', lat: 25.1866, lng: 55.265, color: '#2563eb', image: 'factory', gateways: ['GW-HQ-01', 'GW-HQ-02', 'GW-HQ-03'] },
-  { id: 'site-dc', name: 'Data Center', code: 'DC', type: 'Data Center', city: 'Dubai Silicon Oasis', country: 'United Arab Emirates', lat: 25.1185, lng: 55.379, color: '#7c3aed', image: 'factory', gateways: ['GW-DC-01'] },
-  { id: 'site-wh', name: 'Central Warehouse', code: 'WH', type: 'Warehouse', city: 'Jebel Ali', country: 'United Arab Emirates', lat: 25.0108, lng: 55.1238, color: '#0891b2', image: 'warehouse', gateways: ['GW-WH-01', 'GW-WH-02'] },
-  { id: 'site-ss', name: 'Main Substation', code: 'SS', type: 'Utility Yard', city: 'Al Quoz', country: 'United Arab Emirates', lat: 25.139, lng: 55.229, color: '#ea580c', image: 'warehouse', gateways: ['GW-SS-01'] },
+  { id: 'site-chn', name: 'Chennai Plant', code: 'CHN', type: 'Manufacturing Plant', city: 'Chennai', country: 'India', lat: 13.0418, lng: 80.2341, color: '#2563eb', image: 'factory', gateways: ['GW-CHN-01', 'GW-CHN-02', 'GW-CHN-03'], repeaters: ['RPT-CHN-01', 'RPT-CHN-02'] },
 ];
 
-const DOCS = ['Purchase Order.pdf', 'Invoice.pdf', 'Warranty Certificate.pdf', 'Installation Report.pdf', 'O&M Manual.pdf'];
+const DOCS = ['Purchase Order.pdf', 'Invoice.pdf', 'Warranty Certificate.pdf', 'Inspection Report.pdf', 'Datasheet.pdf'];
 const dev = (network: NetworkStatus, gateway: string, firmware: string, battery: number, signal: number, temperature: number, vibration: number) => ({
   network, gateway, firmware, battery, signal, temperature, vibration,
 });
 
 type Row = Omit<DemoAsset, 'registrationId' | 'lat' | 'lng' | 'createdAt' | 'documents' | 'every'> & { every?: [number, string]; docs?: number; dLat: number; dLng: number };
 
+/** 'YYYY-MM-DD' `offset` days from today, so last/next service dates always look current. */
+const off = (offset: number) => isoDay(new Date(NOW.getTime() + offset * DAY));
+
+const TROLLEY_TYPES = ['Platform Trolley', 'Cage Trolley', 'Tugger Trolley'];
+const ZONES = ['ZONE_1', 'ZONE_2', 'ZONE_3', 'ZONE_4'];
+const BAY = ['Bay 1', 'Bay 2', 'Bay 3', 'Bay 4'];
+const ZONE_POS: [number, number][] = [[0.0006, -0.0009], [0.0007, 0.0008], [-0.0006, -0.0007], [-0.0007, 0.0009]];
+
+/** A tracked trolley (tag Trolley_NN). `z` is the zone 1-4. */
+function trolley(n: number, z: number, o: Partial<Row> & { purchase: string; cost: number; device: Row['device']; health: number; prevHealth: number; custodian: string }): Row {
+  const id = pad(n);
+  const type = TROLLEY_TYPES[n <= 5 ? 0 : n <= 8 ? 1 : 2];
+  return {
+    tag: `Trolley_${id}`, name: `${type} ${id}`, category: 'Material Handling', subCategory: 'Trolleys', type, siteId: 'site-chn',
+    building: 'Production Block A', floor: 'Ground Floor', zone: ZONES[z - 1], room: BAY[z - 1], department: 'Production', status: 'Active', criticality: 'Medium', condition: 'Good',
+    utilization: 70, manufacturer: 'Godrej Material Handling', model: 'MT-450', serial: `GMH-MT450-${31000 + n * 17}`, purchaseDate: o.purchase, vendor: 'Madras Industrial Supplies',
+    warrantyEnd: `${Number(o.purchase.slice(0, 4)) + 3}${o.purchase.slice(4)}`, lastService: off(-20 - n * 3), nextService: off(8 + n * 6), every: [2, 'Months'], image: 'asset-images/trolley-overview.svg',
+    dLat: ZONE_POS[z - 1][0] + (n % 3) * 0.0002, dLng: ZONE_POS[z - 1][1] + (n % 2) * 0.0002, ...o,
+  } as Row;
+}
+
+/** A motherboard (untracked: it travels on a trolley). */
+function board(n: number, z: number, o: Partial<Row> & { purchase: string; cost: number; model: string; manufacturer: string; health: number; prevHealth: number }): Row {
+  const id = String(100 + n);
+  return {
+    tag: `MB-00${id}`, name: `Motherboard ${o.model}`, category: 'Electronics', subCategory: 'PCB Assemblies', type: 'Motherboard', siteId: 'site-chn',
+    building: 'Production Block A', floor: 'Ground Floor', zone: ZONES[z - 1], room: `Line ${z}`, custodian: 'Divya Raman', department: 'Quality', status: 'Active', criticality: 'Medium', condition: 'Good',
+    utilization: 0, serial: `SN-${o.model.replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase()}-${52000 + n * 131}`, purchaseDate: o.purchase, vendor: 'Sriram Electronics',
+    warrantyEnd: `${Number(o.purchase.slice(0, 4)) + 3}${o.purchase.slice(4)}`, lastService: off(-35 - n * 4), nextService: off(20 + n * 9), every: [6, 'Months'], image: 'asset-images/motherboard-overview.svg', device: null,
+    dLat: ZONE_POS[z - 1][0] - 0.0003, dLng: ZONE_POS[z - 1][1] + 0.0003, ...o,
+  } as Row;
+}
+
 const ROWS: Row[] = [
-  { tag: 'GEN-00045', name: 'Diesel Generator 250 kVA', category: 'Power Generation', subCategory: 'Standby Power', type: 'Generator', siteId: 'site-hq', building: 'Building A', floor: 'Ground Floor', zone: 'Plant Zone', room: 'ER-101', custodian: 'Ahmed Basim', department: 'Facilities', status: 'Active', criticality: 'Critical', condition: 'Good', health: 85, prevHealth: 83, utilization: 72, manufacturer: 'Caterpillar', model: 'C9.3', serial: 'CAT-C93-58821', purchaseDate: '2023-01-10', cost: 68500, vendor: 'Al Masaood Power', warrantyEnd: '2028-01-10', lastService: '2026-09-12', nextService: '2026-12-12', every: [3, 'Months'], image: 'asset-generator.svg', device: dev('Online', 'GW-HQ-01', 'v4.2.1', 88, -61, 82, 4.1), dLat: 0.0006, dLng: -0.0009 },
-  { tag: 'HVAC-00112', name: 'HVAC Chiller', category: 'HVAC', subCategory: 'Chillers', type: 'Chiller', siteId: 'site-hq', building: 'Building B', floor: 'Roof', zone: 'Roof Plant', room: 'Chiller Deck', custodian: 'Sara Ahmed', department: 'Facilities', status: 'Active', criticality: 'High', condition: 'Good', health: 85, prevHealth: 86, utilization: 72, manufacturer: 'Carrier', model: '30XA 400', serial: 'CAR-30XA-22874', purchaseDate: '2022-05-18', cost: 142000, vendor: 'CoolAir Trading', warrantyEnd: '2027-05-18', lastService: '2026-08-18', nextService: '2026-11-25', every: [3, 'Months'], image: 'asset-images/chiller-overview.svg', device: dev('Online', 'GW-HQ-02', 'v4.2.1', 76, -58, 9.5, 2.8), dLat: 0.0011, dLng: 0.0004 },
-  { tag: 'UPS-00078', name: 'UPS 100 kVA', category: 'Electrical', subCategory: 'Power Protection', type: 'UPS', siteId: 'site-dc', building: 'Building A', floor: 'Ground Floor', zone: 'White Space', room: 'DC Room', custodian: 'Mohan Kumar', department: 'IT', status: 'Active', criticality: 'Critical', condition: 'Good', health: 91, prevHealth: 90, utilization: 95, manufacturer: 'Schneider Electric', model: 'Galaxy VS 100', serial: 'SE-GVS-100-41207', purchaseDate: '2023-06-12', cost: 54200, vendor: 'Gulf Power Systems', warrantyEnd: '2028-06-12', lastService: '2026-09-12', nextService: '2026-12-10', every: [3, 'Months'], image: 'asset-images/ups-overview.svg', device: dev('Online', 'GW-DC-01', 'v4.2.1', 97, -52, 27.5, 0.6), dLat: 0.0003, dLng: 0.0005 },
-  { tag: 'FLT-00021', name: 'Forklift - Electric', category: 'Material Handling', subCategory: 'Lifting Equipment', type: 'Forklift', siteId: 'site-wh', building: 'Main Warehouse', floor: 'Ground Floor', zone: 'Racking Aisles', room: 'Aisle 4', custodian: 'Rashid Ali', department: 'Logistics', status: 'Active', criticality: 'High', condition: 'Good', health: 90, prevHealth: 88, utilization: 64, manufacturer: 'Toyota', model: '8FBE20', serial: 'TOY-8FBE-77310', purchaseDate: '2022-09-05', cost: 38900, vendor: 'Al-Futtaim Toyota Material Handling', warrantyEnd: '2026-09-05', lastService: '2026-09-05', nextService: '2026-11-22', every: [2, 'Months'], image: 'asset-images/forklift-overview.svg', device: dev('Online', 'GW-WH-01', 'v4.2.1', 64, -67, 41, 6.3), dLat: -0.0004, dLng: 0.0008 },
-  { tag: 'FP-00056', name: 'Fire Pump', category: 'Safety & Security', subCategory: 'Fire Protection', type: 'Fire System', siteId: 'site-hq', building: 'Building A', floor: 'Basement', zone: 'Pump Room', room: 'B-04', custodian: 'Noura Saeed', department: 'Safety', status: 'Under Maintenance', criticality: 'Critical', condition: 'Fair', health: 63, prevHealth: 71, utilization: 1, manufacturer: 'Grundfos', model: 'NKF 150', serial: 'GRU-NKF-150-11930', purchaseDate: '2021-04-20', cost: 46800, vendor: 'NAFFCO', warrantyEnd: '2026-04-20', lastService: '2026-05-20', nextService: '2026-11-10', every: [6, 'Months'], image: 'asset-images/firepump-overview.svg', device: dev('Idle', 'GW-HQ-01', 'v4.1.0', 53, -74, 36, 9.2), dLat: 0.0002, dLng: -0.0012 },
-  { tag: 'AC-00311', name: 'Split AC - 5 Ton', category: 'HVAC', subCategory: 'Air Conditioning', type: 'Air Conditioner', siteId: 'site-hq', building: 'Building C', floor: '2nd Floor', zone: 'Conference Wing', room: 'C-204', custodian: 'Faisal Ahmed', department: 'Facilities', status: 'Active', criticality: 'Medium', condition: 'Good', health: 82, prevHealth: 82, utilization: 41, manufacturer: 'Daikin', model: 'FTKF140', serial: 'DAI-FTKF-140-30561', purchaseDate: '2024-01-29', cost: 4200, vendor: 'CoolAir Trading', warrantyEnd: '2027-01-29', lastService: '2026-08-14', nextService: '2027-01-18', every: [6, 'Months'], image: 'asset-images/ac-overview.svg', device: dev('Online', 'GW-HQ-03', 'v4.2.1', 91, -63, 18.5, 1.2), dLat: -0.0008, dLng: 0.0011 },
-  { tag: 'IT-00189', name: 'Laptop - Dell Latitude', category: 'IT Equipment', subCategory: 'End-User Devices', type: 'Laptop', siteId: 'site-hq', building: 'Building A', floor: '3rd Floor', zone: 'IT Department', room: 'A-312', custodian: 'Sarah James', department: 'IT', status: 'Active', criticality: 'Medium', condition: 'Good', health: 91, prevHealth: 92, utilization: 23, manufacturer: 'Dell', model: 'Latitude 5440', serial: 'DEL-5440-9KX21', purchaseDate: '2025-02-03', cost: 1450, vendor: 'Emitac Enterprise Solutions', warrantyEnd: '2028-02-03', lastService: '2026-07-01', nextService: '2027-01-01', every: [6, 'Months'], docs: 3, image: 'asset-images/laptop-overview.svg', device: null, dLat: 0.0005, dLng: -0.0003 },
-  { tag: 'CCTV-00234', name: 'CCTV Camera - Dome', category: 'Security', subCategory: 'Surveillance', type: 'CCTV', siteId: 'site-hq', building: 'Building A', floor: 'Ground Floor', zone: 'Main Lobby', room: 'Lobby', custodian: 'Ibrahim Khan', department: 'Security', status: 'Active', criticality: 'Medium', condition: 'Good', health: 87, prevHealth: 86, utilization: 95, manufacturer: 'Hikvision', model: 'DS-2CD2143', serial: 'HIK-2143-55102', purchaseDate: '2023-03-08', cost: 420, vendor: 'Secure Vision LLC', warrantyEnd: '2026-03-08', lastService: '2026-09-08', nextService: '2027-02-12', every: [6, 'Months'], image: 'asset-images/cctvdome-overview.svg', device: dev('Online', 'GW-HQ-01', 'v4.2.1', 100, -55, 31, 0.2), dLat: 0.0009, dLng: -0.0006 },
-  { tag: 'TRF-00067', name: 'Transformer 1 MVA', category: 'Electrical', subCategory: 'Power Distribution', type: 'Transformer', siteId: 'site-ss', building: 'Switchyard', floor: 'Outdoor', zone: 'Bay 2', room: 'TX-2', custodian: 'Hamad Lateef', department: 'Engineering', status: 'In Repair', criticality: 'Critical', condition: 'Poor', health: 46, prevHealth: 58, utilization: 0, manufacturer: 'ABB', model: 'RESIBLOC 1000', serial: 'ABB-RES-1000-80455', purchaseDate: '2019-11-14', cost: 96500, vendor: 'ABB Gulf', warrantyEnd: '2024-11-14', lastService: '2026-08-15', nextService: '2026-11-20', every: [6, 'Months'], image: 'asset-images/transformer-overview.svg', device: dev('Offline', 'GW-SS-01', 'v3.9.8', 22, 0, 68, 11.4), dLat: 0.0004, dLng: 0.0007 },
-  { tag: 'SOL-00456', name: 'Solar Panel - 550W', category: 'Renewable Energy', subCategory: 'Solar', type: 'Solar Panel', siteId: 'site-hq', building: 'Building B', floor: 'Roof', zone: 'PV Array North', room: 'String 3', custodian: 'Ramesh Kumar', department: 'Engineering', status: 'Active', criticality: 'Low', condition: 'Good', health: 81, prevHealth: 80, utilization: 38, manufacturer: 'Jinko Solar', model: 'Tiger Neo 550', serial: 'JKS-TN550-61872', purchaseDate: '2024-04-22', cost: 310, vendor: 'SolarTech Emirates', warrantyEnd: '2049-04-22', lastService: '2026-04-22', nextService: '2027-04-01', every: [12, 'Months'], image: 'asset-images/solar-array.svg', device: dev('Online', 'GW-HQ-02', 'v4.2.1', 79, -70, 46, 0.1), dLat: 0.0013, dLng: 0.0009 },
-  { tag: 'GEN-00052', name: 'Gas Generator 500 kVA', category: 'Power Generation', subCategory: 'Prime Power', type: 'Generator', siteId: 'site-ss', building: 'Switchyard', floor: 'Outdoor', zone: 'Generator Pad', room: 'G-2', custodian: 'Hamad Lateef', department: 'Engineering', status: 'Active', criticality: 'High', condition: 'Good', health: 92, prevHealth: 91, utilization: 28, manufacturer: 'Cummins', model: 'C500N5', serial: 'CUM-C500-20931', purchaseDate: '2024-10-12', cost: 118000, vendor: 'Cummins Arabia', warrantyEnd: '2027-10-12', lastService: '2026-10-12', nextService: '2026-12-05', every: [2, 'Months'], image: 'asset-generator.svg', device: dev('Online', 'GW-SS-01', 'v4.2.1', 84, -64, 74, 3.5), dLat: -0.0005, dLng: -0.0004 },
-  { tag: 'HVAC-00118', name: 'Air Handling Unit', category: 'HVAC', subCategory: 'Air Handling', type: 'AHU', siteId: 'site-hq', building: 'Building B', floor: '1st Floor', zone: 'Plant Room', room: 'B-118', custodian: 'Sara Ahmed', department: 'Facilities', status: 'Under Maintenance', criticality: 'High', condition: 'Fair', health: 62, prevHealth: 69, utilization: 0, manufacturer: 'Trane', model: 'Performance CSAA', serial: 'TRN-CSAA-47160', purchaseDate: '2021-08-25', cost: 38700, vendor: 'CoolAir Trading', warrantyEnd: '2025-08-25', lastService: '2026-05-25', nextService: '2026-11-12', every: [3, 'Months'], image: 'asset-images/ahu-overview.svg', device: dev('Idle', 'GW-HQ-02', 'v4.1.0', 47, -71, 29, 7.8), dLat: 0.0010, dLng: 0.0001 },
-  { tag: 'IT-00204', name: 'Laptop - HP EliteBook', category: 'IT Equipment', subCategory: 'End-User Devices', type: 'Laptop', siteId: 'site-hq', building: 'Building A', floor: '2nd Floor', zone: 'Finance Department', room: 'A-215', custodian: 'Mohan Kumar', department: 'IT', status: 'Checked Out', criticality: 'Low', condition: 'Good', health: 80, prevHealth: 81, utilization: 22, manufacturer: 'HP', model: 'EliteBook 840 G10', serial: 'HP-840G10-5CD3', purchaseDate: '2025-03-15', cost: 1620, vendor: 'Emitac Enterprise Solutions', warrantyEnd: '2028-03-15', lastService: '2026-07-15', nextService: '2027-01-15', every: [6, 'Months'], docs: 3, image: 'asset-images/laptop-overview.svg', device: null, dLat: 0.0004, dLng: -0.0002 },
-  { tag: 'CCTV-00241', name: 'CCTV Camera - Bullet', category: 'Security', subCategory: 'Surveillance', type: 'CCTV', siteId: 'site-wh', building: 'Main Warehouse', floor: 'Ground Floor', zone: 'Loading Bay', room: 'Dock 2', custodian: 'Ibrahim Khan', department: 'Security', status: 'Active', criticality: 'Medium', condition: 'Good', health: 84, prevHealth: 84, utilization: 98, manufacturer: 'Axis', model: 'P1455-LE', serial: 'AXS-1455-70318', purchaseDate: '2023-09-18', cost: 690, vendor: 'Secure Vision LLC', warrantyEnd: '2026-09-18', lastService: '2026-09-18', nextService: '2027-01-09', every: [6, 'Months'], image: 'asset-images/cctvbullet-overview.svg', device: dev('Online', 'GW-WH-02', 'v4.2.1', 100, -59, 34, 0.3), dLat: 0.0006, dLng: 0.0010 },
-  { tag: 'FLT-00033', name: 'Pallet Jack - Electric', category: 'Material Handling', subCategory: 'Lifting Equipment', type: 'Pallet Jack', siteId: 'site-wh', building: 'Main Warehouse', floor: 'Ground Floor', zone: 'Workshop', room: 'Maintenance Bay', custodian: 'Rashid Ali', department: 'Logistics', status: 'In Repair', criticality: 'Low', condition: 'Poor', health: 49, prevHealth: 61, utilization: 0, manufacturer: 'Jungheinrich', model: 'EJE 120', serial: 'JUN-EJE120-33094', purchaseDate: '2022-02-27', cost: 6400, vendor: 'Jungheinrich Middle East', warrantyEnd: '2024-02-27', lastService: '2026-08-27', nextService: '2026-10-30', every: [2, 'Months'], image: 'asset-images/palletjack-overview.svg', device: dev('Offline', 'GW-WH-01', 'v4.0.3', 9, 0, 33, 0), dLat: -0.0009, dLng: -0.0005 },
-  { tag: 'FP-00061', name: 'Fire Alarm Panel', category: 'Safety & Security', subCategory: 'Fire Detection', type: 'Fire System', siteId: 'site-hq', building: 'Building A', floor: 'Ground Floor', zone: 'Security Room', room: 'A-009', custodian: 'Noura Saeed', department: 'Safety', status: 'Active', criticality: 'High', condition: 'Good', health: 87, prevHealth: 87, utilization: 96, manufacturer: 'Honeywell', model: 'NFS2-3030', serial: 'HON-NFS2-12455', purchaseDate: '2021-11-25', cost: 18900, vendor: 'NAFFCO', warrantyEnd: '2026-11-25', lastService: '2026-05-25', nextService: '2026-12-20', every: [6, 'Months'], image: 'asset-images/alarmpanel-overview.svg', device: dev('Online', 'GW-HQ-01', 'v4.2.1', 100, -50, 26, 0), dLat: 0.0007, dLng: -0.0011 },
-  { tag: 'UPS-00081', name: 'UPS 60 kVA', category: 'Electrical', subCategory: 'Power Protection', type: 'UPS', siteId: 'site-hq', building: 'Building A', floor: '3rd Floor', zone: 'IT Department', room: 'Server Room', custodian: 'Sarah James', department: 'IT', status: 'Active', criticality: 'High', condition: 'Good', health: 80, prevHealth: 79, utilization: 99, manufacturer: 'Eaton', model: '93PM 60', serial: 'EAT-93PM-60-18820', purchaseDate: '2023-02-02', cost: 31200, vendor: 'Gulf Power Systems', warrantyEnd: '2028-02-02', lastService: '2026-10-10', nextService: '2027-02-02', every: [4, 'Months'], image: 'asset-images/ups-overview.svg', device: dev('Online', 'GW-HQ-03', 'v4.1.0', 95, -57, 28, 0.4), dLat: 0.0003, dLng: -0.0001 },
-  { tag: 'TRF-00072', name: 'Transformer 500 kVA', category: 'Electrical', subCategory: 'Power Distribution', type: 'Transformer', siteId: 'site-hq', building: 'Building C', floor: 'Ground Floor', zone: 'Electrical Room', room: 'C-E01', custodian: 'Hamad Lateef', department: 'Engineering', status: 'Active', criticality: 'High', condition: 'Good', health: 87, prevHealth: 86, utilization: 94, manufacturer: 'Siemens', model: 'GEAFOL 500', serial: 'SIE-GEA-500-66013', purchaseDate: '2022-06-30', cost: 61300, vendor: 'Siemens LLC', warrantyEnd: '2027-06-30', lastService: '2026-06-30', nextService: '2027-03-15', every: [9, 'Months'], image: 'asset-images/transformer-overview.svg', device: dev('Online', 'GW-HQ-03', 'v4.2.1', 93, -60, 58, 1.9), dLat: -0.0010, dLng: 0.0008 },
-  { tag: 'AC-00318', name: 'Split AC - 2 Ton', category: 'HVAC', subCategory: 'Air Conditioning', type: 'Air Conditioner', siteId: 'site-hq', building: 'Building A', floor: 'Basement', zone: 'Stores', room: 'Store Room', custodian: '', department: 'Facilities', status: 'In Storage', criticality: 'Low', condition: 'Good', health: 83, prevHealth: 83, utilization: 0, manufacturer: 'Daikin', model: 'FTKF71', serial: 'DAI-FTKF-71-30877', purchaseDate: '2023-05-08', cost: 1900, vendor: 'CoolAir Trading', warrantyEnd: '2026-05-08', lastService: '2026-05-08', nextService: '', every: [6, 'Months'], image: 'asset-images/ac-overview.svg', device: null, dLat: 0.0001, dLng: -0.0013 },
-  { tag: 'SOL-00462', name: 'Solar Panel - 550W', category: 'Renewable Energy', subCategory: 'Solar', type: 'Solar Panel', siteId: 'site-hq', building: 'Building B', floor: 'Roof', zone: 'PV Array North', room: 'String 5', custodian: '', department: 'Engineering', status: 'Disposed', criticality: 'Low', condition: 'Poor', health: 35, prevHealth: 38, utilization: 0, manufacturer: 'Jinko Solar', model: 'Tiger Neo 550', serial: 'JKS-TN550-61907', purchaseDate: '2024-04-22', cost: 310, vendor: 'SolarTech Emirates', warrantyEnd: '2049-04-22', lastService: '2026-03-10', nextService: '', every: [12, 'Months'], docs: 0, image: 'asset-images/solar-array.svg', device: null, dLat: 0.0014, dLng: 0.0012 },
+  // ----- 10 tracked trolleys (tags Trolley_01..10): 6 online, 2 idle, 2 offline -----
+  trolley(1, 1, { purchase: '2015-06-18', cost: 62000, health: 58, prevHealth: 66, utilization: 61, custodian: 'Arun Kumar', condition: 'Fair', criticality: 'High', device: dev('Online', 'GW-CHN-01', 'v4.2.1', 71, -58, 34.5, 3.6), model: 'MT-300' }),
+  trolley(2, 1, { purchase: '2019-08-02', cost: 71000, health: 82, prevHealth: 81, utilization: 74, custodian: 'Arun Kumar', device: dev('Online', 'GW-CHN-01', 'v4.2.1', 88, -55, 33, 2.1) }),
+  trolley(3, 1, { purchase: '2021-02-11', cost: 78000, health: 88, prevHealth: 87, utilization: 79, custodian: 'Meena Sundar', device: dev('Online', 'GW-CHN-02', 'v4.2.1', 93, -52, 32, 1.4) }),
+  trolley(4, 2, { purchase: '2022-04-25', cost: 82000, health: 90, prevHealth: 90, utilization: 83, custodian: 'Meena Sundar', criticality: 'Critical', device: dev('Online', 'GW-CHN-02', 'v4.2.1', 96, -50, 31.5, 1.1) }),
+  trolley(5, 2, { purchase: '2023-01-09', cost: 84000, health: 76, prevHealth: 80, utilization: 9, custodian: 'Karthik Rajan', status: 'In Storage', device: dev('Idle', 'GW-CHN-02', 'v4.1.0', 22, -72, 29, 0.3) }),
+  trolley(6, 3, { purchase: '2023-09-14', cost: 86000, health: 91, prevHealth: 90, utilization: 76, custodian: 'Karthik Rajan', device: dev('Online', 'GW-CHN-03', 'v4.2.1', 84, -57, 33.5, 1.8) }),
+  trolley(7, 3, { purchase: '2024-03-06', cost: 91000, health: 93, prevHealth: 92, utilization: 81, custodian: 'Lakshmi Priya', device: dev('Online', 'GW-CHN-03', 'v4.2.1', 91, -54, 32.5, 1.2) }),
+  trolley(8, 3, { purchase: '2024-11-20', cost: 94000, health: 86, prevHealth: 85, utilization: 12, custodian: 'Lakshmi Priya', status: 'Checked Out', device: dev('Idle', 'GW-CHN-03', 'v4.2.1', 67, -66, 30, 0.4) }),
+  trolley(9, 4, { purchase: '2020-10-30', cost: 69000, health: 49, prevHealth: 61, utilization: 0, custodian: 'Suresh Babu', status: 'In Repair', condition: 'Poor', criticality: 'High', device: dev('Offline', 'GW-CHN-01', 'v4.0.3', 38, 0, 36, 8.4) }),
+  trolley(10, 4, { purchase: '2025-05-12', cost: 98000, health: 64, prevHealth: 72, utilization: 0, custodian: 'Suresh Babu', status: 'Under Maintenance', condition: 'Fair', device: dev('Offline', 'GW-CHN-03', 'v4.1.0', 9, 0, 31, 0.2) }),
+  // ----- 10 motherboards (no tracker) -----
+  board(1, 1, { purchase: '2025-03-04', cost: 48500, model: 'X13-ProBoard Rev C', manufacturer: 'Supermicro', health: 92, prevHealth: 91, criticality: 'Critical' }),
+  board(2, 1, { purchase: '2025-03-04', cost: 48500, model: 'X13-ProBoard Rev C', manufacturer: 'Supermicro', health: 90, prevHealth: 90, criticality: 'Critical' }),
+  board(3, 2, { purchase: '2024-08-19', cost: 36200, model: 'B760M-Industrial', manufacturer: 'ASUS', health: 85, prevHealth: 86, criticality: 'High' }),
+  board(4, 2, { purchase: '2024-08-19', cost: 36200, model: 'B760M-Industrial', manufacturer: 'ASUS', health: 61, prevHealth: 74, criticality: 'High', status: 'Under Maintenance', condition: 'Fair', custodian: 'Divya Raman' }),
+  board(5, 3, { purchase: '2023-06-27', cost: 29800, model: 'H610-Embedded', manufacturer: 'Gigabyte', health: 83, prevHealth: 83, docs: 3 }),
+  board(6, 3, { purchase: '2022-11-15', cost: 27400, model: 'H610-Embedded', manufacturer: 'Gigabyte', health: 44, prevHealth: 57, status: 'In Repair', condition: 'Poor', custodian: 'Divya Raman', docs: 0 }),
+  board(7, 3, { purchase: '2023-06-27', cost: 29800, model: 'H610-Embedded', manufacturer: 'Gigabyte', health: 87, prevHealth: 86, status: 'Checked Out', custodian: 'Ganesh Iyer' }),
+  board(8, 4, { purchase: '2021-05-21', cost: 24600, model: 'Q570-Control', manufacturer: 'MSI', health: 79, prevHealth: 80, status: 'In Storage', custodian: '', docs: 3 }),
+  board(9, 4, { purchase: '2021-05-21', cost: 24600, model: 'Q570-Control', manufacturer: 'MSI', health: 81, prevHealth: 81, status: 'In Storage', custodian: '' }),
+  board(10, 4, { purchase: '2019-02-13', cost: 21900, model: 'Z390-Legacy', manufacturer: 'ASUS', health: 31, prevHealth: 34, status: 'Disposed', condition: 'Poor', custodian: '', criticality: 'Low', docs: 0, nextService: '' }),
 ];
 
 export const DEMO_ASSETS: DemoAsset[] = ROWS.map(({ dLat, dLng, docs, every, ...r }, i) => {
@@ -231,6 +265,10 @@ export function demoPerformanceSummary(datePreset: string, filters: DashboardFil
   const health = avg(live.map((a) => a.health));
   const prevHealth = avg(live.map((a) => a.prevHealth));
   const running = live.filter((a) => a.status === 'Active' || a.status === 'Checked Out');
+  // book value: straight-line depreciation over 8 years down to a 10% floor; the previous value adds back one month of it
+  const ageYears = (a: DemoAsset) => (NOW.getTime() - new Date(a.purchaseDate).getTime()) / (365.25 * DAY);
+  const bookValue = live.reduce((s, a) => s + a.cost * Math.max(0.1, 1 - ageYears(a) / 8), 0);
+  const monthlyDep = live.reduce((s, a) => s + (ageYears(a) < 7.2 ? a.cost / 96 : 0), 0);
   const label = `vs previous ${datePreset.replace(/^Last\s+/i, '')}`;
   const kpi = (value: number, previousValue: number, format: string, changeUnit: 'percent' | 'points') => {
     const change = changeUnit === 'points' ? round1(value - previousValue) : (previousValue ? round1(((value - previousValue) / previousValue) * 100) : 0);
@@ -245,6 +283,7 @@ export function demoPerformanceSummary(datePreset: string, filters: DashboardFil
       availability: kpi(pct(running.length, live.length), 82.4, 'percent', 'points'),
       mtbf: kpi(1462, 1388, 'hours', 'percent'),
       mttr: kpi(6.4, 7.1, 'hours', 'percent'),
+      lifecycleValue: kpi(Math.round(bookValue), Math.round(bookValue + monthlyDep), 'currency', 'percent'),
     },
   };
 }
@@ -409,9 +448,7 @@ function movesOn(a: DemoAsset, index: number, dayAgo: number): number {
   if (!a.device) return 0;
   const r = noise(index + 11, dayAgo + 3);
   if (a.device.network === 'Offline') return dayAgo < 2 ? 0 : r < 0.15 ? 1 : 0;
-  if (a.type === 'Forklift') return 14 + Math.floor(r * 18);
-  if (a.type === 'Pallet Jack') return 6 + Math.floor(r * 9);
-  if (a.type === 'Laptop') return Math.floor(r * 4);
+  if (TROLLEY_TYPES.includes(a.type)) return a.device.network === 'Idle' ? Math.floor(r * 3) : 9 + Math.floor(r * 16);
   return r < 0.22 ? 1 + Math.floor(r * 6) : 0;
 }
 
@@ -432,7 +469,7 @@ export function demoLocationUpdates(days: number, filters: DashboardFilters = {}
         if (n) lastDay = d;
       }
       const site = siteOf(a);
-      const gws = site.gateways;
+      const gws = [...site.gateways, ...site.repeaters];
       const other = gws.length > 1 ? gws[(gws.indexOf(a.device!.gateway) + 1) % gws.length] : a.device!.gateway;
       const at = lastDay < 0 ? null : new Date(today.getTime() - lastDay * DAY + (7 + Math.floor(noise(i, lastDay) * 10)) * 3_600_000);
       const capped = at && at > NOW ? new Date(NOW.getTime() - 20 * 60_000) : at;
@@ -498,7 +535,7 @@ export function demoRegistration(assetRegistrationId: string): AssetRegistration
       assignment: { custodianDepartment: a.department, assignedToName: a.custodian || null, responsibleTeam: `${a.department} Team`, costCenter: `CC-${a.department.slice(0, 3).toUpperCase()}-01` },
     },
     purchaseWarranty: {
-      purchase: { manufacturer: a.manufacturer, supplierVendor: a.vendor, purchaseDate: a.purchaseDate, purchaseCost: a.cost, totalCost: Math.round(a.cost * 1.05), currency: 'USD' },
+      purchase: { manufacturer: a.manufacturer, supplierVendor: a.vendor, purchaseDate: a.purchaseDate, purchaseCost: a.cost, totalCost: Math.round(a.cost * 1.05), currency: 'INR' },
       documents: docs.slice(0, 3),
       warranty: { warrantyEndDate: a.warrantyEnd, serviceProvider: a.vendor },
     },
@@ -526,13 +563,13 @@ export interface DemoAlert {
 }
 
 const EVENTS: { event: string; severity: DemoAlertSeverity; types?: string[] }[] = [
-  { event: 'Vibration High', severity: 'Critical', types: ['Generator', 'Chiller', 'AHU', 'Transformer', 'Fire System'] },
+  { event: 'Vibration High', severity: 'Critical', types: TROLLEY_TYPES },
   { event: 'Temperature High', severity: 'Warning' },
-  { event: 'Geofence Breach', severity: 'Critical', types: ['Forklift', 'Pallet Jack'] },
+  { event: 'Geofence Breach', severity: 'Critical', types: TROLLEY_TYPES },
   { event: 'Sensor Offline', severity: 'Warning' },
-  { event: 'Pressure Low', severity: 'Warning', types: ['Fire System', 'Chiller'] },
+  { event: 'Zone Dwell Exceeded', severity: 'Warning', types: TROLLEY_TYPES },
   { event: 'Battery Low', severity: 'Info' },
-  { event: 'Unauthorized Movement', severity: 'Critical', types: ['Forklift', 'Pallet Jack', 'CCTV'] },
+  { event: 'Unauthorized Movement', severity: 'Critical', types: TROLLEY_TYPES },
   { event: 'Signal Lost', severity: 'Warning' },
 ];
 
@@ -577,9 +614,8 @@ export const deviceIdOf = (a: DemoAsset): string | null => (a.device ? `DEV-${St
 
 /** Tracker hardware on the asset. */
 function trackerModel(a: DemoAsset): string {
-  if (a.category === 'Material Handling') return 'UWB Asset Tag PT-300';
-  if (['Generator', 'Transformer', 'Chiller', 'AHU', 'UPS', 'Fire System'].includes(a.type)) return 'Condition Sensor CS-500';
-  return 'BLE Asset Tag BT-120';
+  // Trolley_01..06 carry the BLE tags, Trolley_07..10 the UWB tags
+  return Number(a.tag.slice(-2)) <= 6 ? 'BLE Asset Tag BT-120' : 'UWB Asset Tag PT-300';
 }
 
 const healthBandOf = (h: number): string => (h >= 70 ? 'Healthy' : h >= 40 ? 'Warning' : 'Critical');
@@ -664,7 +700,7 @@ export function demoEventsTimeline(days: number, filters: DashboardFilters = {})
 }
 
 /** Temperature (degrees C) above which a reading needs attention, per asset type. */
-const TEMP_LIMIT: Record<string, number> = { Generator: 80, Transformer: 65, UPS: 35, Chiller: 15, Laptop: 45 };
+const TEMP_LIMIT: Record<string, number> = { 'Platform Trolley': 45, 'Cage Trolley': 45, 'Tugger Trolley': 50 };
 
 export function demoSensorsAttention(filters: DashboardFilters = {}): SensorsAttention {
   const sensors = TRACKED.filter((a) => inFilters(a, filters)).flatMap((a) => {
@@ -684,14 +720,14 @@ export function demoSensorsAttention(filters: DashboardFilters = {}): SensorsAtt
 }
 
 const ALERT_MESSAGES: Record<string, string> = {
-  'Vibration High': 'Vibration above the 7 mm/s alarm limit',
+  'Vibration High': 'Wheel / bearing vibration above the 7 mm/s alarm limit',
   'Temperature High': 'Temperature above the configured threshold',
-  'Geofence Breach': 'Asset left its assigned zone',
+  'Geofence Breach': 'Trolley left its assigned zone (ZONE_1-ZONE_4)',
   'Sensor Offline': 'No sensor reading for more than 30 minutes',
-  'Pressure Low': 'Discharge pressure below the minimum setpoint',
+  'Zone Dwell Exceeded': 'Trolley parked in one zone for more than 4 hours',
   'Battery Low': 'Tag battery below 25%',
   'Unauthorized Movement': 'Movement detected outside working hours',
-  'Signal Lost': 'Tag signal lost by every gateway',
+  'Signal Lost': 'Tag signal lost by every gateway and repeater',
 };
 
 export function demoDashboardAlerts(days: number, limit: number, filters: DashboardFilters = {}): DashboardAlert[] {

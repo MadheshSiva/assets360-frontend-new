@@ -18,6 +18,7 @@ export const CATEGORIES: { name: string; color: string; icon: string }[] = [
   { name: 'IT Equipment', color: '#14b8c4', icon: 'monitor' },
   { name: 'Security', color: '#64748b', icon: 'hard-hat' },
   { name: 'Renewable Energy', color: '#f5b324', icon: 'wrench' },
+  { name: 'Electronics', color: '#0ea5a4', icon: 'monitor' },
 ];
 export const STATUSES: PortfolioStatus[] = ['Active', 'Idle', 'In Transit', 'Under Maintenance', 'Retired', 'Disposed'];
 export const STATUS_COLORS: Record<PortfolioStatus, string> = {
