@@ -142,8 +142,8 @@ const EL = 'Electronics';
 const GMH = 'Godrej Material Handling';
 
 // Demo context: Chennai Plant, trolleys (Trolley_01..10 are the live tracked ones; TRL-00nn are retired ones) and motherboards, zones ZONE_1..ZONE_4.
-// Newest first. Counts: 2 Draft, 5 Pending, 3 Approved, 8 Completed, 2 Rejected, 1 Cancelled = 21 requests
-// -> tabs Requests 21 / Approvals 5 (Pending) / Execution 3 (Approved) / History 11 (Completed + Rejected + Cancelled).
+// Newest first. Counts: 1 Draft, 5 Pending, 3 Approved, 9 Completed, 2 Rejected, 1 Cancelled = 21 requests
+// -> tiles 21 / 5 / 9 / 2 and tabs Requests 21 / Approvals 5 (Pending) / Execution 3 (Approved) / History 12 (Completed + Rejected + Cancelled).
 // name, tag, category, location, location detail, method, status, requested, requested by, reason, serial, model, value (INR), manufacturer
 const ROWS: Row[] = [
   ['Platform Trolley 01', 'Trolley_01', MH, CHN, `${CHN} - ZONE_1`, 'Scrap', 'Pending', ago(1, '10:30'), 'Arun Kumar', 'End of Life', 'GMH-MT300-31017', 'MT-300', 4200, GMH],
@@ -267,6 +267,12 @@ export class AssetDisposal implements OnDestroy {
   /** Requests shown in a tab (header site applied, other filters not). */
   viewCount(v: DisposalView): number {
     return v.statuses.length ? this.siteRequests.filter((r) => v.statuses.includes(r.status)).length : this.siteRequests.length;
+  }
+
+  /** The area inside the site ("ZONE_1 / Line 1"), for the table's Area column. */
+  areaOf(r: DisposalRequest): string {
+    const i = r.locationDetail.indexOf(' - ');
+    return i < 0 ? r.locationDetail : r.locationDetail.slice(i + 3);
   }
 
   /** "All" option of the Status filter: the view's own statuses. */

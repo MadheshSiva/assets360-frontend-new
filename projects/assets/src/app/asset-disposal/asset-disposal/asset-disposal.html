@@ -42,7 +42,7 @@
 
   <!-- ===== Filters ===== -->
   <form class="card filters" (ngSubmit)="onFilter()">
-    <label class="search"><lucide-icon [img]="icons.Search" [size]="16"></lucide-icon><input type="search" name="q" [(ngModel)]="search" (ngModelChange)="onFilter()" placeholder="Search by asset name, tag, disposal ID..." aria-label="Search disposal requests" /></label>
+    <label class="search"><lucide-icon [img]="icons.Search" [size]="16"></lucide-icon><input type="search" name="q" [(ngModel)]="search" (ngModelChange)="onFilter()" placeholder="Search asset, tag or disposal ID..." aria-label="Search disposal requests" /></label>
     <label class="field"><span class="field-label">Status</span><select class="control" name="status" [(ngModel)]="statusFilter" (ngModelChange)="onFilter()"><option value="">{{ allStatusLabel }}</option><option *ngFor="let s of statuses" [value]="s">{{ s }}</option></select></label>
     <label class="field"><span class="field-label">Disposal Method</span><select class="control" name="method" [(ngModel)]="methodFilter" (ngModelChange)="onFilter()"><option value="">All Methods</option><option *ngFor="let m of methods" [value]="m">{{ m }}</option></select></label>
     <label class="field"><span class="field-label">Category</span><select class="control" name="cat" [(ngModel)]="categoryFilter" (ngModelChange)="onFilter()"><option value="">All Categories</option><option *ngFor="let c of categories" [value]="c">{{ c }}</option></select></label>
@@ -90,7 +90,7 @@
               <th>Disposal ID</th>
               <th>Asset</th>
               <th>Asset Tag</th>
-              <th>Location</th>
+              <th>Area</th>
               <th>Disposal Method</th>
               <th>Status</th>
               <th>Requested Date</th>
@@ -109,7 +109,7 @@
                 </span>
               </td>
               <td class="nowrap">{{ r.tag }}<small *ngIf="r.serial">SN: {{ r.serial }}</small></td>
-              <td class="nowrap">{{ r.location }}</td>
+              <td class="nowrap">{{ areaOf(r) }}</td>
               <td class="nowrap">{{ r.method }}</td>
               <td><span class="status" [ngClass]="statusClass(r.status)">{{ r.status }}</span></td>
               <td class="nowrap">{{ r.requested | date: 'dd MMM yyyy' }}</td>
