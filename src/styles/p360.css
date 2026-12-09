@@ -292,3 +292,16 @@ main.layout-content:not(#p360) :is(.chip, .tag, .pill, .badge) {
   --p360-tabs-track: #1d1e2a;
   --p360-sh-card: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
+
+/* ---------- laptop fit (People360 app-zoom): the UI is designed at 1920x1080; on 921-1600 px wide (or <= 860 px tall) screens
+   the whole app runs at zoom .94 so it shows the same content as the reference. The sign-in page has its own scaling and is
+   left alone. Full-viewport heights are divided by --app-zoom (see the 100vh rules). ---------- */
+:root {
+  --app-zoom: 1;
+}
+@media (min-width: 921px) and (max-width: 1600px), (min-width: 921px) and (max-height: 860px) {
+  html:not(:has(.login-shell)) {
+    --app-zoom: 0.94;
+    zoom: 0.94;
+  }
+}
