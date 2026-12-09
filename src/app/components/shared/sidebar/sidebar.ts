@@ -163,7 +163,12 @@ export class Sidebar {
     };
     for (const top of menu) walk([top], '', !!top.locked);
     // Queue it: the menu is rebuilt inside a getter during change detection
-    queueMicrotask(() => this.navSearch.pages.set(pages));
+    const firstPath = (i: NavItem): string => i.landing || i.path || (i.children ?? []).map(firstPath).find((x) => !!x) || '';
+    const modules = menu.map((m) => ({ label: m.label, path: firstPath(m), icon: m.icon, locked: !!m.locked })).filter((m) => !!m.path);
+    queueMicrotask(() => {
+      this.navSearch.pages.set(pages);
+      this.navSearch.modules.set(modules);
+    });
   }
 
   private menuFor: object | null = null;

@@ -248,6 +248,33 @@ main.layout-content:not(#p360) .tabs > button:is(.on, .active, [aria-selected='t
   font-weight: 500;
 }
 
+/* ---------- tab patterns beyond .tabs: strips with an underline (.sub-tabs, .utabs, .dp-tabs, .p-tabs, .form-tabs) keep their
+   structure but share the type scale and the primary colour; pill tabs (.tab, .cp-tab, .dp-tab, .aa-tab, .seg) get the
+   reference active state (white, primary border + text) ---------- */
+main.layout-content:not(#p360) :is(.sub-tabs, .utabs, .dp-tabs, .p-tabs, .form-tabs) > :is(button, a) {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--p360-text-3);
+}
+main.layout-content:not(#p360) :is(.sub-tabs, .utabs, .dp-tabs, .p-tabs, .form-tabs) > :is(button, a):is(.active, .on, .is-active, [aria-selected='true']) {
+  color: var(--p360-primary);
+  border-bottom-color: var(--p360-primary);
+  font-weight: 600;
+}
+main.layout-content:not(#p360) .utab:is(.active, .is-active)::after {
+  background: var(--p360-primary);
+}
+main.layout-content:not(#p360) :is(.tab, .cp-tab, .dp-tab, .aa-tab, .seg-btn, .seg > button) {
+  font-size: 12px;
+  border-radius: 6px;
+}
+main.layout-content:not(#p360) :is(.tab, .cp-tab, .dp-tab, .aa-tab, .seg-btn, .seg > button):is(.active, .on, .is-active, [aria-selected='true']) {
+  background: var(--p360-card);
+  border-color: var(--p360-primary);
+  color: var(--p360-primary);
+  font-weight: 500;
+}
+
 /* ---------- tags / chips ---------- */
 main.layout-content:not(#p360) :is(.chip, .tag, .pill, .badge) {
   border-radius: var(--p360-r-pill);
@@ -304,4 +331,37 @@ main.layout-content:not(#p360) :is(.chip, .tag, .pill, .badge) {
     --app-zoom: 0.94;
     zoom: 0.94;
   }
+}
+
+/* ---------- top bar and sidebar icon sizes (People360: top bar actions 20 px, search/site 18 px, sidebar 19 / 16 / chevron 15) ---------- */
+.topbar-shell:not(#p360) :is(.email-btn, .notification-btn) svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+.topbar-shell:not(#p360) :is(.topbar-search__icon, .topbar-site__icon) {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+.topbar-shell:not(#p360) :is(.topbar-site__caret, .chip-chevron) {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.sidebar:not(#p360) .nav-caret svg {
+  width: 15px;
+  height: 15px;
+}
+/* apps launcher in dark mode */
+:root[data-theme='dark'] .topbar-apps__panel {
+  background: var(--p360-card);
+  box-shadow: 0 0 0 1px var(--p360-border), 0 14px 32px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme='dark'] .topbar-apps__tile span {
+  color: var(--p360-text);
+}
+:root[data-theme='dark'] .topbar-apps__tile:hover,
+:root[data-theme='dark'] .topbar-apps__tile:focus-visible {
+  background: var(--p360-row-hover);
 }

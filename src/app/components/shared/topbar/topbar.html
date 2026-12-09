@@ -96,26 +96,32 @@
 
   <div class="topbar-spacer"></div>
 
+  <!-- Apps launcher: every module the user can open, as a tile grid -->
+  <div class="topbar-apps" *ngIf="modules().length" (focusout)="$any($event).relatedTarget?.closest?.('.topbar-apps') || (appsOpen = false)">
+    <button class="email-btn" type="button" (click)="appsOpen = !appsOpen" [class.is-open]="appsOpen"
+      aria-haspopup="menu" [attr.aria-expanded]="appsOpen" aria-label="Modules" title="Modules">
+      <lucide-icon [img]="ico.apps" [size]="20" [strokeWidth]="2"></lucide-icon>
+    </button>
+    <div class="topbar-apps__panel" *ngIf="appsOpen" role="menu" aria-label="Modules">
+      <button type="button" class="topbar-apps__tile" role="menuitem" *ngFor="let m of modules()" (click)="openModule(m.path)">
+        <lucide-icon *ngIf="m.icon" [img]="m.icon" [size]="22" [strokeWidth]="2"></lucide-icon>
+        <span>{{ m.label }}</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Light / dark theme for the whole app (follows the browser theme until clicked) -->
   <button class="email-btn theme-btn" type="button" (click)="toggleTheme()"
     [attr.aria-label]="isDark ? 'Switch to light theme' : 'Switch to dark theme'" [title]="isDark ? 'Light theme' : 'Dark theme'">
-    <svg *ngIf="!isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
-    </svg>
-    <svg *ngIf="isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
+    <lucide-icon *ngIf="!isDark" [img]="ico.moon" [size]="20" [strokeWidth]="2"></lucide-icon>
+    <lucide-icon *ngIf="isDark" [img]="ico.sun" [size]="20" [strokeWidth]="2"></lucide-icon>
   </button>
 
   <!-- Appearance: Light / Dark / System (follow the browser theme) -->
   <div class="topbar-appearance" (focusout)="$any($event).relatedTarget?.closest?.('.topbar-appearance') || (appearanceOpen = false)">
     <button class="email-btn" type="button" (click)="appearanceOpen = !appearanceOpen" [class.is-open]="appearanceOpen"
       aria-haspopup="dialog" [attr.aria-expanded]="appearanceOpen" aria-label="Appearance" title="Appearance">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-1.8a2 2 0 0 0-1.5 3.3c.6.7.3 2.7-2.7 2.7Z" />
-        <circle cx="7.5" cy="11" r="1.2" fill="currentColor" /><circle cx="10.5" cy="7" r="1.2" fill="currentColor" /><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" />
-      </svg>
+      <lucide-icon [img]="ico.palette" [size]="20" [strokeWidth]="2"></lucide-icon>
     </button>
     <div class="topbar-appearance__panel" *ngIf="appearanceOpen" role="dialog" aria-label="Appearance">
       <div class="topbar-appearance__title">Appearance</div>
@@ -147,10 +153,7 @@
 
 
   <button class="notification-btn" type="button" aria-label="Notifications" (click)="toggleNotifications($event.currentTarget)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7" />
-      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-    </svg>
+    <lucide-icon [img]="ico.bell" [size]="20" [strokeWidth]="2"></lucide-icon>
     <span *ngIf="unreadNotificationCount > 0">{{ unreadNotificationCount }}</span>
   </button>
 
