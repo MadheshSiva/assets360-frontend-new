@@ -41,7 +41,7 @@
   align-items: stretch;
   gap: 12px;
   min-width: 0;
-  height: calc(100vh - 160px);
+  height: calc((100vh / var(--app-zoom, 1)) - 160px);
   min-height: 360px;
 }
 

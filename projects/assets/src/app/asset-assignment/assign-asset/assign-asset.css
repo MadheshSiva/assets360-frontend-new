@@ -244,7 +244,7 @@
 
 /* Same layout background as the Assignment page; the wizard card fills the screen so Cancel / Next sit at the bottom */
 .breadcrumb { margin-bottom: 14px; }
-.aa-page { min-height: calc(100vh - 122px); }
+.aa-page { min-height: calc((100vh / var(--app-zoom, 1)) - 122px); }
 .wz-grid { flex: 1 1 auto; align-items: stretch; }
 .wz-body { flex: 1 1 auto; }
 .wz-side { align-self: stretch; }
