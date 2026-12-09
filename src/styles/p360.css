@@ -353,15 +353,18 @@ main.layout-content:not(#p360) :is(.chip, .tag, .pill, .badge) {
   width: 15px;
   height: 15px;
 }
-/* apps launcher in dark mode */
+/* apps launcher in dark mode (one class deeper than the component's scoped rules, which are injected later) */
 :root[data-theme='dark'] .topbar-apps__panel {
   background: var(--p360-card);
   box-shadow: 0 0 0 1px var(--p360-border), 0 14px 32px rgba(0, 0, 0, 0.5);
 }
-:root[data-theme='dark'] .topbar-apps__tile span {
+:root[data-theme='dark'] .topbar-apps__panel .topbar-apps__tile {
+  color: var(--p360-primary);
+}
+:root[data-theme='dark'] .topbar-apps__panel .topbar-apps__tile span {
   color: var(--p360-text);
 }
-:root[data-theme='dark'] .topbar-apps__tile:hover,
-:root[data-theme='dark'] .topbar-apps__tile:focus-visible {
+:root[data-theme='dark'] .topbar-apps__panel .topbar-apps__tile:hover,
+:root[data-theme='dark'] .topbar-apps__panel .topbar-apps__tile:focus-visible {
   background: var(--p360-row-hover);
 }
