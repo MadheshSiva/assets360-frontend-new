@@ -32,7 +32,7 @@ import {
   Upload,
   X,
 } from 'lucide-angular';
-import { DateScopeService, SiteScopeService, findAsset } from 'shared-ui';
+import { DateScopeService, SiteScopeService } from 'shared-ui';
 
 /**
  * DEMO MODE: asset disposal sample data until the Asset Disposal API returns requests, workflow steps, attachments and notes.
@@ -75,7 +75,7 @@ export interface DisposalRequest {
   serial: string;
   model: string;
   manufacturer: string;
-  /** Estimated recovery value in AED. */
+  /** Estimated recovery value in INR. */
   value: number;
   attachments: DisposalAttachment[];
   notes: DisposalNote[];
@@ -122,72 +122,73 @@ interface DisposalForm {
 
 export const DISPOSAL_METHODS: DisposalMethod[] = ['Recycle', 'Return to Vendor', 'Donate', 'Scrap', 'Sell', 'Auction'];
 const DISPOSAL_STATUSES: DisposalStatus[] = ['Draft', 'Pending', 'Approved', 'Completed', 'Rejected', 'Cancelled'];
-export const CATEGORIES = ['IT Equipment', 'Networking', 'Furniture', 'HVAC', 'Audio Visual', 'Electrical', 'Vehicles', 'Tools', 'Material Handling', 'Renewable Energy'];
-const LOCATIONS = ['Head Office', 'Data Centre', 'Main Building', 'Block A', 'Block B', 'Building B', 'Training Room', 'Finance Dept', 'Warehouse'];
+export const CATEGORIES = ['Material Handling', 'Electronics', 'IT Equipment', 'Networking', 'Electrical', 'Tools'];
+const LOCATIONS = ['Chennai Plant'];
 export const REASONS = ['End of Life', 'Damaged Beyond Repair', 'Obsolete', 'Replaced by Upgrade', 'Lost / Stolen', 'Surplus'];
 const CURRENT_USER = 'Rex Kumar';
 
-type Row = [string, string, string, string, string, DisposalMethod, DisposalStatus, string, string, string, string, string, number];
+type Row = [string, string, string, string, string, DisposalMethod, DisposalStatus, string, string, string, string, string, number, string];
 
-// name, tag, category, location, location detail, method, status, requested, requested by, reason, serial, model, value (AED)
+/** Local 'YYYY-MM-DDTHH:MM', `days` days before today (the demo always looks current). */
+function ago(days: number, time: string): string {
+  const d = new Date(Date.now() - days * 86_400_000);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${time}`;
+}
+
+const CHN = 'Chennai Plant';
+const MH = 'Material Handling';
+const EL = 'Electronics';
+const GMH = 'Godrej Material Handling';
+
+// Demo context: Chennai Plant, trolleys (Trolley_01..10 are the live tracked ones; TRL-00nn are retired ones) and motherboards, zones ZONE_1..ZONE_4.
+// Newest first. Counts: 2 Draft, 5 Pending, 3 Approved, 8 Completed, 2 Rejected, 1 Cancelled = 21 requests
+// -> tabs Requests 21 / Approvals 5 (Pending) / Execution 3 (Approved) / History 11 (Completed + Rejected + Cancelled).
+// name, tag, category, location, location detail, method, status, requested, requested by, reason, serial, model, value (INR), manufacturer
 const ROWS: Row[] = [
-  ['Dell Latitude 7420', 'LT-000125', 'IT Equipment', 'Head Office', 'Head Office - IT Department', 'Recycle', 'Pending', '2025-12-12T10:30', 'Ramesh Kumar', 'End of Life', '5CD1234ABC', 'Latitude 7420', 0],
-  ['Network Switch', 'SW-000078', 'Networking', 'Data Centre', 'Data Centre - Rack 4', 'Return to Vendor', 'Approved', '2025-12-10T09:15', 'Ahmed Khan', 'Replaced by Upgrade', 'FOC2231X0QZ', 'Catalyst 2960', 350],
-  ['Office Chair', 'CH-000156', 'Furniture', 'Main Building', 'Main Building - 2nd Floor', 'Donate', 'Completed', '2025-12-08T14:00', 'Priya Nair', 'Surplus', 'HM-AER-5521', 'Aeron B', 0],
-  ['Air Conditioner', 'AC-000034', 'HVAC', 'Block A', 'Block A - Server Room', 'Scrap', 'Rejected', '2025-12-05T11:45', 'Salim Ahmed', 'Damaged Beyond Repair', 'DK-FTKF-88213', 'FTKF140', 200],
-  ['Projector', 'PR-000089', 'Audio Visual', 'Training Room', 'Training Room - Hall 1', 'Recycle', 'Pending', '2025-12-04T16:20', 'Nisha Patel', 'Obsolete', 'EP-EB-X51-773', 'EB-X51', 120],
-  ['Server Rack', 'SR-000012', 'IT Equipment', 'Data Centre', 'Data Centre - Row B', 'Scrap', 'Approved', '2025-11-28T08:50', 'Ahmed Khan', 'End of Life', 'APC-AR3100-019', 'NetShelter SX', 400],
-  ['Printer', 'PRN-000221', 'IT Equipment', 'Finance Dept', 'Finance Dept - Ground Floor', 'Return to Vendor', 'Completed', '2025-11-25T13:10', 'Ramesh Kumar', 'Replaced by Upgrade', 'VNB3K12345', 'LaserJet M404', 150],
-  ['Workstation PC', 'PC-000334', 'IT Equipment', 'Block B', 'Block B - Design Studio', 'Recycle', 'Pending', '2025-11-22T10:05', 'Priya Nair', 'Obsolete', 'MXL9021ZQ1', 'OptiPlex 7070', 80],
-  ['Meeting Table', 'TB-000067', 'Furniture', 'Main Building', 'Main Building - Board Room', 'Donate', 'Completed', '2025-11-18T15:30', 'Salim Ahmed', 'Surplus', 'STC-MT-2400', 'Boardroom 2400', 0],
-  ['UPS', 'UPS-000045', 'Electrical', 'Data Centre', 'Data Centre - Power Room', 'Recycle', 'Pending', '2025-11-15T09:40', 'Ahmed Khan', 'End of Life', 'SE-GVS-100-551', 'Galaxy VS 100', 600],
-  ['HP EliteBook 840', 'LT-000098', 'IT Equipment', 'Head Office', 'Head Office - Sales', 'Sell', 'Completed', '2025-11-10T11:00', 'Nisha Patel', 'Replaced by Upgrade', '5CG8123KLM', 'EliteBook 840 G5', 900],
-  ['Ceiling Speaker Set', 'AV-000041', 'Audio Visual', 'Training Room', 'Training Room - Hall 2', 'Scrap', 'Completed', '2025-11-04T10:30', 'Priya Nair', 'Damaged Beyond Repair', 'BO-CS-6611', 'FreeSpace DS', 0],
-  ['Firewall Appliance', 'FW-000009', 'Networking', 'Data Centre', 'Data Centre - Rack 1', 'Return to Vendor', 'Completed', '2025-10-28T09:20', 'Ahmed Khan', 'End of Life', 'FGT60E3U1800', 'FortiGate 60E', 250],
-  ['Filing Cabinet', 'FC-000210', 'Furniture', 'Finance Dept', 'Finance Dept - Records', 'Donate', 'Completed', '2025-10-20T14:45', 'Ramesh Kumar', 'Surplus', 'STL-FC4-210', '4-Drawer Steel', 0],
-  ['Split AC - 2 Ton', 'AC-000052', 'HVAC', 'Block B', 'Block B - 1st Floor', 'Scrap', 'Rejected', '2025-10-14T12:10', 'Salim Ahmed', 'Damaged Beyond Repair', 'DK-FTKF-90122', 'FTKF71', 150],
-  ['Delivery Van', 'VH-000007', 'Vehicles', 'Warehouse', 'Warehouse - Transport Yard', 'Auction', 'Completed', '2025-10-06T08:30', 'Ramesh Kumar', 'End of Life', 'JTFSS22P0K0012', 'Hiace 2015', 18500],
-  ['Cordless Drill Kit', 'TL-000133', 'Tools', 'Warehouse', 'Warehouse - Tool Crib', 'Recycle', 'Completed', '2025-09-29T16:00', 'Priya Nair', 'Lost / Stolen', 'MKT-DHP482-77', 'DHP482', 0],
-  ['Monitor 27"', 'MN-000412', 'IT Equipment', 'Block A', 'Block A - Control Room', 'Recycle', 'Completed', '2025-09-22T10:15', 'Nisha Patel', 'Damaged Beyond Repair', 'CN-0P2719-411', 'P2719H', 0],
+  ['Platform Trolley 01', 'Trolley_01', MH, CHN, `${CHN} - ZONE_1`, 'Scrap', 'Pending', ago(1, '10:30'), 'Arun Kumar', 'End of Life', 'GMH-MT300-31017', 'MT-300', 4200, GMH],
+  ['Motherboard H610-Embedded', 'MB-00106', EL, CHN, `${CHN} - ZONE_3 / Line 3`, 'Recycle', 'Pending', ago(2, '15:10'), 'Divya Raman', 'Damaged Beyond Repair', 'SN-H610EM-52786', 'H610-Embedded', 1800, 'Gigabyte'],
+  ['Tugger Trolley 09', 'Trolley_09', MH, CHN, `${CHN} - ZONE_4`, 'Scrap', 'Draft', ago(3, '09:05'), 'Suresh Babu', 'Damaged Beyond Repair', 'GMH-MT450-31153', 'MT-450', 3500, GMH],
+  ['Motherboard B760M-Industrial', 'MB-00104', EL, CHN, `${CHN} - ZONE_2 / Line 2`, 'Return to Vendor', 'Pending', ago(4, '11:45'), 'Divya Raman', 'Replaced by Upgrade', 'SN-B760MI-52524', 'B760M-Industrial', 9500, 'ASUS'],
+  ['Motherboard X13-ProBoard Rev A', 'MB-00092', EL, CHN, `${CHN} - ZONE_1 / Line 1`, 'Return to Vendor', 'Pending', ago(5, '14:20'), 'Divya Raman', 'Obsolete', 'SN-X13PRO-51892', 'X13-ProBoard Rev A', 11000, 'Supermicro'],
+  ['Cage Trolley', 'TRL-0031', MH, CHN, `${CHN} - ZONE_3`, 'Sell', 'Pending', ago(6, '16:00'), 'Lakshmi Priya', 'Surplus', 'GMH-MT450-30871', 'MT-450', 6500, GMH],
+  ['Motherboard Z390-Legacy', 'MB-00110', EL, CHN, `${CHN} - ZONE_4 / Line 4`, 'Recycle', 'Completed', ago(8, '10:15'), 'Divya Raman', 'End of Life', 'SN-Z390LE-53310', 'Z390-Legacy', 800, 'ASUS'],
+  ['Platform Trolley', 'TRL-0027', MH, CHN, `${CHN} - ZONE_2`, 'Scrap', 'Approved', ago(10, '09:30'), 'Karthik Rajan', 'Obsolete', 'GMH-MT300-30644', 'MT-300', 3800, GMH],
+  ['Motherboard X299-Legacy', 'MB-00087', EL, CHN, `${CHN} - ZONE_1 / Stores`, 'Recycle', 'Approved', ago(12, '13:25'), 'Divya Raman', 'Obsolete', 'SN-X299LE-51470', 'X299-Legacy', 700, 'ASUS'],
+  ['Cage Trolley', 'TRL-0033', MH, CHN, `${CHN} - ZONE_3`, 'Auction', 'Approved', ago(14, '11:10'), 'Lakshmi Priya', 'End of Life', 'GMH-MT450-30912', 'MT-450', 5400, GMH],
+  ['Tugger Trolley', 'TRL-0019', MH, CHN, `${CHN} - ZONE_4`, 'Auction', 'Completed', ago(18, '10:00'), 'Suresh Babu', 'End of Life', 'GMH-MT450-30288', 'MT-450', 5200, GMH],
+  ['Motherboard LGA1151-Legacy', 'MB-00071', EL, CHN, `${CHN} - ZONE_2 / Stores`, 'Recycle', 'Completed', ago(22, '15:40'), 'Divya Raman', 'Obsolete', 'SN-LGA115-50871', 'LGA1151-Legacy', 600, 'Gigabyte'],
+  ['Cage Trolley', 'TRL-0022', MH, CHN, `${CHN} - ZONE_3`, 'Scrap', 'Completed', ago(26, '09:50'), 'Arun Kumar', 'Damaged Beyond Repair', 'GMH-MT450-30401', 'MT-450', 2800, GMH],
+  ['Motherboard B365-Embedded', 'MB-00064', EL, CHN, `${CHN} - ZONE_1 / Line 1`, 'Return to Vendor', 'Completed', ago(31, '12:15'), 'Divya Raman', 'Replaced by Upgrade', 'SN-B365EM-50264', 'B365-Embedded', 3200, 'MSI'],
+  ['Platform Trolley', 'TRL-0015', MH, CHN, `${CHN} - ZONE_1`, 'Sell', 'Completed', ago(36, '14:05'), 'Meena Sundar', 'Surplus', 'GMH-MT300-29977', 'MT-300', 7400, GMH],
+  ['Motherboard H310-Industrial', 'MB-00052', EL, CHN, `${CHN} - ZONE_4 / Line 4`, 'Recycle', 'Completed', ago(41, '10:35'), 'Divya Raman', 'End of Life', 'SN-H310IN-49652', 'H310-Industrial', 500, 'ASUS'],
+  ['Tugger Trolley', 'TRL-0011', MH, CHN, `${CHN} - ZONE_2`, 'Donate', 'Completed', ago(47, '11:20'), 'Karthik Rajan', 'Surplus', 'GMH-MT450-29712', 'MT-450', 0, GMH],
+  ['Cage Trolley', 'TRL-0008', MH, CHN, `${CHN} - ZONE_3`, 'Scrap', 'Completed', ago(55, '16:30'), 'Lakshmi Priya', 'Damaged Beyond Repair', 'GMH-MT450-29340', 'MT-450', 2400, GMH],
+  ['Motherboard Z370-Legacy', 'MB-00039', EL, CHN, `${CHN} - ZONE_2 / Line 2`, 'Scrap', 'Rejected', ago(60, '09:40'), 'Ganesh Iyer', 'Damaged Beyond Repair', 'SN-Z370LE-48839', 'Z370-Legacy', 400, 'ASUS'],
+  ['Platform Trolley', 'TRL-0030', MH, CHN, `${CHN} - ZONE_1`, 'Auction', 'Rejected', ago(66, '13:00'), 'Suresh Babu', 'End of Life', 'GMH-MT300-30755', 'MT-300', 5000, GMH],
+  ['Motherboard B450-Embedded', 'MB-00044', EL, CHN, `${CHN} - ZONE_3 / Line 3`, 'Sell', 'Cancelled', ago(72, '10:10'), 'Divya Raman', 'Surplus', 'SN-B450EM-49044', 'B450-Embedded', 2600, 'MSI'],
 ];
 
 function toRequest(
-  [assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value]: Row,
+  [assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value, manufacturer]: Row,
   i: number,
 ): DisposalRequest {
+  const id = ROWS.length - i; // oldest request = DISP-yyyy-001
+  const files: DisposalAttachment[] = status === 'Draft' ? [] : [{ name: `${tag}_Condition_Report.pdf`, size: 248_000 + i * 7_000, added: requested }];
+  if (status === 'Completed') files.push({ name: `${tag}_Disposal_Certificate.pdf`, size: 186_000 + i * 5_000, added: requested });
+  const notes: DisposalNote[] = status === 'Rejected' ? [{ text: 'Rejected: the asset can still be repaired and reused; raise a repair work order first.', by: 'Meenakshi Sundaram', at: requested }]
+    : status === 'Cancelled' ? [{ text: 'Cancelled by the requester: the boards are being kept as service spares.', by: requestedBy, at: requested }] : [];
   return {
-    id: i + 1,
-    reference: `DISP-${requested.slice(0, 4)}-${String(i + 1).padStart(3, '0')}`,
-    assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value,
-    manufacturer: assetName.split(' ')[0],
-    attachments: i === 0
-      ? [{ name: 'Asset_Condition_Report.pdf', size: 248_000, added: requested }, { name: 'Laptop_Photo.jpg', size: 1_240_000, added: requested }]
-      : [],
-    notes: [],
+    id,
+    reference: `DISP-${requested.slice(0, 4)}-${String(id).padStart(3, '0')}`,
+    assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value, manufacturer,
+    attachments: files,
+    notes,
   };
 }
 
-/** Requests for registered assets (Asset Lifecycle seed: FLT-00033 Disposal Pending, UPS-00081 Retired, SOL-00462 Disposed). */
-const LINKED: [tag: string, method: DisposalMethod, status: DisposalStatus, requested: string, reason: string, value: number][] = [
-  ['UPS-00081', 'Recycle', 'Pending', '2026-11-26T10:00', 'End of Life', 800],
-  ['FLT-00033', 'Auction', 'Approved', '2026-11-20T09:30', 'End of Life', 1500],
-  ['SOL-00462', 'Recycle', 'Completed', '2026-11-05T11:15', 'Damaged Beyond Repair', 0],
-];
-
-function linkedRequest([tag, method, status, requested, reason, value]: (typeof LINKED)[number], i: number): DisposalRequest {
-  const a = findAsset(tag)!;
-  return {
-    ...toRequest([a.name, a.tag, a.category, a.site, `${a.site} - ${a.area}`, method, status, requested, a.custodian, reason, a.serialNumber ?? '', a.model, value], i),
-    manufacturer: a.manufacturer,
-    attachments: [{ name: 'Retirement_Assessment.pdf', size: 312_000, added: requested }],
-  };
-}
-
-// Newest first; the linked requests take the next ids so the existing references stay the same
-export const DISPOSALS: DisposalRequest[] = [
-  ...LINKED.map((l, i) => linkedRequest(l, ROWS.length + LINKED.length - 1 - i)),
-  ...ROWS.map(toRequest),
-];
+// Newest first, as listed above
+export const DISPOSALS: DisposalRequest[] = ROWS.map(toRequest);
 
 /** Disposal sub-views (route data `view`): each one narrows the list to its statuses while the Status filter is "All". */
 interface DisposalView {
@@ -630,7 +631,7 @@ export class AssetDisposal implements OnDestroy {
     const rows = source.map((r, i) => ({
       '#': i + 1, 'Disposal ID': r.reference, 'Asset Name': r.assetName, 'Asset Tag': r.tag, Category: r.category, Location: r.locationDetail,
       'Disposal Method': r.method, Status: r.status, 'Requested Date': r.requested.slice(0, 10), 'Requested By': r.requestedBy,
-      Reason: r.reason, 'Serial Number': r.serial, 'Est. Value (AED)': r.value,
+      Reason: r.reason, 'Serial Number': r.serial, 'Est. Value (INR)': r.value,
     }));
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'Asset Disposals');
