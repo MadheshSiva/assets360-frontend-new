@@ -112,6 +112,8 @@ export interface AssetPerformanceSummary {
     availability: ReportKpi;
     mtbf: ReportKpi;
     mttr: ReportKpi;
+    /** Book value of the register (straight-line over 8 years, floor 10%), INR. */
+    lifecycleValue: ReportKpi;
   };
 }
 

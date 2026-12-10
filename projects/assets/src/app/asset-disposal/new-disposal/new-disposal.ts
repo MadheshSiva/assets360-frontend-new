@@ -112,7 +112,7 @@ const LOCATION_DETAIL: Record<string, string> = {
   Warehouse: 'Warehouse - Store 1',
 };
 
-// name, tag, category, model, serial, location, manufacturer, condition, status, value (AED)
+// name, tag, category, model, serial, location, manufacturer, condition, status, value (INR)
 const DESIGN_ROWS: Candidate[] = [
   ['Laptop', 'LT-000125', 'IT Equipment', 'Latitude 7420', '5CD1234ABC', 'Head Office', 'Dell Technologies', 'End of Life', 'Active', 2000],
   ['Laptop', 'LT-000126', 'IT Equipment', 'Latitude 7420', '5CD1234ABD', 'Head Office', 'Dell Technologies', 'End of Life', 'Active', 2000],
@@ -615,7 +615,7 @@ export class NewDisposal implements OnDestroy {
     const ctx = this.lifecycle.get(c.tag);
     if (ctx?.lifeUsed != null) {
       this.justification = `${c.assetName} (${c.tag}) is ${ctx.stage} with ${ctx.lifeUsed}% of its ${ctx.usefulLifeYears}-year service life used `
-        + `(planned replacement ${ctx.plannedReplacement}). Net book value AED ${ctx.bookValue.toLocaleString('en-US')}.`;
+        + `(planned replacement ${ctx.plannedReplacement}). Net book value INR ${ctx.bookValue.toLocaleString('en-US')}.`;
     }
   }
 

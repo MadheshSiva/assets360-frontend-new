@@ -58,7 +58,7 @@
               <dt>Expected Useful Life</dt><dd><ng-container *ngIf="c.usefulLifeYears; else noLife">{{ c.usefulLifeYears }} years · {{ c.lifeUsed }}% used · planned replacement {{ c.plannedReplacement | date: 'dd MMM yyyy' }}</ng-container><ng-template #noLife>—</ng-template></dd>
               <dt>Current Location</dt><dd>{{ c.location }}</dd>
               <dt>Custodian</dt><dd>{{ c.custodian }}</dd>
-              <dt>Net Book Value (AED)</dt><dd>{{ c.bookValue | number: '1.2-2' }}</dd>
+              <dt>Net Book Value (INR)</dt><dd>{{ c.bookValue | number: '1.2-2' }}</dd>
               <dt>Before Closure</dt>
               <dd>
                 <ul *ngIf="c.warnings.length; else noOpen">
@@ -94,8 +94,8 @@
             <button type="button" class="btn btn-outline" [class.is-on]="moreFilters" (click)="moreFilters = !moreFilters" [attr.aria-expanded]="moreFilters"><lucide-icon [img]="icons.Funnel" [size]="16"></lucide-icon>More Filters</button>
             <div *ngIf="moreFilters" class="nd-more">
               <label class="field"><span class="field-label">Manufacturer</span><select class="control" name="fMaker" [(ngModel)]="manufacturerFilter" (ngModelChange)="onFilter()"><option value="">All Manufacturers</option><option *ngFor="let m of manufacturers" [value]="m">{{ m }}</option></select></label>
-              <label class="field"><span class="field-label">Min. Value (AED)</span><input class="control" type="number" min="0" name="fMin" [(ngModel)]="minValue" (ngModelChange)="onFilter()" /></label>
-              <label class="field"><span class="field-label">Max. Value (AED)</span><input class="control" type="number" min="0" name="fMax" [(ngModel)]="maxValue" (ngModelChange)="onFilter()" /></label>
+              <label class="field"><span class="field-label">Min. Value (INR)</span><input class="control" type="number" min="0" name="fMin" [(ngModel)]="minValue" (ngModelChange)="onFilter()" /></label>
+              <label class="field"><span class="field-label">Max. Value (INR)</span><input class="control" type="number" min="0" name="fMax" [(ngModel)]="maxValue" (ngModelChange)="onFilter()" /></label>
               <button type="button" class="link-btn" (click)="resetFilters()">Reset filters</button>
             </div>
           </div>
@@ -184,7 +184,7 @@
             <h3 class="nd-sub">Selected Assets ({{ chosen.length }})</h3>
             <div class="table-wrap">
               <table class="aa-table nd-static">
-                <thead><tr><th>#</th><th><span class="sr-only">Image</span></th><th>Asset Name</th><th>Asset Tag</th><th>Category</th><th>Model</th><th>Serial Number</th><th>Location</th><th>Condition</th><th>Est. Value (AED)</th></tr></thead>
+                <thead><tr><th>#</th><th><span class="sr-only">Image</span></th><th>Asset Name</th><th>Asset Tag</th><th>Category</th><th>Model</th><th>Serial Number</th><th>Location</th><th>Condition</th><th>Est. Value (INR)</th></tr></thead>
                 <tbody>
                   <tr *ngFor="let a of chosen; let i = index">
                     <td>{{ i + 1 }}</td>
@@ -290,7 +290,7 @@
             <h3>2. Selected Assets ({{ chosen.length }})<button type="button" class="link-btn" (click)="openStep(2)"><lucide-icon [img]="icons.Pencil" [size]="14"></lucide-icon>Edit</button></h3>
             <div class="table-wrap">
               <table class="aa-table nd-static">
-                <thead><tr><th>#</th><th><span class="sr-only">Image</span></th><th>Asset Name</th><th>Asset Tag</th><th>Category</th><th>Model</th><th>Condition</th><th>Est. Value (AED)</th></tr></thead>
+                <thead><tr><th>#</th><th><span class="sr-only">Image</span></th><th>Asset Name</th><th>Asset Tag</th><th>Category</th><th>Model</th><th>Condition</th><th>Est. Value (INR)</th></tr></thead>
                 <tbody>
                   <tr *ngFor="let a of chosen; let i = index">
                     <td>{{ i + 1 }}</td>
@@ -302,7 +302,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="nd-total"><span>Total Estimated Value (AED)</span><strong>{{ totalValue | number: '1.2-2' }}</strong></p>
+            <p class="nd-total"><span>Total Estimated Value (INR)</span><strong>{{ totalValue | number: '1.2-2' }}</strong></p>
           </section>
 
           <section *ngFor="let c of lifecycleContexts">
@@ -310,7 +310,7 @@
             <dl class="kv nd-kv">
               <dt>Lifecycle Stage</dt><dd>{{ c.stage }}</dd>
               <dt>Operational Status / Condition</dt><dd>{{ c.status }} / {{ c.condition }}</dd>
-              <dt>Net Book Value (AED)</dt><dd>{{ c.bookValue | number: '1.2-2' }}</dd>
+              <dt>Net Book Value (INR)</dt><dd>{{ c.bookValue | number: '1.2-2' }}</dd>
               <dt>Before Closure</dt><dd class="nd-pre">{{ c.warnings.length ? c.warnings.join('\n') : 'Nothing open.' }}</dd>
             </dl>
             <p *ngFor="let b of c.blockers" class="form-error" role="alert">{{ b }}</p>
@@ -407,7 +407,7 @@
         <div class="panel-head"><h3 class="grow">Selection Summary</h3></div>
         <dl class="kv kv--tight">
           <dt>Total Assets</dt><dd>{{ chosen.length }}</dd>
-          <dt>Estimated Value (AED)</dt><dd class="nd-value">{{ totalValue | number: '1.2-2' }}<lucide-icon class="info-ic" [img]="icons.Info" [size]="15" title="Sum of the estimated recovery value of the selected assets"></lucide-icon></dd>
+          <dt>Estimated Value (INR)</dt><dd class="nd-value">{{ totalValue | number: '1.2-2' }}<lucide-icon class="info-ic" [img]="icons.Info" [size]="15" title="Sum of the estimated recovery value of the selected assets"></lucide-icon></dd>
         </dl>
         <p class="nd-note"><lucide-icon [img]="icons.Info" [size]="18"></lucide-icon>These assets will be included in the disposal request.</p>
       </section>
@@ -441,7 +441,7 @@
             <dt>Reason</dt><dd>{{ reason }}</dd>
             <dt>Category</dt><dd>{{ category || '—' }}</dd>
             <dt>Total Assets</dt><dd>{{ chosen.length }}</dd>
-            <dt>Estimated Value (AED)</dt><dd>{{ totalValue | number: '1.2-2' }}</dd>
+            <dt>Estimated Value (INR)</dt><dd>{{ totalValue | number: '1.2-2' }}</dd>
           </dl>
         </section>
         <section class="card panel">
@@ -473,7 +473,7 @@
             <dt>Disposal Method</dt><dd>{{ method }}</dd>
             <dt>Vendor</dt><dd>{{ vendor || '—' }}</dd>
             <dt>Total Assets</dt><dd>{{ chosen.length }}</dd>
-            <dt>Estimated Value (AED)</dt><dd>{{ totalValue | number: '1.2-2' }}</dd>
+            <dt>Estimated Value (INR)</dt><dd>{{ totalValue | number: '1.2-2' }}</dd>
           </dl>
         </section>
         <section class="card panel">
@@ -500,7 +500,7 @@
           <dt>Reason</dt><dd>{{ reason }}</dd>
           <dt>Category</dt><dd>{{ category || '—' }}</dd>
           <dt>Total Assets</dt><dd>{{ chosen.length }}</dd>
-          <dt>Estimated Value</dt><dd>AED {{ totalValue | number: '1.2-2' }}</dd>
+          <dt>Estimated Value</dt><dd>INR {{ totalValue | number: '1.2-2' }}</dd>
           <dt>Disposal Method</dt><dd>{{ method }}</dd>
           <dt>Vendor</dt><dd>{{ vendor || '—' }}</dd>
           <dt>Expected Date</dt><dd>{{ expectedDate ? (expectedDate | date: 'dd MMM yyyy') : '—' }}</dd>

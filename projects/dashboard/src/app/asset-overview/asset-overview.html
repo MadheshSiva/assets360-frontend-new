@@ -59,11 +59,10 @@
       <span class="io-kpi-body"><span class="io-kpi-label">Avg Asset Health Score</span><strong>{{ k.health === null ? blank(k.healthState) : k.health + '%' }}</strong></span>
       <ng-container *ngTemplateOutlet="trend; context: { v: k.healthChange, goodUp: true, unit: k.healthUnit, state: k.healthState, none: k.health === null ? 'No assessments yet' : '' }"></ng-container>
     </div>
-    <!-- MISSING-API: no API returns an asset lifecycle / book value yet -->
-    <div class="card io-kpi" title="No API provides the lifecycle value yet">
+    <div class="card io-kpi" title="Book value of the register (8-year straight-line depreciation)">
       <span class="io-kpi-ic ic--violet"><lucide-icon [img]="icons.Database" [size]="30"></lucide-icon></span>
-      <span class="io-kpi-body"><span class="io-kpi-label">Lifecycle Value</span><strong>–</strong></span>
-      <span class="io-kpi-side"><small>No data available</small></span>
+      <span class="io-kpi-body"><span class="io-kpi-label">Lifecycle Value</span><strong>{{ k.lifecycle === null ? blank(k.lifecycleState) : money(k.lifecycle) }}</strong></span>
+      <ng-container *ngTemplateOutlet="trend; context: { v: k.lifecycleChange, goodUp: true, state: k.lifecycleState }"></ng-container>
     </div>
   </ng-container>
   <!-- change vs. the previous KPI window (colour says whether the move is good); without a change, the share of total assets when given -->
