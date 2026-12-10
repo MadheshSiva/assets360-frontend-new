@@ -93,6 +93,11 @@ export const routes: Routes = [
           { path: 'reservation-management/approval-booking', loadComponent: () => import('./components/pages/movement-custody/reservation-approval/reservation-approval').then((m) => m.ReservationApproval) },
           { path: 'reservation-management/reservation-request', loadComponent: () => import('./components/pages/movement-custody/reservation-request/reservation-request').then((m) => m.ReservationRequest) },
           { path: 'exceptions', loadComponent: () => import('./components/pages/movement-custody/mc-exceptions/mc-exceptions').then((m) => m.McExceptions) },
+          { path: 'asset-verification', loadComponent: () => import('./components/pages/movement-custody/asset-verification/asset-verification').then((m) => m.AssetVerification) },
+          { path: 'temporary-transfer', loadComponent: () => import('./components/pages/movement-custody/temporary-transfer/temporary-transfer').then((m) => m.TemporaryTransfer) },
+          { path: 'asset-utilization', loadComponent: () => import('./components/pages/movement-custody/asset-utilization/asset-utilization').then((m) => m.AssetUtilization) },
+          { path: 'movement-planning', loadComponent: () => import('./components/pages/movement-custody/movement-planning/movement-planning').then((m) => m.MovementPlanning) },
+          { path: 'custody-compliance', loadComponent: () => import('./components/pages/movement-custody/custody-compliance/custody-compliance').then((m) => m.CustodyCompliance) },
           { path: 'reports', loadComponent: () => import('./components/pages/movement-custody/mc-reports/mc-reports').then((m) => m.McReports) },
           { path: 'transfer-handover', component: ModulePlaceholder, data: { title: 'Transfer / Handover' } }
         ]

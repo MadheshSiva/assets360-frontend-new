@@ -73,13 +73,7 @@
                   }
                 </td>
                 <td class="nowrap" (click)="$event.stopPropagation()">
-                  <button class="ic" (click)="pick(t.no)">👁</button>
-                  @if (isActive(t)) {
-                    <button class="ic" (click)="checkInRow(t.no)" title="Check-In">⇄</button>
-                    <button class="ic" (click)="requestExtension(t.no)" title="Request Extension">⏱</button>
-                    @if (t.status === 'Overdue' && !t.escalatedTo) { <button class="ic" (click)="escalate(t.no)" title="Escalate to Supervisor">⬆</button> }
-                  }
-                  <button class="ic">⋯</button>
+                  <button class="rm-btn" title="More actions" [class.on]="rowMenu.open() === t.no" (click)="rowMenu.toggle(t.no, $event)">⋯</button>@if (rowMenu.open() === t.no) { <div class="rm-pop" role="menu" [class.up]="rowMenu.pos().up" [style.top.px]="rowMenu.pos().top" [style.left.px]="rowMenu.pos().left" (click)="rowMenu.close()"><button type="button" role="menuitem" (click)="pick(t.no)"><span class="ico">👁</span>View Details</button>@if (isActive(t)) { <button type="button" role="menuitem" (click)="checkInRow(t.no)"><span class="ico">⇄</span>Check-In</button><button type="button" role="menuitem" (click)="requestExtension(t.no)"><span class="ico">⏱</span>Request Extension</button>@if (t.status === 'Overdue' && !t.escalatedTo) { <button type="button" role="menuitem" (click)="escalate(t.no)"><span class="ico">⬆</span>Escalate to Supervisor</button> } }</div> }
                 </td>
               </tr>
             } @empty { <tr><td colspan="11" class="empty">No transactions found.</td></tr> }

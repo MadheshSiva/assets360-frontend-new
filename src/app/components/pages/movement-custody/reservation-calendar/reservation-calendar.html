@@ -74,7 +74,7 @@
               <tr><td class="id">{{ r.rv }}</td><td class="id">{{ r.assetId }}</td><td>{{ r.name }}</td><td class="nowrap"><span class="av">{{ initials(r.by) }}</span>{{ r.by }}</td><td>{{ r.purpose }}</td>
                 <td class="nowrap">{{ fmtDate(r.date) }}, {{ r.from }}</td><td class="nowrap">{{ fmtDate(r.date) }}, {{ r.to }}</td>
                 <td><span [class]="'st ' + (r.status === 'Confirmed' ? 'ok' : 'pend')">{{ r.status }}</span></td>
-                <td class="nowrap"><button class="ic" title="View" (click)="viewRes(r.assetId, r.date)">👁</button><button class="ic" title="Cancel" (click)="cancelFor(r.rv)">✎</button><button class="ic">⋯</button></td></tr>
+                <td class="nowrap"><button class="rm-btn" title="More actions" [class.on]="rowMenu.open() === r.rv" (click)="rowMenu.toggle(r.rv, $event)">⋯</button>@if (rowMenu.open() === r.rv) { <div class="rm-pop" role="menu" [class.up]="rowMenu.pos().up" [style.top.px]="rowMenu.pos().top" [style.left.px]="rowMenu.pos().left" (click)="rowMenu.close()"><button type="button" role="menuitem" (click)="viewRes(r.assetId, r.date)"><span class="ico">👁</span>View Details</button><button type="button" role="menuitem" class="danger" (click)="cancelFor(r.rv)"><span class="ico">⊘</span>Cancel Reservation</button></div> }</td></tr>
             } @empty { <tr><td colspan="9" class="empty">No upcoming reservations.</td></tr> }
           </tbody></table></div>
       </div>

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
+import { RowMenu } from '../row-menu/row-menu';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
 type RStatus = 'Pending Approval' | 'In Progress' | 'Approved' | 'Completed' | 'Rejected' | 'Cancelled';
@@ -24,9 +25,12 @@ interface Req {
   standalone: true,
   imports: [FormsModule, MovementNav],
   templateUrl: './movement-request.html',
-  styleUrls: ['../mc-shared.css', './movement-request.css']
+  styleUrls: ['../mc-shared.css', './movement-request.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class MovementRequest {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   /** Date range chosen in the header: requests raised in it. */

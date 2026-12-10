@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { MovementNav } from '../movement-nav/movement-nav';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
+import { RowMenu } from '../row-menu/row-menu';
 
 type ReqStatus = 'Pending' | 'Approved' | 'Rejected' | 'In Progress';
 type MoveType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
@@ -48,9 +49,12 @@ const cnc = (n: number, loc: string) => asset('CNC-0012' + n, 'CNC Machine', 'Pr
   standalone: true,
   imports: [FormsModule, MovementNav],
   templateUrl: './asset-movement-approval.html',
-  styleUrls: ['./asset-movement-approval.css']
+  styleUrls: ['./asset-movement-approval.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class AssetMovementApproval {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   /** Date range chosen in the header: requests raised in it. */

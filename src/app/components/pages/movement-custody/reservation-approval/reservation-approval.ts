@@ -4,6 +4,7 @@ import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RES_ASSETS, RES_DEPARTMENTS, RES_PEOPLE, RES_SCHEDULE, initials, resAsset } from '../reservation.data';
 import { RES_WAITLIST, ResWaitEntry, anyResAsset, recommendAlternatives, waitPosition } from '../reservation.data';
+import { RowMenu } from '../row-menu/row-menu';
 
 /** '14:30' → '02:30 PM'. */
 const to12 = (t: string): string => { const [h, m] = t.split(':').map(Number); return `${String(h % 12 || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
@@ -26,9 +27,12 @@ const mk = (rv: string, assetId: string, requestor: string, dept: string, purpos
   standalone: true,
   imports: [FormsModule, RouterLink, RouterLinkActive],
   templateUrl: './reservation-approval.html',
-  styleUrls: ['./reservation-approval.css', '../reservation-calendar/res-ext.css']
+  styleUrls: ['./reservation-approval.css', '../reservation-calendar/res-ext.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class ReservationApproval {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
 

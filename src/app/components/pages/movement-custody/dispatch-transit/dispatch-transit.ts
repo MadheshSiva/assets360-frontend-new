@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
+import { RowMenu } from '../row-menu/row-menu';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
 type DStatus = 'Ready for Dispatch' | 'Partially Dispatched' | 'Dispatched' | 'In Transit' | 'Delayed' | 'Received' | 'Exception';
@@ -30,9 +31,12 @@ const TRANSIT: DStatus[] = ['Ready for Dispatch', 'Partially Dispatched', 'Dispa
   standalone: true,
   imports: [FormsModule, MovementNav],
   templateUrl: './dispatch-transit.html',
-  styleUrls: ['../mc-shared.css', './dispatch-transit.css']
+  styleUrls: ['../mc-shared.css', './dispatch-transit.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class DispatchTransit {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   /** Date range chosen in the header: dispatches sent out in it. */

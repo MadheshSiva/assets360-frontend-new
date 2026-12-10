@@ -13,6 +13,9 @@ export const routes: Routes = [
   { path: 'live-tracking', loadComponent: () => import('./live-wip-tracking/live-wip-tracking').then((m) => m.LiveWipTracking) },
   { path: 'job-planning', loadComponent: () => import('./job-planning/job-planning').then((m) => m.JobPlanning) },
   { path: 'queue-aging', loadComponent: () => import('./wip-queue-aging/wip-queue-aging').then((m) => m.WipQueueAging) },
+  { path: 'material-requirements', loadComponent: () => import('./material-requirements/material-requirements').then((m) => m.MaterialRequirements) },
+  { path: 'quality-gate', loadComponent: () => import('./quality-gate/quality-gate').then((m) => m.QualityGate) },
+  { path: 'job-costing', loadComponent: () => import('./job-costing/job-costing').then((m) => m.JobCosting) },
   { path: 'process-master', redirectTo: 'process-master/details', pathMatch: 'full' },
   { path: 'process-master/details', loadComponent: () => import('./process-master/process-master').then((m) => m.ProcessMaster) },
   // ?process=PRC-003 picks which process's stages to show

@@ -38,10 +38,7 @@
               <td class="nowrap"><span class="av alt">{{ initials(r.approver) }}</span>{{ r.approver }}</td>
               <td>@if (r.status === 'Pending') { <span class="age">{{ r.aging }}</span> } @else { <span [class]="'state ' + r.status.split(' ')[0].toLowerCase()">{{ r.status }}</span> }</td>
               <td class="acts nowrap" (click)="$event.stopPropagation()">
-                <button class="ic" title="View" (click)="select(r.no)">👁</button>
-                <button class="ic ok" title="Approve" [disabled]="r.status !== 'Pending'" (click)="decide(r.no, 'Approved')">✓</button>
-                <button class="ic no" title="Reject" [disabled]="r.status !== 'Pending'" (click)="decide(r.no, 'Rejected')">✕</button>
-                <button class="ic" title="More">⋯</button>
+                <button class="rm-btn" title="More actions" [class.on]="rowMenu.open() === r.no" (click)="rowMenu.toggle(r.no, $event)">⋯</button>@if (rowMenu.open() === r.no) { <div class="rm-pop" role="menu" [class.up]="rowMenu.pos().up" [style.top.px]="rowMenu.pos().top" [style.left.px]="rowMenu.pos().left" (click)="rowMenu.close()"><button type="button" role="menuitem" (click)="select(r.no)"><span class="ico">👁</span>View Details</button><button type="button" role="menuitem" class="ok" [disabled]="r.status !== 'Pending'" (click)="decide(r.no, 'Approved')"><span class="ico">✓</span>Approve</button><button type="button" role="menuitem" class="danger" [disabled]="r.status !== 'Pending'" (click)="decide(r.no, 'Rejected')"><span class="ico">✕</span>Reject</button></div> }
               </td>
             </tr>
           } @empty {

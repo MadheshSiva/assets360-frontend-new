@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { RES_ASSETS, RES_DEPARTMENTS, RES_PEOPLE, initials, resAsset } from '../reservation.data';
+import { RowMenu } from '../row-menu/row-menu';
 
 type ExType = 'Overdue' | 'No-show' | 'Conflict' | 'Maintenance Block' | 'Extension Request';
 type ExState = 'Overdue' | 'Due Today' | 'No-show' | 'Conflict' | 'Maintenance Block' | 'Extension Requested';
@@ -22,9 +23,12 @@ const row = (rv: string, assetId: string, custodian: string, dept: string, expec
   standalone: true,
   imports: [FormsModule, RouterLink, RouterLinkActive],
   templateUrl: './reservation-overdue.html',
-  styleUrls: ['./reservation-overdue.css']
+  styleUrls: ['./reservation-overdue.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class ReservationOverdue {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   readonly rows = signal<OverdueRow[]>([
     row('RV-2026-0136', 'LT-00341', 'Ahmed Khan', 'IT Department', '14 Nov 2026, 06:00 PM', '10 Nov 2026, 09:00 AM – 14 Nov 2026, 06:00 PM', 114, 'Overdue', 'Overdue'),
     row('RV-2026-0134', 'PR-00218', 'Naveen R.', 'Operations', '15 Nov 2026, 05:30 PM', '11 Nov 2026, 09:00 AM – 15 Nov 2026, 05:30 PM', 92, 'Overdue', 'Overdue'),

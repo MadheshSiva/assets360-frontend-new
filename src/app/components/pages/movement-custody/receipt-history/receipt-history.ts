@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { FormsModule } from '@angular/forms';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { MovementNav } from '../movement-nav/movement-nav';
+import { RowMenu } from '../row-menu/row-menu';
 
 type MType = 'Transfer' | 'Relocation' | 'Deployment' | 'Return';
 type RcStatus = 'Received' | 'Partially Received' | 'Pending Receipt' | 'Exception';
@@ -26,9 +27,12 @@ const items = (qty: number, got: boolean): RItem[] => Array.from({ length: qty }
   standalone: true,
   imports: [FormsModule, MovementNav],
   templateUrl: './receipt-history.html',
-  styleUrls: ['../mc-shared.css', './receipt-history.css']
+  styleUrls: ['../mc-shared.css', './receipt-history.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class ReceiptHistory {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   /** Date range chosen in the header: receipts recorded in it. */

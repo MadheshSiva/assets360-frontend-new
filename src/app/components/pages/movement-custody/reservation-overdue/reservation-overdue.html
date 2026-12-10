@@ -51,15 +51,7 @@
             <td class="nowrap"><span class="av">{{ initials(r.custodian) }}</span>{{ r.custodian }}</td><td>{{ r.dept }}</td><td class="nowrap">{{ r.expected }}</td>
             <td><span [class]="'st ' + stateClass(r.state)">{{ r.state }}</span></td>
             @if (isReturn(r)) { <td class="red nowrap">{{ over(r.overdueH) }}</td> } @else { <td class="ex-detail">{{ r.detail }}</td> }
-            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" title="View" (click)="selectedRv.set(r.rv)">👁</button>
-              @switch (r.state) {
-                @case ('No-show') { <button class="ic" title="Cancel as no-show" (click)="resolve(r.rv, 'cancel-noshow')">⊘</button> }
-                @case ('Conflict') { <button class="ic" title="Reassign alternative asset" (click)="resolve(r.rv, 'reassign')">⇆</button> }
-                @case ('Maintenance Block') { <button class="ic" title="Reschedule" (click)="resolve(r.rv, 'reschedule')">📅</button> }
-                @case ('Extension Requested') { <button class="ic g" title="Approve extension" (click)="resolve(r.rv, 'approve-ext')">✓</button><button class="ic r" title="Reject extension" (click)="resolve(r.rv, 'reject-ext')">✕</button> }
-                @default { <button class="ic" title="Force check-in" (click)="forceCheckIn(r.rv)">⇄</button><button class="ic" title="Send reminder" (click)="remind(r.rv)">✉</button> }
-              }
-              <button class="ic">⋯</button></td>
+            <td class="nowrap" (click)="$event.stopPropagation()"><button class="rm-btn" title="More actions" [class.on]="rowMenu.open() === r.rv" (click)="rowMenu.toggle(r.rv, $event)">⋯</button>@if (rowMenu.open() === r.rv) { <div class="rm-pop" role="menu" [class.up]="rowMenu.pos().up" [style.top.px]="rowMenu.pos().top" [style.left.px]="rowMenu.pos().left" (click)="rowMenu.close()"><button type="button" role="menuitem" (click)="selectedRv.set(r.rv)"><span class="ico">👁</span>View Details</button>@switch (r.state) { @case ('No-show') { <button type="button" role="menuitem" class="danger" (click)="resolve(r.rv, 'cancel-noshow')"><span class="ico">⊘</span>Cancel as No-show</button> } @case ('Conflict') { <button type="button" role="menuitem" (click)="resolve(r.rv, 'reassign')"><span class="ico">⇆</span>Reassign Alternative Asset</button> } @case ('Maintenance Block') { <button type="button" role="menuitem" (click)="resolve(r.rv, 'reschedule')"><span class="ico">📅</span>Reschedule</button> } @case ('Extension Requested') { <button type="button" role="menuitem" class="ok" (click)="resolve(r.rv, 'approve-ext')"><span class="ico">✓</span>Approve Extension</button><button type="button" role="menuitem" class="danger" (click)="resolve(r.rv, 'reject-ext')"><span class="ico">✕</span>Reject Extension</button> } @default { <button type="button" role="menuitem" (click)="forceCheckIn(r.rv)"><span class="ico">⇄</span>Force Check-In</button><button type="button" role="menuitem" (click)="remind(r.rv)"><span class="ico">✉</span>Send Reminder</button> } }</div> }</td>
           </tr>
         } @empty { <tr><td colspan="11" class="empty">No exceptions found.</td></tr> }
       </tbody></table></div>

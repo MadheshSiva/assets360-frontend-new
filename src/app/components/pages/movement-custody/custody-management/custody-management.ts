@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
 import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { RowMenu } from '../row-menu/row-menu';
 
 type CStatus = 'In Custody' | 'Pending Handover' | 'Overdue';
 type CType = 'Permanent' | 'Temporary' | 'Transit' | 'External';
@@ -88,9 +89,12 @@ const DAY = 86_400_000;
   standalone: true,
   imports: [McBreadcrumb, FormsModule],
   templateUrl: './custody-management.html',
-  styleUrls: ['../mc-shared.css', './custody-management.css']
+  styleUrls: ['../mc-shared.css', './custody-management.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class CustodyManagement {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
 

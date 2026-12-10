@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { McBreadcrumb } from '../mc-breadcrumb/mc-breadcrumb';
 import { FormsModule } from '@angular/forms';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
+import { RowMenu } from '../row-menu/row-menu';
 
 type TStatus = 'Checked-Out' | 'Checked-In' | 'Overdue' | 'Quarantine';
 type Tab = 'active' | 'all' | 'overdue' | 'due' | 'extensions' | 'history';
@@ -28,9 +29,12 @@ const fmtDT = (v: string | Date) => new Date(v).toLocaleString('en-GB', { day: '
   standalone: true,
   imports: [McBreadcrumb, FormsModule],
   templateUrl: './check-out-check-in.html',
-  styleUrls: ['../mc-shared.css', './check-out-check-in.css']
+  styleUrls: ['../mc-shared.css', './check-out-check-in.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class CheckOutCheckIn {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   /** Site chosen in the header; records whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
   /** Date range chosen in the header: check-outs made in it. */

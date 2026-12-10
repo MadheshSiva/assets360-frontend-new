@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { RES_ASSETS, RES_POLICY, RES_SCHEDULE, RES_UTILIZATION, ResScheduleEntry, initials } from '../reservation.data';
 import { PolicyLevel, RES_POLICY_CATEGORIES, RES_POLICY_CONFIG, RES_POLICY_SITE, RES_USAGE_HOURS, ResPolicyRule, resolvePolicy } from '../reservation.data';
 import { SiteScopeService, siteIdOf } from 'shared-ui';
+import { RowMenu } from '../row-menu/row-menu';
 
 type View = 'day' | 'week' | 'month';
 
@@ -20,9 +21,12 @@ const add = (k: string, n: number) => { const d = parse(k); d.setDate(d.getDate(
   standalone: true,
   imports: [FormsModule, RouterLink, RouterLinkActive],
   templateUrl: './reservation-calendar.html',
-  styleUrls: ['./reservation-calendar.css', './res-ext.css']
+  styleUrls: ['./reservation-calendar.css', './res-ext.css', '../row-menu/row-menu.css'],
+  host: { '(document:click)': 'rowMenu.close()', '(window:resize)': 'rowMenu.close()', '(window:scroll)': 'rowMenu.close()' }
 })
 export class ReservationCalendar {
+  /** Row actions (⋯) menu */
+  readonly rowMenu = new RowMenu();
   constructor(private router: Router) {}
 
   /** Site chosen in the header; assets whose location names no known site stay visible. */

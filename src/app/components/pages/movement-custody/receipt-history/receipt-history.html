@@ -30,7 +30,7 @@
           <tr [class.sel]="r.no === selectedNo()" (click)="selectedNo.set(r.no)">
             <td class="id">{{ r.no }}</td><td>{{ r.req }}</td><td><span [class]="'mt ' + r.type.toLowerCase()">{{ r.type }}</span></td><td>{{ r.from }}</td><td>{{ r.to }}</td><td>{{ r.qty }}</td>
             <td class="nowrap">{{ r.date }}</td><td class="nowrap"><span class="av">{{ initials(r.by) }}</span>{{ r.by }}</td><td><span [class]="'st ' + statusClass(r.status)">{{ r.status }}</span></td>
-            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" (click)="selectedNo.set(r.no)">👁</button><button class="ic" (click)="toast.set('Printing ' + r.no); ">🖨</button><button class="ic">⋯</button></td>
+            <td class="nowrap" (click)="$event.stopPropagation()"><button class="rm-btn" title="More actions" [class.on]="rowMenu.open() === r.no" (click)="rowMenu.toggle(r.no, $event)">⋯</button>@if (rowMenu.open() === r.no) { <div class="rm-pop" role="menu" [class.up]="rowMenu.pos().up" [style.top.px]="rowMenu.pos().top" [style.left.px]="rowMenu.pos().left" (click)="rowMenu.close()"><button type="button" role="menuitem" (click)="selectedNo.set(r.no)"><span class="ico">👁</span>View Details</button><button type="button" role="menuitem" (click)="toast.set('Printing ' + r.no)"><span class="ico">🖨</span>Print</button></div> }</td>
           </tr>
         } @empty { <tr><td colspan="10" class="empty">No receipts found.</td></tr> }
       </tbody>

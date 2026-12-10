@@ -60,7 +60,18 @@ export interface NavItem {
 export class Sidebar {
   @Output() collapsedChange = new EventEmitter<boolean>();
   /** Set by the layout (topbar menu button); toggleCollapse() still reports changes made here. */
-  @Input() collapsed = false;
+  @Input()
+  get collapsed(): boolean {
+    return this._collapsed;
+  }
+  set collapsed(value: boolean) {
+    // Expanding/collapsing (from here or the topbar) closes any open flyout so it doesn't linger
+    if (value !== this._collapsed) {
+      this.closeFlyout();
+    }
+    this._collapsed = value;
+  }
+  private _collapsed = false;
   isCollapsing = false;
 
   // label of the top-level item whose flyout is open (e.g. 'Administration')
@@ -261,6 +272,11 @@ export class Sidebar {
         { label: 'Custody Management', path: '/movement-custody/custody-management' },
         { label: 'Check-Out / Check-In', path: '/movement-custody/check-out-check-in' },
         { label: 'Reservation Management', path: '/movement-custody/reservation-management' },
+        { label: 'Asset Verification', path: '/movement-custody/asset-verification' },
+        { label: 'Temporary Asset Transfer', path: '/movement-custody/temporary-transfer' },
+        { label: 'Asset Utilization', path: '/movement-custody/asset-utilization' },
+        { label: 'Movement Planning', path: '/movement-custody/movement-planning' },
+        { label: 'Custody Compliance', path: '/movement-custody/custody-compliance' },
         { label: 'Movement & Custody Exceptions', path: '/movement-custody/exceptions' },
         { label: 'Movement & Custody Reports', path: '/movement-custody/reports' }
       ]
@@ -335,6 +351,9 @@ export class Sidebar {
         { label: 'WIP Item Register', path: '/wip-operations/wip-items' },
         { label: 'Live WIP Tracking', path: '/wip-operations/live-tracking' },
         { label: 'WIP Queue & Aging', path: '/wip-operations/queue-aging' },
+        { label: 'Material Requirements / BOM', path: '/wip-operations/material-requirements' },
+        { label: 'Quality Gate & Rework', path: '/wip-operations/quality-gate' },
+        { label: 'Job Costing', path: '/wip-operations/job-costing' },
 
         { label: 'Process Master', path: '/wip-operations/process-master/details' },
         { label: 'Process Stage / Routing', path: '/wip-operations/process-master/routing' },
@@ -530,6 +549,14 @@ export class Sidebar {
 
   private assetUrl(fileName: string): string {
     return `/assets/${encodeURIComponent(fileName)}`;
+  }
+
+  /** Closes the flyout panel and its nested levels. */
+  closeFlyout(): void {
+    this.openDropdown = null;
+    this.openSubDropdown = null;
+    this.openSubSubDropdown = null;
+    this.flyoutPosition = null;
   }
 
   toggleCollapse(): void {
