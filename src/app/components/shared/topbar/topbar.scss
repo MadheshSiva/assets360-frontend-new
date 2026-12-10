@@ -2073,3 +2073,58 @@
 .topbar-shell {
   border-bottom-color: #e6e7f0;
 }
+
+/* ---------- apps launcher (People360 .apps / .app-tile): 300px panel, 3 columns, gap 4 ---------- */
+.topbar-apps {
+  position: relative;
+  flex: none;
+}
+.topbar-apps .email-btn.is-open {
+  background: rgba(255, 255, 255, 0.2);
+}
+.topbar-apps__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1600;
+  width: 300px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #ece9f5, 0 14px 32px rgba(31, 17, 71, 0.16);
+}
+.topbar-apps__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 12px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #6d28d9;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.topbar-apps__tile span {
+  color: #12142b;
+  overflow-wrap: anywhere;
+}
+.topbar-apps__tile:hover,
+.topbar-apps__tile:focus-visible {
+  background: #f5f3ff;
+  outline: none;
+}
+html[dir='rtl'] .topbar-apps__panel {
+  right: auto;
+  left: 0;
+}

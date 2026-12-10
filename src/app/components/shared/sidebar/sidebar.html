@@ -32,7 +32,7 @@
         >
           <span class="nav-num" *ngIf="!collapsed" aria-hidden="true">{{ numberOf(item) }}</span>
           <span class="nav-icon">
-            <lucide-icon *ngIf="item.icon" [img]="item.icon" [size]="18" [strokeWidth]="2"></lucide-icon>
+            <lucide-icon *ngIf="item.icon" [img]="item.icon" [size]="19" [strokeWidth]="2"></lucide-icon>
             <span class="nav-lock" *ngIf="item.locked" title="Module not activated"><lucide-icon [img]="lockIcon" [size]="9" [strokeWidth]="2.5"></lucide-icon></span>
           </span>
           <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
@@ -49,7 +49,7 @@
           >
             <span class="nav-num" *ngIf="!collapsed" aria-hidden="true">{{ numberOf(item) }}</span>
             <span class="nav-icon">
-              <lucide-icon *ngIf="item.icon" [img]="item.icon" [size]="18" [strokeWidth]="2"></lucide-icon>
+              <lucide-icon *ngIf="item.icon" [img]="item.icon" [size]="19" [strokeWidth]="2"></lucide-icon>
               <span class="nav-lock" *ngIf="item.locked" title="Module not activated"><lucide-icon [img]="lockIcon" [size]="9" [strokeWidth]="2.5"></lucide-icon></span>
             </span>
           <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
@@ -70,7 +70,7 @@
                 [routerLinkActiveOptions]="{ exact: false }"
                 class="nav-dropdown-item"
               >
-                <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ child.label }}</span>
+                <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="16" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ child.label }}</span>
               </a>
 
               <!-- Second level (Master Data Management > Asset > ...) expands under its group -->
@@ -85,7 +85,7 @@
                   (click)="toggleInlineGroup(child)"
                   (keydown.enter)="toggleInlineGroup(child)"
                 >
-                  <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon>
+                  <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="16" [strokeWidth]="2"></lucide-icon>
                   <span class="nav-dropdown-group__label">
                     {{ child.label }}
                     <span class="nav-badge" *ngIf="child.badge">{{ child.badge }}</span>
@@ -105,7 +105,7 @@
                     [routerLinkActiveOptions]="{ exact: false }"
                     class="nav-dropdown-item nav-dropdown-item--nested"
                   >
-                    <lucide-icon class="nav-sub-icon" [img]="subIcon(leaf.label)" [size]="14" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ leaf.label }}</span>
+                    <lucide-icon class="nav-sub-icon" [img]="subIcon(leaf.label)" [size]="15" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ leaf.label }}</span>
                   </a>
                 </div>
               </ng-container>
@@ -122,7 +122,7 @@
         >
           <span class="nav-num" *ngIf="!collapsed" aria-hidden="true">{{ numberOf(item) }}</span>
           <span class="nav-icon">
-            <lucide-icon *ngIf="item.icon" [img]="item.icon" [size]="18" [strokeWidth]="2"></lucide-icon>
+            <lucide-icon *ngIf="item.icon" [img]="item.icon" [size]="19" [strokeWidth]="2"></lucide-icon>
             <span class="nav-lock" *ngIf="item.locked" title="Module not activated"><lucide-icon [img]="lockIcon" [size]="9" [strokeWidth]="2.5"></lucide-icon></span>
           </span>
           <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
@@ -166,7 +166,7 @@
         class="nav-flyout-item"
         (click)="navigateAndClose(child.path); $event.preventDefault()"
       >
-        <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon><span class="nav-flyout-item__label">{{ child.label }}</span>
+        <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="16" [strokeWidth]="2"></lucide-icon><span class="nav-flyout-item__label">{{ child.label }}</span>
       </a>
 
       <!-- Parent item: expands a nested sub-list instead of navigating -->
@@ -176,7 +176,7 @@
           [class.open]="isSubDropdownOpen(child.label)"
           (click)="toggleSubDropdown(child.label)"
         >
-          <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="15" [strokeWidth]="2"></lucide-icon>
+          <lucide-icon class="nav-sub-icon" [img]="subIcon(child.label)" [size]="16" [strokeWidth]="2"></lucide-icon>
           <span class="nav-flyout-item__label">
             {{ child.label }}
             <span class="nav-badge" *ngIf="child.badge">{{ child.badge }}</span>
@@ -227,7 +227,7 @@
                   class="nav-flyout-subsublist-item"
                   (click)="navigateAndClose(leaf.path); $event.preventDefault()"
                 >
-                  <lucide-icon class="nav-sub-icon" [img]="subIcon(leaf.label)" [size]="14" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ leaf.label }}</span>
+                  <lucide-icon class="nav-sub-icon" [img]="subIcon(leaf.label)" [size]="15" [strokeWidth]="2"></lucide-icon><span class="nav-sub-label">{{ leaf.label }}</span>
                 </a>
               </div>
             </div>
