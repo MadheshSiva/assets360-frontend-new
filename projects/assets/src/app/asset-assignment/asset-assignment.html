@@ -1,13 +1,13 @@
 <section class="aa-page">
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a routerLink="/assets/list">Assets</a><span class="sep" aria-hidden="true">›</span><span class="crumb-current">Assignment</span>
+    <a routerLink="/movement-custody">Movement &amp; Custody</a><span class="sep" aria-hidden="true">›</span><span class="crumb-current">Assignment / Ownership</span>
   </nav>
 
   <!-- ===== Page header ===== -->
   <div class="card page-head">
     <span class="head-ic"><lucide-icon [img]="icons.UserRound" [size]="24"></lucide-icon></span>
     <div class="grow">
-      <h1>Asset Assignment</h1>
+      <h1>Assignment / Ownership</h1>
       <p>View and manage asset assignments to employees, departments, locations or other entities.</p>
     </div>
     <span class="split menu-wrap">
@@ -17,7 +17,7 @@
         <button *ngFor="let t of assignmentTypes" type="button" role="menuitem" (click)="goAssign(t)">Assign to {{ targetLabels[t] }}</button>
       </span>
     </span>
-    <button type="button" class="btn btn-outline" routerLink="/assets/assignment/bulk-assignment"><lucide-icon [img]="icons.Layers" [size]="17"></lucide-icon>Bulk Assignment</button>
+    <button type="button" class="btn btn-outline" routerLink="/movement-custody/assignment-ownership/bulk-assignment"><lucide-icon [img]="icons.Layers" [size]="17"></lucide-icon>Bulk Assignment</button>
   </div>
 
   <!-- ===== Summary ===== -->

@@ -205,8 +205,9 @@ export class Sidebar {
         { label: 'Asset Types & Models', path: '/assets/types-models' },
         { label: 'Asset Hierarchy', path: '/assets/hierarchy' },
         { label: 'Asset Components', path: '/assets/components' },
-        { label: 'Location History', path: '/assets/location-history' },
-        { label: 'Assignment', path: '/assets/assignment' },
+        // Location History and Assignment moved to Movement & Custody
+        // { label: 'Location History', path: '/assets/location-history' },
+        // { label: 'Assignment', path: '/assets/assignment' },
         // { label: 'Maintenance', path: '/assets/maintenance' },
         { label: 'Asset Relationship', path: '/assets/asset-relationships' },
         { label: 'Custom Fields', path: '/assets/custom-fields' },
@@ -254,7 +255,9 @@ export class Sidebar {
         { label: 'Assignment / Ownership', path: '/movement-custody/assignment-ownership' },
         { label: 'Custody Management', path: '/movement-custody/custody-management' },
         { label: 'Check-Out / Check-In', path: '/movement-custody/check-out-check-in' },
-        { label: 'Reservation Management', path: '/movement-custody/reservation-management' }
+        { label: 'Reservation Management', path: '/movement-custody/reservation-management' },
+        { label: 'Movement & Custody Exceptions', path: '/movement-custody/exceptions' },
+        { label: 'Movement & Custody Reports', path: '/movement-custody/reports' }
       ]
     },
     {
@@ -322,6 +325,11 @@ export class Sidebar {
         { label: 'Job Master (Template)', path: '/wip-operations/job-templates' },
         { label: 'Job Order (Instance)', path: '/wip-operations/job-orders' },
         { label: 'Task Master', path: '/wip-operations/task-master' },
+        { label: 'Job Planning & Scheduling', path: '/wip-operations/job-planning' },
+        { label: 'Job Execution / Operator Console', path: '/wip-operations/job-execution' },
+        { label: 'WIP Item Register', path: '/wip-operations/wip-items' },
+        { label: 'Live WIP Tracking', path: '/wip-operations/live-tracking' },
+        { label: 'WIP Queue & Aging', path: '/wip-operations/queue-aging' },
 
         { label: 'Process Master', path: '/wip-operations/process-master/details' },
         { label: 'Process Stage / Routing', path: '/wip-operations/process-master/routing' },

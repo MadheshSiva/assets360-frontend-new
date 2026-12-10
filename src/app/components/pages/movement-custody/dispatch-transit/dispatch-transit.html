@@ -6,6 +6,17 @@
   </header>
   <div class="kpis">@for (k of kpis; track k.label) { <div [class]="'kpi ' + k.tone"><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div> }</div>
 
+  @if (alerts().length) {
+    <div class="panel ua-panel">
+      <div class="ua-head"><b>🚨 Unauthorized Movement Detected ({{ alerts().length }})</b><small>Assets seen leaving a zone or scanned for dispatch without an approved movement request.</small></div>
+      <ul class="ua-list">
+        @for (a of alerts(); track a.id) {
+          <li><span class="st rj">{{ a.id }}</span><b>{{ a.asset }}</b><span>{{ a.where }}</span><small>{{ a.how }} · {{ a.when }}</small><em>{{ a.text }}</em></li>
+        }
+      </ul>
+    </div>
+  }
+
   <div class="filters">
     <label>Movement Request<select [ngModel]="d().req" (ngModelChange)="upd('req', $event)"><option value="">All Requests</option>@for (c of requests; track c) { <option>{{ c }}</option> }</select></label>
     <label>Movement Type<select [ngModel]="d().type" (ngModelChange)="upd('type', $event)"><option value="">All Types</option><option>Transfer</option><option>Relocation</option><option>Deployment</option><option>Return</option></select></label>
@@ -30,9 +41,9 @@
       <tbody>
         @for (r of visible(); track r.req) {
           <tr [class.sel]="r.req === selectedReq()" (click)="selectedReq.set(r.req)">
-            <td class="id">{{ r.req }}</td><td>{{ r.dis }}</td><td><span [class]="'mt ' + r.type.toLowerCase()">{{ r.type }}</span></td><td>{{ r.qty }}</td><td>{{ r.from }}</td><td>{{ r.to }}</td>
-            <td class="nowrap">{{ r.out }}</td><td class="nowrap">🚚 {{ r.carrier }}</td><td class="nowrap">{{ r.eta }}</td><td><span [class]="'st ' + statusClass(r.status)">{{ r.status }}</span></td>
-            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" (click)="selectedReq.set(r.req); pane.set('tracking')" title="Track">📍</button><button class="ic" (click)="selectedReq.set(r.req)">👁</button><button class="ic">⋯</button></td>
+            <td class="id">{{ r.req }}</td><td>{{ r.dis }}</td><td><span [class]="'mt ' + r.type.toLowerCase()">{{ r.type }}</span></td><td class="nowrap">{{ r.qty }}@if (r.sent > 0 && r.sent < r.qty) { <span class="part-tag" title="Partially dispatched">{{ r.sent }}/{{ r.qty }} sent</span> }</td><td>{{ r.from }}</td><td>{{ r.to }}</td>
+            <td class="nowrap">{{ r.out }}</td><td class="nowrap">🚚 {{ r.carrier }}</td><td class="nowrap">{{ r.eta }}</td><td class="nowrap"><span [class]="'st ' + statusClass(r.status)">{{ r.status }}</span>@if (r.flag) { <span class="flag-ic" [title]="r.flag">⚠</span> }</td>
+            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" (click)="selectedReq.set(r.req); pane.set('tracking')" title="Track">📍</button><button class="ic" (click)="selectedReq.set(r.req)">👁</button><button class="ic" title="Gate Pass" [disabled]="!r.sent" (click)="selectedReq.set(r.req); openGatePass()">🎫</button><button class="ic">⋯</button></td>
           </tr>
         } @empty { <tr><td colspan="11" class="empty">No movements found.</td></tr> }
       </tbody>
@@ -51,12 +62,13 @@
         <dt>Request No.</dt><dd>{{ sel().req }}</dd><dt>Dispatch No.</dt><dd>{{ sel().dis }}</dd><dt>Movement Type</dt><dd>{{ sel().type }}</dd><dt>Priority</dt><dd>⚑ {{ sel().priority }}</dd>
         <dt>Status</dt><dd><span [class]="'st ' + statusClass(sel().status)">{{ sel().status }}</span></dd><dt>Dispatched On</dt><dd>{{ sel().out }}</dd><dt>ETA</dt><dd>{{ sel().eta }}</dd>
         <dt>From Location</dt><dd>{{ sel().from }}</dd><dt>To Location</dt><dd>{{ sel().to }}</dd><dt>Carrier / Vehicle</dt><dd>{{ sel().carrier }}</dd><dt>Driver</dt><dd>{{ sel().driver }}</dd>
+        <dt>Dispatched Qty</dt><dd>{{ sel().sent }} / {{ sel().qty }}@if (sel().sent > 0 && sel().sent < sel().qty) { <span class="part-tag">Partial</span> }</dd>
       </dl>
     </div>
     <div class="panel card">
       <h2>🧭 Movement Progress</h2>
-      <ol class="steps grow">@for (p of progress(); track p.t) { <li [class.cur]="p.done"><i></i><div><b>{{ p.t }}</b><span>{{ p.n }}</span></div></li> }</ol>
-      <div class="foot"><button class="btn primary" [disabled]="sel().status === 'Received'" (click)="advance()">{{ sel().status === 'Dispatched' ? 'Mark In Transit' : 'Mark Received' }}</button></div>
+      <ol class="steps grow">@for (p of progress(); track $index) { <li [class.cur]="p.done"><i></i><div><b>{{ p.t }}</b><span>{{ p.n }}</span></div></li> }</ol>
+      <div class="foot"><button class="btn" [disabled]="!sel().sent" (click)="openGatePass()">🎫 Gate Pass</button><button class="btn primary" [disabled]="!canAdvance()" (click)="advance()">{{ advanceLabel() }}</button></div>
       @if (toast()) { <div class="toast">{{ toast() }}</div> }
     </div>
     <div class="panel card">
@@ -69,14 +81,93 @@
       <div class="grow">
         @switch (pane()) {
           @case ('tracking') {
-            <div class="map"><svg viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M40 140 C120 60 180 150 250 90 S340 60 365 40" fill="none" stroke="#7c3aed" stroke-width="4"/><circle cx="40" cy="140" r="9" fill="#16a34a"/><circle cx="365" cy="40" r="9" fill="#dc2626"/><circle [attr.cx]="sel().status === 'Received' ? 365 : sel().status === 'Dispatched' ? 40 : 210" [attr.cy]="sel().status === 'Received' ? 40 : sel().status === 'Dispatched' ? 140 : 108" r="12" fill="#6d28d9" stroke="#fff" stroke-width="3"/><text x="14" y="168" font-size="11" fill="#211d2b">{{ sel().from }}</text><text x="250" y="28" font-size="11" fill="#211d2b">{{ sel().to }}</text></svg></div>
+            <div class="map"><svg viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M40 140 C120 60 180 150 250 90 S340 60 365 40" fill="none" stroke="#7c3aed" stroke-width="4"/><circle cx="40" cy="140" r="9" fill="#16a34a"/><circle cx="365" cy="40" r="9" fill="#dc2626"/><circle [attr.cx]="sel().status === 'Received' ? 365 : sel().status === 'Dispatched' || sel().status === 'Ready for Dispatch' || sel().status === 'Partially Dispatched' ? 40 : 210" [attr.cy]="sel().status === 'Received' ? 40 : sel().status === 'Dispatched' || sel().status === 'Ready for Dispatch' || sel().status === 'Partially Dispatched' ? 140 : 108" r="12" fill="#6d28d9" stroke="#fff" stroke-width="3"/><text x="14" y="168" font-size="11" fill="#211d2b">{{ sel().from }}</text><text x="250" y="28" font-size="11" fill="#211d2b">{{ sel().to }}</text></svg></div>
             <div class="stats4"><div>Current Location<b>{{ sel().where }}</b></div><div>Speed<b>{{ sel().speed }} km/h</b></div><div>Distance (Remaining)<b>{{ sel().dist }} km</b></div><div>ETA<b>{{ sel().eta }}</b></div></div>
+            <div class="track-meta">
+              <span>🛰 Last location update: <b>{{ sel().ping }}</b> · {{ sel().src }}</span>
+              <span>ETA status: <b [class]="sel().status === 'Delayed' ? 'late' : 'ontime'">{{ sel().status === 'Delayed' ? 'Delayed' : sel().status === 'Received' ? 'Arrived' : 'On schedule' }}</b></span>
+            </div>
+            @if (sel().flag) { <div class="flag-note">⚠ {{ sel().flag }}</div> }
+            <div class="dims">
+              <span>Movement: <b>{{ sel().status }}</b></span>
+              <span>Tracking: <b>{{ sel().src === '—' ? 'Not started' : 'Active' }}</b></span>
+              <span>Location: <b>{{ sel().where }}</b></span>
+              <span>Custody: <b>{{ sel().status === 'Received' ? 'Destination custodian' : sel().sent ? 'Carrier – ' + sel().carrier : 'Source custodian' }}</b></span>
+            </div>
           }
-          @case ('assets') { <table class="mini-tbl"><thead><tr><th>#</th><th>Asset ID</th><th>Name</th></tr></thead><tbody>@for (n of [1,2,3,4,5]; track n) { @if (n <= sel().qty) { <tr><td>{{ n }}</td><td class="id">CNC-0012{{ n }}</td><td>CNC Machine</td></tr> } }</tbody></table> }
-          @case ('docs') { <ul class="docs"><li>📄 <a>Dispatch_Note_{{ sel().dis }}.pdf</a><small>(180 KB)</small></li><li>📄 <a>Gate_Pass.pdf</a><small>(96 KB)</small></li></ul> }
+          @case ('assets') { <table class="mini-tbl"><thead><tr><th>#</th><th>Asset ID</th><th>Name</th><th>Dispatch</th></tr></thead><tbody>@for (a of expected(); track a.id; let i = $index) { <tr><td>{{ i + 1 }}</td><td class="id">{{ a.id }}</td><td>{{ a.name }}</td><td><span [class]="'st ' + (a.sent ? 'ap' : 'pa')">{{ a.sent ? 'Dispatched' : 'Pending' }}</span></td></tr> }</tbody></table> }
+          @case ('docs') { <ul class="docs"><li>📄 <a>Dispatch_Note_{{ sel().dis }}.pdf</a><small>(180 KB)</small></li><li>📄 <a (click)="openGatePass()">Gate_Pass.pdf</a><small>(96 KB)</small></li></ul> }
           @case ('log') { <ul class="docs">@for (l of sel().log; track $index) { <li>• {{ l }}</li> }</ul> }
         }
       </div>
     </div>
   </div>
+
+  <div class="panel card dx">
+    <h2>🔖 Dispatch Execution ({{ sel().req }}) <span class="dx-sub">{{ sel().sent }} of {{ sel().qty }} dispatched · {{ remaining() }} remaining</span></h2>
+    @if (canScan()) {
+      <div class="dx-grid">
+        <div>
+          <div class="scan-row">
+            <div class="seg">@for (m of methods; track m) { <button type="button" [class.on]="method() === m" (click)="method.set(m)">{{ m === 'Barcode' ? '▥ Barcode' : m === 'QR' ? '▦ QR' : '📡 RFID' }}</button> }</div>
+            <input class="scan-in" [placeholder]="method() === 'RFID' ? 'Waiting for RFID reader… or type tag ID' : 'Scan or type ' + method() + ' tag, e.g. CNC-00121'" [ngModel]="code()" (ngModelChange)="code.set($event)" (keyup.enter)="scan()" />
+            <button class="btn primary" (click)="scan()">Scan</button>
+            <button class="btn" (click)="scanNext()">Simulate Scan</button>
+          </div>
+          <table class="mini-tbl scan-tbl">
+            <thead><tr><th>Asset ID</th><th>Name</th><th>Method</th><th>Condition at Dispatch</th><th>Remarks</th><th></th></tr></thead>
+            <tbody>
+              @for (s of selScans(); track s.id) {
+                <tr [class.dmg]="s.cond === 'Damaged'">
+                  <td class="id">{{ s.id }}</td><td>{{ s.name }}</td><td>{{ s.method }}</td>
+                  <td><select [ngModel]="s.cond" (ngModelChange)="setCond(s.id, $event)">@for (c of conds; track c) { <option>{{ c }}</option> }</select></td>
+                  <td><input placeholder="Optional" [ngModel]="s.note" (ngModelChange)="setNote(s.id, $event)" /></td>
+                  <td><button class="ic" title="Remove" (click)="removeScan(s.id)">✕</button></td>
+                </tr>
+              } @empty { <tr><td colspan="6" class="empty">No assets scanned yet. Scan tags to add them to this dispatch.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        <div class="dx-side">
+          <div class="dx-count"><div><b>{{ remaining() }}</b>To dispatch</div><div><b>{{ selScans().length }}</b>Scanned</div><div><b>{{ dispatchable().length }}</b>OK to send</div></div>
+          <span class="fld-lbl">Condition Verification</span>
+          <div class="chk-list">
+            <label><input type="checkbox" [checked]="checks().physical" (change)="setCheck('physical', $any($event.target).checked)" /> Physical condition checked</label>
+            <label><input type="checkbox" [checked]="checks().accessories" (change)="setCheck('accessories', $any($event.target).checked)" /> Accessories / parts complete</label>
+            <label><input type="checkbox" [checked]="checks().photos" (change)="setCheck('photos', $any($event.target).checked)" /> Dispatch photos captured</label>
+          </div>
+          @if (selScans().length && dispatchable().length < remaining()) { <small class="hint">Partial dispatch: {{ dispatchable().length }} of {{ remaining() }} remaining asset(s) will be sent; the rest stay pending on this request.</small> }
+          @if (dispatchable().length < selScans().length) { <small class="hint warn">Damaged assets are held back and not dispatched.</small> }
+          <button class="btn primary" [disabled]="!dispatchable().length || !checksDone()" (click)="confirmDispatch()">Confirm Dispatch ({{ dispatchable().length }}/{{ remaining() }}) &amp; Generate Gate Pass</button>
+        </div>
+      </div>
+    } @else {
+      <p class="hint dx-done">All {{ sel().sent }} asset(s) on this request were scanned and condition-verified at dispatch.
+        <button class="btn" [disabled]="!sel().sent" (click)="openGatePass()">🎫 View Gate Pass</button></p>
+    }
+  </div>
+
+  @if (gp(); as g) {
+    <div class="gp-back" (click)="gpOpen.set(null)">
+      <div class="panel card gp" (click)="$event.stopPropagation()">
+        <h2>🎫 Gate Pass – {{ g.no }}</h2>
+        <div class="gp-top">
+          <div class="gp-qr">
+            <svg viewBox="-2 -2 29 29" width="132" height="132" aria-label="Gate pass QR code (placeholder)"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><path [attr.d]="qrPath()" fill="#211d2b"/></svg>
+            <small>Scan at gate to verify</small>
+          </div>
+          <dl>
+            <dt>Gate Pass No.</dt><dd><b>{{ g.no }}</b></dd><dt>Request No.</dt><dd>{{ g.req }}</dd>
+            <dt>Pass Type</dt><dd><span class="radio-row gp-kind"><label><input type="radio" name="gpkind" [checked]="g.kind === 'Returnable'" (change)="setGpKind('Returnable')" /> Returnable</label><label><input type="radio" name="gpkind" [checked]="g.kind === 'Non-Returnable'" (change)="setGpKind('Non-Returnable')" /> Non-Returnable</label></span></dd>
+            <dt>Valid From</dt><dd>{{ g.issued }}</dd><dt>Valid Until</dt><dd>{{ g.validTo }}</dd>
+            @if (g.kind === 'Returnable') { <dt>Return By</dt><dd>{{ g.returnBy }}</dd> }
+            <dt>Route</dt><dd>{{ g.from }} → {{ g.to }}</dd><dt>Vehicle</dt><dd>{{ g.vehicle }}</dd><dt>Driver</dt><dd>{{ g.driver }}</dd><dt>Authorized By</dt><dd>{{ g.by }}</dd>
+          </dl>
+        </div>
+        <table class="mini-tbl"><thead><tr><th>#</th><th>Asset ID</th><th>Description</th></tr></thead>
+          <tbody>@for (a of g.assets; track a; let i = $index) { <tr><td>{{ i + 1 }}</td><td class="id">{{ a }}</td><td>CNC Machine</td></tr> }</tbody></table>
+        <div class="foot"><button class="btn" (click)="gpOpen.set(null)">Close</button><button class="btn primary" (click)="printGatePass()">🖨 Print Gate Pass</button></div>
+      </div>
+    </div>
+  }
 </section>

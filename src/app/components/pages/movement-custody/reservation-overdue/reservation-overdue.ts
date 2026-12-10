@@ -1,13 +1,21 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { RES_ASSETS, RES_DEPARTMENTS, RES_PEOPLE, initials } from '../reservation.data';
+import { RES_ASSETS, RES_DEPARTMENTS, RES_PEOPLE, initials, resAsset } from '../reservation.data';
 
+type ExType = 'Overdue' | 'No-show' | 'Conflict' | 'Maintenance Block' | 'Extension Request';
+type ExState = 'Overdue' | 'Due Today' | 'No-show' | 'Conflict' | 'Maintenance Block' | 'Extension Requested';
 interface OverdueRow {
   rv: string; assetId: string; name: string; category: string; custodian: string; dept: string;
-  expected: string; period: string; overdueH: number; state: 'Overdue' | 'Due Today'; remarks: string[];
+  expected: string; period: string; overdueH: number; state: ExState; type: ExType; detail: string; remarks: string[];
 }
-type Tab = 'overdue' | 'today' | 'all';
+type Tab = 'all' | 'overdue' | 'today' | 'noshow' | 'conflict' | 'maint' | 'extension';
+
+/** Asset name / category come from the shared asset list (common Asset Master). */
+const row = (rv: string, assetId: string, custodian: string, dept: string, expected: string, period: string, overdueH: number, state: ExState, type: ExType, detail = ''): OverdueRow => {
+  const a = resAsset(assetId);
+  return { rv, assetId, name: a.name, category: a.category, custodian, dept, expected, period, overdueH, state, type, detail, remarks: [] };
+};
 
 @Component({
   selector: 'app-reservation-overdue',
@@ -18,19 +26,19 @@ type Tab = 'overdue' | 'today' | 'all';
 })
 export class ReservationOverdue {
   readonly rows = signal<OverdueRow[]>([
-    { rv: 'RV-2026-0136', assetId: 'LT-00341', name: 'Laptop (ThinkPad T14)', category: 'IT Equipment', custodian: 'Ahmed Khan', dept: 'IT Department', expected: '14 Nov 2026, 06:00 PM', period: '10 Nov 2026, 09:00 AM – 14 Nov 2026, 06:00 PM', overdueH: 114, state: 'Overdue', remarks: [] },
-    { rv: 'RV-2026-0134', assetId: 'PR-00218', name: 'Projector (HP M506)', category: 'Office Equipment', custodian: 'Naveen R.', dept: 'Operations', expected: '15 Nov 2026, 05:30 PM', period: '11 Nov 2026, 09:00 AM – 15 Nov 2026, 05:30 PM', overdueH: 92, state: 'Overdue', remarks: [] },
-    { rv: 'RV-2026-0131', assetId: 'CM-00125', name: 'Camera (4K)', category: 'AV Equipment', custodian: 'Sami M.', dept: 'Marketing', expected: '15 Nov 2026, 04:00 PM', period: '12 Nov 2026, 08:00 AM – 15 Nov 2026, 04:00 PM', overdueH: 94, state: 'Overdue', remarks: [] },
-    { rv: 'RV-2026-0128', assetId: 'TK-00127', name: 'Tool Kit (Heavy Duty)', category: 'Tools', custodian: 'Rakesh P.', dept: 'Maintenance', expected: '13 Nov 2026, 06:00 PM', period: '09 Nov 2026, 09:00 AM – 13 Nov 2026, 06:00 PM', overdueH: 138, state: 'Overdue', remarks: [] },
-    { rv: 'RV-2026-0126', assetId: 'AV-00056', name: 'AV System', category: 'AV Equipment', custodian: 'Mohamed K.', dept: 'IT Department', expected: '12 Nov 2026, 05:00 PM', period: '08 Nov 2026, 10:00 AM – 12 Nov 2026, 05:00 PM', overdueH: 163, state: 'Overdue', remarks: [] },
-    { rv: 'RV-2026-0147', assetId: 'LT-00341', name: 'Laptop (ThinkPad T14)', category: 'IT Equipment', custodian: 'Naveen R.', dept: 'Operations', expected: '26 Nov 2026, 05:00 PM', period: '24 Nov 2026, 09:00 AM – 26 Nov 2026, 05:00 PM', overdueH: 0, state: 'Due Today', remarks: [] },
-    { rv: 'RV-2026-0148', assetId: 'CM-00125', name: 'Camera (4K)', category: 'AV Equipment', custodian: 'Ahmed Khan', dept: 'Marketing', expected: '26 Nov 2026, 06:00 PM', period: '25 Nov 2026, 09:00 AM – 26 Nov 2026, 06:00 PM', overdueH: 0, state: 'Due Today', remarks: [] }
+    row('RV-2026-0136', 'LT-00341', 'Ahmed Khan', 'IT Department', '14 Nov 2026, 06:00 PM', '10 Nov 2026, 09:00 AM – 14 Nov 2026, 06:00 PM', 114, 'Overdue', 'Overdue'),
+    row('RV-2026-0134', 'PR-00218', 'Naveen R.', 'Operations', '15 Nov 2026, 05:30 PM', '11 Nov 2026, 09:00 AM – 15 Nov 2026, 05:30 PM', 92, 'Overdue', 'Overdue'),
+    row('RV-2026-0131', 'CM-00125', 'Sami M.', 'Marketing', '15 Nov 2026, 04:00 PM', '12 Nov 2026, 08:00 AM – 15 Nov 2026, 04:00 PM', 94, 'Overdue', 'Overdue'),
+    row('RV-2026-0128', 'TK-00127', 'Rakesh P.', 'Maintenance', '13 Nov 2026, 06:00 PM', '09 Nov 2026, 09:00 AM – 13 Nov 2026, 06:00 PM', 138, 'Overdue', 'Overdue'),
+    row('RV-2026-0126', 'AV-00056', 'Mohamed K.', 'IT Department', '12 Nov 2026, 05:00 PM', '08 Nov 2026, 10:00 AM – 12 Nov 2026, 05:00 PM', 163, 'Overdue', 'Overdue'),
+    row('RV-2026-0147', 'LT-00341', 'Naveen R.', 'Operations', '26 Nov 2026, 05:00 PM', '24 Nov 2026, 09:00 AM – 26 Nov 2026, 05:00 PM', 0, 'Due Today', 'Overdue'),
+    row('RV-2026-0148', 'CM-00125', 'Ahmed Khan', 'Marketing', '26 Nov 2026, 06:00 PM', '25 Nov 2026, 09:00 AM – 26 Nov 2026, 06:00 PM', 0, 'Due Today', 'Overdue'),
+    row('RV-2026-0150', 'PR-00218', 'Ahmed Khan', 'Marketing', '18 Nov 2026, 09:00 AM', '18 Nov 2026, 09:00 AM – 18 Nov 2026, 05:00 PM', 0, 'No-show', 'No-show', 'Not picked up – 2 hr grace period expired; auto-cancel scheduled'),
+    row('RV-2026-0151', 'LT-00341', 'Sami M.', 'IT Department', '19 Nov 2026, 06:00 PM', '19 Nov 2026, 09:00 AM – 19 Nov 2026, 06:00 PM', 0, 'Conflict', 'Conflict', 'Overlaps RV-2026-0145 (checked-out 08:30 AM – 05:30 PM)'),
+    row('RV-2026-0152', 'CM-00125', 'Naveen R.', 'Operations', '20 Nov 2026, 05:00 PM', '20 Nov 2026, 09:00 AM – 20 Nov 2026, 05:00 PM', 0, 'Maintenance Block', 'Maintenance Block', 'Sensor calibration WO-2026-0884 on 20 Nov – reschedule required'),
+    row('RV-2026-0144', 'TK-00127', 'Rakesh P.', 'Maintenance', '21 Nov 2026, 05:00 PM', '17 Nov 2026, 09:00 AM – 21 Nov 2026, 05:00 PM', 0, 'Extension Requested', 'Extension Request', 'Requested +2 days to 23 Nov 2026 – plant shutdown extended')
   ]);
 
-  readonly kpis = [
-    { label: 'Overdue Assets', value: '24', tone: 'lilac' }, { label: 'Total Overdue Time', value: '68.5 hrs', tone: 'red' },
-    { label: 'Average Delay', value: '2.9 days', tone: 'amber' }, { label: 'Pending Return', value: '18', tone: 'blue' }, { label: 'Return in Progress', value: '6', tone: 'green' }
-  ];
   readonly categories = [...new Set(RES_ASSETS.map((a) => a.category))];
   readonly names = RES_ASSETS.map((a) => a.name);
   readonly departments = RES_DEPARTMENTS;
@@ -48,13 +56,27 @@ export class ReservationOverdue {
   remarkOpen = signal(false);
   remarkText = signal('');
 
-  readonly counts = computed(() => ({ overdue: this.rows().filter((r) => r.state === 'Overdue').length, today: this.rows().filter((r) => r.state === 'Due Today').length, all: this.rows().length }));
+  readonly counts = computed(() => {
+    const l = this.rows();
+    const n = (s: ExState) => l.filter((r) => r.state === s).length;
+    return { overdue: n('Overdue'), today: n('Due Today'), noshow: n('No-show'), conflict: n('Conflict'), maint: n('Maintenance Block'), extension: n('Extension Requested'), all: l.length };
+  });
+  readonly kpis = computed(() => {
+    const c = this.counts();
+    return [
+      { label: 'Open Exceptions', value: String(c.all), tone: 'blue' },
+      { label: 'Overdue Assets', value: '24', tone: 'lilac' }, { label: 'Total Overdue Time', value: '68.5 hrs', tone: 'red' },
+      { label: 'Average Delay', value: '2.9 days', tone: 'amber' }, { label: 'Pending Return', value: '18', tone: 'blue' }, { label: 'Return in Progress', value: '6', tone: 'green' },
+      { label: 'No-show / Conflict / Maint. / Ext.', value: `${c.noshow} / ${c.conflict} / ${c.maint} / ${c.extension}`, tone: 'amber' }
+    ];
+  });
+  private readonly tabState: Record<Exclude<Tab, 'all'>, ExState> = { overdue: 'Overdue', today: 'Due Today', noshow: 'No-show', conflict: 'Conflict', maint: 'Maintenance Block', extension: 'Extension Requested' };
   readonly filtered = computed(() => {
     const f = this.applied(), q = this.search().trim().toLowerCase(), t = this.tab();
     return this.rows().filter((r) =>
-      (t === 'all' || (t === 'overdue' && r.state === 'Overdue') || (t === 'today' && r.state === 'Due Today')) &&
+      (t === 'all' || r.state === this.tabState[t]) &&
       (!f.category || r.category === f.category) && (!f.type || r.name === f.type) && (!f.dept || r.dept === f.dept) && (!f.cust || r.custodian === f.cust) &&
-      (!f.dur || this.bucket(r.overdueH) === f.dur) &&
+      (!f.dur || (r.state === 'Overdue' && this.bucket(r.overdueH) === f.dur)) &&
       (!q || [r.rv, r.assetId, r.name, r.custodian].some((v) => v.toLowerCase().includes(q))));
   });
   readonly pages = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
@@ -73,6 +95,8 @@ export class ReservationOverdue {
 
   bucket(h: number): string { return h > 120 ? '> 5 Days' : h >= 72 ? '3 - 5 Days' : h >= 24 ? '1 - 3 Days' : '< 1 Day'; }
   over(h: number): string { return h ? `${Math.floor(h / 24)} Days ${h % 24} Hours` : 'Today'; }
+  isReturn(r: OverdueRow): boolean { return r.state === 'Overdue' || r.state === 'Due Today'; }
+  stateClass(s: ExState): string { return s === 'Overdue' || s === 'No-show' ? 'bad' : s === 'Conflict' ? 'cf' : s === 'Maintenance Block' ? 'mb' : s === 'Extension Requested' ? 'ex' : 'warn'; }
   initials = initials;
   icon(id: string): string { return RES_ASSETS.find((a) => a.id === id)?.icon ?? '📦'; }
   upd(k: 'category' | 'type' | 'dept' | 'cust' | 'dur', v: string): void { this.d.update((x) => ({ ...x, [k]: v })); }
@@ -87,6 +111,7 @@ export class ReservationOverdue {
   remind(rv = this.selected().rv): void { const r = this.rows().find((x) => x.rv === rv); if (r) this.flash(`Return reminder sent to ${r.custodian} for ${r.rv}.`); }
   extend(): void {
     const s = this.selected();
+    if (!this.isReturn(s)) { this.flash(`${s.rv} is a ${s.type.toLowerCase()} exception – use its own action.`); return; }
     this.rows.update((l) => l.map((r) => r.rv === s.rv ? { ...r, overdueH: Math.max(0, r.overdueH - 24), state: r.overdueH - 24 <= 0 ? 'Due Today' as const : r.state } : r));
     this.flash(`${s.rv} extended by 1 day.`);
   }
@@ -94,6 +119,19 @@ export class ReservationOverdue {
     this.rows.update((l) => l.filter((r) => r.rv !== rv));
     this.selectedRv.set(this.rows()[0]?.rv ?? '');
     this.flash(`${rv} checked in.`);
+  }
+  /** Resolve a non-return exception locally (sample only). */
+  resolve(rv: string, action: 'cancel-noshow' | 'reassign' | 'reschedule' | 'approve-ext' | 'reject-ext'): void {
+    const msg: Record<typeof action, string> = {
+      'cancel-noshow': `${rv} cancelled as no-show; asset released to availability.`,
+      'reassign': `${rv} reassigned to an alternative asset in the same category.`,
+      'reschedule': `${rv} moved to the next free slot after the maintenance block.`,
+      'approve-ext': `Extension approved for ${rv}; return date updated.`,
+      'reject-ext': `Extension rejected for ${rv}; original return date stands.`
+    };
+    this.rows.update((l) => l.filter((r) => r.rv !== rv));
+    if (this.selectedRv() === rv) this.selectedRv.set(this.rows()[0]?.rv ?? '');
+    this.flash(msg[action]);
   }
   contact(): void { this.flash(`Contacting ${this.selected().custodian}...`); }
   addRemark(): void {
@@ -103,5 +141,5 @@ export class ReservationOverdue {
     this.rows.update((l) => l.map((r) => r.rv === rv ? { ...r, remarks: [...r.remarks, t] } : r));
     this.remarkText.set(''); this.remarkOpen.set(false); this.flash('Remark added.');
   }
-  exportReport(): void { this.flash('Overdue report exported.'); }
+  exportReport(): void { this.flash('Reservation exceptions report exported.'); }
 }

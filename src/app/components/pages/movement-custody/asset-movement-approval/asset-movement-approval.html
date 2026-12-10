@@ -76,6 +76,7 @@
           <dt>Request Date</dt><dd>{{ selected().date }}</dd>
           <dt>Required By</dt><dd>{{ selected().requiredBy }}</dd>
           <dt>Reason</dt><dd>{{ selected().reason }}</dd>
+          <dt>Approval Chain</dt><dd><span [class]="'chain-mode ' + (levels().length > 1 ? 'multi' : 'single')">{{ levelText() }}</span></dd>
         </dl>
         <div class="mv">
           <h3>📍 Movement Details</h3>
@@ -111,22 +112,37 @@
         <button [class.on]="rightTab() === 'comments'" (click)="rightTab.set('comments')">Comments &amp; Activity</button>
       </div>
       @if (rightTab() === 'workflow') {
+        <div class="chain-head">
+          <span [class]="'chain-mode ' + (levels().length > 1 ? 'multi' : 'single')">{{ levelText() }}</span>
+          <small>{{ chainRule() }}</small>
+        </div>
+        <div class="chain-bar">
+          @for (l of levels(); track l.no) {
+            <div [class]="'lv ' + l.cls"><b>L{{ l.no }}</b><span>{{ l.role }}</span></div>
+          }
+        </div>
         <ol class="steps">
           <li class="done"><i></i><div><b>Submitted</b><span>By {{ selected().by }} on {{ selected().date }}</span></div></li>
-          @if (selected().status === 'Rejected') {
-            <li class="bad"><i></i><div><b>Rejected</b><span>{{ selected().approver }}</span></div></li>
-          } @else if (selected().status === 'Pending') {
-            <li class="cur"><i></i>
-              <div><b>Pending Approval (Current)</b><span>{{ selected().approver }}</span></div>
-              <div class="btns">
-                <button class="approve" (click)="decide(selected().no, 'Approved')">✓ Approve</button>
-                <button class="reject" (click)="decide(selected().no, 'Rejected')">✕ Reject</button>
+          @for (l of levels(); track l.no) {
+            <li [class]="l.cls"><i></i>
+              <div>
+                <b>Level {{ l.no }} – {{ l.role }}@if (l.state === 'Pending') { (Current) }</b>
+                <span>{{ l.name }}@if (l.when) { · {{ l.when }} }</span>
+                <span [class]="'st lvl-st ' + levelClass(l.state)">{{ l.state }}</span>
               </div>
+              @if (l.state === 'Pending') {
+                <div class="btns">
+                  <button class="approve" (click)="decide(selected().no, 'Approved')">✓ Approve</button>
+                  <button class="reject" (click)="decide(selected().no, 'Rejected')">✕ Reject</button>
+                </div>
+              }
             </li>
-            <li><i></i><div><b>Next Approval</b><span>Asset Manager – Rex Kumar</span></div></li>
+          }
+          @if (selected().status === 'Rejected') {
+            <li><i></i><div><b>Completion</b><span>Not executed – request rejected</span></div></li>
+          } @else if (selected().status === 'Pending') {
             <li><i></i><div><b>Completion</b><span>Asset Movement Execution</span></div></li>
           } @else {
-            <li class="done"><i></i><div><b>Approved</b><span>{{ selected().approver }}</span></div></li>
             <li [class.done]="selected().status === 'In Progress'" [class.cur]="selected().status === 'In Progress'"><i></i><div><b>Execution</b><span>{{ selected().status === 'In Progress' ? 'In progress' : 'Asset Movement Execution' }}</span></div></li>
           }
         </ol>

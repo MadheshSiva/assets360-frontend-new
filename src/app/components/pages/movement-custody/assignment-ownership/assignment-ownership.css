@@ -51,3 +51,18 @@ dl { display: grid; grid-template-columns: 150px 1fr; gap: 8px 8px; margin: 0; f
 .steps li.cur i { background: #16a34a; border-color: #16a34a; }
 .steps b { display: block; font-size: 14px; } .steps span { font-size: 12px; color: #3d3650; }
 .steps em { margin-left: auto; font-style: normal; background: #ece4fb; color: #4c1d95; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 5px; }
+
+/* ---- review 3.4: ownership / assignment / custody separation ---- */
+.ao .lower.four { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
+@media (max-width: 1500px) { .ao .lower.four { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .ao .lower.four { grid-template-columns: 1fr; } }
+.st.lease { background: #dcebfb; color: #1d4ed8; } .st.rent { background: #ffeed6; color: #b45309; }
+td .st { white-space: nowrap; }
+.oac { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.oac > div { border: 1px solid #e0daf0; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.oac small { font-size: 11px; color: #6b6478; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.oac b { font-size: 13px; color: #2e1065; overflow-wrap: anywhere; }
+.oac .st { align-self: flex-start; padding: 2px 8px; font-size: 11px; }
+.note { margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; background: #f3edff; color: #4c1d95; font-size: 12px; font-weight: 600; }
+.hint { margin: 12px 0 0; font-size: 12px; color: #6b6478; }
+.steps li.none { color: #6b6478; font-size: 13px; min-height: 0; }

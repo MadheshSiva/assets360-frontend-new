@@ -289,7 +289,7 @@ export class BulkAssignment implements OnDestroy {
   }
 
   back(): void {
-    if (this.step === 1) return void this.router.navigate(['/assets/assignment']);
+    if (this.step === 1) return void this.router.navigate(['/movement-custody/assignment-ownership']);
     this.goStep(this.step - 1);
   }
 
@@ -867,7 +867,7 @@ export class BulkAssignment implements OnDestroy {
     ASSIGNMENTS.unshift(...created);
     const skipped = this.rows.length - created.length;
     const n = created.length;
-    this.router.navigate(['/assets/assignment'], {
+    this.router.navigate(['/movement-custody/assignment-ownership'], {
       state: { toast: `${n} asset${n === 1 ? '' : 's'} assigned from ${this.file.name}${skipped ? `; ${skipped} record${skipped === 1 ? '' : 's'} skipped` : ''}.` },
     });
   }

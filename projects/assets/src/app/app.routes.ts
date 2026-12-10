@@ -21,12 +21,11 @@ export const routes: Routes = [
   { path: 'types-models', loadComponent: () => import('./asset-types-models/asset-types-models').then((m) => m.AssetTypesModels) },
   { path: 'hierarchy', loadComponent: () => import('./asset-hierarchy/asset-hierarchy').then((m) => m.AssetHierarchy) },
   { path: 'components', loadComponent: () => import('./asset-components/asset-components').then((m) => m.AssetComponents) },
-  // Every asset's latest location and location changes; ?tag= opens one asset's location history
-  { path: 'location-history', loadComponent: () => import('./asset-location-history/location-history-overview').then((m) => m.LocationHistoryOverview) },
-  { path: 'assignment', loadComponent: () => import('./asset-assignment/asset-assignment').then((m) => m.AssetAssignment) },
-  // ?type= preselects the assignee kind, ?assets= the asset tags
-  { path: 'assignment/assign-asset', loadComponent: () => import('./asset-assignment/assign-asset/assign-asset').then((m) => m.AssignAsset) },
-  { path: 'assignment/bulk-assignment', loadComponent: () => import('./asset-bulk/bulk-assignment/bulk-assignment').then((m) => m.BulkAssignment) },
+  // Location History and Assignment moved to Movement & Custody (pages: movementCustodyRoutes below); old links redirect there
+  { path: 'location-history', redirectTo: '/movement-custody/location-history', pathMatch: 'full' },
+  { path: 'assignment', redirectTo: '/movement-custody/assignment-ownership', pathMatch: 'full' },
+  { path: 'assignment/assign-asset', redirectTo: '/movement-custody/assignment-ownership/assign-asset', pathMatch: 'full' },
+  { path: 'assignment/bulk-assignment', redirectTo: '/movement-custody/assignment-ownership/bulk-assignment', pathMatch: 'full' },
   { path: 'maintenance', loadComponent: () => import('./asset-maintenance/asset-maintenance').then((m) => m.AssetMaintenance) },
   // Asset detail tabs (?tag=): the asset's and its components' maintenance and service history, inside the detail page
   { path: 'maintenance-details', loadComponent: () => import('./asset-maintenance-tab/asset-maintenance-tab').then((m) => m.AssetMaintenanceTab), data: { view: 'maintenance' } },
@@ -81,3 +80,17 @@ export const routes: Routes = [
   { path: 'bulk-import-export', loadComponent: () => import('./asset-bulk/asset-bulk').then((m) => m.AssetBulk) },
   { path: 'merge-dedup', loadComponent: () => import('./asset-merge/asset-merge').then((m) => m.AssetMerge) }
 ];
+
+/** Pages moved from Assets to Movement & Custody; the shell mounts them at /movement-custody/location-history and /movement-custody/assignment-ownership. */
+export const movementCustodyRoutes: Record<'locationHistory' | 'assignmentOwnership', Routes> = {
+  // Every asset's latest location and location changes; ?tag= opens one asset's location history
+  locationHistory: [
+    { path: '', loadComponent: () => import('./asset-location-history/location-history-overview').then((m) => m.LocationHistoryOverview) }
+  ],
+  assignmentOwnership: [
+    { path: '', loadComponent: () => import('./asset-assignment/asset-assignment').then((m) => m.AssetAssignment) },
+    // ?type= preselects the assignee kind, ?assets= the asset tags
+    { path: 'assign-asset', loadComponent: () => import('./asset-assignment/assign-asset/assign-asset').then((m) => m.AssignAsset) },
+    { path: 'bulk-assignment', loadComponent: () => import('./asset-bulk/bulk-assignment/bulk-assignment').then((m) => m.BulkAssignment) }
+  ]
+};

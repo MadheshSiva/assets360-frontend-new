@@ -57,3 +57,9 @@ li { display: grid; grid-template-columns: 14px 70px 70px; gap: 8px; align-items
 .rtabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #eee9f5; }
 .rtabs a { padding: 10px 16px; font-size: 13px; font-weight: 700; color: #6b6478; text-decoration: none; border-bottom: 2px solid transparent; }
 .rtabs a:hover { color: #4c1d95; } .rtabs a.on { color: #4c1d95; border-bottom-color: #6d28d9; }
+
+/* ---- review: exception types ---- */
+.st.cf { background: #fde7f3; color: #9d174d; } .st.mb { background: #f1f1f3; color: #3f3f46; border: 1px solid #d4d4d8; } .st.ex { background: #dcebfb; color: #1d4ed8; }
+.st { white-space: nowrap; }
+.ex-detail { font-size: 12.5px; color: #3d3650; min-width: 220px; }
+.ic.g { color: #16a34a; font-weight: 700; } .ic.r { color: #dc2626; font-weight: 700; }

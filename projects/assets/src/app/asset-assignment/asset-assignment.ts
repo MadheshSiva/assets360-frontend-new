@@ -285,7 +285,7 @@ export class AssetAssignment implements OnDestroy {
   /** Opens the Assign Asset page, optionally for one kind of assignee. */
   goAssign(type?: AssignmentType): void {
     this.closeMenus();
-    this.router.navigate(['/assets/assignment/assign-asset'], { queryParams: { type: type ?? null } });
+    this.router.navigate(['/movement-custody/assignment-ownership/assign-asset'], { queryParams: { type: type ?? null } });
   }
 
   openReassign(a: Assignment): void {

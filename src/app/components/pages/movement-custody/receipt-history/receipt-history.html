@@ -8,7 +8,7 @@
 
   <div class="filters">
     <label>Movement Type<select [ngModel]="d().type" (ngModelChange)="upd('type', $event)"><option value="">All Types</option><option>Transfer</option><option>Relocation</option><option>Deployment</option><option>Return</option></select></label>
-    <label>Status<select [ngModel]="d().status" (ngModelChange)="upd('status', $event)"><option value="">All Status</option><option>Received</option><option>Pending Receipt</option><option>Exception</option></select></label>
+    <label>Status<select [ngModel]="d().status" (ngModelChange)="upd('status', $event)"><option value="">All Status</option><option>Received</option><option>Partially Received</option><option>Pending Receipt</option><option>Exception</option></select></label>
     <label>From Location<select [ngModel]="d().from" (ngModelChange)="upd('from', $event)"><option value="">All Locations</option>@for (c of locs; track c) { <option>{{ c }}</option> }</select></label>
     <label>To Location<select [ngModel]="d().to" (ngModelChange)="upd('to', $event)"><option value="">All Locations</option>@for (c of locs; track c) { <option>{{ c }}</option> }</select></label>
     <label>Date<input type="date" [ngModel]="d().date" (ngModelChange)="upd('date', $event)" /></label>
@@ -51,9 +51,24 @@
       </dl>
     </div>
     <div class="panel card">
-      <h2>📦 Received Assets ({{ sel().qty }})</h2>
-      <table class="mini-tbl grow"><thead><tr><th>#</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Condition</th></tr></thead>
-        <tbody>@for (a of assetList(); track a.id; let i = $index) { <tr><td>{{ i + 1 }}</td><td class="id">{{ a.id }}</td><td>{{ a.name }}</td><td>{{ a.category }}</td><td><span class="cond">{{ a.condition }}</span></td></tr> }</tbody></table>
+      <h2>📦 Received Assets ({{ recon().received }} / {{ sel().qty }})</h2>
+      @if (editable()) { <p class="rc-hint">Verify each asset at receipt: tick what arrived and record its condition. Unticked assets are logged as missing (partial receipt).</p> }
+      <div class="rc-scroll grow">
+        <table class="mini-tbl"><thead><tr><th>#</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Received</th><th>Condition</th></tr></thead>
+          <tbody>@for (a of assetList(); track a.id; let i = $index) {
+            <tr [class]="condClass(a)">
+              <td>{{ i + 1 }}</td><td class="id">{{ a.id }}</td><td>{{ a.name }}</td><td>{{ a.category }}</td>
+              @if (editable()) {
+                <td><input type="checkbox" [checked]="a.got" (change)="setGot(a.id, $any($event.target).checked)" /></td>
+                <td>@if (a.got) { <select class="cond-sel" [ngModel]="a.cond" (ngModelChange)="setCond(a.id, $event)">@for (c of conds; track c) { <option>{{ c }}</option> }</select> } @else { <span class="cond miss">Missing</span> }</td>
+              } @else {
+                <td>{{ a.got ? '✓' : '✕' }}</td>
+                <td><span [class]="'cond ' + condClass(a)" [title]="a.note">{{ a.got ? a.cond : 'Missing' }}</span></td>
+              }
+            </tr>
+          }</tbody></table>
+      </div>
+      @if (editable()) { <div class="foot"><button class="btn primary" (click)="confirmReceipt()">Confirm Receipt ({{ recon().received }}/{{ sel().qty }})</button></div> }
       @if (toast()) { <div class="toast">{{ toast() }}</div> }
     </div>
     <div class="stack">
@@ -61,12 +76,37 @@
         <ul class="docs">@for (x of sel().docs; track x.name) { <li>📄 <a>{{ x.name }}</a><small>({{ x.size }})</small><button class="ic" title="Download">⬇</button></li> } @empty { <li><small>No documents.</small></li> }</ul>
       </div>
       <div class="panel card grow"><h2>🛡 Inspection / Verification</h2>
-        <dl><dt>Inspection Done</dt><dd><span class="cond">{{ yn(sel().inspection) }}</span></dd><dt>Condition Verified</dt><dd><span class="cond">{{ yn(sel().verified) }}</span></dd><dt>Discrepancy</dt><dd><span class="cond">{{ yn(sel().discrepancy) }}</span></dd></dl>
+        <dl><dt>Inspection Done</dt><dd><span class="cond">{{ yn(sel().inspection) }}</span></dd><dt>Condition Verified</dt><dd><span class="cond">{{ yn(sel().verified) }}</span></dd><dt>Discrepancy</dt><dd><span class="cond" [class.dmg]="sel().discrepancy">{{ yn(sel().discrepancy) }}</span></dd></dl>
       </div>
     </div>
     <div class="panel card">
       <h2>🕘 Movement History</h2>
       <ol class="steps grow">@for (x of sel().trail; track x.t) { <li [class.cur]="x.done"><i></i><div><b>{{ x.t }}</b><span>{{ x.n }}</span></div></li> }</ol>
+    </div>
+  </div>
+
+  <div class="lower rc-extra">
+    <div class="panel card">
+      <h2>⚖ Missing / Damaged Reconciliation ({{ sel().no }})</h2>
+      <div class="rc-counts">
+        <div><b>{{ recon().expected }}</b>Expected</div>
+        <div class="ok"><b>{{ recon().received }}</b>Received</div>
+        <div [class.bad]="recon().missing > 0"><b>{{ recon().missing }}</b>Missing</div>
+        <div [class.bad]="recon().damaged > 0"><b>{{ recon().damaged }}</b>Damaged</div>
+      </div>
+      <table class="mini-tbl"><thead><tr><th>Asset ID</th><th>Discrepancy</th><th>Remarks</th><th>Action</th></tr></thead>
+        <tbody>@for (x of recon().issues; track x.id) {
+          <tr><td class="id">{{ x.id }}</td><td><span [class]="'cond ' + (x.issue === 'Missing' ? 'miss' : 'dmg')">{{ x.issue }}</span></td><td>{{ x.note }}</td><td>{{ x.action }}</td></tr>
+        } @empty { <tr><td colspan="4" class="empty">✓ Expected and received quantities match – no discrepancies.</td></tr> }</tbody></table>
+    </div>
+    <div class="panel card">
+      <h2>🔄 Updates on Completion</h2>
+      <p class="rc-hint">Completing a receipt automatically updates the asset's location, movement history and custody records.</p>
+      <ul class="rc-upd">
+        @for (u of updates(); track u.t) {
+          <li><span [class]="'st ' + (u.done ? 'ap' : 'pa')">{{ u.done ? '✓ Updated' : '⏳ On receipt' }}</span><b>{{ u.t }}</b><small>{{ u.n }}</small></li>
+        }
+      </ul>
     </div>
   </div>
 </section>

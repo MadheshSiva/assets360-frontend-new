@@ -55,3 +55,25 @@ td.id { color: #4c1d95; font-weight: 700; white-space: nowrap; }
 .d-btns { display: flex; gap: 8px; align-items: flex-start; }
 dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; margin: 14px 0 0; font-size: 13px; }
 dt { color: #6b6478; font-weight: 600; } dd { margin: 0; }
+.btn.primary { background: #4f2bd8; border-color: #4f2bd8; color: #fff; } .btn.primary:hover { background: #4122b8; }
+.btn.sm { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+.kpi-note { margin: -6px 0 0; font-size: 12px; color: #6b6478; }
+.nowrap { white-space: nowrap; }
+.st.bad { color: #dc2626; } .st.muted { color: #6b6478; }
+.flag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.flag.bad { background: #fde0e0; color: #b91c1c; } .flag.warn { background: #ffeed6; color: #b45309; }
+.conf { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+.conf.ok { background: #dcf5e6; color: #1e7a45; } .conf.warn { background: #ffeed6; color: #b45309; } .conf.bad { background: #fde0e0; color: #b91c1c; }
+.count-badge { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #dc2626; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.recon-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; padding: 14px 16px 0; }
+.kpi.sm { padding: 10px 14px; } .kpi.sm strong { font-size: 20px; } .kpi.sm span { font-size: 12px; }
+.recon-hint { margin: 10px 16px; font-size: 12px; color: #6b6478; }
+td.diff, dd.diff { color: #b91c1c; font-weight: 700; }
+.muted { color: #6b6478; }
+.sec { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid #eee9f5; font-size: 14px; color: #2e1065; }
+.alert { margin-top: 10px; padding: 8px 10px; border-radius: 6px; background: #fde0e0; color: #991b1b; font-size: 12px; font-weight: 600; }
+.verify { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid #eee9f5; border-radius: 8px; background: #faf8fe; }
+.verify label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; }
+.verify input { border: 1px solid #d4d6da; border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.verify-btns { margin-top: 12px; }
+.callout .flag { margin: 2px 0 0; }

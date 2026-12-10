@@ -45,3 +45,14 @@ dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 8px; margin: 0; f
 .rtabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #eee9f5; }
 .rtabs a { padding: 10px 16px; font-size: 13px; font-weight: 700; color: #6b6478; text-decoration: none; border-bottom: 2px solid transparent; }
 .rtabs a:hover { color: #4c1d95; } .rtabs a.on { color: #4c1d95; border-bottom-color: #6d28d9; }
+
+/* ---- review: asset/category, conflicts, policy, utilization ---- */
+.seg-row { display: flex; gap: 18px; flex-wrap: wrap; }
+input[type=radio] { padding: 0; accent-color: #6d28d9; width: 16px; height: 16px; }
+.flag { margin-left: 6px; color: #b45309; font-weight: 700; }
+.msg.line { margin-top: 8px; font-weight: 500; } .msg.line b { font-weight: 700; }
+.msg.maint { background: #f1f1f3; color: #3f3f46; border: 1px solid #d4d4d8; border-left: 3px solid #71717a; }
+.hint { margin: 8px 0 0; font-size: 12px; color: #6b6478; }
+.src-note { margin: 8px 0 0; font-size: 11.5px; color: #6b6478; }
+.u-meta { margin: 10px 0 0; font-size: 12px; color: #3d3650; line-height: 1.5; }
+dl.pol { grid-template-columns: 140px 1fr; }

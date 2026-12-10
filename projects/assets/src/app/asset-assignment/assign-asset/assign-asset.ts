@@ -918,7 +918,7 @@ export class AssignAsset implements OnDestroy {
 
   wizardBack(): void {
     const w = this.wizard;
-    if (w.step === 1) return void this.router.navigate(['/assets/assignment']);
+    if (w.step === 1) return void this.router.navigate(['/movement-custody/assignment-ownership']);
     this.goStep(w.step - 1);
   }
 
@@ -982,7 +982,7 @@ export class AssignAsset implements OnDestroy {
   saveDraft(): void {
     this.stopCamera();
     ASSIGN_DRAFT.value = { ...this.wizard, files: [...this.wizard.files] };
-    this.router.navigate(['/assets/assignment'], { state: { toast: 'Assignment saved as draft.' } });
+    this.router.navigate(['/movement-custody/assignment-ownership'], { state: { toast: 'Assignment saved as draft.' } });
   }
 
   /** Creates the assignments; assets already assigned elsewhere are handed over (their old assignment ends). */
@@ -1048,6 +1048,6 @@ export class AssignAsset implements OnDestroy {
     this.assignments.unshift(...created);
     this.stopCamera();
     const n = created.length;
-    this.router.navigate(['/assets/assignment'], { state: { toast: `${n} asset${n === 1 ? '' : 's'} assigned to ${target.assignee}.` } });
+    this.router.navigate(['/movement-custody/assignment-ownership'], { state: { toast: `${n} asset${n === 1 ? '' : 's'} assigned to ${target.assignee}.` } });
   }
 }

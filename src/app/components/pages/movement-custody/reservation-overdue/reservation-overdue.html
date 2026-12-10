@@ -4,20 +4,20 @@
     <span aria-hidden="true">›</span>
     <a routerLink="/movement-custody/reservation-management">Reservation Management</a>
     <span aria-hidden="true">›</span>
-    <strong>Overdue Assets</strong>
+    <strong>Reservation Exceptions</strong>
   </nav>
   <nav class="rtabs" aria-label="Reservation pages">
     <a routerLink="/movement-custody/reservation-management/availability-calendar" routerLinkActive="on">1. Availability Calendar</a>
     <a routerLink="/movement-custody/reservation-management/reservation-request" routerLinkActive="on">2. Reservation Request</a>
     <a routerLink="/movement-custody/reservation-management/approval-booking" routerLinkActive="on">3. Approval / Booking</a>
-    <a routerLink="/movement-custody/reservation-management/overdue-assets" routerLinkActive="on">4. Overdue Assets</a>
+    <a routerLink="/movement-custody/reservation-management/overdue-assets" routerLinkActive="on">4. Reservation Exceptions</a>
   </nav>
   <header class="head">
-    <div><h1>Reservation Management – Overdue Assets</h1><p>Assets not returned within the expected reservation period with delay details and actions.</p></div>
+    <div><h1>Reservation Management – Reservation Exceptions</h1><p>Assets not returned within the expected reservation period with delay details and actions, plus no-shows, booking conflicts, maintenance blocks and extension requests.</p></div>
     <div class="actions"><a class="btn" routerLink="../approval-booking">📅 Reservation Requests</a><button class="btn" (click)="exportReport()">Export ▾</button></div>
   </header>
 
-  <div class="kpis">@for (k of kpis; track k.label) { <div [class]="'kpi ' + k.tone"><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div> }</div>
+  <div class="kpis">@for (k of kpis(); track k.label) { <div [class]="'kpi ' + k.tone"><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div> }</div>
 
   <div class="filters">
     <label>Asset Category<select [ngModel]="d().category" (ngModelChange)="upd('category', $event)"><option value="">All Categories</option>@for (c of categories; track c) { <option>{{ c }}</option> }</select></label>
@@ -34,25 +34,37 @@
       <div class="tabs">
         <button [class.on]="tab() === 'overdue'" (click)="setTab('overdue')">⚠ Overdue Assets ({{ counts().overdue }})</button>
         <button [class.on]="tab() === 'today'" (click)="setTab('today')">Return Due Today ({{ counts().today }})</button>
-        <button [class.on]="tab() === 'all'" (click)="setTab('all')">All Reservations ({{ counts().all }})</button>
+        <button [class.on]="tab() === 'noshow'" (click)="setTab('noshow')">No-show ({{ counts().noshow }})</button>
+        <button [class.on]="tab() === 'conflict'" (click)="setTab('conflict')">Conflict ({{ counts().conflict }})</button>
+        <button [class.on]="tab() === 'maint'" (click)="setTab('maint')">Maintenance Block ({{ counts().maint }})</button>
+        <button [class.on]="tab() === 'extension'" (click)="setTab('extension')">Extension Request ({{ counts().extension }})</button>
+        <button [class.on]="tab() === 'all'" (click)="setTab('all')">All Exceptions ({{ counts().all }})</button>
       </div>
       <input class="search" type="search" placeholder="Search by Asset ID, Asset Name, Reservation No..." [ngModel]="search()" (ngModelChange)="search.set($event); page.set(1)" />
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>Reservation No.</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Custodian / User</th><th>Department</th><th>Expected Return</th><th>Actual / Current Status</th><th>Overdue By</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Reservation No.</th><th>Exception Type</th><th>Asset ID</th><th>Asset Name</th><th>Category</th><th>Custodian / User</th><th>Department</th><th>Expected Return</th><th>Actual / Current Status</th><th>Overdue By / Details</th><th>Actions</th></tr></thead>
       <tbody>
         @for (r of visible(); track r.rv) {
           <tr [class.sel]="r.rv === selectedRv()" (click)="selectedRv.set(r.rv)">
-            <td class="id">{{ r.rv }}</td><td class="id">{{ r.assetId }}</td><td>{{ r.name }}</td><td>{{ r.category }}</td>
+            <td class="id">{{ r.rv }}</td><td class="nowrap">{{ r.type }}</td><td class="id">{{ r.assetId }}</td><td>{{ r.name }}</td><td>{{ r.category }}</td>
             <td class="nowrap"><span class="av">{{ initials(r.custodian) }}</span>{{ r.custodian }}</td><td>{{ r.dept }}</td><td class="nowrap">{{ r.expected }}</td>
-            <td><span [class]="'st ' + (r.state === 'Overdue' ? 'bad' : 'warn')">{{ r.state }}</span></td>
-            <td class="red nowrap">{{ over(r.overdueH) }}</td>
-            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" title="View" (click)="selectedRv.set(r.rv)">👁</button><button class="ic" title="Force check-in" (click)="forceCheckIn(r.rv)">⇄</button><button class="ic" title="Send reminder" (click)="remind(r.rv)">✉</button><button class="ic">⋯</button></td>
+            <td><span [class]="'st ' + stateClass(r.state)">{{ r.state }}</span></td>
+            @if (isReturn(r)) { <td class="red nowrap">{{ over(r.overdueH) }}</td> } @else { <td class="ex-detail">{{ r.detail }}</td> }
+            <td class="nowrap" (click)="$event.stopPropagation()"><button class="ic" title="View" (click)="selectedRv.set(r.rv)">👁</button>
+              @switch (r.state) {
+                @case ('No-show') { <button class="ic" title="Cancel as no-show" (click)="resolve(r.rv, 'cancel-noshow')">⊘</button> }
+                @case ('Conflict') { <button class="ic" title="Reassign alternative asset" (click)="resolve(r.rv, 'reassign')">⇆</button> }
+                @case ('Maintenance Block') { <button class="ic" title="Reschedule" (click)="resolve(r.rv, 'reschedule')">📅</button> }
+                @case ('Extension Requested') { <button class="ic g" title="Approve extension" (click)="resolve(r.rv, 'approve-ext')">✓</button><button class="ic r" title="Reject extension" (click)="resolve(r.rv, 'reject-ext')">✕</button> }
+                @default { <button class="ic" title="Force check-in" (click)="forceCheckIn(r.rv)">⇄</button><button class="ic" title="Send reminder" (click)="remind(r.rv)">✉</button> }
+              }
+              <button class="ic">⋯</button></td>
           </tr>
-        } @empty { <tr><td colspan="10" class="empty">No reservations found.</td></tr> }
+        } @empty { <tr><td colspan="11" class="empty">No exceptions found.</td></tr> }
       </tbody></table></div>
     <footer class="pager">
-      <span>Showing {{ filtered().length ? (page() - 1) * pageSize() + 1 : 0 }} – {{ (page() - 1) * pageSize() + visible().length }} of {{ filtered().length }} reservations</span>
+      <span>Showing {{ filtered().length ? (page() - 1) * pageSize() + 1 : 0 }} – {{ (page() - 1) * pageSize() + visible().length }} of {{ filtered().length }} exceptions</span>
       <span class="pages"><button (click)="go(page() - 1)" [disabled]="page() === 1">‹</button>@for (p of pageNumbers(); track p) { <button [class.on]="p === page()" (click)="go(p)">{{ p }}</button> }<button (click)="go(page() + 1)" [disabled]="page() === pages()">›</button></span>
       <span>Rows per page: <select [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)"><option [value]="5">5</option><option [value]="10">10</option></select></span>
     </footer>
@@ -68,7 +80,9 @@
         <dt>Asset ID</dt><dd class="id">{{ selected().assetId }}</dd><dt>Asset Name</dt><dd>{{ selected().name }}</dd><dt>Category</dt><dd>{{ selected().category }}</dd>
         <dt>Current Custodian</dt><dd><span class="av">{{ initials(selected().custodian) }}</span>{{ selected().custodian }}</dd><dt>Department</dt><dd>{{ selected().dept }}</dd>
         <dt>Reservation No.</dt><dd class="id">{{ selected().rv }}</dd><dt>Reservation Period</dt><dd>{{ selected().period }}</dd>
-        <dt>Overdue By</dt><dd><span class="st bad">{{ over(selected().overdueH) }}</span></dd>
+        <dt>Exception Type</dt><dd>{{ selected().type }}</dd>
+        @if (isReturn(selected())) { <dt>Overdue By</dt><dd><span class="st bad">{{ over(selected().overdueH) }}</span></dd> }
+        @else { <dt>Details</dt><dd>{{ selected().detail }}</dd> }
         @if (selected().remarks.length) { <dt>Remarks</dt><dd>{{ selected().remarks.join('; ') }}</dd> }
       </dl></div>
     </div>

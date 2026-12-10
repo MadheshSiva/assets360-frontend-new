@@ -1,13 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { RES_ASSETS, initials } from '../reservation.data';
+import { RES_ASSETS, RES_POLICY, RES_SCHEDULE, RES_UTILIZATION, ResScheduleEntry, initials } from '../reservation.data';
+import { PolicyLevel, RES_POLICY_CATEGORIES, RES_POLICY_CONFIG, RES_POLICY_SITE, RES_USAGE_HOURS, ResPolicyRule, resolvePolicy } from '../reservation.data';
 import { SiteScopeService, siteIdOf } from 'shared-ui';
 
-type Kind = 'reserved' | 'inuse' | 'maint' | 'multi';
 type View = 'day' | 'week' | 'month';
 
-interface CalEvent { id: number; assetId: string; date: string; start: string; end: string; kind: Kind; rv?: string; }
+type CalEvent = ResScheduleEntry;
 interface Reservation { rv: string; assetId: string; by: string; purpose: string; date: string; from: string; to: string; status: 'Confirmed' | 'Pending'; }
 interface CalAsset { id: string; name: string; location: string; icon: string; category: string; owner: string; custodian: string; }
 
@@ -20,7 +20,7 @@ const add = (k: string, n: number) => { const d = parse(k); d.setDate(d.getDate(
   standalone: true,
   imports: [FormsModule, RouterLink, RouterLinkActive],
   templateUrl: './reservation-calendar.html',
-  styleUrls: ['./reservation-calendar.css']
+  styleUrls: ['./reservation-calendar.css', './res-ext.css']
 })
 export class ReservationCalendar {
   constructor(private router: Router) {}
@@ -28,39 +28,47 @@ export class ReservationCalendar {
   /** Site chosen in the header; assets whose location names no known site stay visible. */
   private readonly siteScope = inject(SiteScopeService);
 
-  readonly assets: CalAsset[] = [
-    { id: 'LT-00341', name: 'Laptop (ThinkPad T14)', location: 'HQ › IT Dept.', icon: '💻', category: 'IT Equipment', owner: 'IT Department', custodian: 'Ahmed Khan' },
-    { id: 'PR-00218', name: 'Projector (HP M506)', location: 'HQ › Meeting Rm-1', icon: '📽️', category: 'Office Equipment', owner: 'Admin Department', custodian: 'Sami M.' },
-    { id: 'CM-00125', name: 'Camera (4K)', location: 'Plant A › AV Store', icon: '📷', category: 'AV Equipment', owner: 'Marketing', custodian: 'Ahmed Khan' },
-    { id: 'TK-00127', name: 'Tool Kit (Heavy Duty)', location: 'Plant B › Maintenance', icon: '🧰', category: 'Tools', owner: 'Maintenance', custodian: 'Rakesh P.' },
-    { id: 'AV-00056', name: 'AV System', location: 'HQ › Auditorium', icon: '🔊', category: 'AV Equipment', owner: 'IT Department', custodian: 'Mohamed K.' }
-  ];
+  /** Asset info comes from the shared asset list (common Asset Master), not duplicated per screen. */
+  readonly assets: CalAsset[] = RES_ASSETS.map((a) => ({ id: a.id, name: a.name, location: a.location, icon: a.icon, category: a.category, owner: a.owner, custodian: a.custodian }));
   readonly kpis = [
     { label: 'Reservable Assets', value: '356', tone: 'lilac' }, { label: 'Reserved', value: '128', tone: 'green' }, { label: 'Available', value: '186', tone: 'blue' },
-    { label: 'In Use (Checked-Out)', value: '28', tone: 'amber' }, { label: 'Overdue', value: '14', tone: 'red' }, { label: 'Utilization', value: '78.2%', tone: 'lilac' }
+    { label: 'In Use (Checked-Out)', value: '28', tone: 'amber' }, { label: 'Overdue', value: '14', tone: 'red' }, { label: 'Maintenance Blocked', value: '9', tone: 'blue' },
+    { label: 'Reservation Utilization', value: RES_UTILIZATION.reservation + '%', tone: 'lilac' }, { label: 'Actual Utilization', value: RES_UTILIZATION.actual + '%', tone: 'green' }
   ];
   readonly categories = [...new Set(this.assets.map((a) => a.category))];
   readonly locations = [...new Set(this.assets.map((a) => a.location))];
   readonly owners = [...new Set(this.assets.map((a) => a.owner))];
   readonly names = RES_ASSETS.map((a) => a.name);
-  readonly legend = [{ c: 'inuse', t: 'In Use (Checked-Out)' }, { c: 'reserved', t: 'Reserved' }, { c: 'multi', t: 'Multiple Reservations' }, { c: 'maint', t: 'Maintenance / Unavailable' }, { c: 'free', t: 'Available' }];
+  readonly legendBookings = [{ c: 'reserved', t: 'Reserved (Booking)' }, { c: 'multi', t: 'Multiple Reservations' }];
+  readonly legendBlocking = [{ c: 'inuse', t: 'In Use (Active Check-Out)' }, { c: 'maint', t: 'Maintenance Block / Unavailable' }];
+  readonly policy = RES_POLICY;
+  readonly util = RES_UTILIZATION;
 
-  readonly events = signal<CalEvent[]>([
-    { id: 1, assetId: 'LT-00341', date: '2026-11-17', start: '09:00', end: '18:00', kind: 'reserved' },
-    { id: 2, assetId: 'LT-00341', date: '2026-11-19', start: '08:30', end: '17:30', kind: 'inuse', rv: 'RV-2026-0145' },
-    { id: 3, assetId: 'PR-00218', date: '2026-11-16', start: '09:00', end: '12:00', kind: 'inuse' },
-    { id: 4, assetId: 'PR-00218', date: '2026-11-18', start: '14:00', end: '17:00', kind: 'reserved' },
-    { id: 5, assetId: 'PR-00218', date: '2026-11-20', start: '09:00', end: '17:00', kind: 'reserved', rv: 'RV-2026-0146' },
-    { id: 6, assetId: 'CM-00125', date: '2026-11-17', start: '', end: '', kind: 'maint' },
-    { id: 7, assetId: 'CM-00125', date: '2026-11-19', start: '10:00', end: '16:00', kind: 'reserved' },
-    { id: 8, assetId: 'TK-00127', date: '2026-11-21', start: '08:00', end: '17:00', kind: 'multi' },
-    { id: 9, assetId: 'AV-00056', date: '2026-11-16', start: '08:00', end: '13:00', kind: 'inuse' },
-    { id: 10, assetId: 'AV-00056', date: '2026-11-16', start: '14:00', end: '18:00', kind: 'reserved' },
-    { id: 11, assetId: 'AV-00056', date: '2026-11-21', start: '10:00', end: '16:00', kind: 'reserved', rv: 'RV-2026-0147' },
-    { id: 12, assetId: 'LT-00341', date: '2026-11-24', start: '09:00', end: '17:00', kind: 'reserved' },
-    { id: 13, assetId: 'CM-00125', date: '2026-11-25', start: '09:00', end: '13:00', kind: 'reserved' },
-    { id: 14, assetId: 'PR-00218', date: '2026-11-26', start: '10:00', end: '15:00', kind: 'inuse' }
-  ]);
+  /** Reservation Policy configuration (read-only, Administration master) with company → site → category → asset inheritance. */
+  readonly policyCfg = RES_POLICY_CONFIG;
+  readonly policyCats = RES_POLICY_CATEGORIES;
+  readonly policySite = RES_POLICY_SITE;
+  readonly policyLevels: PolicyLevel[] = ['Company', 'Site', 'Category', 'Asset'];
+  showPolicyCfg = signal(true);
+  catVal(p: ResPolicyRule, c: string): string { return (p.category && p.category[c]) || ''; }
+  assetVal(p: ResPolicyRule, id: string): string { return (p.asset && p.asset[id]) || ''; }
+  effective(p: ResPolicyRule): { value: string; level: PolicyLevel } { return resolvePolicy(p, this.sel().category, this.sel().id); }
+
+  /** Reserved vs actually used hours: reservation utilization and actual utilization are separate measures. */
+  readonly usage = RES_USAGE_HOURS.map((u) => ({
+    ...u, name: RES_ASSETS.find((a) => a.id === u.assetId)?.name ?? u.assetId,
+    resPct: Math.round((u.reservedH / u.availableH) * 1000) / 10, actPct: Math.round((u.usedH / u.availableH) * 1000) / 10,
+    conv: Math.round((u.usedH / u.reservedH) * 100), gapH: u.reservedH - u.usedH
+  }));
+  readonly usageTotals = (() => {
+    const s = (k: 'availableH' | 'reservedH' | 'usedH' | 'noShowH' | 'earlyReturnH' | 'overrunH') => RES_USAGE_HOURS.reduce((t, u) => t + u[k], 0);
+    const available = s('availableH'), reserved = s('reservedH'), used = s('usedH');
+    return { available, reserved, used, noShow: s('noShowH'), early: s('earlyReturnH'), overrun: s('overrunH'), gap: reserved - used,
+      resPct: Math.round((reserved / available) * 1000) / 10, actPct: Math.round((used / available) * 1000) / 10, conv: Math.round((used / reserved) * 100) };
+  })();
+
+  /** Bookings, active check-outs and maintenance blocks from the shared schedule. */
+  readonly events = signal<CalEvent[]>(RES_SCHEDULE.map((e) => ({ ...e })));
   readonly reservations = signal<Reservation[]>([
     { rv: 'RV-2026-0145', assetId: 'LT-00341', by: 'Naveen R.', purpose: 'Project Presentation', date: '2026-11-19', from: '09:00 AM', to: '05:30 PM', status: 'Confirmed' },
     { rv: 'RV-2026-0146', assetId: 'PR-00218', by: 'Sami M.', purpose: 'Training Session', date: '2026-11-20', from: '09:00 AM', to: '05:00 PM', status: 'Confirmed' },
@@ -72,6 +80,7 @@ export class ReservationCalendar {
   anchor = signal('2026-11-16');
   f = signal({ category: '', type: '', location: '', owner: '' });
   selectedAsset = signal('LT-00341');
+  showPolicy = signal(true);
   toast = signal('');
 
   readonly siteAssets = computed(() => this.assets.filter((a) => !siteIdOf(a.location) || this.siteScope.matches(a.location)));
@@ -105,14 +114,32 @@ export class ReservationCalendar {
     return this.events().filter((e) => ids.has(e.assetId)).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
   });
   readonly sel = computed(() => this.siteAssets().find((a) => a.id === this.selectedAsset()) ?? this.siteAssets()[0] ?? this.assets[0]);
-  readonly selAvailable = computed(() => !this.events().some((e) => e.assetId === this.selectedAsset() && e.date === '2026-11-19' && e.kind === 'inuse'));
+  /** Availability considers active check-outs AND maintenance blocks (today = 19 Nov 2026). */
+  readonly selAvailable = computed(() => !this.events().some((e) => e.assetId === this.selectedAsset() && e.date === '2026-11-19' && (e.kind === 'inuse' || e.kind === 'maint')));
+  /** Separate status dimensions for the selected asset (not merged into one status). */
+  readonly selDims = computed(() => {
+    const id = this.selectedAsset();
+    const today = this.events().filter((e) => e.assetId === id && e.date === '2026-11-19');
+    const next = this.events().filter((e) => e.assetId === id && e.date >= '2026-11-19');
+    const booked = (e: CalEvent) => e.kind === 'reserved' || e.kind === 'multi';
+    return {
+      reservation: today.some(booked) ? 'Reserved Today' : next.some(booked) ? 'Upcoming Booking' : 'None',
+      usage: today.some((e) => e.kind === 'inuse') ? 'In Use (Checked-Out)' : 'Idle',
+      maintenance: today.some((e) => e.kind === 'maint') ? 'Maintenance Block Today' : next.some((e) => e.kind === 'maint') ? 'Block Scheduled' : 'None'
+    };
+  });
+  readonly maintBlocks = computed(() => {
+    const ids = new Set(this.filteredAssets().map((x) => x.id));
+    return this.events().filter((e) => e.kind === 'maint' && ids.has(e.assetId)).sort((a, b) => a.date.localeCompare(b.date));
+  });
   readonly upcoming = computed(() => this.reservations().filter((r) => this.siteAssets().some((a) => a.id === r.assetId)).map((r) => ({ ...r, name: this.assets.find((a) => a.id === r.assetId)!.name })));
 
   initials = initials;
   asset(id: string): CalAsset { return this.assets.find((a) => a.id === id)!; }
   eventsFor(assetId: string, date: string): CalEvent[] { return this.events().filter((e) => e.assetId === assetId && e.date === date); }
-  label(e: CalEvent): string { return e.kind === 'maint' ? 'Maintenance' : e.kind === 'inuse' ? 'In Use' : 'Reserved'; }
-  time(e: CalEvent): string { return e.kind === 'maint' ? '(All Day)' : `${e.start} – ${e.end}`; }
+  label(e: CalEvent): string { return e.kind === 'maint' ? 'Maintenance Block' : e.kind === 'inuse' ? 'Checked-Out' : 'Reserved'; }
+  time(e: CalEvent): string { return e.kind === 'maint' && !e.start ? '(All Day)' : `${e.start} – ${e.end}`; }
+  tip(e: CalEvent): string { return [e.assetId, this.label(e), this.time(e), e.rv ?? '', e.note ?? ''].filter(Boolean).join(' · '); }
   dayHead(k: string): { wd: string; dm: string; today: boolean } { const d = parse(k); return { wd: d.toLocaleDateString('en-GB', { weekday: 'short' }), dm: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), today: k === '2026-11-19' }; }
   fmtDate(k: string): string { return parse(k).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
   setF(k: 'category' | 'type' | 'location' | 'owner', v: string): void { this.f.update((x) => ({ ...x, [k]: v })); }
@@ -128,7 +155,7 @@ export class ReservationCalendar {
   reserve(): void { this.router.navigateByUrl('/movement-custody/reservation-management/reservation-request'); }
   checkOut(): void { this.flash(`${this.selectedAsset()} checked out.`); }
   checkIn(): void { this.flash(`${this.selectedAsset()} checked in.`); }
-  utilization(): void { this.flash(`Utilization for ${this.selectedAsset()}: 78%.`); }
+  utilization(): void { this.flash(`${this.selectedAsset()} – Reservation utilization ${this.util.reservation}%, actual utilization ${this.util.actual}% (${this.util.period}).`); }
   cancelFor(rv: string): void {
     const r = this.reservations().find((x) => x.rv === rv);
     if (!r) return;

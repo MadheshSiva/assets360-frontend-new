@@ -137,7 +137,7 @@ export function buildAsset360(asset: AssetRecord): A360View {
       ]
     },
     {
-      key: 'location', title: 'Location', theme: 'sky', link: '/assets/location-history', withTag: true,
+      key: 'location', title: 'Location', theme: 'sky', link: '/movement-custody/location-history', withTag: true,
       items: [
         { label: 'Current Location', value: assetLocation(asset) },
         { label: 'Location History', value: `Last move ${fmt(lastMove)}` },

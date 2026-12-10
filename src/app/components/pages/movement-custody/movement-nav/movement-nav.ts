@@ -16,6 +16,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       <a routerLink="/movement-custody/asset-movement/approval" routerLinkActive="on">2. Approval</a>
       <a routerLink="/movement-custody/asset-movement/dispatch-transit" routerLinkActive="on">3. Dispatch / Transit</a>
       <a routerLink="/movement-custody/asset-movement/receipt-history" routerLinkActive="on">4. Receipt / History</a>
+      <a routerLink="/movement-custody/asset-movement/gate-pass" routerLinkActive="on">5. Gate Pass</a>
     </nav>`,
   styles: [`
     :host { display: block; font-family: var(--piq-font, sans-serif); }

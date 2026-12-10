@@ -10,7 +10,7 @@
     <a routerLink="/movement-custody/reservation-management/availability-calendar" routerLinkActive="on">1. Availability Calendar</a>
     <a routerLink="/movement-custody/reservation-management/reservation-request" routerLinkActive="on">2. Reservation Request</a>
     <a routerLink="/movement-custody/reservation-management/approval-booking" routerLinkActive="on">3. Approval / Booking</a>
-    <a routerLink="/movement-custody/reservation-management/overdue-assets" routerLinkActive="on">4. Overdue Assets</a>
+    <a routerLink="/movement-custody/reservation-management/overdue-assets" routerLinkActive="on">4. Reservation Exceptions</a>
   </nav>
   <header class="head">
     <div><h1>Reservation Management – Approval / Booking</h1><p>Review, approve and confirm asset reservations, and convert approved requests into bookings.</p></div>
@@ -51,6 +51,7 @@
               <button class="ic" title="View" (click)="select(r)">👁</button>
               @if (r.status === 'Pending Approval') { <button class="ic g" title="Approve" (click)="decide(r.rv, 'Approved')">✓</button><button class="ic r" title="Reject" (click)="decide(r.rv, 'Rejected')">✕</button> }
               @else if (r.status !== 'Rejected') { <button class="ic" title="Calendar" (click)="select(r)">📅</button> }
+              @if (r.status === 'Booked') { <button class="ic" title="Convert to Check-Out" (click)="convertToCheckOut(r.rv)">↦</button> }
               <button class="ic">⋯</button>
             </td>
           </tr>
@@ -83,6 +84,8 @@
         <dt>Category</dt><dd>{{ selected().category }}</dd><dt>Location</dt><dd>{{ selected().location }}</dd><dt>Request Type</dt><dd>{{ selected().requestType }}</dd>
         <dt>Purpose</dt><dd>{{ selected().purpose }}</dd><dt>Reservation Period</dt><dd>{{ selected().dateKey.slice(8) }} Nov 2026, {{ selected().from }} – {{ selected().to }}</dd>
         <dt>Duration</dt><dd>{{ selected().duration }}</dd><dt>Cost Center</dt><dd>{{ selected().costCenter }}</dd><dt>Project / Reference</dt><dd>{{ selected().project }}</dd>
+        <dt>Approval Status</dt><dd><span [class]="'st ' + (approvalStatus() === 'Approved' ? 'ok' : approvalStatus() === 'Rejected' ? 'rej' : 'pend')">{{ approvalStatus() }}</span></dd>
+        <dt>Reservation Status</dt><dd><span [class]="'st ' + statusClass(selected().status)">{{ reservationStatus() }}</span></dd>
       </dl>
     </div>
 
@@ -93,7 +96,7 @@
           <div class="cal-h"><button (click)="shift(-1)">←</button><b>{{ monthLabel() }}</b><button (click)="shift(1)">→</button></div>
           <div class="grid7">@for (w of weekdays; track w) { <span class="wd">{{ w }}</span> }
             @for (c of cells(); track $index) {
-              @if (c) { <button [class.res]="c.reserved" [class.on]="c.key === selectedDate()" (click)="pickDate(c.key)">{{ c.n }}</button> } @else { <span></span> }
+              @if (c) { <button [class.res]="c.reserved" [class.mnt]="c.maint" [class.on]="c.key === selectedDate()" (click)="pickDate(c.key)">{{ c.n }}</button> } @else { <span></span> }
             }</div>
         </div>
         <div class="slots"><h4>Time Slots – {{ dateLabel() }}</h4>
@@ -101,7 +104,52 @@
             <label [class.booked]="slotBooked(i)"><input type="checkbox" [checked]="slotBooked(i) || picked().includes(i)" [disabled]="slotBooked(i)" (change)="togglePick(i)" />{{ s }} ({{ slotBooked(i) ? 'Booked' : 'Available' }})</label>
           }</div>
       </div>
-      <div class="foot"><button class="btn primary" (click)="confirm()">📅 Confirm Booking</button><button class="btn" (click)="modify()">✎ Modify Booking</button></div>
+      @if (maintOnDate()) { <div class="mnt-warn">🛠 Maintenance block on this date – {{ maintOnDate()?.note }}. Booking cannot be confirmed.</div> }
+      @if (altForSelected().length) {
+        <div class="rx-alt"><b>✦ Recommended alternative assets <i class="ds be">BE</i></b>
+          @for (a of altForSelected(); track a.asset.id) {
+            <div class="alt"><span class="sc">{{ a.score }}%</span><strong>{{ a.asset.icon }} {{ a.asset.id }} – {{ a.asset.name }}</strong><span>{{ a.why }} · 📍 {{ a.asset.location }}</span><button class="btn" (click)="useAlt(a.asset.id)">Reassign</button></div>
+          }
+        </div>
+      } @else if (maintOnDate()) { <div class="rx-alt"><span class="none">No free alternative in the same category – reschedule or add the requestor to the waitlist.</span></div> }
+      <p class="rx-reval">🔁 Availability is re-validated when “Confirm Booking” is pressed (conflict prevention): overlapping bookings, active check-outs and maintenance blocks created after the request are caught before the booking is confirmed.</p>
+      <div class="foot"><button class="btn primary" (click)="confirm()">📅 Confirm Booking</button><button class="btn" (click)="modify()">✎ Modify Booking</button>@if (selected().status === 'Booked') { <button class="btn primary" (click)="convertToCheckOut()">↦ Convert to Check-Out</button> }</div>
+      @if (selected().status === 'Booked') { <p class="co-note">Converting creates a check-out: temporary custody moves to {{ selected().requestor }}, the asset is marked unavailable and the reservation becomes In Use.</p> }
     </div>
+  </div>
+
+  <div class="panel card">
+    <h2 class="rx-h">⏳ Waitlist Management ({{ waitCount() }} waiting)
+      <span class="rx-sub">Requests queued for slots that are already taken – promoted in order when the slot is freed</span>
+      <span class="wl-tabs"><button class="btn" [class.primary]="wlFilter() === 'active'" (click)="wlFilter.set('active')">Waiting</button><button class="btn" [class.primary]="wlFilter() === 'all'" (click)="wlFilter.set('all')">All</button></span>
+    </h2>
+    <div class="table-wrap"><table class="rx-tbl">
+      <thead><tr><th>Position</th><th>Waitlist ID <i class="ds be">BE</i></th><th>Asset</th><th>Requested Slot <i class="ds fe">FE</i></th><th>Requestor <i class="ds fe">FE</i></th><th>Department</th><th>Purpose</th><th>Joined <i class="ds be">BE</i></th><th>Blocking Reservation</th><th>Slot Status <i class="ds be">BE</i></th><th>Actions</th></tr></thead>
+      <tbody>
+        @for (w of waitRows(); track w.id) {
+          <tr>
+            <td>@if (w.pos) { <span class="wl-pos">#{{ w.pos }}</span> } @else { – }</td>
+            <td class="id">{{ w.id }}</td><td class="nowrap"><span class="id">{{ w.assetId }}</span> {{ w.name }}</td>
+            <td class="nowrap">{{ w.date.slice(8) }} Nov 2026, {{ w.start }} – {{ w.end }}</td>
+            <td class="nowrap"><span class="av">{{ initials(w.requestor) }}</span>{{ w.requestor }}</td><td>{{ w.dept }}</td><td>{{ w.purpose }}</td>
+            <td class="nowrap">{{ w.joined }}</td><td class="id">{{ w.blockingRv }}</td>
+            <td>
+              @switch (w.status) {
+                @case ('Promoted') { <span class="wl-st promoted">Promoted → {{ w.promotedRv }}</span> }
+                @case ('Withdrawn') { <span class="wl-st withdrawn">Withdrawn</span> }
+                @default { @if (w.freed) { <span class="wl-st free">Slot Freed</span> } @else { <span class="wl-st waiting">Waiting</span> } }
+              }
+            </td>
+            <td class="nowrap">
+              @if (w.status === 'Waiting') {
+                <button class="ic g" title="Promote to reservation request" [disabled]="!w.freed || w.pos !== 1" (click)="promote(w)">⤴</button>
+                <button class="ic r" title="Remove from waitlist" (click)="withdraw(w)">✕</button>
+              }
+            </td>
+          </tr>
+        } @empty { <tr><td colspan="11" class="empty">No waitlisted requests.</td></tr> }
+      </tbody>
+    </table></div>
+    <p class="rx-note">A slot is freed when its blocking reservation is rejected, cancelled or auto-cancelled as a no-show. Only position #1 can be promoted; the promoted request becomes a new reservation request (Pending Approval) and availability is re-validated at booking confirmation. Reject a pending reservation above to free its slot.</p>
   </div>
 </section>

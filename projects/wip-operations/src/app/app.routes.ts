@@ -7,7 +7,12 @@ export const routes: Routes = [
   { path: 'job-templates', loadComponent: () => import('./job-templates/job-templates').then((m) => m.JobTemplates) },
   // Opens one job order; ?code=JO-2026-00438 picks which
   { path: 'job-orders', loadComponent: () => import('./job-orders/job-orders').then((m) => m.JobOrders) },
-  { path: 'job-execution', redirectTo: 'job-orders', pathMatch: 'full' },
+  // New operational screens (WIP review §5–7)
+  { path: 'job-execution', loadComponent: () => import('./operator-console/operator-console').then((m) => m.OperatorConsole) },
+  { path: 'wip-items', loadComponent: () => import('./wip-item-register/wip-item-register').then((m) => m.WipItemRegister) },
+  { path: 'live-tracking', loadComponent: () => import('./live-wip-tracking/live-wip-tracking').then((m) => m.LiveWipTracking) },
+  { path: 'job-planning', loadComponent: () => import('./job-planning/job-planning').then((m) => m.JobPlanning) },
+  { path: 'queue-aging', loadComponent: () => import('./wip-queue-aging/wip-queue-aging').then((m) => m.WipQueueAging) },
   { path: 'process-master', redirectTo: 'process-master/details', pathMatch: 'full' },
   { path: 'process-master/details', loadComponent: () => import('./process-master/process-master').then((m) => m.ProcessMaster) },
   // ?process=PRC-003 picks which process's stages to show

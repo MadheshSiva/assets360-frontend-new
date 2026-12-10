@@ -4,7 +4,7 @@
 <ng-template #overview>
 <section class="lo-page">
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a routerLink="/assets/list">Assets</a><span class="sep" aria-hidden="true">›</span><span class="crumb-current">Location History</span>
+    <a routerLink="/movement-custody">Movement &amp; Custody</a><span class="sep" aria-hidden="true">›</span><span class="crumb-current">Location History</span>
   </nav>
 
   <!-- ===== Header ===== -->
@@ -26,7 +26,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-purple"><lucide-icon [img]="icons.Boxes" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label">Assets with History</span>
+        <span class="kpi-label" title="Assets with History">Assets with History</span>
         <div class="kpi-row">
           <strong>{{ assetsWithHistory | number }}</strong>
           <ng-container *ngTemplateOutlet="deltaTpl; context: { d: assetsDelta, note: periodLabel }"></ng-container>
@@ -36,7 +36,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-blue"><lucide-icon [img]="icons.MapPin" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label">Location Changes</span>
+        <span class="kpi-label" title="Location Changes">Location Changes</span>
         <div class="kpi-row">
           <strong>{{ events.length | number }}</strong>
           <ng-container *ngTemplateOutlet="deltaTpl; context: { d: changesDelta, note: periodLabel }"></ng-container>
@@ -46,7 +46,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-green"><lucide-icon [img]="icons.ArrowLeftRight" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label">Moved Today</span>
+        <span class="kpi-label" title="Moved Today">Moved Today</span>
         <div class="kpi-row">
           <strong>{{ movedToday | number }}</strong>
           <ng-container *ngTemplateOutlet="deltaTpl; context: { d: movedTodayDelta, note: 'vs. yesterday', always: true }"></ng-container>
@@ -56,7 +56,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-amber"><lucide-icon [img]="icons.Clock" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label">Avg. Dwell Time</span>
+        <span class="kpi-label" title="Avg. Dwell Time">Avg. Dwell Time</span>
         <strong>{{ avgDwell }}</strong>
         <small class="kpi-note">(per location)</small>
       </div>
@@ -64,7 +64,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-red"><lucide-icon [img]="icons.MapPin" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label">Unverified Locations</span>
+        <span class="kpi-label" title="Unverified Locations">Unverified Locations</span>
         <strong class="c-red">{{ unverified }}</strong>
         <small class="kpi-note">Current location entered manually</small>
       </div>

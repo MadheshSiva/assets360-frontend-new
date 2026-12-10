@@ -13,6 +13,17 @@ import { moduleGuard } from './components/guard/module-guard';
 import { NoAccess } from './section-unavailable/no-access';
 import { licensed, lockedModuleRoutes } from './licence/licence.guard';
 
+/** Pages moved from the Assets remote into Movement & Custody (exported as movementCustodyRoutes by the assets remote). */
+function movedAssetRoutes(key: 'locationHistory' | 'assignmentOwnership') {
+  return () =>
+    loadRemoteModule({ remoteName: 'assets', exposedModule: './routes' })
+      .then((m) => m.movementCustodyRoutes[key] as Routes)
+      .catch((err) => {
+        console.error('Failed to load the Assets remote:', err);
+        return [{ path: '**', component: SectionUnavailable }];
+      });
+}
+
 function remoteRoutes(remoteName: string) {
   return () =>
     loadRemoteModule({ remoteName, exposedModule: './routes' })
@@ -62,13 +73,18 @@ export const routes: Routes = [
         children: [
           { path: '', redirectTo: 'current-location', pathMatch: 'full' },
           { path: 'current-location', loadComponent: () => import('./components/pages/movement-custody/current-location/current-location').then((m) => m.CurrentLocation) },
-          { path: 'location-history', loadComponent: () => import('./components/pages/movement-custody/location-history/location-history').then((m) => m.LocationHistory) },
+          // Location History moved here from Assets (replaces the earlier Movement & Custody page, kept below for reference)
+          { path: 'location-history', loadChildren: movedAssetRoutes('locationHistory') },
+          // { path: 'location-history', loadComponent: () => import('./components/pages/movement-custody/location-history/location-history').then((m) => m.LocationHistory) },
           { path: 'asset-movement', redirectTo: 'asset-movement/movement-request', pathMatch: 'full' },
           { path: 'asset-movement/movement-request', loadComponent: () => import('./components/pages/movement-custody/movement-request/movement-request').then((m) => m.MovementRequest) },
           { path: 'asset-movement/approval', loadComponent: () => import('./components/pages/movement-custody/asset-movement-approval/asset-movement-approval').then((m) => m.AssetMovementApproval) },
           { path: 'asset-movement/dispatch-transit', loadComponent: () => import('./components/pages/movement-custody/dispatch-transit/dispatch-transit').then((m) => m.DispatchTransit) },
+          { path: 'asset-movement/gate-pass', loadComponent: () => import('./components/pages/movement-custody/gate-pass/gate-pass').then((m) => m.GatePass) },
           { path: 'asset-movement/receipt-history', loadComponent: () => import('./components/pages/movement-custody/receipt-history/receipt-history').then((m) => m.ReceiptHistory) },
-          { path: 'assignment-ownership', loadComponent: () => import('./components/pages/movement-custody/assignment-ownership/assignment-ownership').then((m) => m.AssignmentOwnership) },
+          // Assignment / Ownership: the Assignment pages moved here from Assets (replaces the earlier Movement & Custody page, kept below for reference)
+          { path: 'assignment-ownership', loadChildren: movedAssetRoutes('assignmentOwnership') },
+          // { path: 'assignment-ownership', loadComponent: () => import('./components/pages/movement-custody/assignment-ownership/assignment-ownership').then((m) => m.AssignmentOwnership) },
           { path: 'custody-management', loadComponent: () => import('./components/pages/movement-custody/custody-management/custody-management').then((m) => m.CustodyManagement) },
           { path: 'check-out-check-in', loadComponent: () => import('./components/pages/movement-custody/check-out-check-in/check-out-check-in').then((m) => m.CheckOutCheckIn) },
           { path: 'reservation-management', redirectTo: 'reservation-management/availability-calendar', pathMatch: 'full' },
@@ -76,6 +92,8 @@ export const routes: Routes = [
           { path: 'reservation-management/overdue-assets', loadComponent: () => import('./components/pages/movement-custody/reservation-overdue/reservation-overdue').then((m) => m.ReservationOverdue) },
           { path: 'reservation-management/approval-booking', loadComponent: () => import('./components/pages/movement-custody/reservation-approval/reservation-approval').then((m) => m.ReservationApproval) },
           { path: 'reservation-management/reservation-request', loadComponent: () => import('./components/pages/movement-custody/reservation-request/reservation-request').then((m) => m.ReservationRequest) },
+          { path: 'exceptions', loadComponent: () => import('./components/pages/movement-custody/mc-exceptions/mc-exceptions').then((m) => m.McExceptions) },
+          { path: 'reports', loadComponent: () => import('./components/pages/movement-custody/mc-reports/mc-reports').then((m) => m.McReports) },
           { path: 'transfer-handover', component: ModulePlaceholder, data: { title: 'Transfer / Handover' } }
         ]
       }),

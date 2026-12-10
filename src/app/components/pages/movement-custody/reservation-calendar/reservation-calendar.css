@@ -55,3 +55,21 @@ dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px; margin: 0; paddi
 .rtabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid #eee9f5; }
 .rtabs a { padding: 10px 16px; font-size: 13px; font-weight: 700; color: #6b6478; text-decoration: none; border-bottom: 2px solid transparent; }
 .rtabs a:hover { color: #4c1d95; } .rtabs a.on { color: #4c1d95; border-bottom-color: #6d28d9; }
+
+/* ---- review: blocks, legend groups, utilization, policy ---- */
+.ev.inuse { border-left: 3px solid #16a34a; } .ev.maint { border-left: 3px solid #71717a; } .ev.reserved, .ev.multi { border-left: 3px solid #6d28d9; }
+.ev .ev-note { font-size: 10.5px; opacity: .85; }
+.sw.maint { border-left: 3px solid #71717a; } .sw.inuse { border-left: 3px solid #16a34a; }
+.legend { align-items: center; } .lg-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .lg-group > b { font-size: 12px; color: #2e1065; }
+.cal-note { margin: 0; padding: 0 16px 12px; font-size: 12px; color: #6b6478; text-align: center; }
+.note-inline { display: block; font-size: 11.5px; }
+.src-note { margin: 0; padding: 0 16px 12px; font-size: 11.5px; color: #6b6478; }
+.mb-list { list-style: none; margin: 0; padding: 10px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; }
+.mb-list li { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; } .mb-list li b { display: block; color: #2e1065; } .mb-list li span { color: #3d3650; } .mb-list .sw { flex: none; margin-top: 2px; }
+.util-box { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.u-row { display: flex; justify-content: space-between; margin-top: 6px; } .u-row b { color: #2e1065; }
+.u-bar { height: 8px; background: #eee9f5; border-radius: 4px; overflow: hidden; } .u-bar i { display: block; height: 100%; } .u-bar i.res { background: #4f2bd8; } .u-bar i.act { background: #16a34a; }
+.util-box small { color: #6b6478; font-size: 11.5px; }
+.u-meta { margin: 8px 0 0; font-size: 12px; color: #3d3650; line-height: 1.5; }
+.pol-h { display: flex; justify-content: space-between; align-items: center; }
+dl.pol { grid-template-columns: 140px 1fr; font-size: 12.5px; }

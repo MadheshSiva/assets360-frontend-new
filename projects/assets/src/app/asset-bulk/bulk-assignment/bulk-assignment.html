@@ -1,5 +1,5 @@
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a routerLink="/assets/list">Assets</a><span class="sep" aria-hidden="true">›</span><a routerLink="/assets/assignment">Assignment</a><span class="sep" aria-hidden="true">›</span>
+  <a routerLink="/movement-custody">Movement &amp; Custody</a><span class="sep" aria-hidden="true">›</span><a routerLink="/movement-custody/assignment-ownership">Assignment / Ownership</a><span class="sep" aria-hidden="true">›</span>
   <ng-container *ngIf="step === 1; else crumbStep"><span class="crumb-current">Bulk Assignment</span></ng-container>
   <ng-template #crumbStep><a href="" (click)="$event.preventDefault(); goStep(1)">Bulk Assignment</a><span class="sep" aria-hidden="true">›</span><span class="crumb-current">{{ steps[step - 1].title }}</span></ng-template>
 </nav>

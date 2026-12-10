@@ -9,6 +9,9 @@ type Priority = 'Low' | 'Normal' | 'High';
 
 interface ReqAsset { id: string; name: string; category: string; model: string; serial: string; location: string; }
 interface Activity { who: string; text: string; when: string; }
+/** One approval level in the configured chain. */
+interface Level { role: string; name: string; }
+type LevelState = 'Approved' | 'Pending' | 'Rejected' | 'Waiting' | 'Not Reached';
 interface MoveRequest {
   no: string;
   date: string;
@@ -30,6 +33,11 @@ interface MoveRequest {
   attachment: string;
   assets: ReqAsset[];
   activity: Activity[];
+  /** Configured approval chain (frozen once a level decides) and the index of the current level. */
+  chain?: Level[];
+  lvl?: number;
+  /** Decision time per level. */
+  stamps?: string[];
 }
 
 const asset = (id: string, name: string, category: string, model: string, serial: string, location: string): ReqAsset => ({ id, name, category, model, serial, location });
@@ -53,7 +61,8 @@ export class AssetMovementApproval {
       title: 'Transfer CNC machines to Line-02', requiredBy: '20 Nov 2026, 06:00 PM', reason: 'Production capacity increase at Line-02.', unit: 'Manufacturing', downtime: '2h 00m', method: 'Internal Transfer', attachment: 'Movement_Plan.pdf (1.2 MB)',
       assets: [cnc(3, 'Plant A › Store'), cnc(4, 'Plant A › Store'), cnc(5, 'Plant A › Store'), cnc(6, 'Plant A › Store'), cnc(7, 'Plant A › Store')],
       activity: [{ who: 'Ahmed Khan', text: 'Submitted the request with the movement plan attached.', when: '18 Nov 2026, 10:24 AM' }] },
-    { no: 'MR-2026-0117', date: '17 Nov 2026, 04:10 PM', type: 'Relocation', qty: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', priority: 'High', by: 'Naveen R.', approver: 'Oday Aljundi', aging: '4h 03m', status: 'Pending',
+    { no: 'MR-2026-0117', date: '17 Nov 2026, 04:10 PM', type: 'Relocation', qty: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', priority: 'High', by: 'Naveen R.', approver: 'Rex Kumar', aging: '4h 03m', status: 'Pending', lvl: 1, stamps: ['17 Nov 2026, 06:20 PM'],
+      chain: [{ role: 'Department Head', name: 'Oday Aljundi' }, { role: 'Asset Manager', name: 'Rex Kumar' }, { role: 'Finance Controller', name: 'Layla H.' }],
       title: 'Relocate IT desks to Floor 5', requiredBy: '19 Nov 2026, 09:00 AM', reason: 'Team relocation after floor refurbishment.', unit: 'IT Services', downtime: '4h 00m', method: 'Vendor Relocation', attachment: 'Floor_Plan.pdf (0.8 MB)',
       assets: [asset('LAP-03211', 'Laptop', 'IT Equipment', 'ThinkPad T14', 'PF3K9921', 'HQ › Floor 3'), asset('MON-07710', 'Monitor', 'IT Accessory', 'U2723QE', 'CN0W9921', 'HQ › Floor 3')],
       activity: [{ who: 'Naveen R.', text: 'Marked the request as high priority.', when: '17 Nov 2026, 04:10 PM' }] },
@@ -126,7 +135,38 @@ export class AssetMovementApproval {
   readonly shownAssets = computed(() => (this.showAllAssets() ? this.selected().assets : this.selected().assets.slice(0, 3)));
   readonly activity = computed(() => [...(this.extraActivity()[this.selected().no] ?? []), ...this.selected().activity]);
 
-  kpiValue(k: { value?: string; key?: string }): string {
+  /** Approval chain for a request: stored chain, else the configured rule (single vs multi-level). */
+  chainOf(r: MoveRequest): Level[] {
+    if (r.chain) return r.chain;
+    const multi = r.priority === 'High' || r.qty >= 5 || r.type === 'Deployment';
+    if (!multi) return [{ role: 'Asset Manager', name: r.approver }];
+    const lv: Level[] = [{ role: 'Department Head', name: r.approver }, { role: 'Asset Manager', name: r.approver === 'Rex Kumar' ? 'Oday Aljundi' : 'Rex Kumar' }];
+    if (r.priority === 'High' || r.qty >= 10) lv.push({ role: 'Finance Controller', name: 'Layla H.' });
+    return lv;
+  }
+  /** Which approval rule applies, shown above the chain. */
+  readonly chainRule = computed(() => {
+    const n = this.chainOf(this.selected()).length;
+    return n === 1 ? 'Single-level rule: standard movement (qty < 5, normal priority)' : n === 2 ? 'Multi-level rule: qty ≥ 5 or deployment' : 'Multi-level rule: high priority or qty ≥ 10';
+  });
+  readonly levels = computed(() => {
+    const r = this.selected(), chain = this.chainOf(r), cur = r.lvl ?? 0;
+    return chain.map((l, i) => {
+      let state: LevelState;
+      if (r.status === 'Approved' || r.status === 'In Progress') state = 'Approved';
+      else if (r.status === 'Rejected') state = i < cur ? 'Approved' : i === cur ? 'Rejected' : 'Not Reached';
+      else state = i < cur ? 'Approved' : i === cur ? 'Pending' : 'Waiting';
+      return { ...l, no: i + 1, state, when: r.stamps?.[i] ?? '', cls: state === 'Approved' ? 'done' : state === 'Rejected' ? 'bad' : state === 'Pending' ? 'cur' : '' };
+    });
+  });
+  readonly levelText = computed(() => {
+    const r = this.selected(), n = this.chainOf(r).length;
+    if (n === 1) return 'Single-level';
+    return r.status === 'Pending' ? `Multi-level · Level ${(r.lvl ?? 0) + 1} of ${n}` : `Multi-level · ${n} levels`;
+  });
+  levelClass(s: LevelState): string { return s === 'Approved' ? 'ap' : s === 'Rejected' ? 'rj' : s === 'Pending' ? 'pa' : 'un'; }
+
+  kpiValue(k:{ value?: string; key?: string }): string {
     return k.key === 'pending' ? String(this.pendingCount()) : (k.value ?? '');
   }
   setTab(t: 'Pending' | 'Approved' | 'Rejected' | 'All'): void {
@@ -142,8 +182,17 @@ export class AssetMovementApproval {
   decide(no: string, status: 'Approved' | 'Rejected'): void {
     const r = this.requests().find((x) => x.no === no);
     if (!r || r.status !== 'Pending') return;
-    this.requests.update((list) => list.map((x) => (x.no === no ? { ...x, status, aging: '—' } : x)));
-    this.log(no, `${status === 'Approved' ? 'Approved' : 'Rejected'} the request.`);
+    const chain = this.chainOf(r), cur = r.lvl ?? 0, stamps = [...(r.stamps ?? [])];
+    stamps[cur] = this.now();
+    if (status === 'Approved' && cur < chain.length - 1) {
+      // Multi-level: this level approves and the request moves on to the next approver.
+      const nxt = chain[cur + 1];
+      this.requests.update((list) => list.map((x) => (x.no === no ? { ...x, chain, stamps, lvl: cur + 1, approver: nxt.name, aging: '0h 00m' } : x)));
+      this.log(no, `Approved Level ${cur + 1} (${chain[cur].role}). Forwarded to Level ${cur + 2} – ${nxt.role} (${nxt.name}).`);
+      return;
+    }
+    this.requests.update((list) => list.map((x) => (x.no === no ? { ...x, chain, stamps, status, aging: '—' } : x)));
+    this.log(no, `${status === 'Approved' ? 'Approved' : 'Rejected'} the request${chain.length > 1 ? ` at Level ${cur + 1} (${chain[cur].role})` : ''}.`);
     this.page.set(Math.min(this.page(), this.pages()));
   }
   addComment(): void {
@@ -153,9 +202,10 @@ export class AssetMovementApproval {
     this.comment.set('');
   }
   private log(no: string, text: string): void {
-    const a: Activity = { who: 'Oday Aljundi', text, when: new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) };
+    const a: Activity = { who: 'Oday Aljundi', text, when: this.now() };
     this.extraActivity.update((m) => ({ ...m, [no]: [a, ...(m[no] ?? [])] }));
   }
+  private now(): string { return new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
 
   initials(n: string): string { return n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase(); }
   typeClass(t: MoveType): string { return t === 'Transfer' ? 'tr' : t === 'Relocation' ? 'rel' : t === 'Deployment' ? 'dep' : 'ret'; }
