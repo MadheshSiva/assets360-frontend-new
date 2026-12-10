@@ -2,20 +2,20 @@
 
 :host {
   /* Height of the white header; the page and fixed drawers sit below it (pages that use top: 72px still clear it). */
-  --piq-topbar-h: 64px;
+  --piq-topbar-h: 62px;
   /* Full-height sidebar and header, edge to edge (no floating gap or rounded shell) */
   --piq-shell-gap: 0px;
   --piq-shell-radius: 0px;
   /* Current sidebar width: the header and the page start right of it */
-  --piq-side-w: var(--piq-sidebar-width, 270px);
+  --piq-side-w: var(--piq-sidebar-width, 280px);
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--app-zoom, 1));
   font-family: var(--piq-font);
-  background: #f5f8fc;
+  background: #f5f5fb;
 
   &.sidebar-collapsed {
-    --piq-side-w: var(--piq-sidebar-collapsed-width, 72px);
+    --piq-side-w: var(--piq-sidebar-collapsed-width, 84px);
   }
 }
 
@@ -23,7 +23,7 @@
   display: flex;
   position: relative;
   flex: 1;
-  min-height: calc(100vh - var(--piq-topbar-h));
+  min-height: calc((100vh / var(--app-zoom, 1)) - var(--piq-topbar-h));
 }
 
 .main-area {
@@ -33,10 +33,9 @@
   margin-left: var(--piq-side-w);
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   min-width: 0;
-  padding-left: 20px;
-  padding-right: 16px;
-  padding-top: 14px;
-  background: #f5f8fc;
+  /* People360 content padding: 18 24 24 28 (top right bottom left) */
+  padding: 18px 24px 24px 28px;
+  background: #f5f5fb;
 }
 
 /* White header across the top, to the right of the full-height sidebar */
@@ -55,10 +54,11 @@
   flex: 1;
   /* Very wide screens (2560): the page stops growing at 100rem (2000 px at the 20 px root) and centres in the remaining width */
   width: 100%;
-  max-width: 100rem;
-  margin-inline: auto;
-  padding-top: 3px;
-  background: #f5f8fc;
+  /* fluid like People360: no max-width */
+  max-width: none;
+  margin-inline: 0;
+  padding-top: 0;
+  background: #f5f5fb;
   overflow-x: hidden;
   min-width: 0;
 }
@@ -66,10 +66,11 @@
 @media (max-width: 720px) {
   :host,
   :host.sidebar-collapsed {
-    --piq-side-w: var(--piq-sidebar-collapsed-width, 72px);
+    --piq-side-w: var(--piq-sidebar-collapsed-width, 84px);
   }
 
+  .main-area { padding: 16px; }
   .layout-content {
-    padding: 14px;
+    padding: 0;
   }
 }

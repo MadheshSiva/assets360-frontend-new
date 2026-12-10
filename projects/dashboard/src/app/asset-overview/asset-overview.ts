@@ -484,7 +484,7 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
   /**
    * The KPI cards' figures from the existing APIs. A figure is null while its source loads or when it failed;
    * the matching *State says which ('loading' shows …, 'error' shows – with "Could not load").
-   * Lifecycle Value has no API in any service yet, so it is not here.
+   * Lifecycle Value = book value from the same summary.
    */
   get kpis() {
     const st = this.ok(this.statusData);
@@ -509,7 +509,14 @@ export class AssetOverview implements AfterViewInit, OnDestroy {
       // live reading: moves a little while the header is Live (asset counts are a register and stay as they are)
       health: health?.value === null || health?.value === undefined ? null : drift('ao.health', round(health.value) ?? 0, { step: 0.3, spread: 0.9, min: 0, max: 100 }), healthState: perfState,
       healthChange: round(health?.change), healthUnit: health?.changeUnit === 'points' ? ' pts' : '%',
+      // book value of the register (Report Analytics summary), shown compact: ₹21.4L
+      lifecycle: perf?.lifecycleValue?.value ?? null, lifecycleChange: round(perf?.lifecycleValue?.change), lifecycleState: perfState,
     };
+  }
+
+  /** Compact rupee amount for the Lifecycle Value tile (₹21.4L, ₹1.2Cr); follows the page language's digits. */
+  money(v: number): string {
+    return new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(v);
   }
 
   /** Placeholder for a figure that is not there: … while loading, – when it could not be loaded or has no data. */

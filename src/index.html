@@ -5,6 +5,8 @@
   <title>Asset360</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Map tile servers (OpenStreetMap) require a Referer: never send "no-referrer"/"same-origin" -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" type="image/png" href="PurpleIQLOGOPurpleBright.png">
   <script>
     // Language (src/app/i18n/i18n.ts): set lang/dir and start the dictionary download before the app loads, and hide the

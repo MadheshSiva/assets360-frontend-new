@@ -31,7 +31,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 73px);
+  height: calc((100vh / var(--app-zoom, 1)) - 73px);
   min-height: 480px;
 }
 

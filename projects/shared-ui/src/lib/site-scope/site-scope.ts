@@ -23,13 +23,19 @@ export const SITE_SCOPES: SiteScopeOption[] = [
     id: 'head-office',
     name: 'Head Office',
     city: 'Dubai',
-    aliases: ['head office', 'dubai hq', 'hq', 'dubai head office', 'building a', 'building b', 'building c', 'data center', 'dc-01', 'dubai branch', 'site a', 'site-chn-01', 'london office', 'main office', 'doha office', 'dubai office', 'data centre', 'main building', 'block a', 'block b', 'office tower', 'training room', 'finance dept'],
+    aliases: ['head office', 'dubai hq', 'hq', 'dubai head office', 'building a', 'building b', 'building c', 'data center', 'dc-01', 'dubai branch', 'site a', 'london office', 'main office', 'doha office', 'dubai office', 'data centre', 'main building', 'block a', 'block b', 'office tower', 'training room', 'finance dept'],
   },
   {
     id: 'dubai-plant',
     name: 'Dubai Plant',
     city: 'Dubai',
     aliases: ['dubai plant', 'main plant', 'plant a', 'plant b', 'dubai facility', 'workshop', 'site-blr-01', 'airport', 'dubai factory', 'metal park', 'riverside industrial campus', 'riverside', 'field operations'],
+  },
+  {
+    id: 'chennai-plant',
+    name: 'Chennai Plant',
+    city: 'Chennai',
+    aliases: ['chennai plant', 'chennai', 'chn', 'site-chn-01', 'chennai manufacturing plant', 'sriperumbudur', 'production block a', 'zone_1', 'zone_2', 'zone_3', 'zone_4'],
   },
   {
     id: 'main-substation',

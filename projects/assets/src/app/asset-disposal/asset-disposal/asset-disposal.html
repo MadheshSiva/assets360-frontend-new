@@ -42,7 +42,7 @@
 
   <!-- ===== Filters ===== -->
   <form class="card filters" (ngSubmit)="onFilter()">
-    <label class="search"><lucide-icon [img]="icons.Search" [size]="16"></lucide-icon><input type="search" name="q" [(ngModel)]="search" (ngModelChange)="onFilter()" placeholder="Search by asset name, tag, disposal ID..." aria-label="Search disposal requests" /></label>
+    <label class="search"><lucide-icon [img]="icons.Search" [size]="16"></lucide-icon><input type="search" name="q" [(ngModel)]="search" (ngModelChange)="onFilter()" placeholder="Search asset, tag or disposal ID..." aria-label="Search disposal requests" /></label>
     <label class="field"><span class="field-label">Status</span><select class="control" name="status" [(ngModel)]="statusFilter" (ngModelChange)="onFilter()"><option value="">{{ allStatusLabel }}</option><option *ngFor="let s of statuses" [value]="s">{{ s }}</option></select></label>
     <label class="field"><span class="field-label">Disposal Method</span><select class="control" name="method" [(ngModel)]="methodFilter" (ngModelChange)="onFilter()"><option value="">All Methods</option><option *ngFor="let m of methods" [value]="m">{{ m }}</option></select></label>
     <label class="field"><span class="field-label">Category</span><select class="control" name="cat" [(ngModel)]="categoryFilter" (ngModelChange)="onFilter()"><option value="">All Categories</option><option *ngFor="let c of categories" [value]="c">{{ c }}</option></select></label>
@@ -90,7 +90,7 @@
               <th>Disposal ID</th>
               <th>Asset</th>
               <th>Asset Tag</th>
-              <th>Location</th>
+              <th>Area</th>
               <th>Disposal Method</th>
               <th>Status</th>
               <th>Requested Date</th>
@@ -109,7 +109,7 @@
                 </span>
               </td>
               <td class="nowrap">{{ r.tag }}<small *ngIf="r.serial">SN: {{ r.serial }}</small></td>
-              <td class="nowrap">{{ r.location }}</td>
+              <td class="nowrap">{{ areaOf(r) }}</td>
               <td class="nowrap">{{ r.method }}</td>
               <td><span class="status" [ngClass]="statusClass(r.status)">{{ r.status }}</span></td>
               <td class="nowrap">{{ r.requested | date: 'dd MMM yyyy' }}</td>
@@ -182,7 +182,7 @@
         <dt>Location</dt><dd>{{ s.locationDetail }}</dd>
         <dt>Disposal Method</dt><dd>{{ s.method }}</dd>
         <dt>Reason</dt><dd>{{ s.reason }}</dd>
-        <dt>Est. Value</dt><dd>AED {{ s.value | number: '1.2-2' }}</dd>
+        <dt>Est. Value</dt><dd>INR {{ s.value | number: '1.2-2' }}</dd>
         <dt>Requested By</dt><dd>{{ s.requestedBy }}</dd>
         <dt>Requested On</dt><dd>{{ s.requested | date: 'dd MMM yyyy HH:mm' }}</dd>
         <dt>Status</dt><dd><span class="status" [ngClass]="statusClass(s.status)">{{ s.status }}</span></dd>
@@ -193,7 +193,7 @@
           <span class="dp-item">
             <span class="asset-ic"><lucide-icon [img]="icons.Package" [size]="18"></lucide-icon></span>
             <span class="grow"><strong>{{ it.assetName }}</strong><small>{{ it.tag }}<ng-container *ngIf="it.serial"> · SN: {{ it.serial }}</ng-container></small></span>
-            <small class="nowrap">AED {{ it.value | number: '1.2-2' }}</small>
+            <small class="nowrap">INR {{ it.value | number: '1.2-2' }}</small>
           </span>
         </li>
       </ul>
@@ -278,7 +278,7 @@
       <div class="three">
         <label class="field"><span class="field-label">Disposal Method</span><select class="control" [(ngModel)]="f.method" name="method"><option *ngFor="let m of methods" [value]="m">{{ m }}</option></select></label>
         <label class="field"><span class="field-label">Reason</span><select class="control" [(ngModel)]="f.reason" name="reason"><option *ngFor="let r of reasons" [value]="r">{{ r }}</option></select></label>
-        <label class="field"><span class="field-label">Est. Value (AED)</span><input class="control" type="number" min="0" [(ngModel)]="f.value" name="value" /></label>
+        <label class="field"><span class="field-label">Est. Value (INR)</span><input class="control" type="number" min="0" [(ngModel)]="f.value" name="value" /></label>
       </div>
       <p *ngIf="formError" class="form-error" role="alert">{{ formError }}</p>
       <div class="modal-foot"><button type="button" class="btn btn-outline" (click)="form = null">Cancel</button><button type="submit" class="btn btn-primary">{{ f.id ? 'Save Changes' : 'Create Request' }}</button></div>

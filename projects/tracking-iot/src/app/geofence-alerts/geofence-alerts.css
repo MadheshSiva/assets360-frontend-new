@@ -112,7 +112,8 @@ select.control {
 .filters .search { flex: 1 1 220px; max-width: 320px; }
 
 /* ===== Tables ===== */
-.table-wrap { overflow-x: auto; }
+/* position: the screen-reader-only spans (.sr, absolute) inside the table must stay in this scroll box, not widen the page */
+.table-wrap { position: relative; overflow-x: auto; }
 .dt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .dt th { padding: 8px 9px; border-bottom: 1px solid var(--ga-border); background: #f8f8fc; font-weight: 600; text-align: left; white-space: nowrap; }
 .dt td { padding: 7px 9px; border-bottom: 1px solid #f0f1f4; vertical-align: middle; }

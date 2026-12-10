@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   LucideAngularModule,
+  Bell,
   Check,
   ChevronRight,
   CircleQuestionMark,
@@ -13,10 +14,14 @@ import {
   FileText,
   Globe,
   Landmark,
+  LayoutGrid,
   Lock,
   LogOut,
+  Moon,
+  Palette,
   Settings,
   Sparkles,
+  Sun,
   User,
   Users,
   X,
@@ -167,6 +172,16 @@ export class Topbar {
 
   // ---- page search (Ctrl+K): the pages of the sidebar menu
   private readonly navSearch = inject(NavSearchService);
+
+  // ---- apps launcher: the modules of the sidebar menu as a tile grid
+  readonly modules = this.navSearch.modules;
+  appsOpen = false;
+  readonly ico = { bell: Bell, moon: Moon, sun: Sun, palette: Palette, apps: LayoutGrid };
+
+  openModule(path: string): void {
+    this.appsOpen = false;
+    void this.router.navigateByUrl(path);
+  }
   searchQuery = '';
   searchOpen = false;
   searchIndex = 0;

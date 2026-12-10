@@ -314,7 +314,7 @@
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.88);
   text-decoration: none;
-  font-size: 0.844rem;
+  font-size: var(--p360-fs-nav, 12.4px);
   font-weight: 500;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 
@@ -473,7 +473,7 @@
   border-radius: 8px;
   color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
-  font-size: 0.813rem;
+  font-size: var(--p360-fs-subnav, 12.3px);
   font-weight: 500;
   line-height: 1.25;
   padding-block: 6px;
@@ -535,7 +535,7 @@
   position: fixed;
   top: 0;
   left: 280px; /* same as sidebar */
-  height: 100vh;
+  height: calc(100vh / var(--app-zoom, 1));
   width: 270px;
   overflow-y: auto;
 
@@ -828,12 +828,12 @@
 }
 
 .nav-item {
-  min-height: 40px;
+  min-height: 38px;
   gap: 12px;
   padding: 0 10px;
-  border-radius: 12px;
+  border-radius: 10px;
   color: rgba(237, 233, 254, 0.82);
-  font-size: 0.844rem;
+  font-size: var(--p360-fs-nav, 12.4px);
   font-weight: 500;
   letter-spacing: 0.005em;
 
@@ -939,7 +939,7 @@
   min-height: 34px;
   padding: 0 12px;
   border-radius: 9px;
-  font-size: 0.813rem;
+  font-size: var(--p360-fs-subnav, 12.3px);
   color: rgba(221, 214, 254, 0.75);
 
   &:hover:not(.active) {
@@ -1109,7 +1109,7 @@
 }
 
 .nav-item {
-  min-height: 44px;
+  min-height: 38px;
   color: rgba(255, 255, 255, 0.92);
 
   &:hover:not(.active) {
@@ -1171,9 +1171,9 @@
 }
 
 .nav-dropdown-item {
-  min-height: 38px;
+  min-height: 32px;
   color: rgba(255, 255, 255, 0.88);
-  font-size: 0.844rem;
+  font-size: var(--p360-fs-subnav, 12.3px);
 
   &:hover:not(.active) {
     background: rgba(255, 255, 255, 0.07);

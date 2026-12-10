@@ -529,11 +529,15 @@ export class IotTrackingOverview implements AfterViewInit, OnDestroy {
   // ===== Sites =====
 
   get siteStats() {
-    const rows = this.topSites.map((t) => ({
-      site: { id: t.siteId, name: t.siteName, color: '#2563eb' },
-      total: t.totalAssets, online: t.online, idle: t.idle, offline: t.offline + t.unknown,
-      onlinePct: Math.round(t.onlinePercent * 10) / 10,
-    }));
+    // IoT view: only assets that carry a tag count (untagged assets have no network status), so the card agrees with the KPIs above
+    const rows = this.topSites.map((t) => {
+      const tagged = t.online + t.idle + t.offline;
+      return {
+        site: { id: t.siteId, name: t.siteName, color: '#2563eb' },
+        total: tagged, online: t.online, idle: t.idle, offline: t.offline,
+        onlinePct: tagged ? Math.round((t.online / tagged) * 1000) / 10 : 0,
+      };
+    });
     return this.showAllSites ? rows : rows.slice(0, 3);
   }
 
