@@ -5,20 +5,21 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   LucideAngularModule, Activity, AlertTriangle, Archive, ArrowRightLeft, Boxes, CalendarClock, ChartColumn, CheckCircle2, Columns3, Download,
-  Eye, Hourglass, List, MoreVertical, PackageCheck, Recycle, RefreshCw, Search, Settings2, Trash2, Wrench, X,
+  Eye, Hourglass, List, MoreVertical, PackageCheck, Recycle, RefreshCw, Search, Settings2, Trash2, Wrench, X, ShieldCheck, Check, Info,
 } from 'lucide-angular';
 import {
-  ASSET_RECORDS, AssetRecord, DateScopeService, LifecycleStage, SiteScopeService, TODAY, allowedNextStages, findAsset, lifecycleStage, lifecycleStages, toIsoDate,
+  ASSET_RECORDS, AssetRecord, DateScopeService, LifecycleStage, SiteScopeService, TODAY, findAsset, toIsoDate,
 } from 'shared-ui';
 import {
   CURRENT_USER, DisposalProgress, LifecycleEvent, LifecycleRecord, TransitionInput, activeDisposal, ageYears, allEvents, conditionOf, disposalChecks,
   disposalHandoff, disposalProgress, eolState, eventsOf, lifecycleOf, lifecycleVersion, lifeUsed, netBookValue, plannedReplacement, recordTransition, stageColor,
-  stageName, stageOf, transitionErrors,
+  stageName, stageOf, transitionErrors, allowedNextStages, lifecycleStage, lifecycleStages, transitionRules, TRANSITION_APPROVALS, TransitionApproval, decideTransition,
+  submitTransitionApproval, RETIREMENT_REASONS, OPERATIONAL_STATES, effectiveLife, extensionYears, replacementVariance, preDisposalChecklist,
 } from './lifecycle.data';
 import { LifecycleDetail } from './lifecycle-detail';
 
-type View = 'summary' | 'events' | 'analytics' | 'replacement';
-type ColKey = 'category' | 'site' | 'acquired' | 'commissioned' | 'stage' | 'status' | 'condition' | 'age' | 'life' | 'used' | 'replacement' | 'nbv' | 'disposal';
+type View = 'summary' | 'events' | 'analytics' | 'replacement' | 'rules';
+type ColKey = 'category' | 'site' | 'acquired' | 'installed' | 'commissioned' | 'stage' | 'status' | 'condition' | 'age' | 'life' | 'used' | 'replacement' | 'nbv' | 'disposal';
 type KpiKey = '' | 'IN_SERVICE' | 'COMMISSIONING' | 'nearing' | 'exceeded' | 'RETIRED' | 'pendingDisposal' | 'DISPOSED';
 
 export interface LifecycleRow {
@@ -37,7 +38,8 @@ export interface LifecycleRow {
 const COLUMNS: { key: ColKey; label: string; on: boolean }[] = [
   { key: 'category', label: 'Category / Type', on: true },
   { key: 'site', label: 'Site / Location', on: true },
-  { key: 'acquired', label: 'Acquisition Date', on: false },
+  { key: 'acquired', label: 'Purchase Date', on: false },
+  { key: 'installed', label: 'Installation Date', on: false },
   { key: 'commissioned', label: 'Commissioning Date', on: false },
   { key: 'stage', label: 'Lifecycle Stage', on: true },
   { key: 'status', label: 'Operational Status', on: true },
@@ -65,12 +67,12 @@ const DAY = 86_400_000;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, LifecycleDetail],
   templateUrl: './lifecycle-overview.html',
-  styleUrls: ['../asset-location-history/location-history-overview.css', './lifecycle-overview.css'],
+  styleUrls: ['../asset-location-history/location-history-overview.css', './lifecycle-overview.css', './lifecycle-ext.css'],
 })
 export class LifecycleOverview {
   readonly icons = {
     Activity, AlertTriangle, Archive, ArrowRightLeft, Boxes, CalendarClock, ChartColumn, CheckCircle2, Columns3, Download, Eye, Hourglass, List,
-    MoreVertical, PackageCheck, Recycle, RefreshCw, Search, Settings2, Trash2, Wrench, X,
+    MoreVertical, PackageCheck, Recycle, RefreshCw, Search, Settings2, Trash2, Wrench, X, ShieldCheck, Check, Info,
   };
   readonly columns = COLUMNS.map((c) => ({ ...c }));
   readonly dueOptions = REPLACEMENT_DUE;
@@ -119,7 +121,7 @@ export class LifecycleOverview {
     route.data.pipe(takeUntilDestroyed()).subscribe((d) => (this.view = (d['view'] as View) ?? 'summary'));
     route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((q) => {
       const v = q.get('view') as View | null;
-      if (v && ['summary', 'events', 'analytics', 'replacement'].includes(v)) this.view = v;
+      if (v && ['summary', 'events', 'analytics', 'replacement', 'rules'].includes(v)) this.view = v;
     });
     route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => (this.tag = findAsset(p.get('tag'))?.tag ?? ''));
     // header site / date range or new lifecycle events: back to page 1, drop a selection that left the scope
@@ -274,6 +276,77 @@ export class LifecycleOverview {
   get visibleCount(): number {
     return this.columns.filter((c) => c.on).length;
   }
+
+  /** Assets per lifecycle stage (8 stages); the counts always add up to Total Registered Assets. */
+  get stageMix(): { code: string; name: string; color: string; n: number }[] {
+    const rows = this.allRows;
+    return this.stages.map((s) => ({ code: s.code, name: s.name, color: s.color, n: rows.filter((r) => r.stage === s.code).length }));
+  }
+
+  get stageMixTotal(): number {
+    return this.stageMix.reduce((n, s) => n + s.n, 0);
+  }
+
+  readonly operationalStates = OPERATIONAL_STATES;
+  readonly retirementReasons = RETIREMENT_REASONS;
+  readonly dataSources = [
+    { code: 'FE', label: 'Frontend Input' },
+    { code: 'LM', label: 'Linked Master' },
+    { code: 'BE', label: 'Backend Processing' },
+    { code: 'FD', label: 'Field Device' },
+    { code: 'EXT', label: 'External Integration' },
+  ];
+
+  // ===== Lifecycle Transition Rules & approvals =====
+
+  get rules() {
+    return transitionRules();
+  }
+
+  get approvals(): TransitionApproval[] {
+    lifecycleVersion();
+    const tags = new Set(this.allRows.map((r) => r.asset.tag));
+    return TRANSITION_APPROVALS.filter((a) => tags.has(a.tag));
+  }
+
+  get pendingApprovals(): number {
+    return this.approvals.filter((a) => a.status === 'Pending').length;
+  }
+
+  decide(a: TransitionApproval, approve: boolean): void {
+    const errors = decideTransition(a, approve, approve ? '' : 'Rejected from the approvals queue');
+    if (errors.length) return this.showToast(`${a.id} could not be approved: ${errors[0]}`);
+    this.showToast(approve ? `${a.id} approved: ${a.tag} ${stageName(a.from)} → ${stageName(a.to)} recorded` : `${a.id} rejected; ${a.tag} stays ${stageName(a.from)}`);
+  }
+
+  approvalClass(s: TransitionApproval['status']): string {
+    return s === 'Approved' ? 'st-green' : s === 'Rejected' ? 'st-red' : 'st-amber';
+  }
+
+  // ===== Replacement planning: budget, planned vs actual =====
+
+  /** Assets already replaced (retired / pending disposal / disposed with an actual replacement date). */
+  get replacedRows(): LifecycleRow[] {
+    return this.rows.filter((r) => !!r.rec.replacementPlan.actualDate).sort((a, b) => (b.rec.replacementPlan.actualDate ?? '').localeCompare(a.rec.replacementPlan.actualDate ?? ''));
+  }
+
+  get replacementTotals() {
+    const list = this.replacementRows;
+    const estimate = list.reduce((n, r) => n + r.rec.replacementEstimate, 0);
+    const budget = list.reduce((n, r) => n + r.rec.replacementPlan.budget, 0);
+    return { estimate, budget, gap: estimate - budget, approved: list.filter((r) => r.rec.replacementPlan.budgetStatus === 'Approved').length, extended: list.filter((r) => extensionYears(r.rec) > 0).length };
+  }
+
+  budgetClass(s: string): string {
+    return s === 'Approved' ? 'st-green' : s === 'Requested' ? 'st-amber' : 'st-gray';
+  }
+
+  variance(r: LifecycleRow): number | null {
+    return replacementVariance(r.rec);
+  }
+
+  readonly effectiveLife = effectiveLife;
+  readonly extensionYears = extensionYears;
 
   // ===== Views =====
 
@@ -536,6 +609,19 @@ export class LifecycleOverview {
     this.showToast(`${this.stageAsset.tag}: ${stageName(e.from)} → ${stageName(e.to)} recorded`);
   }
 
+  /** Transitions that need approval go to the approvals queue (Lifecycle Transition Rules); the stage changes on approval. */
+  submitForApproval(): void {
+    if (!this.stageAsset) {
+      this.stageErrors = ['Choose the asset.'];
+      return;
+    }
+    this.stageErrors = transitionErrors(this.stageAsset, this.stageForm, true);
+    if (this.stageErrors.length) return;
+    const a = submitTransitionApproval(this.stageAsset, this.stageForm);
+    this.stageOpen = false;
+    this.showToast(`${a.id} sent for approval (${a.approverRole}): ${a.tag} ${stageName(a.from)} → ${stageName(a.to)}`);
+  }
+
   // ----- Request Disposal (hand-over to the Disposal module) -----
 
   disposalAsset: AssetRecord | null = null;
@@ -547,6 +633,11 @@ export class LifecycleOverview {
 
   get disposalCheck() {
     return this.disposalAsset ? disposalChecks(this.disposalAsset) : { blockers: [], warnings: [] };
+  }
+
+  /** The 7 pre-disposal checks (owner modules), shown before continuing. */
+  get preChecks() {
+    return this.disposalAsset ? preDisposalChecklist(this.disposalAsset) : [];
   }
 
   /** What is passed to the Disposal module (shown before continuing). */
@@ -577,9 +668,9 @@ export class LifecycleOverview {
   // ===== Export =====
 
   export(): void {
-    const head = ['Asset ID', 'Asset Name', 'Category', 'Type', 'Site', 'Location', 'Acquisition Date', 'Commissioning Date', 'Lifecycle Stage', 'Operational Status', 'Condition',
+    const head = ['Asset ID', 'Asset Name', 'Category', 'Type', 'Site', 'Location', 'Purchase Date', 'Installation Date', 'Commissioning Date', 'Lifecycle Stage', 'Operational Status', 'Condition',
       'Asset Age (years)', 'Expected Useful Life (years)', 'Life Used (%)', 'Planned Replacement', 'Net Book Value (AED)', 'Disposal Status'];
-    const lines = [head, ...this.rows.map((r) => [r.asset.tag, r.asset.name, r.asset.category, r.asset.type, r.asset.site, r.asset.area, r.rec.acquisitionDate, r.rec.commissioningDate ?? '',
+    const lines = [head, ...this.rows.map((r) => [r.asset.tag, r.asset.name, r.asset.category, r.asset.type, r.asset.site, r.asset.area, r.rec.acquisitionDate, r.rec.installationDate ?? '', r.rec.commissioningDate ?? '',
       stageName(r.stage), r.asset.status, r.condition, r.age, r.rec.usefulLifeYears, r.used, r.replacement, r.nbv, r.disposal])];
     const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

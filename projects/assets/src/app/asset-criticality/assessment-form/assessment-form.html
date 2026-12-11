@@ -312,6 +312,11 @@
       <p class="muted caf-side-note">Criticality measures the consequence of failure, not condition or health. Weights and score ranges come from Master Data → Asset Criticality Configuration.</p>
     </aside>
   </div>
+
+  <!-- What the level drives, override rules and the configurable weights (review 4.14) -->
+  <section class="card panel" aria-label="Criticality model">
+    <app-criticality-review-panel [tag]="input.assetTag || null" [tab]="'influence'"></app-criticality-review-panel>
+  </section>
 </section>
 
 <ng-template #dash><span class="muted">—</span></ng-template>

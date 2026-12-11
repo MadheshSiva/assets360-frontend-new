@@ -26,6 +26,11 @@ import {
   Trash2,
   Upload,
   X,
+  Columns2,
+  MapPin,
+  ScanText,
+  ShieldCheck,
+  Clock,
 } from 'lucide-angular';
 import {
   ASSET_RECORDS,
@@ -44,6 +49,54 @@ import {
 import { AssetDetail, AssetImage, ImageEvent, cloneDetail, loadAssetDetail } from '../asset-details/asset-details';
 
 type ViewMode = 'grid' | 'list';
+
+/** Where an image was captured (review 4.12). */
+type ImageSource = 'Registration' | 'Mobile' | 'Inspection' | 'Maintenance' | 'IoT' | 'Audit';
+type DataSource = 'FE' | 'LM' | 'BE' | 'FD' | 'EXT';
+
+/** A pin with a label placed over the image; x / y are percentages of the image size. */
+interface Annotation {
+  x: number;
+  y: number;
+  label: string;
+}
+
+/** Capture metadata kept alongside each image (DEMO MODE, in memory). */
+interface ImageMeta {
+  source: ImageSource;
+  /** Original capture timestamp (EXIF / device), yyyy-MM-ddTHH:mm; differs from the upload date. */
+  capturedAt: string;
+  /** Component the image shows; '' for asset-level images. */
+  component: string;
+  /** Linked work order or inspection, e.g. WO-2026-0412. */
+  linkedRef: string;
+  annotations: Annotation[];
+}
+
+/** Values read from a nameplate photo; never written to the asset master until a user verifies them. */
+interface OcrResult {
+  manufacturer: string;
+  model: string;
+  serial: string;
+  rating: string;
+  confidence: number;
+  applied: boolean;
+  appliedBy: string;
+  appliedAt: string;
+}
+
+interface MasterValues {
+  manufacturer: string;
+  model: string;
+  serial: string;
+}
+
+const IMAGE_SOURCES: ImageSource[] = ['Registration', 'Mobile', 'Inspection', 'Maintenance', 'IoT', 'Audit'];
+const COMPONENTS = ['Engine', 'Alternator', 'Control Panel', 'Cooling System', 'Fuel System', 'Battery', 'Exhaust System'];
+const IMG_META = new Map<number, ImageMeta>();
+const OCR_RESULTS = new Map<number, OcrResult>();
+/** Asset-master identity values confirmed from a nameplate (per asset tag). */
+const APPLIED_MASTER = new Map<string, MasterValues>();
 
 /** Images of one asset uploaded together: one row in the all-assets list. */
 interface ImageGroup {
@@ -74,6 +127,9 @@ interface UploadForm {
   location: string;
   description: string;
   remarks: string;
+  source: ImageSource;
+  component: string;
+  linkedRef: string;
 }
 
 interface EditForm {
@@ -84,6 +140,9 @@ interface EditForm {
   tags: string;
   location: string;
   remarks: string;
+  source: ImageSource;
+  component: string;
+  linkedRef: string;
 }
 
 const CURRENT_USER = 'Rex Kumar';
@@ -138,7 +197,33 @@ export class AssetImages implements OnDestroy {
   readonly icons = {
     ChevronDown, ChevronLeft, ChevronRight, CloudUpload, Download, EllipsisVertical, Eye, History, ImageIcon,
     LayoutGrid, List, Maximize2, Pencil, Plus, Printer, RefreshCw, Search, Star, Trash2, Upload, X,
+    Columns2, MapPin, ScanText, ShieldCheck, Clock,
   };
+
+  readonly imageSources = IMAGE_SOURCES;
+  readonly components = COMPONENTS;
+  readonly sourceLegend: { code: DataSource; label: string }[] = [
+    { code: 'FE', label: 'Frontend Input (registration / mobile / audit upload)' },
+    { code: 'LM', label: 'Linked Module (Inspection / Maintenance)' },
+    { code: 'BE', label: 'Backend Processing (OCR)' },
+    { code: 'FD', label: 'Field Device (IoT camera)' },
+    { code: 'EXT', label: 'External Integration' },
+  ];
+  sourceFilter = '';
+  /** '' all, 'asset' asset-level only, or a component name. */
+  componentFilter = '';
+
+  // Annotations on the preview
+  annotating = false;
+  pinLabel = '';
+
+  // Before / after comparison
+  compare: { before: number; after: number } | null = null;
+  compareSplit = 50;
+
+  // Nameplate OCR: image whose values wait for confirmation
+  ocrConfirmId: number | null = null;
+  ocrVerified = false;
 
   /** The asset named by ?tag=; when it is missing or unknown the page shows a "not found" message. */
   asset: AssetHeader = assetHeader(ASSET_RECORDS[0]);
@@ -311,6 +396,160 @@ export class AssetImages implements OnDestroy {
     return bytes >= MB ? `${(bytes / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
 
+  // ===== Capture metadata, components, linked records (review 4.12) =====
+
+  /** Capture metadata, seeded from the image type the first time it is asked for. */
+  meta(img: AssetImage): ImageMeta {
+    let m = IMG_META.get(img.id);
+    if (!m) {
+      const t = img.type;
+      const source: ImageSource =
+        t === 'Inspection' ? 'Inspection'
+        : t === 'Maintenance' || t === 'Damage / Defect' ? 'Maintenance'
+        : t === 'Component' ? 'Mobile'
+        : t === 'Other' ? 'Audit'
+        : img.id % 9 === 0 ? 'IoT'
+        : 'Registration';
+      const year = img.uploadedAt.slice(0, 4);
+      const seq = String(400 + (img.id % 90)).padStart(4, '0');
+      const annotations: Annotation[] =
+        t === 'Damage / Defect' ? [{ x: 42, y: 38, label: 'Oil seepage' }, { x: 66, y: 62, label: 'Corroded bracket' }]
+        : t === 'Nameplate' ? [{ x: 50, y: 30, label: 'Serial no. area' }]
+        : t === 'Inspection' ? [{ x: 35, y: 55, label: 'Checked OK' }]
+        : [];
+      m = {
+        source,
+        // Original capture time from the device, a few hours to days before upload
+        capturedAt: shiftHours(img.uploadedAt, -((img.id % 5) * 7 + 2)),
+        component: t === 'Component' ? COMPONENTS[img.id % COMPONENTS.length] : t === 'Maintenance' && img.id % 2 === 0 ? 'Engine' : '',
+        linkedRef: source === 'Inspection' ? `INS-${year}-${seq}` : source === 'Maintenance' ? `WO-${year}-${seq}` : '',
+        annotations,
+      };
+      IMG_META.set(img.id, m);
+    }
+    return m;
+  }
+
+  sourceTag(img: AssetImage): DataSource {
+    const s = this.meta(img).source;
+    return s === 'IoT' ? 'FD' : s === 'Inspection' || s === 'Maintenance' ? 'LM' : 'FE';
+  }
+
+  /** The asset's primary image (shown in the header and on the Asset 360° profile). */
+  isPrimary(img: AssetImage): boolean {
+    return this.isAssetPhoto(img);
+  }
+
+  // ===== Annotations =====
+
+  toggleAnnotate(): void {
+    this.annotating = !this.annotating;
+    this.pinLabel = '';
+  }
+
+  addPin(event: MouseEvent, img: AssetImage): void {
+    if (!this.annotating) return;
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = Math.round(((event.clientX - box.left) / box.width) * 100);
+    const y = Math.round(((event.clientY - box.top) / box.height) * 100);
+    const m = this.meta(img);
+    const label = this.pinLabel.trim() || `Note ${m.annotations.length + 1}`;
+    m.annotations = [...m.annotations, { x, y, label }];
+    this.pinLabel = '';
+    this.logEvent(img, `Annotation added: ${label}`);
+  }
+
+  removePin(img: AssetImage, index: number): void {
+    const m = this.meta(img);
+    const [pin] = m.annotations.splice(index, 1);
+    m.annotations = [...m.annotations];
+    if (pin) this.logEvent(img, `Annotation removed: ${pin.label}`);
+  }
+
+  // ===== Before / after comparison =====
+
+  /** Images of the same asset, oldest capture first, for the comparison pickers. */
+  compareOptions(img: AssetImage | undefined): AssetImage[] {
+    if (!img) return [];
+    return this.images
+      .filter((i) => i.assetTag === img.assetTag)
+      .sort((a, b) => this.meta(a).capturedAt.localeCompare(this.meta(b).capturedAt));
+  }
+
+  openCompare(img: AssetImage): void {
+    this.closeMenus();
+    const options = this.compareOptions(img);
+    // Prefer an earlier image of the same component / type as the "before"
+    const earlier = options.filter((o) => o.id !== img.id && this.meta(o).capturedAt <= this.meta(img).capturedAt);
+    const sameKind = earlier.filter((o) => o.type === img.type || (this.meta(o).component && this.meta(o).component === this.meta(img).component));
+    const before = sameKind[0] ?? earlier[0] ?? options.find((o) => o.id !== img.id) ?? img;
+    this.compare = { before: before.id, after: img.id };
+    this.compareSplit = 50;
+  }
+
+  imageById(id: number): AssetImage | undefined {
+    return this.images.find((i) => i.id === id);
+  }
+
+  // ===== Nameplate OCR =====
+
+  /** OCR result for a nameplate image (BE); other image types have none. */
+  ocr(img: AssetImage): OcrResult | null {
+    if (img.type !== 'Nameplate') return null;
+    let r = OCR_RESULTS.get(img.id);
+    if (!r) {
+      const rec = findAsset(img.assetTag);
+      const gen = img.assetTag === 'GEN-00045';
+      r = {
+        manufacturer: gen ? 'Caterpillar' : rec?.manufacturer ?? '',
+        model: gen ? 'C250D6E' : rec?.model ?? '',
+        serial: gen ? 'CAT00C25PG4471029' : rec?.serialNumber || `SN-${(img.assetTag ?? 'X').replace(/\W/g, '')}-${1000 + img.id}`,
+        rating: gen ? '250 kVA / 200 kW · 415 V · 50 Hz' : '',
+        confidence: gen ? 96 : 88 + (img.id % 9),
+        applied: false,
+        appliedBy: '',
+        appliedAt: '',
+      };
+      OCR_RESULTS.set(img.id, r);
+    }
+    return r;
+  }
+
+  /** Identity values currently in the asset master for the image's asset. */
+  masterFor(img: AssetImage): MasterValues {
+    const tag = img.assetTag ?? '';
+    const applied = APPLIED_MASTER.get(tag);
+    if (applied) return applied;
+    const rec = findAsset(tag);
+    return { manufacturer: rec?.manufacturer ?? '', model: rec?.model ?? '', serial: rec?.serialNumber ?? '' };
+  }
+
+  ocrDiffers(img: AssetImage, field: keyof MasterValues): boolean {
+    const r = this.ocr(img);
+    return !!r && r[field].trim().toLowerCase() !== this.masterFor(img)[field].trim().toLowerCase();
+  }
+
+  askApplyOcr(img: AssetImage): void {
+    this.ocrConfirmId = img.id;
+    this.ocrVerified = false;
+  }
+
+  get ocrConfirmImage(): AssetImage | undefined {
+    return this.ocrConfirmId === null ? undefined : this.imageById(this.ocrConfirmId);
+  }
+
+  /** Writes the verified nameplate values to the asset master — only after explicit confirmation. */
+  confirmApplyOcr(): void {
+    const img = this.ocrConfirmImage;
+    const r = img ? this.ocr(img) : null;
+    if (!img || !r || !this.ocrVerified) return;
+    APPLIED_MASTER.set(img.assetTag ?? '', { manufacturer: r.manufacturer, model: r.model, serial: r.serial });
+    Object.assign(r, { applied: true, appliedBy: CURRENT_USER, appliedAt: toIsoDateTime(new Date()) });
+    this.logEvent(img, `Nameplate OCR verified and applied to asset master (serial ${r.serial}, model ${r.model})`);
+    this.ocrConfirmId = null;
+    this.showToast(`Asset master updated for ${img.assetTag} from verified nameplate.`);
+  }
+
   private matchesDate(image: AssetImage): boolean {
     if (!this.dateFilter) return true;
     if (/^\d{4}$/.test(this.dateFilter)) return image.uploadedAt.startsWith(this.dateFilter);
@@ -327,9 +566,13 @@ export class AssetImages implements OnDestroy {
         (!this.typeFilter || i.type === this.typeFilter) &&
         (!this.tagFilter || i.tags.includes(this.tagFilter)) &&
         (!this.uploaderFilter || i.uploadedBy === this.uploaderFilter) &&
+        (!this.sourceFilter || this.meta(i).source === this.sourceFilter) &&
+        (!this.componentFilter ||
+          (this.componentFilter === 'asset' ? !this.meta(i).component : this.meta(i).component === this.componentFilter)) &&
         this.matchesDate(i) &&
         (!q ||
-          [i.title, i.description, i.type, i.fileName, i.remarks, i.assetTag ?? '', this.allAssets ? this.assetName(i) : '', ...i.tags]
+          [i.title, i.description, i.type, i.fileName, i.remarks, i.assetTag ?? '', this.allAssets ? this.assetName(i) : '',
+            this.meta(i).component, this.meta(i).linkedRef, ...i.tags]
             .some((v) => v.toLowerCase().includes(q))),
     );
   }
@@ -396,11 +639,12 @@ export class AssetImages implements OnDestroy {
   }
 
   get hasFilters(): boolean {
-    return !!(this.search || this.assetFilter || this.typeFilter || this.tagFilter || this.uploaderFilter || this.dateFilter);
+    return !!(this.search || this.assetFilter || this.typeFilter || this.tagFilter || this.uploaderFilter || this.dateFilter || this.sourceFilter || this.componentFilter);
   }
 
   clearFilters(): void {
     this.search = this.assetFilter = this.typeFilter = this.tagFilter = this.uploaderFilter = this.dateFilter = '';
+    this.sourceFilter = this.componentFilter = '';
     this.page = 1;
   }
 
@@ -528,6 +772,11 @@ export class AssetImages implements OnDestroy {
         this.lightboxOpen = false;
         return;
       }
+      if (this.ocrConfirmId !== null || this.compare) {
+        this.ocrConfirmId = null;
+        this.compare = null;
+        return;
+      }
       this.upload = this.edit = null;
       this.historyId = null;
       this.deleteIds = null;
@@ -541,7 +790,7 @@ export class AssetImages implements OnDestroy {
       if (event.key === 'ArrowRight') this.galleryStep(1);
       return;
     }
-    const dialogOpen = !!(this.upload || this.edit || this.historyId !== null || this.deleteIds);
+    const dialogOpen = !!(this.upload || this.edit || this.historyId !== null || this.deleteIds || this.compare || this.ocrConfirmId !== null);
     if (typing || dialogOpen || !(this.previewOpen || this.lightboxOpen)) return;
     if (event.key === 'ArrowLeft') this.step(-1);
     if (event.key === 'ArrowRight') this.step(1);
@@ -596,8 +845,8 @@ export class AssetImages implements OnDestroy {
     const store = image.assetTag ? IMG_STORE.get(image.assetTag) : undefined;
     if (store) store.headerImageId = image.id;
     if (!this.allAssets) this.headerImageId = image.id;
-    this.logEvent(image, 'Set as asset photo');
-    this.showToast(`${image.title} is now the asset photo.`);
+    this.logEvent(image, 'Set as primary image');
+    this.showToast(`${image.title} is now the primary image.`);
   }
 
   // ===== Download / export =====
@@ -626,9 +875,10 @@ export class AssetImages implements OnDestroy {
 
   exportCsv(): void {
     this.closeMenus();
-    const head = ['#', ...(this.allAssets ? ['Asset Name', 'Asset ID'] : []), 'Image Name', 'Image Type', 'Tags', 'Uploaded By', 'Upload Date', 'Location', 'File Name', 'File Size', 'Resolution', 'Description', 'Remarks'];
+    const head = ['#', ...(this.allAssets ? ['Asset Name', 'Asset ID'] : []), 'Image Name', 'Image Type', 'Primary', 'Component', 'Source', 'Linked WO / Inspection', 'Tags', 'Uploaded By', 'Capture Date', 'Upload Date', 'Location', 'File Name', 'File Size', 'Resolution', 'Description', 'Remarks'];
     const rows = this.filtered.map((i, n) => [
-      n + 1, ...(this.allAssets ? [this.assetName(i), i.assetTag ?? ''] : []), i.title, i.type, i.tags.join('; '), i.uploadedBy, i.uploadedAt.replace('T', ' '), i.location, i.fileName,
+      n + 1, ...(this.allAssets ? [this.assetName(i), i.assetTag ?? ''] : []), i.title, i.type, this.isPrimary(i) ? 'Yes' : 'No', this.meta(i).component || 'Asset',
+      this.meta(i).source, this.meta(i).linkedRef || '-', i.tags.join('; '), i.uploadedBy, this.meta(i).capturedAt.replace('T', ' '), i.uploadedAt.replace('T', ' '), i.location, i.fileName,
       this.formatSize(i.size), i.width ? `${i.width} x ${i.height}` : '-', i.description, i.remarks,
     ]);
     const csv = [head, ...rows].map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -651,6 +901,7 @@ export class AssetImages implements OnDestroy {
       items: [], assets: this.allAssets ? [] : [this.asset.tag], type: '', tags: '',
       // On the all-assets page an empty location means "each asset's own location"
       location: this.allAssets ? '' : this.asset.location, description: '', remarks: '',
+      source: 'Registration', component: '', linkedRef: '',
     };
   }
 
@@ -784,6 +1035,17 @@ export class AssetImages implements OnDestroy {
       file: p.file,
       history: [{ action: 'Image uploaded', by: CURRENT_USER, at }],
     })));
+    // Original capture time comes from the file (device / EXIF), not from the upload
+    added.forEach((img) => {
+      const lastModified = img.file?.lastModified;
+      IMG_META.set(img.id, {
+        source: u.source,
+        capturedAt: lastModified ? toIsoDateTime(new Date(lastModified)) : at,
+        component: u.component,
+        linkedRef: u.linkedRef.trim(),
+        annotations: [],
+      });
+    });
     this.images = [...this.images, ...added];
     this.persist();
     this.upload = null;
@@ -838,9 +1100,11 @@ export class AssetImages implements OnDestroy {
   openEdit(image: AssetImage): void {
     this.closeMenus();
     this.editError = '';
+    const m = this.meta(image);
     this.edit = {
       id: image.id, title: image.title, description: image.description, type: image.type,
       tags: image.tags.join(', '), location: image.location, remarks: image.remarks,
+      source: m.source, component: m.component, linkedRef: m.linkedRef,
     };
   }
 
@@ -857,6 +1121,7 @@ export class AssetImages implements OnDestroy {
       title: e.title.trim(), description: e.description.trim(), type: e.type, tags: splitTags(e.tags),
       location: e.location.trim(), remarks: e.remarks.trim(),
     });
+    Object.assign(this.meta(image), { source: e.source, component: e.component, linkedRef: e.linkedRef.trim() });
     this.logEvent(image, 'Details edited');
     this.edit = null;
     this.showToast('Image details saved.');
@@ -939,6 +1204,14 @@ function toIsoDate(d: Date): string {
 
 function toIsoDateTime(d: Date): string {
   return `${toIsoDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Moves a local yyyy-MM-ddTHH:mm time by a number of hours. */
+function shiftHours(at: string, hours: number): string {
+  const d = new Date(at);
+  if (Number.isNaN(d.getTime())) return at;
+  d.setHours(d.getHours() + hours);
+  return toIsoDateTime(d);
 }
 
 function splitTags(text: string): string[] {

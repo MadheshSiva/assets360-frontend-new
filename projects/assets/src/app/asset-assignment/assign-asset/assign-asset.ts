@@ -21,6 +21,7 @@ import {
   Cctv,
   Check,
   CircleCheck,
+  Cog,
   CloudUpload,
   CreditCard,
   Download,
@@ -46,6 +47,7 @@ import {
   ScanLine,
   Settings,
   Search,
+  Signature,
   Smartphone,
   Tablet,
   UserRound,
@@ -54,8 +56,8 @@ import {
   Zap,
 } from 'lucide-angular';
 import {
-  ASSIGN_DRAFT, ASSIGNMENTS, Assignment, AssignmentType, AssetKind, CURRENT_ROLE, CURRENT_USER, DEPARTMENT_MANAGERS, DepartmentManager, EMPLOYEES, ENTITIES, ENTITY_KINDS,
-  EntityKind, LOCATION_DETAILS, LocationDetails, PoolAsset, STORE_LOCATION, TARGET_LABELS, UNASSIGNED_ASSETS, assetFacts, assigneeChoices, assigneeDetails, isoDate, stamp,
+  ASSIGN_DRAFT, ASSIGNMENTS, ASSIGNMENT_ROLES, Assignment, AssignmentRole, AssignmentType, AssetKind, CURRENT_ROLE, CURRENT_USER, DEPARTMENT_MANAGERS, DepartmentManager, EMPLOYEES, ENTITIES, ENTITY_KINDS,
+  EntityKind, LOCATION_DETAILS, LocationDetails, PoolAsset, STORE_LOCATION, TARGET_LABELS, UNASSIGNED_ASSETS, assetFacts, assigneeChoices, assigneeDetails, isoDate, roleOf, stamp,
   BUILDINGS, COST_CENTERS, Employee, FLOORS, ROOMS, SITES, SITE_TREE, SiteNode,
 } from '../asset-assignment-data';
 
@@ -63,13 +65,16 @@ type SelectMode = 'single' | 'multiple' | 'scan';
 type ScanSource = 'camera' | 'external';
 type SiteTab = 'tree' | 'search';
 
-/** Assignment Type choices for each kind of assignee; the first is the default. */
+/** Usage Type choices for each kind of assignee; the first is the default. (Assignment Type is now the role, see ASSIGNMENT_ROLES.) */
 const TRANSFER_TYPES: Record<AssignmentType, string[]> = {
   Employee: ['Primary User', 'Secondary User', 'Shared User', 'Temporary Use'],
   Department: ['Department Use', 'Shared Use', 'Temporary Transfer', 'Loan'],
   Location: ['Primary Location', 'Temporary Location', 'Storage', 'Shared Space'],
   Other: ['Temporary Transfer', 'Permanent', 'Loan', 'Shared Use'],
 };
+
+/** Usual Assignment Type (role) for each kind of assignee. */
+const DEFAULT_ROLE: Record<AssignmentType, AssignmentRole> = { Employee: 'User', Department: 'Ownership', Location: 'Location', Other: 'Customer' };
 
 interface Attachment {
   name: string;
@@ -82,6 +87,14 @@ interface Attachment {
 /** The Assign Asset wizard state. */
 interface Wizard {
   step: number;
+  /** Assignment Type (role) of the new records, review 4.8. */
+  role: AssignmentRole;
+  /** The assignee must accept (digital signature) before the assignment is complete. */
+  requireAcceptance: boolean;
+  acceptanceMethod: string;
+  /** Approval workflow before the assignment becomes active. */
+  requireApproval: boolean;
+  approver: string;
   /** Tags of the assets being assigned. */
   tags: string[];
   selectMode: SelectMode;
@@ -153,16 +166,19 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './assign-asset.html',
-  styleUrls: ['../asset-assignment.css', '../asset-assignment-table.css', './assign-asset.css'],
+  styleUrls: ['../asset-assignment.css', '../asset-assignment-table.css', './assign-asset.css', '../asset-assignment-ext.css'],
 })
 export class AssignAsset implements OnDestroy {
   readonly icons = {
     ArrowLeft, ArrowLeftRight, ArrowRight, Barcode, Bell, Building2, CalendarClock, CalendarDays, Camera, ChevronDown, ChevronLeft, ChevronRight, EllipsisVertical, ListFilter, Check, CircleCheck, CloudUpload, Download, FileSpreadsheet, FileText, Hexagon,
-    ImageIcon, Info, Keyboard, LayoutGrid, Layers, Mail, MapPin, Paperclip, Pencil, Phone, Plus, ScanLine, Search, Settings, UserRound, Wrench, X, Zap,
+    ImageIcon, Info, Keyboard, LayoutGrid, Layers, Mail, MapPin, Paperclip, Pencil, Phone, Plus, ScanLine, Search, Settings, Signature, UserRound, Wrench, X, Zap,
   };
   readonly kindIcons: Record<AssetKind, typeof Laptop> = {
-    laptop: Laptop, phone: Smartphone, scanner: ScanBarcode, projector: Projector, forklift: Forklift, tool: Wrench, card: CreditCard, monitor: Monitor, tablet: Tablet, camera: Cctv,
+    laptop: Laptop, phone: Smartphone, scanner: ScanBarcode, projector: Projector, forklift: Forklift, tool: Wrench, card: CreditCard, monitor: Monitor, tablet: Tablet, camera: Cctv, generator: Zap, equipment: Cog,
   };
+  readonly roles = ASSIGNMENT_ROLES;
+  readonly acceptanceMethods = ['Digital signature (mobile / e-mail link)', 'In-person signature on handover', 'E-mail acknowledgement'];
+  readonly approvers = ['Rex Kumar (Asset Manager)', 'Department Manager', 'Finance Controller'];
   readonly assignmentTypes: AssignmentType[] = ['Employee', 'Department', 'Location', 'Other'];
   readonly targetLabels = TARGET_LABELS;
   readonly entityKinds = ENTITY_KINDS;
@@ -278,6 +294,8 @@ export class AssignAsset implements OnDestroy {
   private newWizard(target: AssignmentType, tags: string[]): Wizard {
     const year = new Date().getFullYear();
     return {
+      role: DEFAULT_ROLE[target], requireAcceptance: target === 'Employee' || target === 'Other', acceptanceMethod: 'Digital signature (mobile / e-mail link)',
+      requireApproval: false, approver: 'Rex Kumar (Asset Manager)',
       step: tags.length ? 2 : 1, tags, selectMode: tags.length > 1 ? 'multiple' : 'single', assetSearch: '', target, assignee: '', entityKind: 'Vendor / Supplier', entity: '',
       contact: '', phone: '', email: '', agreement: '', approvalRef: '', costCenter: '', site: '', building: '', floor: '', room: '', reason: '', transfer: TRANSFER_TYPES[target][0], from: isoDate(new Date()),
       to: '', openEnded: target !== 'Other', serviceType: '', workOrder: '', serviceLocation: '', expectedReturn: '', returnCondition: 'Same as Assigned', responsible: '',
@@ -606,9 +624,21 @@ export class AssignAsset implements OnDestroy {
     w.target = t;
     w.assignee = '';
     w.transfer = TRANSFER_TYPES[t][0];
+    w.role = DEFAULT_ROLE[t];
+    w.requireAcceptance = t === 'Employee' || t === 'Other';
     if (t === 'Other') w.openEnded = false;
     this.wizardError = '';
     this.profileOpen = false;
+  }
+
+  roleDesc(role: AssignmentRole): string {
+    return ASSIGNMENT_ROLES.find((r) => r.role === role)?.desc ?? '';
+  }
+
+  /** Active records of the chosen assets holding other roles: they stay (one asset can hold several roles at once). */
+  get keptRoles(): number {
+    const tags = new Set(this.wizard.tags);
+    return this.assignments.filter((a) => tags.has(a.tag) && a.status !== 'Returned' && roleOf(a) !== this.wizard.role).length;
   }
 
   get transferTypes(): string[] {
@@ -801,7 +831,8 @@ export class AssignAsset implements OnDestroy {
       rows = [
         { label: 'Total Assets', value: String(w.tags.length) },
         { label: 'Assign To', value: this.wizardAssignee },
-        { label: 'Assignment Type', value: w.transfer },
+        { label: 'Assignment Type', value: w.role },
+        { label: 'Usage Type', value: w.transfer },
         { label: 'Location', value: this.locationLabel },
         { label: 'From Date', value: this.date(w.from) },
         { label: 'To Date', value: w.openEnded ? 'Open Ended' : this.date(w.to) },
@@ -822,14 +853,15 @@ export class AssignAsset implements OnDestroy {
             ]
           : w.target === 'Location'
             ? [
-                { label: 'Assignment Type', value: 'Location/Site' },
+                { label: 'Assignee Type', value: 'Location/Site' },
                 { label: 'Location', value: w.site },
                 { label: 'Building', value: w.building },
                 { label: 'Floor', value: w.floor },
                 { label: 'Room / Space', value: w.room },
               ]
             : [{ label: 'Assign To', value: w.assignee || this.targetLabels[w.target] }];
-      if (w.target !== 'Location') rows.push({ label: 'Assignment Type', value: w.transfer });
+      rows.push({ label: 'Assignment Type', value: w.role });
+      if (w.target !== 'Location') rows.push({ label: 'Usage Type', value: w.transfer });
       rows.push(
         { label: 'From Date', value: this.date(w.from) },
         { label: 'To Date', value: w.openEnded ? 'Open Ended' : this.date(w.to) },
@@ -858,11 +890,14 @@ export class AssignAsset implements OnDestroy {
     const w = this.wizard;
     return [
       { label: 'Assign To', value: this.wizardAssignee },
-      { label: 'Assignment Type', value: w.transfer },
+      { label: 'Assignment Type', value: w.role },
+      { label: 'Usage Type', value: w.transfer },
       { label: 'From Date', value: this.date(w.from) },
       { label: 'To Date', value: w.openEnded ? 'Open Ended' : this.date(w.to) },
       { label: 'Purpose / Reason', value: w.reason },
       { label: 'Approval Reference', value: w.approvalRef },
+      { label: 'Acceptance', value: w.requireAcceptance ? `Required · ${w.acceptanceMethod}` : 'Not required' },
+      { label: 'Approval', value: w.requireApproval ? `Required · ${w.approver}` : 'Not required' },
     ].map((r) => ({ ...r, value: r.value || '—' }));
   }
 
@@ -1002,7 +1037,9 @@ export class AssignAsset implements OnDestroy {
     const target = assigneeDetails(w.target, this.wizardAssignee);
     if (w.target === 'Other') target.assigneeSub = w.entityKind;
     const extra = [
-      { label: 'Assignment Type', value: w.transfer },
+      { label: 'Usage Type', value: w.transfer },
+      { label: 'Acceptance Method', value: w.requireAcceptance ? w.acceptanceMethod : '' },
+      { label: 'Approver', value: w.requireApproval ? w.approver : '' },
       { label: 'Purpose', value: w.reason },
       { label: 'Approval Reference', value: w.approvalRef },
       { label: 'Cost Center', value: w.costCenter },
@@ -1034,15 +1071,19 @@ export class AssignAsset implements OnDestroy {
     let id = Math.max(0, ...this.assignments.map((a) => a.id));
     const created: Assignment[] = [];
     for (const p of this.chosen) {
-      if (p.current) {
-        p.current.history.push({ at: now, action: 'Assignment ended', by: CURRENT_USER, note: `Handed over to ${target.assignee}` });
-        p.current.status = 'Returned';
-        p.current.to = isoDate(new Date());
+      // Only the record holding the same Assignment Type is handed over; other roles of the asset stay active
+      const same = this.assignments.find((a) => a.tag === p.tag && a.status !== 'Returned' && roleOf(a) === w.role);
+      if (same) {
+        same.history.push({ at: now, action: 'Assignment ended', by: CURRENT_USER, note: `Handed over to ${target.assignee}` });
+        same.status = 'Returned';
+        same.to = isoDate(new Date());
       }
       created.push({
+        role: w.role, acceptance: w.requireAcceptance ? 'Pending' : 'Not Required', approval: w.requireApproval ? 'Pending' : 'Approved',
+        approvedBy: w.requireApproval ? undefined : CURRENT_USER,
         id: ++id, assetName: p.assetName, assetType: p.assetType, kind: p.kind, tag: p.tag, serial: p.serial, type: w.target, ...target, from: w.from, to: w.openEnded ? '' : w.to,
         status: 'Assigned', assignedBy: CURRENT_USER, assignedByRole: CURRENT_ROLE, assignedOn: now, remarks: [w.remarks.trim(), w.notes.trim()].filter(Boolean).join('\n'),
-        extra: kept, history: [{ at: now, action: 'Assigned', by: CURRENT_USER, note: `Assigned to ${target.assignee}${p.current ? ` (from ${p.current.assignee})` : ''}` }],
+        extra: kept, history: [{ at: now, action: 'Assigned', by: CURRENT_USER, note: `${w.role}: assigned to ${target.assignee}${same ? ` (from ${same.assignee})` : ''}` }],
       });
     }
     this.assignments.unshift(...created);

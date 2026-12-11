@@ -6,6 +6,7 @@ import {
   AssetRecord,
   ApprovalScenario,
   CRITICALITY_PEOPLE,
+  CriticalityConfigService,
   CriticalityLevelName,
   DateScopeService,
   ScoreBand,
@@ -28,6 +29,33 @@ import {
   weightedScore,
 } from 'shared-ui';
 import { CRITICALITY_LEVELS, CRITICALITY_ORGANIZATION, CRITICALITY_SEED, OPEN_ASSESSMENTS } from './criticality.data';
+import { STATUS_CONDITION_ASSETS } from '../asset-status-condition-overview/status-condition.data';
+
+/**
+ * Review 4.14 criteria weights of the Standard Weighted Assessment (configurable; must total 100 %):
+ * Safety 25, Operational 25, Financial 15, Regulatory / Compliance 15, Environmental 10, Redundancy 10.
+ * Kept in the seed rating order (safety, operational, financial, environmental, compliance, redundancy).
+ */
+export const REVIEW_CRITICALITY_WEIGHTS: { key: string; weight: number }[] = [
+  { key: 'safety', weight: 25 },
+  { key: 'operational', weight: 25 },
+  { key: 'financial', weight: 15 },
+  { key: 'environmental', weight: 10 },
+  { key: 'compliance', weight: 15 },
+  { key: 'redundancy', weight: 10 },
+];
+
+/** Moves the untouched v1 Standard template to the review weights once; a template someone already edited is left alone. */
+function applyReviewWeights(): void {
+  const config = criticalityConfig();
+  const std = config.templates.find((t) => t.code === 'STD-WEIGHTED');
+  if (!std || std.version !== 1 || !std.criteria.some((c) => c.key === 'customer' && c.weight === 5)) return;
+  const templates = config.templates.map((t) =>
+    t.code === 'STD-WEIGHTED' ? { ...t, criteria: REVIEW_CRITICALITY_WEIGHTS.map((w) => ({ ...w, mandatory: true })) } : t,
+  );
+  new CriticalityConfigService().update({ templates });
+}
+applyReviewWeights();
 
 /** Approval status of an asset row: the open assessment's status, else Approved or Unassessed. */
 export type CriticalityApprovalStatus = 'Draft' | 'Submitted' | 'PendingApproval' | 'Approved' | 'Rejected' | 'Cancelled' | 'Unassessed';
@@ -883,6 +911,11 @@ function toRow(a: CriticalityAssessment): CriticalityAssessmentRow {
 }
 
 /** One landing row per register asset: its current assessment and its newest open (or rejected) one. */
+/** Current status & condition of an asset (Status & Condition owns both). */
+function scOf(tag: string) {
+  return STATUS_CONDITION_ASSETS.find((a) => a.assetTag === tag) ?? null;
+}
+
 function buildRows(): CriticalityAssetRow[] {
   const today = toIsoDate(TODAY);
   return ASSET_RECORDS.map((asset): CriticalityAssetRow => {
@@ -907,8 +940,9 @@ function buildRows(): CriticalityAssetRow[] {
       locationPath: assetLocation(asset),
       department: asset.department,
       owner: asset.custodian,
-      operationalStatus: asset.status,
-      condition: assetCondition(asset),
+      // Operational status and condition come from Status & Condition (never the register status: Disposed is a lifecycle stage)
+      operationalStatus: scOf(asset.tag)?.status ?? asset.status,
+      condition: scOf(asset.tag)?.condition ?? assetCondition(asset),
       currentAssessmentId: current?.id ?? null,
       level: current?.proposedLevel ?? null,
       score: current?.score ?? null,

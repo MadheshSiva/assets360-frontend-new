@@ -14,6 +14,7 @@ import {
   FileText,
   GitFork,
   History,
+  Layers,
   List,
   Network,
   Plus,
@@ -29,11 +30,12 @@ import { SiteScopeService, findAsset } from 'shared-ui';
 import { RelationshipDiagram } from './relationship-diagram';
 import { RelationshipForm } from './relationship-form';
 import {
-  AuditEntry, CRITICALITIES, DEPENDENCY_TYPES, REGISTER, RELATIONSHIPS, RELATIONSHIP_TYPES, Relationship, RelationshipInput, STATUSES, assetLabel,
-  impactOf, relType, saveRelationship, sentence, setActive, siteOf,
+  AuditEntry, CONFIRMED_FAILURES, CRITICALITIES, DATA_SOURCES, DEPENDENCY_TYPES, FailureEvent, REGISTER, RELATIONSHIPS, RELATIONSHIP_TYPES, RedundancyGroup,
+  Relationship, RelationshipInput, STATUSES, assetLabel, failureOf, groupOf, impactOf, redundancyGroups, relType, saveRelationship, sentence, setActive, siteOf,
 } from './relationships.data';
 
-type Tab = 'list' | 'diagram' | 'impact' | 'history';
+type Tab = 'list' | 'diagram' | 'impact' | 'redundancy' | 'history';
+type ImpactMode = 'potential' | 'confirmed';
 type ColumnKey = 'site' | 'criticality' | 'status' | 'from' | 'to' | 'dependency' | 'createdBy' | 'updated' | 'department' | 'owner';
 type Kpi = '' | 'critical' | 'inactive';
 
@@ -55,9 +57,13 @@ interface HistoryRow {
 })
 export class RelationshipsPage {
   readonly icons = {
-    ArrowLeftRight, ArrowRight, Boxes, Columns3, Download, EllipsisVertical, FileText, GitFork, History, List, Network, Plus, Search, ShieldAlert, TriangleAlert,
+    ArrowLeftRight, ArrowRight, Boxes, Columns3, Download, EllipsisVertical, FileText, GitFork, History, Layers, List, Network, Plus, Search, ShieldAlert, TriangleAlert,
     Upload, Unplug, X, Zap,
   };
+  readonly dataSources = DATA_SOURCES;
+  readonly failures = CONFIRMED_FAILURES;
+  /** Impact analysis: what-if (potential operational impact) or a confirmed equipment failure from Maintenance / IoT. */
+  impactMode: ImpactMode = 'potential';
   readonly types = RELATIONSHIP_TYPES;
   readonly statuses = STATUSES;
   readonly criticalities = CRITICALITIES;
@@ -267,7 +273,57 @@ export class RelationshipsPage {
     return r.source === this.focusTag ? `${relType(r.type).name} ${r.target}` : `${relType(r.type).inverse} ${r.source}`;
   }
 
+  /** Relationships starting at the focused asset (forward reading). */
+  get focusOutgoing(): Relationship[] {
+    return this.focusRelationships.filter((r) => r.source === this.focusTag);
+  }
+
+  /** Relationships ending at the focused asset, read in reverse ("Receives Power From …"). */
+  get focusIncoming(): Relationship[] {
+    return this.focusRelationships.filter((r) => r.target === this.focusTag);
+  }
+
+  // ===== Redundancy groups =====
+
+  get groups(): RedundancyGroup[] {
+    return redundancyGroups();
+  }
+
+  groupOf(tag: string): RedundancyGroup | null {
+    return groupOf(tag);
+  }
+
+  groupStateClass(s: RedundancyGroup['state']): string {
+    return s === 'Protected' ? 'st-green' : s === 'Degraded' ? 'st-amber' : 'st-red';
+  }
+
+  assetStatus(tag: string): string {
+    return findAsset(tag)?.status ?? '';
+  }
+
   // ===== Impact analysis =====
+
+  setImpactMode(m: ImpactMode): void {
+    this.impactMode = m;
+    if (m === 'confirmed' && !failureOf(this.impactTag) && this.failures.length) this.impactTag = this.failures[0].tag;
+  }
+
+  /** Confirmed failure of the analysed asset (Confirmed mode only). */
+  get impactFailure(): FailureEvent | null {
+    return this.impactMode === 'confirmed' ? failureOf(this.impactTag) : null;
+  }
+
+  /** Affected asset's classification: confirmed failure only when Maintenance / IoT confirmed one for that asset. */
+  impactClass(tag: string, backups: string[]): { label: string; cls: string } {
+    if (failureOf(tag)) return { label: 'Confirmed equipment failure', cls: 'st-red' };
+    if (backups.length) return { label: 'Potential impact · mitigated by backup', cls: 'st-blue' };
+    return { label: 'Potential operational impact', cls: 'st-amber' };
+  }
+
+  failureRef(tag: string): FailureEvent | null {
+    return failureOf(tag);
+  }
+
 
   get impact() {
     return impactOf(this.impactTag);

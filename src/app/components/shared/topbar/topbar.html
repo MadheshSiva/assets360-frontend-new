@@ -29,7 +29,7 @@
 
   <!-- Site for the whole app: every module shows only this site's data (icon button; the site name is in its tooltip) -->
   <div class="topbar-site" (focusout)="$any($event).relatedTarget?.closest?.('.topbar-site') || (siteOpen = false)">
-    <button type="button" class="topbar-site__btn" [class.is-scoped]="!siteScope.isAll()" (click)="siteOpen = !siteOpen"
+    <button type="button" class="topbar-site__btn" [class.is-scoped]="!siteScope.isAll()" (click)="toggleTopMenu('site')"
       aria-haspopup="listbox" [attr.aria-expanded]="siteOpen" [attr.aria-label]="'Site: ' + siteScope.label()" [title]="'Site: ' + siteScope.label()">
       <svg class="topbar-site__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10.5 21v-3h3v3" />
@@ -98,7 +98,7 @@
 
   <!-- Apps launcher: every module the user can open, as a tile grid -->
   <div class="topbar-apps" *ngIf="modules().length" (focusout)="$any($event).relatedTarget?.closest?.('.topbar-apps') || (appsOpen = false)">
-    <button class="email-btn" type="button" (click)="appsOpen = !appsOpen" [class.is-open]="appsOpen"
+    <button class="email-btn" type="button" (click)="toggleTopMenu('apps')" [class.is-open]="appsOpen"
       aria-haspopup="menu" [attr.aria-expanded]="appsOpen" aria-label="Modules" title="Modules">
       <lucide-icon [img]="ico.apps" [size]="20" [strokeWidth]="2"></lucide-icon>
     </button>
@@ -119,7 +119,7 @@
 
   <!-- Appearance: Light / Dark / System (follow the browser theme) -->
   <div class="topbar-appearance" (focusout)="$any($event).relatedTarget?.closest?.('.topbar-appearance') || (appearanceOpen = false)">
-    <button class="email-btn" type="button" (click)="appearanceOpen = !appearanceOpen" [class.is-open]="appearanceOpen"
+    <button class="email-btn" type="button" (click)="toggleTopMenu('appearance')" [class.is-open]="appearanceOpen"
       aria-haspopup="dialog" [attr.aria-expanded]="appearanceOpen" aria-label="Appearance" title="Appearance">
       <lucide-icon [img]="ico.palette" [size]="20" [strokeWidth]="2"></lucide-icon>
     </button>
@@ -166,7 +166,7 @@
 </div>
 
 <!-- Account menu -->
-<div class="admin-flyout" *ngIf="isDropdownOpen && flyoutPosition" [style.top.px]="flyoutPosition!.top" [style.left.px]="flyoutPosition!.left"
+<div class="admin-flyout" *ngIf="isDropdownOpen && flyoutPosition" [style.top.px]="flyoutPosition!.top" [style.right.px]="flyoutPosition!.right"
   (click)="$event.stopPropagation()" role="menu" aria-label="Account">
   <div class="flyout-user-info">
     <div class="flyout-avatar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.2" r="4.2" /><path d="M3.8 21c.7-4.3 4.1-7 8.2-7s7.5 2.7 8.2 7z" /></svg></div>
@@ -278,7 +278,7 @@
   class="notifications-flyout"
   *ngIf="isNotificationsOpen && notificationsFlyoutPosition"
   [style.top.px]="notificationsFlyoutPosition!.top"
-  [style.left.px]="notificationsFlyoutPosition!.left"
+  [style.right.px]="notificationsFlyoutPosition!.right"
   (click)="$event.stopPropagation()"
 >
   <div class="notifications-header">

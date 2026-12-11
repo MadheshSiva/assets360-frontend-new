@@ -5,8 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { LucideAngularModule, Activity, CalendarClock, Eye, HeartPulse, Inbox, Search, TriangleAlert, Wrench, X } from 'lucide-angular';
 import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetIconKey, SiteScopeService, TODAY, assetLocation, toIsoDate } from 'shared-ui';
 import { loadAssetDetail } from '../asset-details/asset-details';
+import { HealthReviewPanel } from './health-review-panel/health-review-panel';
+import { SourceTag } from '../asset-status-condition-overview/review/review-bits';
+import { healthOf } from './health-model';
 
-const STATUS_ORDER = ['Healthy', 'Good', 'Fair', 'Poor', 'Critical'];
+/** Health Status = action band (plus data-quality states); Grade is the separate A–E score band. */
+const STATUS_ORDER = ['Healthy', 'Monitor', 'Action Required', 'Critical', 'Incomplete', 'Not Assessed'];
 
 /** One asset's health summary, from the register and its detail JSON. */
 interface HealthRow {
@@ -19,12 +23,18 @@ interface HealthRow {
   icon: AssetIconKey;
   /** 0-100, or null when the asset has no health assessment. */
   score: number | null;
-  /** Healthy / Good / Fair / Poor / Critical, or '' */
+  /** Action band: Healthy / Monitor / Action Required / Critical, or Incomplete / Not Assessed */
   status: string;
+  statusTone: string;
+  /** A–E score band */
   grade: string;
   /** yyyy-mm-dd, or '' */
   assessmentDate: string;
   nextAssessment: string;
+  calculationDate: string;
+  coverage: number;
+  confidence: string;
+  trend: string;
   /** Earliest next-due date in the asset's maintenance plan, or ''. */
   nextMaintenance: string;
   assessedBy: string;
@@ -37,12 +47,13 @@ interface HealthRow {
 @Component({
   selector: 'app-asset-health-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, HealthReviewPanel, SourceTag],
   templateUrl: './asset-health-overview.html',
   styleUrls: [
     '../asset-status-condition/asset-status-condition.css',
     '../asset-status-condition/asset-status-condition-panels.css',
     '../asset-status-condition/asset-status-overview.css',
+    '../asset-status-condition-overview/review/review.css',
   ],
 })
 export class AssetHealthOverview {
@@ -66,7 +77,9 @@ export class AssetHealthOverview {
   private async load(): Promise<void> {
     const rows = await Promise.all(
       ASSET_RECORDS.map(async (asset): Promise<HealthRow> => {
-        const h = (await loadAssetDetail(asset.tag))?.health;
+        const detail = await loadAssetDetail(asset.tag);
+        const h = detail?.health;
+        const m = healthOf(asset.tag, h ?? null, detail?.status ?? null);
         const nextDue = (h?.maintenancePlan ?? []).map((t) => t.nextDue).filter(Boolean).sort();
         return {
           tag: asset.tag,
@@ -75,11 +88,17 @@ export class AssetHealthOverview {
           site: asset.site,
           location: assetLocation(asset),
           icon: asset.icon,
-          score: h?.score ?? null,
-          status: h?.status ?? '',
-          grade: h?.grade ?? '',
-          assessmentDate: h?.assessmentDate ?? '',
-          nextAssessment: h?.nextAssessment ?? '',
+          score: m.score,
+          status: m.status,
+          statusTone: m.statusTone,
+          grade: m.grade,
+          // Assessment dates follow the shared assessment register (same counts on every screen)
+          assessmentDate: m.assessmentDate,
+          nextAssessment: m.nextAssessment,
+          calculationDate: m.calculationDate,
+          coverage: m.coverage,
+          confidence: m.confidence,
+          trend: m.trend,
           nextMaintenance: nextDue[0] ?? '',
           assessedBy: h?.assessedBy ?? '',
         };
@@ -131,8 +150,8 @@ export class AssetHealthOverview {
     return !!date && date < this.today;
   }
 
-  statusTone(status: string): string {
-    return status === 'Healthy' || status === 'Good' ? 'good' : status === 'Fair' ? 'warn' : status === 'Poor' ? 'serious' : 'critical';
+  statusTone(row: HealthRow): string {
+    return row.statusTone ? 'pill--' + row.statusTone : '';
   }
 
   scoreTone(score: number): string {

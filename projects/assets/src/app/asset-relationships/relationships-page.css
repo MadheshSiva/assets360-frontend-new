@@ -65,3 +65,39 @@
   .rl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rl-impact-pick { min-width: 0; width: 100%; }
 }
+
+/* ===== Data-source tags + legend (review common rules) ===== */
+.src-tag { display: inline-flex; align-items: center; padding: 0 5px; border-radius: 4px; border: 1px solid #ddd5fb; background: #f3f0ff; color: #4f2bd8; font-size: 10px; font-weight: 700; line-height: 16px; letter-spacing: 0.03em; vertical-align: middle; }
+.src-tag[data-src='LM'] { color: #0369a1; background: #e0f2fe; border-color: #bae6fd; }
+.src-tag[data-src='BE'] { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+.src-tag[data-src='FD'] { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+.src-tag[data-src='EXT'] { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+.src-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; color: var(--lo-muted); }
+.src-legend-title { font-weight: 700; color: #1e1b4b; }
+.src-legend-item { display: inline-flex; align-items: center; gap: 5px; cursor: help; }
+
+/* ===== Forward / reverse reading ===== */
+.rl-dir { display: inline-block; min-width: 58px; margin-right: 6px; padding: 1px 6px; border-radius: 4px; background: #4f2bd8; color: #fff; font-size: 10.5px; font-weight: 700; text-align: center; }
+.rl-dir--rev { background: #e0e7ff; color: #3730a3; }
+.rl-dir-label { margin: 10px 0 0; font-size: 12px; font-weight: 700; color: #1e1b4b; }
+.rl-chips button.is-reverse { border-style: dashed; }
+
+/* ===== Impact: potential vs confirmed ===== */
+.rl-mode { display: inline-flex; border: 1px solid var(--lo-border); border-radius: 9px; overflow: hidden; }
+.rl-mode button { padding: 8px 12px; border: 0; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--lo-muted); cursor: pointer; }
+.rl-mode button + button { border-left: 1px solid var(--lo-border); }
+.rl-mode button.is-on { background: #4f2bd8; color: #fff; }
+.rl-impact-legend { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; padding: 10px 12px; border-radius: 9px; background: #f8fafc; font-size: 12.5px; color: #374151; }
+.rl-impact-legend .status { margin-right: 6px; }
+.rl-failure { display: flex; gap: 10px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid #fecaca; border-radius: 9px; background: #fef2f2; color: #b91c1c; font-size: 13px; }
+.rl-failure small { display: block; margin-top: 3px; color: #4b5563; font-size: 12px; }
+
+/* ===== Redundancy groups ===== */
+.rl-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.rl-group { padding: 12px 14px; border: 1px solid var(--lo-border); border-radius: 10px; }
+.rl-group__head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.rl-group__head h3 { margin: 0; font-size: 15px; font-weight: 800; color: #1e1b4b; }
+.rl-group__members { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.rl-group__members li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rl-role { padding: 1px 8px; border-radius: 999px; background: #4f2bd8; color: #fff; font-size: 11px; font-weight: 700; }
+.rl-role--backup { background: #f3f0ff; color: #4f2bd8; }

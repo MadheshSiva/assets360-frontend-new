@@ -213,7 +213,7 @@ export class AssetLifecycle {
     tag: 'GEN-00045',
     name: 'Generator 250 kVA',
     category: 'Power Equipment',
-    typeModel: 'Caterpillar C9.3',
+    typeModel: 'Caterpillar C250D6E',
     serial: 'CATC083KLB12345',
     location: 'Main Plant - Block A',
     custodian: 'Engineering Team',

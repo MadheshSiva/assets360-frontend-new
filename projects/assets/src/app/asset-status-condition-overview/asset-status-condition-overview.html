@@ -10,7 +10,7 @@
     <header class="sco-head">
       <div class="grow">
         <h1>Asset Status &amp; Condition</h1>
-        <p class="muted">Monitor operational availability and asset condition. Status and condition are managed separately; Retired / Disposed are lifecycle states.</p>
+        <p class="muted">Monitor operational availability and asset condition. Status and condition are managed separately. Operational Status is one of Active, Standby, Under Maintenance, In Repair or Out of Service; Retired / Disposed are Lifecycle Stages, never operational statuses.</p>
       </div>
       <button type="button" class="btn btn-outline" (click)="mastersOpen = true">Status &amp; Condition Masters</button>
       <button type="button" class="btn btn-outline" (click)="refresh()" aria-label="Refresh">
@@ -109,13 +109,13 @@
               <th>Asset ID</th><th>Asset Name</th>
               <th *ngIf="col('category')">Category / Type</th>
               <th *ngIf="col('site')">Site / Location</th>
-              <th>Operational Status</th><th>Condition</th>
-              <th *ngIf="col('lifecycle')">Lifecycle</th>
-              <th *ngIf="col('criticality')">Criticality</th>
-              <th *ngIf="col('health')">Health Score</th>
-              <th *ngIf="col('assessed')">Last Assessment</th>
-              <th *ngIf="col('source')">Assessment Source</th>
-              <th *ngIf="col('due')">Next Assessment Due</th>
+              <th>Operational Status<app-src [code]="'FE'"></app-src></th><th>Condition<app-src [code]="'FE'"></app-src></th>
+              <th *ngIf="col('lifecycle')">Lifecycle<app-src [code]="'LM'"></app-src></th>
+              <th *ngIf="col('criticality')">Criticality<app-src [code]="'LM'"></app-src></th>
+              <th *ngIf="col('health')">Health Score<app-src [code]="'BE'"></app-src></th>
+              <th *ngIf="col('assessed')">Last Assessment<app-src [code]="'BE'"></app-src></th>
+              <th *ngIf="col('source')">Assessment Source<app-src [code]="'FE'"></app-src></th>
+              <th *ngIf="col('due')">Next Assessment Due<app-src [code]="'BE'"></app-src></th>
               <th *ngIf="col('issues')">Open Issues / WOs</th>
               <th *ngIf="col('updatedBy')">Last Updated By</th>
               <th class="col-actions">Actions</th>
@@ -134,7 +134,7 @@
               <td><span *ngIf="a.condition; else noValue" class="pill pill--xs" [ngClass]="conditionTone(a.condition)"><span class="dot"></span>{{ a.condition }}</span></td>
               <td *ngIf="col('lifecycle')">{{ a.lifecycleState }}</td>
               <td *ngIf="col('criticality')">{{ a.criticality || '-' }}</td>
-              <td *ngIf="col('health')" class="nowrap">{{ a.healthScore != null ? a.healthScore + '%' : '-' }}</td>
+              <td *ngIf="col('health')" class="nowrap">{{ a.healthScore != null && a.lifecycleState === 'In Service' ? a.healthScore + '%' : 'Not Assessed' }}</td>
               <td *ngIf="col('assessed')" class="nowrap">{{ formatDate(a.lastAssessmentDate) }}<span *ngIf="a.lastAssessmentSource && !col('source')" class="muted sco-sub">{{ a.lastAssessmentSource }}</span></td>
               <td *ngIf="col('source')">{{ a.lastAssessmentSource || '-' }}</td>
               <td *ngIf="col('due')" class="nowrap">{{ formatDate(a.nextAssessmentDue) }}<span *ngIf="dueState(a) === 'Overdue' || dueState(a) === 'Due Soon'" class="pill pill--xs sco-due" [ngClass]="dueClass(a)">{{ dueState(a) }}</span></td>
@@ -159,13 +159,19 @@
           <button type="button" class="icon-btn" (click)="detail = null" aria-label="Close details"><lucide-icon [img]="icons.X" [size]="16"></lucide-icon></button>
         </div>
         <dl class="sco-dl sco-dl--side">
-          <dt>Operational status</dt><dd><span class="pill pill--xs" [ngClass]="statusTone(d.status)">{{ d.status }}</span></dd>
-          <dt>Condition</dt><dd><span class="pill pill--xs" [ngClass]="conditionTone(d.condition)">{{ d.condition }}</span></dd>
-          <dt>Lifecycle state</dt><dd>{{ d.lifecycleState }}</dd>
-          <dt>Criticality</dt><dd>{{ d.criticality }} <span class="muted">(business impact)</span></dd>
-          <dt>Health score</dt><dd>{{ d.healthScore != null ? d.healthScore + '%' : '-' }} <span class="muted">(calculated)</span></dd>
-          <dt>Last assessment</dt><dd>{{ formatDate(d.lastAssessmentDate) }} · {{ d.lastAssessmentSource || '-' }}</dd>
-          <dt>Next assessment</dt><dd>{{ formatDate(d.nextAssessmentDue) }} <span class="pill pill--xs" [ngClass]="dueClass(d)">{{ dueState(d) }}</span></dd>
+          <dt>Operational status<app-src [code]="'FE'"></app-src></dt><dd><span class="pill pill--xs" [ngClass]="statusTone(d.status)">{{ d.status }}</span></dd>
+          <dt>Condition<app-src [code]="'FE'"></app-src></dt><dd><span class="pill pill--xs" [ngClass]="conditionTone(d.condition)">{{ d.condition }}</span></dd>
+          <dt>Lifecycle state<app-src [code]="'LM'"></app-src></dt><dd>{{ d.lifecycleState }} <span class="muted">(from Asset Lifecycle)</span></dd>
+          <dt>Criticality<app-src [code]="'LM'"></app-src></dt><dd>{{ d.criticality }} <span class="muted">(business impact)</span></dd>
+          <dt>Health score<app-src [code]="'BE'"></app-src></dt><dd>{{ d.healthScore != null && d.lifecycleState === 'In Service' ? d.healthScore + '%' : 'Not Assessed' }} <span class="muted">(calculated)</span></dd>
+          <ng-container *ngIf="dimensionsOf(d) as dim">
+            <dt>Custody status<app-src [code]="'LM'"></app-src></dt><dd>{{ dim.custodyStatus }} <span class="muted">(Movement &amp; Custody)</span></dd>
+            <dt>Tracking status<app-src [code]="'FD'"></app-src></dt><dd>{{ dim.trackingStatus }} <span class="muted">(Tracking &amp; IoT)</span></dd>
+            <dt>Verification status<app-src [code]="'BE'"></app-src></dt><dd>{{ dim.verificationStatus }} <span class="muted">(Audit &amp; Verification)</span></dd>
+          </ng-container>
+          <dt>Last assessment<app-src [code]="'BE'"></app-src></dt><dd>{{ formatDate(d.lastAssessmentDate) }}</dd>
+          <dt>Assessment source<app-src [code]="'FE'"></app-src></dt><dd>{{ d.lastAssessmentSource || '-' }} <span class="muted">(Maintenance / Inspection / Manual / IoT)</span></dd>
+          <dt>Next assessment due<app-src [code]="'BE'"></app-src></dt><dd>{{ formatDate(d.nextAssessmentDue) }} <span class="pill pill--xs" [ngClass]="dueClass(d)">{{ dueState(d) }}</span></dd>
           <dt>Open issues / WOs</dt><dd>{{ d.openIssues }}</dd>
           <dt>Last updated by</dt><dd>{{ d.lastUpdatedBy || '-' }}</dd>
         </dl>
@@ -179,7 +185,7 @@
           <button type="button" class="btn btn-primary btn-sm" (click)="openUpdate(d)">Update Status / Condition</button>
           <a class="btn btn-outline btn-sm" routerLink="/assets/status-condition" [queryParams]="{ tag: d.assetTag }">View Details</a>
           <button type="button" class="btn btn-outline btn-sm" (click)="viewHistory(d, 'status')">Status History</button>
-          <button type="button" class="btn btn-outline btn-sm" (click)="viewHistory(d, 'condition')">Assessment History</button>
+          <button type="button" class="btn btn-outline btn-sm" (click)="viewHistory(d, 'condition')">Condition History</button>
         </div>
       </aside>
 
@@ -235,6 +241,9 @@
       <span class="muted">Page {{ page }} of {{ pageCount }}</span>
       <button type="button" class="btn btn-outline btn-sm" [disabled]="page >= pageCount || loading" (click)="reload(page + 1)">Next</button>
     </footer>
+
+    <!-- 8 state dimensions, Status Transition Rules (P0), rule notes, assessment counts and data-source legend -->
+    <app-status-model-panel [tag]="detail ? detail.assetTag : null"></app-status-model-panel>
   </section>
 </section>
 

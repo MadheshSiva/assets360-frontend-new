@@ -1,3 +1,5 @@
+import { ASSET_RECORDS, AssetRecord } from 'shared-ui';
+
 /**
  * Asset assignment sample data (DEMO MODE) until the Assignments API is wired up.
  * The first ten rows match the design; the rest are generated from a fixed seed so the list pages and filters have something to work with.
@@ -5,7 +7,45 @@
 
 export type AssignmentType = 'Employee' | 'Department' | 'Location' | 'Other';
 export type AssignmentStatus = 'Assigned' | 'Overdue' | 'Returned';
-export type AssetKind = 'laptop' | 'phone' | 'scanner' | 'projector' | 'forklift' | 'tool' | 'card' | 'monitor' | 'tablet' | 'camera';
+export type AssetKind = 'laptop' | 'phone' | 'scanner' | 'projector' | 'forklift' | 'tool' | 'card' | 'monitor' | 'tablet' | 'camera' | 'generator' | 'equipment';
+
+/**
+ * Assignment Type (review 4.8): the role the assignee plays for the asset. One asset can hold several roles at once
+ * (e.g. GEN-00045: Ownership → Facilities Dept., Custodianship → Ahmed Basim, Location → Head Office ER-101).
+ * The older `type` field (Employee / Department / Location / Other) is the Assignee Type.
+ */
+export type AssignmentRole = 'Ownership' | 'Custodianship' | 'User' | 'Location' | 'Project' | 'Temporary' | 'Customer';
+export type AcceptanceStatus = 'Accepted' | 'Pending' | 'Declined' | 'Not Required';
+export type ApprovalStatus = 'Approved' | 'Pending' | 'Rejected';
+
+export const ASSIGNMENT_ROLES: { role: AssignmentRole; desc: string }[] = [
+  { role: 'Ownership', desc: 'Accountable owner (department / cost centre): budget, lifecycle and disposal decisions' },
+  { role: 'Custodianship', desc: 'Named person responsible for day-to-day care and safekeeping' },
+  { role: 'User', desc: 'Person who operates or uses the asset' },
+  { role: 'Location', desc: 'Where the asset should normally be (compared with the observed location in Location History)' },
+  { role: 'Project', desc: 'Allocated to a project or cost object for a period' },
+  { role: 'Temporary', desc: 'Time-bound loan with a To Date; raises overdue alerts' },
+  { role: 'Customer', desc: 'Placed with a customer (rental / lease / on-site service)' },
+];
+
+/** Assignment Type of a record; records without one (older or bulk-imported) take the usual role for their assignee type. */
+export function roleOf(a: Pick<Assignment, 'role' | 'type' | 'to' | 'assigneeSub'>): AssignmentRole {
+  if (a.role) return a.role;
+  if (a.type === 'Department') return 'Ownership';
+  if (a.type === 'Location') return 'Location';
+  if (a.type === 'Other') return a.assigneeSub === 'Customer / Client' ? 'Customer' : a.assigneeSub === 'Project' ? 'Project' : 'Temporary';
+  return a.to ? 'Temporary' : 'User';
+}
+
+/** Employees HRMS reports as leaving (DEMO MODE: pushed by the HRMS integration). Their open assignments must be reassigned. */
+export interface HrmsExit {
+  name: string;
+  id: string;
+  department: string;
+  /** "YYYY-MM-DD" */
+  lastDay: string;
+  reason: string;
+}
 
 export interface AssignmentEvent {
   /** "YYYY-MM-DDTHH:mm" */
@@ -42,6 +82,16 @@ export interface Assignment {
   /** Extra facts captured by the Assign Asset wizard (vendor contact, work order, ...), shown in the details panel. */
   extra?: { label: string; value: string }[];
   history: AssignmentEvent[];
+  /** Assignment Type (role); see roleOf() for records without one. */
+  role?: AssignmentRole;
+  /** Assignee's acceptance of the responsibility. */
+  acceptance?: AcceptanceStatus;
+  /** Digital signature captured on acceptance. */
+  signedBy?: string;
+  /** "YYYY-MM-DDTHH:mm" */
+  signedOn?: string;
+  approval?: ApprovalStatus;
+  approvedBy?: string;
 }
 
 /** An asset that can be picked in the Assign Asset wizard. */
@@ -151,6 +201,44 @@ const CATALOG: { name: string; type: string; kind: AssetKind; prefix: string }[]
 ];
 
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
+const dayIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const daysFromToday = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return dayIso(d);
+};
+
+const KIND_OF_ICON: Partial<Record<AssetRecord['icon'], AssetKind>> = { generator: 'generator', forklift: 'forklift', laptop: 'laptop', cctv: 'camera' };
+
+/**
+ * Register assets (the 20 in the Asset List) each have an Ownership and a Custodianship record, so the KPI counts reconcile:
+ * Asset List counts assets once; this register counts one record per asset and role.
+ */
+function registerRows(): Seed[] {
+  const rows: Seed[] = [];
+  for (const a of ASSET_RECORDS) {
+    const base = {
+      assetName: a.name, assetType: a.type, kind: KIND_OF_ICON[a.icon] ?? 'equipment', tag: a.tag, serial: a.tag === 'GEN-00045' ? 'CAT9X12345' : a.serialNumber ?? `SN-${a.tag.replace('-', '')}`,
+      department: a.department, location: `${a.site} - ${a.area}`, from: a.purchaseDate ?? '2024-06-01', to: '',
+      status: (a.status === 'Disposed' ? 'Returned' : 'Assigned') as AssignmentStatus,
+    };
+    rows.push({ ...base, type: 'Department', role: 'Ownership', assignee: `${a.department} Dept.`, assigneeSub: 'Department' });
+    rows.push({ ...base, type: 'Employee', role: 'Custodianship', assignee: a.custodian, assigneeSub: 'Custodian' });
+    if (a.tag === 'GEN-00045') {
+      rows.push({ ...base, type: 'Location', role: 'Location', assignee: 'Head Office - Building A - ER-101', assigneeSub: 'Head Office', remarks: 'Caterpillar C250D6E standby set, Electrical Room ER-101' });
+    }
+  }
+  const find = (tag: string) => ASSET_RECORDS.find((a) => a.tag === tag);
+  const extra = (tag: string, row: Omit<Seed, 'assetName' | 'assetType' | 'kind' | 'tag' | 'serial'>): void => {
+    const a = find(tag);
+    if (a) rows.push({ assetName: a.name, assetType: a.type, kind: KIND_OF_ICON[a.icon] ?? 'equipment', tag: a.tag, serial: a.serialNumber ?? `SN-${a.tag.replace('-', '')}`, ...row });
+  };
+  extra('GEN-00052', { type: 'Other', role: 'Project', assignee: 'Warehouse Automation 2025', assigneeSub: 'Project', department: 'Engineering', location: 'Main Substation', from: daysFromToday(-70), to: daysFromToday(110), status: 'Assigned' });
+  extra('FLT-00033', { type: 'Other', role: 'Temporary', assignee: 'BuildRight Contracting', assigneeSub: 'Contractor', department: 'Logistics', location: 'Site Office, Main Plant', from: daysFromToday(-40), to: daysFromToday(-9), status: 'Assigned' });
+  extra('SOL-00462', { type: 'Other', role: 'Customer', assignee: 'Emirates Logistics', assigneeSub: 'Customer / Client', department: 'Engineering', location: 'Emirates Logistics Hub', from: daysFromToday(-150), to: daysFromToday(215), status: 'Assigned' });
+  extra('IT-00189', { type: 'Employee', role: 'User', assignee: 'Arjun Mehta', assigneeSub: 'IT Manager', department: 'IT Department', location: 'Head Office - Floor 2', from: daysFromToday(-200), to: '', status: 'Assigned' });
+  return rows;
+}
 
 function generated(count: number): Seed[] {
   let seed = 20250101;
@@ -188,11 +276,27 @@ function generated(count: number): Seed[] {
   return rows;
 }
 
-function build(seed: Seed, i: number): Assignment {
+function build(raw: Seed, i: number): Assignment {
+  const seed = { ...raw };
+  const today = dayIso(new Date());
+  // Overdue rule: still assigned after the To Date. Overdue rows without a To Date get one 60 days after the From Date.
+  if (seed.status === 'Overdue' && !seed.to) {
+    const d = new Date(`${seed.from}T00:00`);
+    d.setDate(d.getDate() + 60);
+    seed.to = dayIso(d);
+  }
+  if (seed.status === 'Assigned' && seed.to && seed.to < today) seed.status = 'Overdue';
   const assignedOn = i === 0 ? '2025-01-01T10:30' : `${seed.from}T${pad(9 + (i % 8))}:${pad((i * 13) % 60)}`;
   const history: AssignmentEvent[] = [{ at: assignedOn, action: 'Assigned', by: BY, note: `Assigned to ${seed.assignee}` }];
   if (seed.to) history.push({ at: `${seed.from}T17:00`, action: 'Return date set', by: BY, note: `Due back ${seed.to}` });
   if (seed.status === 'Returned') history.push({ at: `${seed.to || seed.from}T16:30`, action: 'Returned', by: BY, note: 'Asset returned to store' });
+  // DEMO MODE: acceptance, signature and approval as the workflow would have left them
+  const needsAccept = seed.type === 'Employee' || seed.type === 'Other';
+  const acceptance: AcceptanceStatus = seed.status === 'Returned' ? 'Accepted' : !needsAccept ? 'Not Required' : i % 9 === 4 ? 'Pending' : i % 23 === 11 ? 'Declined' : 'Accepted';
+  const approval: ApprovalStatus = seed.status !== 'Returned' && i % 11 === 6 ? 'Pending' : 'Approved';
+  const signedOn = needsAccept && acceptance === 'Accepted' ? `${seed.from}T${pad(11 + (i % 6))}:${pad((i * 7) % 60)}` : undefined;
+  history.splice(1, 0, ...(approval === 'Approved' ? [{ at: assignedOn, action: 'Approved', by: BY, note: 'Assignment approved' }] : []));
+  if (signedOn) history.splice(2, 0, { at: signedOn, action: 'Accepted & signed', by: seed.assignee, note: 'Digital signature captured' });
   return {
     ...seed,
     id: i + 1,
@@ -201,6 +305,12 @@ function build(seed: Seed, i: number): Assignment {
     assignedByRole: BY_ROLE,
     assignedOn,
     history,
+    role: roleOf(seed),
+    acceptance,
+    signedBy: signedOn ? seed.assignee : undefined,
+    signedOn,
+    approval,
+    approvedBy: approval === 'Approved' ? BY : undefined,
   };
 }
 
@@ -213,7 +323,13 @@ UNASSIGNED_ASSETS.push(
 );
 
 /** DEMO MODE: the in-memory assignment store, shared by the list and the Assign Asset wizard so new assignments survive moving between them. */
-export const ASSIGNMENTS: Assignment[] = [...DESIGN_ROWS, ...generated(38)].map(build);
+export const ASSIGNMENTS: Assignment[] = [...DESIGN_ROWS, ...registerRows(), ...generated(38)].map(build);
+
+/** DEMO MODE: employees leaving per HRMS, relative to today. */
+export const HRMS_EXITS: HrmsExit[] = [
+  { name: 'Salim Ahmed', id: 'EMP-00151', department: 'Maintenance', lastDay: daysFromToday(6), reason: 'Resignation' },
+  { name: 'Priya Nair', id: 'EMP-00131', department: 'Sales', lastDay: daysFromToday(19), reason: 'Transfer to Dubai Branch' },
+];
 
 export const TARGET_LABELS: Record<AssignmentType, string> = { Employee: 'Employee', Department: 'Department', Location: 'Location/Site', Other: 'Other Entity' };
 
@@ -244,7 +360,7 @@ export function assigneeDetails(type: AssignmentType, name: string): Pick<Assign
 }
 
 const CATEGORIES: Record<AssetKind, string> = {
-  laptop: 'IT Equipment', monitor: 'IT Equipment', phone: 'Mobile Device', tablet: 'Mobile Device', scanner: 'Barcode Scanner', card: 'Access Card',
+  generator: 'Machinery & Equipment', equipment: 'Machinery & Equipment', laptop: 'IT Equipment', monitor: 'IT Equipment', phone: 'Mobile Device', tablet: 'Mobile Device', scanner: 'Barcode Scanner', card: 'Access Card',
   projector: 'AV Equipment', forklift: 'Material Handling', tool: 'Tools', camera: 'Security',
 };
 /** Product lines whose name doesn't start with the brand. */

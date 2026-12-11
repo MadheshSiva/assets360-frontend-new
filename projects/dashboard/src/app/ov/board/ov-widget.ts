@@ -31,7 +31,7 @@ type CellObj = Exclude<Cell, string>;
         <ul class="legend">
           @for (s of d.slices; track s.name; let i = $index) {
             <li>
-              <i [style.background]="color(s.tone)"></i><span class="name">{{ s.name }}</span>
+              <i [style.background]="color(s.tone)"></i><span class="name" [title]="s.name">{{ wrapName(s.name) }}</span>
               @if (!d.noValues || s.text) { <b>{{ s.text ?? fmt(s.value) }}</b> }
               @if (s.pct !== '') { <em>{{ s.pct ?? '(' + share(i) + ')' }}</em> }
             </li>
@@ -258,6 +258,11 @@ export class OvWidget implements OnChanges {
   protected readonly MapPin = MapPin;
 
   donut: DonutWidget | null = null;
+
+  /** Lets long legend names like "Equipment/Asset" wrap after the slash instead of running into the value column. */
+  wrapName(name: string): string {
+    return name.split('/').join('/' + String.fromCharCode(8203)); // zero-width space = line-break opportunity
+  }
   chart: ChartWidget | null = null;
   hbars: HBarsWidget | null = null;
   stack: StackBarsWidget | null = null;

@@ -29,7 +29,11 @@ import {
   X,
 } from 'lucide-angular';
 import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetHeader, AssetTabLink, assetHeader, assetTabs, findAsset } from 'shared-ui';
-import { HealthData, HealthRecord, HealthStatus, cloneDetail, loadAssetDetail } from '../asset-details/asset-details';
+import { HealthData, HealthRecord, HealthStatus, StatusData, cloneDetail, loadAssetDetail } from '../asset-details/asset-details';
+import { HEALTH_INPUTS, HealthResult, healthConfigVersion, healthOf, healthWeights } from './health-model';
+import { HealthReviewPanel } from './health-review-panel/health-review-panel';
+import { SourceTag } from '../asset-status-condition-overview/review/review-bits';
+import { assessmentOf } from '../asset-status-condition-overview/asset-state';
 
 type Range = 6 | 12;
 
@@ -82,7 +86,7 @@ export function healthStatus(score: number): HealthStatus {
 @Component({
   selector: 'app-asset-health-score',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, HealthReviewPanel, SourceTag],
   templateUrl: './asset-health-score.html',
   // Shares the Status & Condition page's header, tab, table and modal styles
   styleUrls: [
@@ -164,7 +168,10 @@ export class AssetHealthScore implements OnDestroy {
     loadAssetDetail(record.tag).then((detail) => {
       if (this.requestedTag !== record.tag) return; // the user moved on to another asset
       this.loading = false;
-      if (detail) this.health = this.stateFor(record.tag, detail.health);
+      if (detail) {
+        this.health = this.stateFor(record.tag, detail.health);
+        this.statusData = detail.status;
+      }
     });
   }
 
@@ -172,9 +179,31 @@ export class AssetHealthScore implements OnDestroy {
     let state = HEALTH.get(tag);
     if (!state) {
       state = cloneDetail(fromFile);
+      // Review 4.15 inputs and configured weights (the engine's components map 1:1 onto them)
+      const weights = healthWeights();
+      state.breakdown = HEALTH_INPUTS.map((def) => {
+        const c = state!.breakdown.find((b) => b.key === def.from);
+        return c ? { ...c, name: def.name, weight: weights[def.key] } : null;
+      }).filter((c): c is HealthData['breakdown'][number] => !!c);
+      // Next assessment follows the shared assessment register, so every screen counts the same assessments
+      const reg = assessmentOf(tag, 'Health');
+      if (reg) state.nextAssessment = reg.nextDue;
       HEALTH.set(tag, state);
     }
     return state;
+  }
+
+  /** Status sections of the asset's detail data (sensor readings, lifecycle) for the health model. */
+  private statusData: StatusData | null = null;
+  private modelCache: { key: string; value: HealthResult } | null = null;
+
+  /** Review 4.15 fields: action-band status, A–E grade, coverage, confidence, trend, calculation method. */
+  get model(): HealthResult | null {
+    const h = this.health;
+    if (!h) return null;
+    const key = [this.asset.tag, h.score, h.history.length, h.nextAssessment, healthConfigVersion(), !!this.statusData].join('|');
+    if (this.modelCache?.key !== key) this.modelCache = { key, value: healthOf(this.asset.tag, h, this.statusData) };
+    return this.modelCache.value;
   }
 
   /** Loads every asset's health once, for the Health Index card. */

@@ -432,6 +432,11 @@
       <button type="button" class="icon-btn" [disabled]="safePage === pageCount" (click)="goToPage(safePage + 1)" aria-label="Next page"><lucide-icon [img]="icons.ChevronRight" [size]="16"></lucide-icon></button>
     </footer>
   </section>
+
+  <!-- Review 4.14: assessor, dates, approval, history; weights & thresholds; influence; overrides; templates -->
+  <section class="card panel" aria-label="Criticality model">
+    <app-criticality-review-panel [tag]="record.tag" [tab]="'influence'"></app-criticality-review-panel>
+  </section>
   </ng-container>
 </section>
 

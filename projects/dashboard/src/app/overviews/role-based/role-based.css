@@ -21,8 +21,8 @@
 .ctl { box-sizing: border-box; height: 40px; min-width: 250px; padding: 0 12px 0 40px; border: 1px solid #d6d3e0; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: #1c1442; cursor: pointer; }
 .ctl:focus { border-color: #4318ff; outline: none; box-shadow: 0 0 0 3px #ede7ff; }
 
-.manage { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #4318ff; border-radius: 8px; background: #fff; font: inherit; font-size: 13.5px; font-weight: 700; color: #4318ff; cursor: pointer; }
-.manage:hover { background: #f4f1ff; }
+.manage { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #4f2bd8; border-radius: 8px; background: #4f2bd8; font: inherit; font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; }
+.manage:hover { background: #4322bd; border-color: #4322bd; }
 
 /* ===== Role tabs ===== */
 .tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
@@ -49,9 +49,7 @@
 :host-context([data-theme='dark']) .head p,
 :host-context([data-theme='dark']) .banner p { color: #9ca3af; }
 :host-context([data-theme='dark']) .ctl { background: #1a1a26; border-color: #3a3a4c; color: #e5e7eb; }
-:host-context([data-theme='dark']) .manage,
 :host-context([data-theme='dark']) .tab { background: #1a1a26; border-color: #3a3a4c; color: #a78bfa; }
-:host-context([data-theme='dark']) .manage:hover,
 :host-context([data-theme='dark']) .tab:hover { background: #24243a; }
 :host-context([data-theme='dark']) .tab.on { background: #4318ff; border-color: #4318ff; color: #fff; }
 :host-context([data-theme='dark']) .banner { background: linear-gradient(90deg, #221c3d, #1e1a33 60%, #241d42); border-color: #3a3160; }

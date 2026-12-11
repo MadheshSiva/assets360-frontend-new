@@ -1398,3 +1398,20 @@
   .sidebar { transition: none; }
   .sidebar.animating:not(.collapsed) :is(.nav-num, .nav-label, .nav-caret, .nav-badge, .nav-dropdown > :not(.nav-dropdown), .side-search) { animation: none !important; }
 }
+
+/* Section headings inside an inline submenu (Assets: Asset Master & Classification, ...) */
+.nav-dropdown-heading {
+  margin: 10px 0 2px;
+  padding: 0 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-dropdown-heading:first-child {
+  margin-top: 4px;
+}

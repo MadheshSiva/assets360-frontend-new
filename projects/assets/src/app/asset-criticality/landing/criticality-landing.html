@@ -231,6 +231,9 @@
         <button type="button" class="btn btn-outline btn-sm" [disabled]="page >= pageCount || loading" (click)="reload(page + 1)">Next</button>
       </footer>
       <p *ngIf="total > 0 && total <= pageSize" class="muted acl-count">{{ total }} {{ view === 'assets' ? 'asset' : 'assessment' }}{{ total === 1 ? '' : 's' }}</p>
+
+      <!-- Configurable weights & thresholds, influence, safety-critical overrides, templates (P1), counts, legend -->
+      <app-criticality-review-panel [tag]="selected ? selected.assetTag : null"></app-criticality-review-panel>
     </section>
 
     <!-- Right-side quick view of the selected asset -->

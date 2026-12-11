@@ -5,16 +5,21 @@ import { Router, RouterModule } from '@angular/router';
 import {
   LucideAngularModule,
   AirVent,
+  Archive,
+  ArchiveRestore,
   BatteryCharging,
   Box,
   CalendarDays,
   Cctv,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   ChevronsUpDown,
   Cog,
+  Columns3,
+  Copy,
   Download,
   EllipsisVertical,
   Eye,
@@ -25,6 +30,7 @@ import {
   GitBranch,
   History,
   Inbox,
+  Info,
   Laptop,
   Lightbulb,
   LocateFixed,
@@ -33,23 +39,53 @@ import {
   Pencil,
   Plus,
   Printer,
+  RotateCcw,
+  Save,
   Search,
   SolarPanel,
   Trash2,
   UserRound,
+  WifiOff,
   Wrench,
   X,
   Zap,
 } from 'lucide-angular';
-import { ASSET_RECORDS, AssetRecord, AssetStatus, Criticality, SiteScopeService, TODAY, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, Criticality, SiteScopeService, TODAY, toIsoDate } from 'shared-ui';
 import { HierarchySubItem, hierarchySubAssets } from '../asset-hierarchy/asset-hierarchy.data';
 import { RegistrationDraft, deleteDraft as removeDraft, listDrafts } from '../asset-registration/registration-drafts';
 import { TagLinkService } from '../services/tag-link.service';
+import {
+  ARCHIVED,
+  AssetListRow,
+  CONDITIONS,
+  DATA_SOURCES,
+  DataSource,
+  LIFECYCLE_STAGES,
+  LOCAL_ROWS,
+  OPERATIONAL_STATUSES,
+  TRACKING_STATUSES,
+  VERIFICATION_STATUSES,
+  fillSerial,
+  splitTag,
+  toListRow,
+} from './asset-list.data';
 
-type SortKey = 'name' | 'tag' | 'category' | 'location' | 'custodian' | 'status' | 'criticality' | 'nextMaintenance';
+type ColumnKey =
+  | 'tag' | 'category' | 'type' | 'manufacturer' | 'model' | 'location' | 'custodian'
+  | 'opStatus' | 'condition' | 'criticality' | 'lastKnown' | 'lastSeen' | 'health' | 'tracking'
+  | 'nextMaintenance' | 'nextInspection' | 'warranty' | 'lifecycle' | 'workOrders' | 'verification';
+type SortKey = 'name' | ColumnKey;
 type MaintenanceDue = '' | 'overdue' | '30' | '90' | 'none';
 
-type AssetRow = AssetRecord;
+type AssetRow = AssetListRow;
+
+interface ColumnDef {
+  key: ColumnKey;
+  label: string;
+  source: DataSource;
+  /** Owner module / definition, shown as the header tooltip. */
+  hint: string;
+}
 
 interface Filters {
   category: string;
@@ -61,14 +97,35 @@ interface Filters {
   criticality: string;
   manufacturer: string;
   maintenanceDue: MaintenanceDue;
+  lifecycle: string;
+  condition: string;
+  tracking: string;
+  verification: string;
 }
 
 interface StatusCard {
   label: string;
-  /** Status filter value the card applies; 'Other' covers every status without its own card. */
+  /** Filter the card applies: operational status, or lifecycle stage for Disposed. */
+  field: 'status' | 'lifecycle';
   value: string;
   dot: string;
   count: number;
+  /** KPI definition (counting rule). */
+  hint: string;
+}
+
+interface SavedView {
+  columns: ColumnKey[];
+  filters: Filters;
+  sortKey: SortKey | null;
+  sortDir: 'asc' | 'desc';
+  pageSize: number;
+}
+
+interface ViewPreset {
+  id: string;
+  label: string;
+  columns: ColumnKey[];
 }
 
 function uniqueSorted(values: string[]): string[] {
@@ -85,24 +142,58 @@ const EMPTY_FILTERS: Filters = {
   criticality: '',
   manufacturer: '',
   maintenanceDue: '',
+  lifecycle: '',
+  condition: '',
+  tracking: '',
+  verification: '',
 };
 
-const MAIN_STATUSES: AssetStatus[] = ['Active', 'Under Maintenance', 'In Repair', 'Disposed'];
 const CRITICALITY_RANK: Record<Criticality, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 const AVATAR_COLORS = ['#6d4aff', '#2563eb', '#0891b2', '#db2777', '#7c3aed', '#059669', '#ea580c', '#4f46e5'];
+const SAVED_VIEW_KEY = 'assets360.assetList.savedView';
+
+const COLUMNS: ColumnDef[] = [
+  { key: 'tag', label: 'Asset Tag / ID', source: 'BE', hint: 'Visible Asset Tag generated at registration (the internal asset_id UUID is separate and permanent).' },
+  { key: 'category', label: 'Category', source: 'LM', hint: 'Category › Subcategory, from Asset Categories.' },
+  { key: 'type', label: 'Asset Type', source: 'LM', hint: 'From Asset Types & Models.' },
+  { key: 'manufacturer', label: 'Manufacturer', source: 'LM', hint: 'From the Model / Manufacturer Master.' },
+  { key: 'model', label: 'Model', source: 'LM', hint: 'From the Model / Manufacturer Master.' },
+  { key: 'location', label: 'Assigned Location', source: 'LM', hint: 'Where the asset should be, from Assignment.' },
+  { key: 'custodian', label: 'Custodian', source: 'LM', hint: 'Responsible person, from Assignment.' },
+  { key: 'opStatus', label: 'Operational Status', source: 'FE', hint: 'Active, Standby, Under Maintenance, In Repair or Out of Service, from Status & Condition. Disposed is a lifecycle stage, not a status.' },
+  { key: 'condition', label: 'Condition', source: 'FE', hint: 'Physical condition, from the Condition Service.' },
+  { key: 'criticality', label: 'Criticality', source: 'BE', hint: 'From Asset Criticality assessment.' },
+  { key: 'lastKnown', label: 'Last Known Location', source: 'FD', hint: 'Observed physical location from the Location Engine (Tracking & IoT). Offline trackers show the last known position.' },
+  { key: 'lastSeen', label: 'Last Seen', source: 'FD', hint: 'Time of the last tracker read (RFID / BLE / GPS).' },
+  { key: 'health', label: 'Health Score', source: 'BE', hint: '0–100 from the Health Calculation Engine, or Not Assessed.' },
+  { key: 'tracking', label: 'Tracking Status', source: 'FD', hint: 'Online, Offline, Stale or Not Tracked, from Tracking & IoT. A tracker going offline changes only this, never the operational status.' },
+  { key: 'nextMaintenance', label: 'Next Maintenance', source: 'BE', hint: 'Read-only, from Maintenance.' },
+  { key: 'nextInspection', label: 'Next Inspection', source: 'BE', hint: 'Read-only, from Inspection.' },
+  { key: 'warranty', label: 'Warranty Expiry', source: 'LM', hint: 'Standard field, from Warranty & Contracts.' },
+  { key: 'lifecycle', label: 'Lifecycle Stage', source: 'BE', hint: 'Procured, Installed, In Service, Retired or Disposed, from Asset Lifecycle / Asset Disposal.' },
+  { key: 'workOrders', label: 'Open Work Orders', source: 'BE', hint: 'Count of open work orders, read-only from Maintenance.' },
+  { key: 'verification', label: 'Verification Status', source: 'BE', hint: 'Verified, Unverified, Missing or Discrepancy, from Audit & Verification.' },
+];
+
+const VIEW_PRESETS: ViewPreset[] = [
+  { id: 'default', label: 'Default', columns: ['tag', 'category', 'type', 'location', 'custodian', 'opStatus', 'condition', 'criticality', 'health', 'tracking', 'nextMaintenance'] },
+  { id: 'operations', label: 'Operations & Tracking', columns: ['tag', 'location', 'opStatus', 'condition', 'criticality', 'lastKnown', 'lastSeen', 'tracking', 'health', 'workOrders', 'nextMaintenance'] },
+  { id: 'compliance', label: 'Compliance & Lifecycle', columns: ['tag', 'category', 'type', 'manufacturer', 'model', 'lifecycle', 'warranty', 'nextInspection', 'verification'] },
+  { id: 'all', label: 'All columns', columns: COLUMNS.map((c) => c.key) },
+];
 
 @Component({
   selector: 'app-asset-list',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './asset-list.html',
-  styleUrls: ['./asset-list.css', './asset-list-drafts.css'],
+  styleUrls: ['./asset-list.css', './asset-list-drafts.css', './asset-list-ext.css'],
 })
 export class AssetList implements OnDestroy {
   readonly icons = {
-    Box, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown,
-    Download, EllipsisVertical, Eye, Funnel, GitBranch, History, Inbox, LayoutGrid, Lightbulb, List, LocateFixed, Pencil, Plus,
-    Printer, Search, Trash2, UserRound, Wrench, X,
+    Archive, ArchiveRestore, Box, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown,
+    Columns3, Copy, Download, EllipsisVertical, Eye, Funnel, GitBranch, History, Inbox, Info, LayoutGrid, Lightbulb, List,
+    LocateFixed, Pencil, Plus, Printer, RotateCcw, Save, Search, Trash2, UserRound, WifiOff, Wrench, X,
   };
 
   readonly assetIcons = {
@@ -118,22 +209,36 @@ export class AssetList implements OnDestroy {
     solar: SolarPanel,
   };
 
-  readonly assets: AssetRow[] = ASSET_RECORDS;
+  readonly columns = COLUMNS;
+  readonly dataSources = DATA_SOURCES;
+  readonly viewPresets = VIEW_PRESETS;
+
+  /** Register records plus the consolidated values from other modules; archived and cloned rows included. */
+  readonly rows: AssetRow[] = [...ASSET_RECORDS.map((r) => toListRow(r, ARCHIVED)), ...LOCAL_ROWS];
 
   /** Site chosen in the header: the list, status counts and export show only its assets. */
   private readonly siteScope = inject(SiteScopeService);
 
+  /** Register (not archived) assets in the selected site: the base of every KPI. */
   get siteAssets(): AssetRow[] {
-    return this.siteScope.filter(this.assets, (a) => a.site);
+    return this.siteScope.filter(this.rows, (a) => a.site).filter((a) => !a.archived);
   }
 
-  readonly categoryOptions = uniqueSorted(this.assets.map((a) => a.category));
-  readonly statusOptions: AssetStatus[] = ['Active', 'Under Maintenance', 'In Repair', 'Disposed', 'In Storage', 'Checked Out'];
-  readonly locationOptions = uniqueSorted(this.assets.map((a) => a.site));
-  readonly departmentOptions = uniqueSorted(this.assets.map((a) => a.department));
-  readonly custodianOptions = uniqueSorted(this.assets.map((a) => a.custodian));
+  get archivedAssets(): AssetRow[] {
+    return this.siteScope.filter(this.rows, (a) => a.site).filter((a) => a.archived);
+  }
+
+  readonly categoryOptions = uniqueSorted(this.rows.map((a) => a.categoryGroup));
+  readonly statusOptions = OPERATIONAL_STATUSES;
+  readonly lifecycleOptions = LIFECYCLE_STAGES;
+  readonly conditionOptions = CONDITIONS;
+  readonly trackingOptions = TRACKING_STATUSES;
+  readonly verificationOptions = VERIFICATION_STATUSES;
+  readonly locationOptions = uniqueSorted(this.rows.map((a) => a.site));
+  readonly departmentOptions = uniqueSorted(this.rows.map((a) => a.department));
+  readonly custodianOptions = uniqueSorted(this.rows.map((a) => a.custodian));
   readonly criticalityOptions: Criticality[] = ['Critical', 'High', 'Medium', 'Low'];
-  readonly manufacturerOptions = uniqueSorted(this.assets.map((a) => a.manufacturer));
+  readonly manufacturerOptions = uniqueSorted(this.rows.map((a) => a.manufacturer));
   readonly pageSizeOptions = [10, 25, 50, 100];
 
   search = '';
@@ -146,6 +251,8 @@ export class AssetList implements OnDestroy {
   sortDir: 'asc' | 'desc' = 'asc';
 
   view: 'list' | 'grid' = 'list';
+  /** Register (default) or the Archived view. */
+  recordView: 'register' | 'archived' = 'register';
   page = 1;
   pageSize = 10;
 
@@ -162,6 +269,7 @@ export class AssetList implements OnDestroy {
   private readonly tagLinks = inject(TagLinkService);
 
   constructor(private readonly router: Router) {
+    this.loadSavedView();
     this.statusCards = this.buildStatusCards();
     this.loadDrafts();
     this.loadSubAssets();
@@ -208,11 +316,103 @@ export class AssetList implements OnDestroy {
     this.loadDrafts();
   }
 
+  // ===== Columns & saved views =====
+
+  visible = new Set<ColumnKey>(VIEW_PRESETS[0].columns);
+  columnsOpen = false;
+  activeViewId = 'default';
+  hasSavedView = false;
+
+  get shownColumns(): ColumnDef[] {
+    return this.columns.filter((c) => this.visible.has(c.key));
+  }
+
+  isShown(key: ColumnKey): boolean {
+    return this.visible.has(key);
+  }
+
+  toggleColumnsPanel(event: MouseEvent): void {
+    event.stopPropagation();
+    this.columnsOpen = !this.columnsOpen;
+    this.openMenuId = null;
+  }
+
+  toggleColumn(key: ColumnKey): void {
+    if (this.visible.has(key)) this.visible.delete(key);
+    else this.visible.add(key);
+    this.activeViewId = 'custom';
+  }
+
+  applyPreset(id: string): void {
+    if (id === 'saved') {
+      this.loadSavedView(true);
+      return;
+    }
+    const preset = VIEW_PRESETS.find((p) => p.id === id);
+    if (!preset) return;
+    this.visible = new Set(preset.columns);
+    this.activeViewId = id;
+  }
+
+  /** Saves columns, filters, sort and page size as "My saved view" (this browser). */
+  saveView(): void {
+    const view: SavedView = {
+      columns: this.shownColumns.map((c) => c.key),
+      filters: { ...this.applied },
+      sortKey: this.sortKey,
+      sortDir: this.sortDir,
+      pageSize: this.pageSize,
+    };
+    try {
+      localStorage.setItem(SAVED_VIEW_KEY, JSON.stringify(view));
+      this.hasSavedView = true;
+      this.activeViewId = 'saved';
+      this.showToast('View saved. It opens by default next time.');
+    } catch {
+      this.showToast('Could not save the view in this browser.');
+    }
+  }
+
+  clearSavedView(): void {
+    try {
+      localStorage.removeItem(SAVED_VIEW_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    this.hasSavedView = false;
+    this.applyPreset('default');
+    this.showToast('Saved view removed.');
+  }
+
+  private loadSavedView(apply = false): void {
+    let view: SavedView | null = null;
+    try {
+      const raw = localStorage.getItem(SAVED_VIEW_KEY);
+      view = raw ? (JSON.parse(raw) as SavedView) : null;
+    } catch {
+      view = null;
+    }
+    this.hasSavedView = !!view;
+    if (!view) return;
+    const known = new Set(COLUMNS.map((c) => c.key));
+    this.visible = new Set((view.columns ?? []).filter((k) => known.has(k)));
+    this.applied = { ...EMPTY_FILTERS, ...view.filters };
+    this.draft = { ...this.applied };
+    this.sortKey = view.sortKey ?? null;
+    this.sortDir = view.sortDir === 'desc' ? 'desc' : 'asc';
+    if (this.pageSizeOptions.includes(view.pageSize)) this.pageSize = view.pageSize;
+    this.activeViewId = 'saved';
+    if (apply) {
+      this.page = 1;
+      this.refresh();
+    }
+  }
+
   // ===== Filters =====
 
   /** Types offered depend on the chosen category. */
   get typeOptions(): string[] {
-    const source = this.draft.category ? this.assets.filter((a) => a.category === this.draft.category) : this.assets;
+    const source = this.draft.category ? this.rows.filter((a) => a.categoryGroup === this.draft.category) : this.rows;
     return uniqueSorted(source.map((a) => a.type));
   }
 
@@ -229,7 +429,8 @@ export class AssetList implements OnDestroy {
   }
 
   get moreFiltersCount(): number {
-    return this.applied.maintenanceDue ? 1 : 0;
+    const f = this.applied;
+    return [f.maintenanceDue, f.lifecycle, f.condition, f.tracking, f.verification].filter((v) => v !== '').length;
   }
 
   applyFilters(): void {
@@ -256,19 +457,28 @@ export class AssetList implements OnDestroy {
     this.onSearchChange();
   }
 
-  /** Status cards act as a quick filter; clicking the active card clears it. */
-  filterByStatusCard(value: string): void {
-    const next = this.applied.status === value ? '' : value;
-    this.draft.status = next;
-    this.applied = { ...this.applied, status: next };
+  isCardActive(card: StatusCard): boolean {
+    return card.field === 'status'
+      ? this.applied.status === card.value && !this.applied.lifecycle
+      : this.applied.lifecycle === card.value && !this.applied.status;
+  }
+
+  /** KPI cards act as a quick filter; clicking the active card clears it. */
+  filterByStatusCard(card: StatusCard): void {
+    const off = this.isCardActive(card);
+    const status = !off && card.field === 'status' ? card.value : '';
+    const lifecycle = !off && card.field === 'lifecycle' ? card.value : '';
+    this.draft = { ...this.draft, status, lifecycle };
+    this.applied = { ...this.applied, status, lifecycle };
+    this.recordView = 'register';
     this.page = 1;
     this.refresh();
   }
 
   private matchesStatus(asset: AssetRow, status: string): boolean {
     if (!status) return true;
-    if (status === 'Other') return !MAIN_STATUSES.includes(asset.status);
-    return asset.status === status;
+    if (status === 'Other') return (asset.opStatus === 'Standby' || asset.opStatus === 'Out of Service') && asset.lifecycle !== 'Disposed';
+    return asset.opStatus === status;
   }
 
   private matchesMaintenanceDue(asset: AssetRow, due: MaintenanceDue): boolean {
@@ -280,15 +490,31 @@ export class AssetList implements OnDestroy {
     return days >= 0 && days <= Number(due);
   }
 
+  /**
+   * KPI counting rules (review §11): Total Assets = register parent assets in the selected site, all lifecycle
+   * stages, excluding drafts, archived records and sub assets. Disposed counts the lifecycle stage; the status cards
+   * count only assets that are not disposed, so Active + Under Maintenance + In Repair + Other + Disposed = Total.
+   */
   private buildStatusCards(): StatusCard[] {
-    const count = (fn: (a: AssetRow) => boolean) => this.siteAssets.filter(fn).length;
+    const base = this.siteAssets;
+    const live = base.filter((a) => a.lifecycle !== 'Disposed');
+    const count = (fn: (a: AssetRow) => boolean) => live.filter(fn).length;
     return [
-      { label: 'Active', value: 'Active', dot: '#22a95b', count: count((a) => a.status === 'Active') },
-      { label: 'Under Maintenance', value: 'Under Maintenance', dot: '#f59e0b', count: count((a) => a.status === 'Under Maintenance') },
-      { label: 'In Repair', value: 'In Repair', dot: '#e11d48', count: count((a) => a.status === 'In Repair') },
-      { label: 'Disposed', value: 'Disposed', dot: '#94a3b8', count: count((a) => a.status === 'Disposed') },
-      { label: 'Other', value: 'Other', dot: '#4f2bd8', count: count((a) => !MAIN_STATUSES.includes(a.status)) },
+      { label: 'Active', field: 'status', value: 'Active', dot: '#22a95b', count: count((a) => a.opStatus === 'Active'),
+        hint: 'Operational Status = Active and not disposed. Includes assets checked out to a person (custody is tracked separately).' },
+      { label: 'Under Maintenance', field: 'status', value: 'Under Maintenance', dot: '#f59e0b', count: count((a) => a.opStatus === 'Under Maintenance'),
+        hint: 'Operational Status = Under Maintenance (planned / preventive work in Maintenance).' },
+      { label: 'In Repair', field: 'status', value: 'In Repair', dot: '#e11d48', count: count((a) => a.opStatus === 'In Repair'),
+        hint: 'Operational Status = In Repair (corrective work in progress).' },
+      { label: 'Other', field: 'status', value: 'Other', dot: '#4f2bd8', count: count((a) => a.opStatus === 'Standby' || a.opStatus === 'Out of Service'),
+        hint: 'Operational Status = Standby or Out of Service, not disposed.' },
+      { label: 'Disposed', field: 'lifecycle', value: 'Disposed', dot: '#94a3b8', count: base.filter((a) => a.lifecycle === 'Disposed').length,
+        hint: 'Lifecycle Stage = Disposed (from Asset Disposal). Disposed is a lifecycle stage, not an operational status.' },
     ];
+  }
+
+  get reconciles(): boolean {
+    return this.statusCards.reduce((s, c) => s + c.count, 0) === this.siteAssets.length;
   }
 
   // ===== Sorting =====
@@ -317,12 +543,34 @@ export class AssetList implements OnDestroy {
       case 'location':
         return `${a.site} ${a.area}`;
       case 'category':
-        return `${a.category} ${a.type}`;
+        return `${a.categoryGroup} ${a.subcategory}`;
       case 'criticality':
         return CRITICALITY_RANK[a.criticality];
+      case 'opStatus':
+        return OPERATIONAL_STATUSES.indexOf(a.opStatus);
+      case 'condition':
+        return CONDITIONS.indexOf(a.condition);
+      case 'lifecycle':
+        return LIFECYCLE_STAGES.indexOf(a.lifecycle);
+      case 'tracking':
+        return TRACKING_STATUSES.indexOf(a.tracking);
+      case 'verification':
+        return VERIFICATION_STATUSES.indexOf(a.verification);
+      case 'health':
+        return a.healthScore ?? -1;
+      case 'workOrders':
+        return a.openWorkOrders;
+      case 'lastSeen':
+        return a.lastSeenMins ?? Number.MAX_SAFE_INTEGER;
+      case 'lastKnown':
+        return a.lastKnownLocation ?? '~';
+      // Missing dates sort last in ascending order.
       case 'nextMaintenance':
-        // Unscheduled assets sort last in ascending order.
         return a.nextMaintenance ?? '9999-12-31';
+      case 'nextInspection':
+        return a.nextInspection ?? '9999-12-31';
+      case 'warranty':
+        return a.warrantyExpiry ?? '9999-12-31';
       default:
         return a[key];
     }
@@ -333,14 +581,15 @@ export class AssetList implements OnDestroy {
   private refresh(): void {
     const q = this.search.trim().toLowerCase();
     const f = this.applied;
+    const base = this.recordView === 'archived' ? this.archivedAssets : this.siteAssets;
 
-    let rows = this.siteAssets.filter(
+    let rows = base.filter(
       (a) =>
         (!q ||
-          [a.name, a.tag, a.category, a.type, a.site, a.area, a.custodian, a.manufacturer].some((v) =>
+          [a.name, a.tag, a.categoryGroup, a.subcategory, a.type, a.site, a.area, a.custodian, a.manufacturer, a.model, a.serialNumber ?? ''].some((v) =>
             v.toLowerCase().includes(q),
           )) &&
-        (!f.category || a.category === f.category) &&
+        (!f.category || a.categoryGroup === f.category) &&
         (!f.type || a.type === f.type) &&
         this.matchesStatus(a, f.status) &&
         (!f.location || a.site === f.location) &&
@@ -348,6 +597,10 @@ export class AssetList implements OnDestroy {
         (!f.custodian || a.custodian === f.custodian) &&
         (!f.criticality || a.criticality === f.criticality) &&
         (!f.manufacturer || a.manufacturer === f.manufacturer) &&
+        (!f.lifecycle || a.lifecycle === f.lifecycle) &&
+        (!f.condition || a.condition === f.condition) &&
+        (!f.tracking || a.tracking === f.tracking) &&
+        (!f.verification || a.verification === f.verification) &&
         this.matchesMaintenanceDue(a, f.maintenanceDue),
     );
 
@@ -366,6 +619,14 @@ export class AssetList implements OnDestroy {
     this.page = Math.min(this.page, this.totalPages);
     const start = (this.page - 1) * this.pageSize;
     this.pageRows = rows.slice(start, start + this.pageSize);
+  }
+
+  setRecordView(view: 'register' | 'archived'): void {
+    if (this.recordView === view) return;
+    this.recordView = view;
+    this.selected.clear();
+    this.page = 1;
+    this.refresh();
   }
 
   // ===== Pagination =====
@@ -429,21 +690,28 @@ export class AssetList implements OnDestroy {
     this.selected.clear();
   }
 
+  private get selectedRows(): AssetRow[] {
+    return this.filtered.filter((a) => this.selected.has(a.id));
+  }
+
   // ===== Row actions =====
 
   toggleMenu(id: number, event: MouseEvent): void {
     event.stopPropagation();
     this.openMenuId = this.openMenuId === id ? null : id;
+    this.columnsOpen = false;
   }
 
   @HostListener('document:click')
   closeMenu(): void {
     this.openMenuId = null;
+    this.columnsOpen = false;
   }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.openMenuId = null;
+    this.columnsOpen = false;
   }
 
   registerAsset(): void {
@@ -455,7 +723,7 @@ export class AssetList implements OnDestroy {
     this.router.navigate([path], { queryParams: { tag: asset.tag } });
   }
 
-  /** Opens the asset's detail page (Overview tab) for this row. */
+  /** Opens the Asset 360° view (Overview tab) for this row. */
   viewAsset(asset: AssetRow): void {
     this.openMenuId = null;
     this.router.navigate(['/assets/overview'], { queryParams: { tag: asset.tag } });
@@ -466,17 +734,165 @@ export class AssetList implements OnDestroy {
     this.openAssetModule('/assets/registration', asset);
   }
 
-  /** Removes the asset from the register (static demo: for this session), after confirmation. */
-  deleteAsset(asset: AssetRow): void {
+  // ===== Archive / Restore (never delete) =====
+
+  archiveTargets: AssetRow[] = [];
+  archiveReason = '';
+
+  openArchive(rows: AssetRow[]): void {
     this.openMenuId = null;
-    if (!window.confirm(`Delete ${asset.name} (${asset.tag})? It will be removed from the asset list.`)) return;
-    const index = ASSET_RECORDS.indexOf(asset);
-    if (index !== -1) ASSET_RECORDS.splice(index, 1);
-    this.selected.delete(asset.id);
-    this.expanded.delete(asset.id);
+    if (!rows.length) return;
+    this.archiveTargets = rows;
+    this.archiveReason = '';
+  }
+
+  archiveSelected(): void {
+    this.openArchive(this.selectedRows);
+  }
+
+  confirmArchive(): void {
+    const reason = this.archiveReason.trim() || 'Archived from Asset List';
+    for (const a of this.archiveTargets) {
+      a.archived = true;
+      a.archivedReason = reason;
+      ARCHIVED.set(a.tag, reason);
+      this.selected.delete(a.id);
+      this.expanded.delete(a.id);
+    }
+    const n = this.archiveTargets.length;
+    this.archiveTargets = [];
     this.statusCards = this.buildStatusCards();
     this.refresh();
-    this.showToast(`${asset.name} deleted.`);
+    this.showToast(`${n} asset${n === 1 ? '' : 's'} archived. History kept; restore any time from Archived.`);
+  }
+
+  restore(rows: AssetRow[]): void {
+    this.openMenuId = null;
+    for (const a of rows) {
+      a.archived = false;
+      a.archivedReason = undefined;
+      ARCHIVED.delete(a.tag);
+      this.selected.delete(a.id);
+    }
+    this.statusCards = this.buildStatusCards();
+    this.refresh();
+    this.showToast(`${rows.length} asset${rows.length === 1 ? '' : 's'} restored to the register.`);
+  }
+
+  restoreSelected(): void {
+    this.restore(this.selectedRows);
+  }
+
+  // ===== Clone Asset (copy as template) =====
+
+  cloneSource: AssetRow | null = null;
+  clone = {
+    copies: 1,
+    name: '',
+    serialPattern: '',
+    serialStart: 1,
+    copyLocation: false,
+    copyCustodian: false,
+    copyDocuments: true,
+    copyTemplates: true,
+  };
+
+  readonly cloneCopied = [
+    'Asset name, category, subcategory and asset type',
+    'Manufacturer, model and technical specifications',
+    'Criticality, department and custom field values',
+  ];
+  readonly cloneNotCopied = [
+    'Status, condition, location and lifecycle history',
+    'RFID / BLE / QR tag and IoT device associations',
+    'Maintenance records, work orders and inspection results',
+    'Assignment and custody history',
+    'Health score, verification and audit results',
+  ];
+
+  openClone(asset: AssetRow): void {
+    this.openMenuId = null;
+    this.cloneSource = asset;
+    this.clone = {
+      copies: 1,
+      name: asset.name,
+      serialPattern: `${asset.model.replace(/\s+/g, '').toUpperCase()}-####`,
+      serialStart: 1,
+      copyLocation: false,
+      copyCustodian: false,
+      copyDocuments: true,
+      copyTemplates: true,
+    };
+  }
+
+  get cloneCopies(): number {
+    const n = Math.floor(Number(this.clone.copies));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  get cloneError(): string {
+    if (this.cloneCopies < 1 || this.cloneCopies > 500) return 'Number of copies must be between 1 and 500.';
+    if (!this.clone.name.trim()) return 'Enter a name for the new assets.';
+    if (!this.clone.serialPattern.includes('#')) return 'The serial number pattern needs # for the running number.';
+    return '';
+  }
+
+  /** New asset tags continue after the highest tag with the same prefix. */
+  private cloneTags(source: AssetRow, count: number): string[] {
+    const { prefix, width } = splitTag(source.tag);
+    const max = Math.max(0, ...this.rows.map((r) => splitTag(r.tag)).filter((t) => t.prefix === prefix).map((t) => t.num));
+    return Array.from({ length: count }, (_, i) => prefix + String(max + 1 + i).padStart(width, '0'));
+  }
+
+  /** First three and the last new tag / serial pair. */
+  get clonePreview(): { tag: string; serial: string; gap: boolean }[] {
+    const source = this.cloneSource;
+    const n = this.cloneCopies;
+    if (!source || n < 1 || n > 500) return [];
+    const tags = this.cloneTags(source, n);
+    const start = Math.max(0, Math.floor(Number(this.clone.serialStart)) || 0);
+    const pick = n <= 4 ? tags.map((_, i) => i) : [0, 1, 2, n - 1];
+    return pick.map((i, k) => ({ tag: tags[i], serial: fillSerial(this.clone.serialPattern, start + i), gap: n > 4 && k === 3 }));
+  }
+
+  createClones(): void {
+    const source = this.cloneSource;
+    if (!source || this.cloneError) return;
+    const n = this.cloneCopies;
+    const tags = this.cloneTags(source, n);
+    const start = Math.max(0, Math.floor(Number(this.clone.serialStart)) || 0);
+    let nextId = Math.max(10000, ...this.rows.map((r) => r.id)) + 1;
+    const created: AssetRow[] = tags.map((tag, i): AssetRow => ({
+      ...source,
+      id: nextId++,
+      tag,
+      name: this.clone.name.trim(),
+      serialNumber: fillSerial(this.clone.serialPattern, start + i),
+      area: this.clone.copyLocation ? source.area : 'Not assigned',
+      custodian: this.clone.copyCustodian ? source.custodian : 'Unassigned',
+      status: 'In Storage',
+      opStatus: 'Standby',
+      lifecycle: 'Procured',
+      condition: 'Excellent',
+      healthScore: null,
+      tracking: 'Not Tracked',
+      lastKnownLocation: null,
+      lastSeenMins: null,
+      nextMaintenance: null,
+      nextInspection: null,
+      warrantyExpiry: null,
+      openWorkOrders: 0,
+      verification: 'Unverified',
+      archived: false,
+      archivedReason: undefined,
+      clonedFrom: source.tag,
+    }));
+    LOCAL_ROWS.push(...created);
+    this.rows.push(...created);
+    this.cloneSource = null;
+    this.statusCards = this.buildStatusCards();
+    this.refresh();
+    this.showToast(n === 1 ? `${tags[0]} created from ${source.tag}.` : `${n} assets created from ${source.tag} (${tags[0]} – ${tags[n - 1]}).`);
   }
 
   // ===== Sub assets (the items under an asset in Asset Hierarchy) =====
@@ -558,11 +974,23 @@ export class AssetList implements OnDestroy {
   // ===== Export / print =====
 
   exportCsv(): void {
-    const rows = this.selected.size ? this.filtered.filter((a) => this.selected.has(a.id)) : this.filtered;
-    const header = ['Asset Name', 'Asset Tag', 'Category', 'Type', 'Site', 'Area', 'Custodian', 'Department', 'Status', 'Criticality', 'Manufacturer', 'Next Maintenance'];
+    const rows = this.selected.size ? this.selectedRows : this.filtered;
+    const header = [
+      'Asset Name', 'Asset Tag', 'Category', 'Subcategory', 'Asset Type', 'Manufacturer', 'Model', 'Site', 'Area', 'Custodian',
+      'Department', 'Operational Status', 'Condition', 'Criticality', 'Last Known Location', 'Last Seen', 'Health Score',
+      'Tracking Status', 'Next Maintenance', 'Next Inspection', 'Warranty Expiry', 'Lifecycle Stage', 'Open Work Orders',
+      'Verification Status', 'Archived',
+    ];
     const escape = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-    const lines = [header, ...rows.map((a) => [a.name, a.tag, a.category, a.type, a.site, a.area, a.custodian, a.department, a.status, a.criticality, a.manufacturer, a.nextMaintenance ?? ''])]
-      .map((cols) => cols.map(escape).join(','));
+    const lines = [
+      header,
+      ...rows.map((a) => [
+        a.name, a.tag, a.categoryGroup, a.subcategory, a.type, a.manufacturer, a.model, a.site, a.area, a.custodian,
+        a.department, a.opStatus, a.condition, a.criticality, a.lastKnownLocation ?? '', a.lastSeenMins === null ? '' : this.seenAgo(a.lastSeenMins),
+        a.healthScore === null ? 'Not Assessed' : String(a.healthScore), a.tracking, a.nextMaintenance ?? '', a.nextInspection ?? '',
+        a.warrantyExpiry ?? '', a.lifecycle, String(a.openWorkOrders), a.verification, a.archived ? 'Yes' : 'No',
+      ]),
+    ].map((cols) => cols.map(escape).join(','));
 
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -594,12 +1022,54 @@ export class AssetList implements OnDestroy {
     return AVATAR_COLORS[h % AVATAR_COLORS.length];
   }
 
-  statusClass(status: AssetStatus): string {
-    return 'status--' + status.toLowerCase().replace(/\s+/g, '-');
+  private slug(v: string): string {
+    return v.toLowerCase().replace(/\s+/g, '-');
+  }
+
+  statusClass(status: string): string {
+    return 'status--' + this.slug(status);
   }
 
   criticalityClass(c: Criticality): string {
     return 'crit--' + c.toLowerCase();
+  }
+
+  conditionClass(c: string): string {
+    return 'cond--' + this.slug(c);
+  }
+
+  lifecycleClass(c: string): string {
+    return 'life--' + this.slug(c);
+  }
+
+  trackingClass(c: string): string {
+    return 'trk--' + this.slug(c);
+  }
+
+  verificationClass(c: string): string {
+    return 'ver--' + this.slug(c);
+  }
+
+  healthClass(score: number | null): string {
+    if (score === null) return 'hs--na';
+    if (score >= 80) return 'hs--good';
+    if (score >= 50) return 'hs--fair';
+    return 'hs--poor';
+  }
+
+  sourceLabel(code: DataSource): string {
+    return DATA_SOURCES.find((s) => s.code === code)?.label ?? code;
+  }
+
+  /** "4 min ago", "3 h ago", "2 d ago". */
+  seenAgo(mins: number): string {
+    if (mins < 60) return `${mins} min ago`;
+    if (mins < 1440) return `${Math.round(mins / 60)} h ago`;
+    return `${Math.round(mins / 1440)} d ago`;
+  }
+
+  seenAt(mins: number): Date {
+    return new Date(Date.now() - mins * 60_000);
   }
 
   daysUntil(iso: string): number {
@@ -607,14 +1077,22 @@ export class AssetList implements OnDestroy {
     return Math.round((new Date(y, m - 1, d).getTime() - TODAY.getTime()) / 86_400_000);
   }
 
+  isPast(iso: string | null): boolean {
+    return !!iso && this.daysUntil(iso) < 0;
+  }
+
+  isWithin(iso: string | null, days: number): boolean {
+    if (!iso) return false;
+    const d = this.daysUntil(iso);
+    return d >= 0 && d <= days;
+  }
+
   isOverdue(asset: AssetRow): boolean {
-    return !!asset.nextMaintenance && this.daysUntil(asset.nextMaintenance) < 0;
+    return this.isPast(asset.nextMaintenance);
   }
 
   isDueSoon(asset: AssetRow): boolean {
-    if (!asset.nextMaintenance) return false;
-    const days = this.daysUntil(asset.nextMaintenance);
-    return days >= 0 && days <= 14;
+    return this.isWithin(asset.nextMaintenance, 14);
   }
 
   trackById(_: number, row: AssetRow): number {

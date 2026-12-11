@@ -45,17 +45,20 @@
       <section class="card panel">
         <div class="panel-head"><div class="grow"><h2>Lifecycle Position</h2></div></div>
         <dl class="lc-dl lc-dl--wide">
-          <dt>Lifecycle Stage</dt><dd><span class="lc-stage" [style.--c]="stageColor(stage)">{{ stageName(stage) }}</span></dd>
-          <dt>Acquired</dt><dd>{{ fmtDate(r.acquisitionDate) }}</dd>
-          <dt>Commissioned</dt><dd>{{ fmtDate(r.commissioningDate) }}</dd>
-          <dt>Asset Age</dt><dd>{{ age }} years</dd>
-          <dt>Expected Useful Life</dt><dd>{{ r.usefulLifeYears }} years</dd>
-          <dt>Life Used</dt><dd><span class="lc-used" [class.u-red]="eol === 'exceeded'" [class.u-amber]="eol === 'nearing'" [class.u-green]="eol === 'ok'"><span class="lc-bar"><i [style.width.%]="used"></i></span>{{ used }}%</span></dd>
-          <dt>Planned Replacement</dt><dd [class.c-red]="eol === 'exceeded'">{{ stage === 'DISPOSED' ? '—' : fmtDate(replacement) }}{{ eol === 'exceeded' ? ' (exceeded)' : eol === 'nearing' ? ' (nearing end of life)' : '' }}</dd>
-          <dt>Net Book Value</dt><dd>{{ fmtAed(nbv) }}</dd>
-          <dt>Disposal Status</dt><dd><span class="status" [ngClass]="disposalClass(disposalStatus)">{{ disposalStatus }}</span></dd>
+          <dt>Lifecycle Stage <i class="ds ds--fe" title="Frontend Input: recorded transitions">FE</i></dt><dd><span class="lc-stage" [style.--c]="stageColor(stage)">{{ stageName(stage) }}</span><small *ngIf="pendingApproval as p" class="muted"> · {{ p.id }}: {{ stageName(p.to) }} awaiting approval</small></dd>
+          <dt>Purchase Date <i class="ds ds--ext" title="External Integration: ERP purchase order">EXT</i></dt><dd>{{ fmtDate(r.acquisitionDate) }}</dd>
+          <dt>Installation Date <i class="ds ds--fe" title="Frontend Input">FE</i></dt><dd>{{ fmtDate(r.installationDate) }}</dd>
+          <dt>Commissioning Date <i class="ds ds--fe" title="Frontend Input">FE</i></dt><dd>{{ fmtDate(r.commissioningDate) }}</dd>
+          <dt>Useful Life <i class="ds ds--lm" title="Linked Master: Asset Types &amp; Models">LM</i></dt><dd>{{ life }} years<small *ngIf="extended" class="muted"> ({{ r.usefulLifeYears }} + {{ extended }} extended)</small></dd>
+          <dt>Asset Age <i class="ds ds--be" title="Backend Processing">BE</i></dt><dd>{{ age }} years</dd>
+          <dt>Life Used <i class="ds ds--be" title="Backend Processing">BE</i></dt><dd><span class="lc-used" [class.u-red]="eol === 'exceeded'" [class.u-amber]="eol === 'nearing'" [class.u-green]="eol === 'ok'"><span class="lc-bar"><i [style.width.%]="used"></i></span>{{ used }}%</span></dd>
+          <dt>Planned Replacement <i class="ds ds--be" title="Backend Processing">BE</i></dt><dd [class.c-red]="eol === 'exceeded'">{{ stage === 'DISPOSED' ? '—' : fmtDate(replacement) }}{{ eol === 'exceeded' ? ' (exceeded)' : eol === 'nearing' ? ' (nearing end of life)' : '' }}</dd>
+          <dt>Net Book Value <i class="ds ds--ext" title="External Integration: Financial / ERP">EXT</i></dt><dd>{{ fmtAed(nbv) }}</dd>
+          <dt>Disposal Status <i class="ds ds--lm" title="From Asset Disposal">LM</i></dt><dd><span class="status" [ngClass]="disposalClass(disposalStatus)">{{ disposalStatus }}</span></dd>
+          <dt>Lifecycle Events <i class="ds ds--be" title="Backend Processing">BE</i></dt><dd>{{ events.length }} recorded · <button type="button" class="link-btn" (click)="tab = 'timeline'">View timeline</button></dd>
         </dl>
-        <p class="lc-note">Life Used = elapsed service life ÷ planned service life (capped at 100%); not a condition or health measure.</p>
+        <p class="lc-note">Life Used = elapsed service life ÷ planned service life incl. approved extensions (capped at 100%); not a condition or health measure. Maintenance, repair and standby are operational states and never change the lifecycle stage.</p>
+        <p class="ds-legend"><span>Data source:</span><ng-container *ngFor="let d of dataSources"><i class="ds" [ngClass]="'ds--' + d.code.toLowerCase()">{{ d.code }}</i>{{ d.label }}</ng-container></p>
       </section>
     </div>
 
@@ -97,6 +100,38 @@
       </div>
     </section>
 
+    <!-- ===== Refurbishment history & useful-life extensions ===== -->
+    <section class="card panel" *ngIf="tab === 'refurb'">
+      <div class="panel-head"><div class="grow"><h2>Refurbishment History</h2><p>Major refurbishments (from Maintenance projects / work orders). A refurbishment is a milestone: the lifecycle stage does not change.</p></div></div>
+      <div class="lc-stats">
+        <div><span>Refurbishments</span><b>{{ r.refurbishments.length }}</b></div>
+        <div><span>Refurbishment Cost</span><b>{{ fmtAed(refurbCost) }}</b></div>
+        <div><span>Original Useful Life</span><b>{{ r.usefulLifeYears }} years</b></div>
+        <div><span>Approved Extensions</span><b>+{{ extended }} years</b></div>
+        <div><span>Effective Useful Life</span><b>{{ life }} years</b></div>
+      </div>
+      <div class="table-wrap">
+        <table class="lo-table">
+          <thead><tr><th>Date</th><th>Reference</th><th>Scope</th><th>Vendor</th><th class="num">Cost</th><th class="num">Life Added</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let f of r.refurbishments"><td class="nowrap">{{ fmtDate(f.date) }}</td><td class="nowrap asset-id">{{ f.ref }}</td><td>{{ f.scope }}</td><td>{{ f.vendor }}</td><td class="num nowrap">{{ fmtAed(f.cost) }}</td><td class="num">{{ f.lifeAddedYears ? '+' + f.lifeAddedYears + ' yrs' : '—' }}</td></tr>
+            <tr *ngIf="!r.refurbishments.length"><td colspan="6" class="empty">No refurbishments recorded.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="lc-sub">Useful-Life Extensions</h3>
+      <div class="table-wrap">
+        <table class="lo-table">
+          <thead><tr><th>Reference</th><th>Date</th><th class="num">Extension</th><th>Reason</th><th>Approved By</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let x of r.lifeExtensions"><td class="nowrap asset-id">{{ x.ref }}</td><td class="nowrap">{{ fmtDate(x.date) }}</td><td class="num">+{{ x.years }} yrs</td><td class="lc-reason">{{ x.reason }}</td><td>{{ x.approvedBy || '—' }}</td><td><span class="status" [ngClass]="extensionClass(x.status)">{{ x.status }}</span></td></tr>
+            <tr *ngIf="!r.lifeExtensions.length"><td colspan="6" class="empty">No useful-life extensions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lc-note">Only approved extensions move the planned replacement date and the Life Used calculation.</p>
+    </section>
+
     <!-- ===== Financial Summary ===== -->
     <section class="card panel" *ngIf="tab === 'financial'">
       <div class="panel-head"><div class="grow"><h2>Financial Summary</h2><p>Acquisition cost, depreciation and net book value (straight line over the useful life; from Financial).</p></div></div>
@@ -132,11 +167,16 @@
     <section class="card panel" *ngIf="tab === 'replacement'">
       <div class="panel-head"><div class="grow"><h2>Replacement Planning</h2><p>Planned replacement date, estimated cost and justification.</p></div></div>
       <div class="lc-stats">
-        <div><span>Planned Replacement</span><b [class.c-red]="eol === 'exceeded'">{{ stage === 'DISPOSED' ? '—' : fmtDate(replacement) }}</b></div>
+        <div><span>Planned Replacement</span><b [class.c-red]="eol === 'exceeded'">{{ fmtDate(replacement) }}</b></div>
+        <div><span>Actual Replacement</span><b>{{ fmtDate(r.replacementPlan.actualDate) }}</b></div>
+        <div><span>Variance</span><b [class.c-red]="(variance ?? 0) > 0">{{ variance === null ? '—' : (variance > 0 ? '+' : '') + variance + ' days' }}</b></div>
         <div><span>Life Used</span><b>{{ used }}%</b></div>
         <div><span>Estimated Cost</span><b>{{ fmtAed(r.replacementEstimate) }}</b></div>
-        <div><span>Status</span><b>{{ eol === 'exceeded' ? 'Overdue' : eol === 'nearing' ? 'Due soon' : stage === 'IN_SERVICE' ? 'On plan' : stageName(stage) }}</b></div>
+        <div><span>Replacement Budget</span><b>{{ r.replacementPlan.budget ? fmtAed(r.replacementPlan.budget) : '—' }}</b></div>
+        <div><span>Budget Status / Year</span><b>{{ r.replacementPlan.budgetStatus }} · FY {{ r.replacementPlan.budgetYear }}</b></div>
+        <div><span>Status</span><b>{{ r.replacementPlan.actualDate ? 'Replaced' : eol === 'exceeded' ? 'Overdue' : eol === 'nearing' ? 'Due soon' : stage === 'IN_SERVICE' ? 'On plan' : stageName(stage) }}</b></div>
       </div>
+      <p *ngIf="r.replacementPlan.replacedBy" class="lc-text">Replaced by {{ r.replacementPlan.replacedBy }}.</p>
       <h3 class="lc-sub">Justification</h3>
       <p class="lc-text">{{ r.replacementJustification }}</p>
     </section>
@@ -213,12 +253,17 @@
           <label class="field"><span class="field-label">Approval Reference <em *ngIf="target?.approvalRequired">*</em></span><input class="control" [(ngModel)]="form.approvalRef" name="lcd-appr" [placeholder]="target?.approvalRequired ? target?.approvalWorkflow || 'Approval reference' : 'Optional'" /></label>
         </div>
         <label class="field"><span class="field-label">Reason <em>*</em></span><textarea class="control" rows="2" [(ngModel)]="form.reason" name="lcd-reason"></textarea></label>
-        <label class="field" *ngFor="let f of extraFields"><span class="field-label">{{ f }} <em>*</em></span><input class="control" [(ngModel)]="form.fields[f]" [name]="'lcd-f-' + f" /></label>
+        <ng-container *ngFor="let f of extraFields">
+          <label class="field" *ngIf="f === 'Retirement Reason'; else plainField"><span class="field-label">Retirement Reason <em>*</em></span>
+            <select class="control" [(ngModel)]="form.fields[f]" name="lcd-ret-reason"><option value="">Select retirement reason</option><option *ngFor="let rr of retirementReasons" [value]="rr">{{ rr }}</option></select></label>
+          <ng-template #plainField><label class="field"><span class="field-label">{{ f }} <em>*</em></span><input class="control" [(ngModel)]="form.fields[f]" [name]="'lcd-f-' + f" /></label></ng-template>
+        </ng-container>
         <p class="hint" *ngIf="target?.requiredDocuments?.length">Required documents: {{ target!.requiredDocuments.join(', ') }}</p>
         <ul class="form-error" *ngIf="errors.length"><li *ngFor="let e of errors">{{ e }}</li></ul>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" (click)="stageOpen = false">Cancel</button>
+        <button *ngIf="target?.approvalRequired" type="button" class="btn btn-outline" (click)="submitForApproval()">Submit for Approval</button>
         <button type="button" class="btn btn-primary" (click)="saveStage()">Record Transition</button>
       </div>
     </div>

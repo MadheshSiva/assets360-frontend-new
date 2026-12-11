@@ -74,10 +74,13 @@ export function hierarchyStatus(record: AssetRecord): HierarchyStatus {
   return 'Active';
 }
 
+/** Model Master overrides (review 11: one model reference per asset, e.g. GEN-00045 = Caterpillar C250D6E). */
+const MODEL_MASTER: Record<string, string> = { 'GEN-00045': 'C250D6E' };
+
 /** Hierarchy node for a registered asset (same name, tag, type, model and manufacturer as the register). */
 export function registeredAsset(record: AssetRecord, children: HierarchyNode[] = []): HierarchyNode {
   const icon = record.type === 'AHU' ? 'ahu' : record.type === 'Pallet Jack' ? 'pallet' : record.tag === 'FP-00061' ? 'alarm' : RECORD_ICONS[record.icon];
-  return asset(record.name, record.tag, record.type, record.model, record.manufacturer, icon, hierarchyStatus(record), children);
+  return asset(record.name, record.tag, record.type, MODEL_MASTER[record.tag] ?? record.model, record.manufacturer, icon, hierarchyStatus(record), children);
 }
 
 function reg(tag: string, children: HierarchyNode[] = []): HierarchyNode[] {
@@ -131,13 +134,13 @@ function buildTree(): HierarchyNode {
           ]),
         ]),
       ]),
-      group('area', 'IT Department', 'HO-IT', [
+      group('area', 'IT Wing', 'HO-IT', [
         ...reg('IT-00189'),
         group('system', 'Server Room', 'HO-IT-SR', [
           ...reg('UPS-00081', [asset('Battery Cabinet', 'BAT-00081', 'Battery Cabinet', '93PM-BAT', 'Eaton', 'ups')]),
         ]),
       ]),
-      group('area', 'Finance Department', 'HO-FIN', [...reg('IT-00204')]),
+      group('area', 'Finance Office', 'HO-FIN', [...reg('IT-00204')]),
       group('area', 'Store Room', 'HO-STR', [...reg('AC-00318')]),
     ]),
     group('site', 'Data Center', 'DC', [

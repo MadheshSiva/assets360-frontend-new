@@ -1,5 +1,6 @@
 import { AssetRecord, TODAY, assetCondition } from 'shared-ui';
 import { A360Item, A360Section, BASE_COST, addDays, aed, buildAsset360, fmt, healthOf, rng } from '../../shared/asset-quick-panel/asset-360.data';
+import { categoryPath, healthInputs, lifecycleStage, normalizeAsset, operationalStatus } from './asset-360-extra.data';
 
 export type Tone = NonNullable<A360Item['tone']>;
 
@@ -100,7 +101,9 @@ function series(next: (min: number, max: number) => number, base: number, spread
   return Array.from({ length: 12 }, () => Math.max(4, Math.min(96, base + next(-spread, spread))));
 }
 
-export function buildAsset360Page(asset: AssetRecord): Asset360Page {
+export function buildAsset360Page(source: AssetRecord): Asset360Page {
+  // Model Master applied once, so every tab shows the same model (single source of truth)
+  const asset = normalizeAsset(source);
   const view = buildAsset360(asset);
   const r = rng(asset.tag + ':page');
   const disposed = asset.status === 'Disposed';
@@ -130,13 +133,11 @@ export function buildAsset360Page(asset: AssetRecord): Asset360Page {
   const totalHours = 720;
 
   const condition = assetCondition(asset);
-  const parts = [
-    { label: 'Condition', value: Math.min(99, health - r(0, 4)), color: '#22c55e' },
-    { label: 'Utilization', value: disposed ? 0 : Math.min(99, running + r(5, 15)), color: '#16a34a' },
-    { label: 'Maintenance', value: Math.min(99, health - r(2, 10)), color: '#f59e0b' },
-    { label: 'Inspection', value: Math.min(99, health + r(0, 5)), color: '#8b5cf6' },
-    { label: 'IoT Status', value: disposed ? 0 : Math.min(99, health + r(-3, 3)), color: '#2563eb' }
-  ];
+  // Header ring legend = the five Health Score inputs (Health Calculation Engine); missing inputs are left out
+  const hasIotFeed = !['Laptop', 'Solar Panel'].includes(asset.type) && !disposed;
+  const parts = healthInputs(asset, health, hasIotFeed)
+    .filter((h) => h.score !== null)
+    .map((h) => ({ label: h.label, value: h.score ?? 0, color: h.color }));
 
   const wos: WorkOrderRow[] = [];
   const woTypes: WorkOrderRow['type'][] = ['PM', 'Corrective', 'Breakdown', 'PM', 'Corrective'];
@@ -171,12 +172,12 @@ export function buildAsset360Page(asset: AssetRecord): Asset360Page {
     { name: 'Commissioning Report.pdf', type: 'PDF', size: `${(r(8, 18) / 10).toFixed(1)} MB` }
   ];
 
-  const stages = ['Procured', 'Received', 'Installed', 'Commissioned', 'Operational', 'Under Maintenance', 'Decommissioned', 'Disposed'];
+  // Lifecycle stages only - maintenance / repair belong to Operational Status, not the lifecycle (review 4.13)
+  const stages = ['Procured', 'Received', 'Installed', 'Commissioned', 'In Service', 'Retired', 'Disposed'];
   // Index of the stage the asset is in now; earlier stages are done
-  const current = disposed ? 7 : asset.status === 'Under Maintenance' || asset.status === 'In Repair' ? 5 : 4;
-  const stageDates: (Date | null)[] = [purchase, addDays(purchase, r(3, 10)), addDays(purchase, r(12, 20)), commissioned, commissioned, null, null, null];
-  if (current === 5) stageDates[5] = addDays(TODAY, -r(1, 10));
-  if (disposed) stageDates[6] = stageDates[7] = addDays(TODAY, -r(10, 120));
+  const current = disposed ? 6 : asset.status === 'In Storage' ? 2 : 4;
+  const stageDates: (Date | null)[] = [purchase, addDays(purchase, r(3, 10)), addDays(purchase, r(12, 20)), commissioned, commissioned, null, null];
+  if (disposed) stageDates[5] = stageDates[6] = addDays(TODAY, -r(10, 120));
   const lifecycle: LifecycleStep[] = stages.map((stage, i) => ({
     stage,
     date: stageDates[i] && i <= current ? fmt(stageDates[i]!) : '-',
@@ -227,7 +228,7 @@ export function buildAsset360Page(asset: AssetRecord): Asset360Page {
     header: [
       [
         { label: 'Asset Type', value: asset.type },
-        { label: 'Category', value: asset.category },
+        { label: 'Category', value: categoryPath(asset).slice(0, 2).join(' › ') },
         { label: 'Model', value: asset.model },
         { label: 'Manufacturer', value: asset.manufacturer }
       ],
@@ -244,12 +245,13 @@ export function buildAsset360Page(asset: AssetRecord): Asset360Page {
     ],
     barcode: asset.tag,
     keyInfo: [
-      { label: 'Asset Status', value: asset.status, tone: view.statusTone as Tone },
-      { label: 'Operational Status', value: disposed ? 'Stopped' : asset.status === 'Active' ? 'Running' : 'Idle', tone: disposed ? 'grey' : asset.status === 'Active' ? 'green' : 'amber' },
-      { label: 'Condition', value: condition, tone: condition === 'Good' ? 'green' : condition === 'Fair' ? 'amber' : 'red' },
+      { label: 'Lifecycle Stage', value: lifecycleStage(asset), tone: disposed ? 'grey' : asset.status === 'In Storage' ? 'blue' : 'green' },
+      { label: 'Operational Status', value: operationalStatus(asset), tone: disposed ? 'red' : asset.status === 'Active' || asset.status === 'Checked Out' ? 'green' : asset.status === 'In Storage' ? 'blue' : 'amber' },
+      { label: 'Physical Condition', value: condition, tone: condition === 'Good' ? 'green' : condition === 'Fair' ? 'amber' : 'red' },
       { label: 'Criticality', value: asset.criticality, tone: asset.criticality === 'Critical' || asset.criticality === 'High' ? 'red' : asset.criticality === 'Medium' ? 'amber' : 'green' },
       { label: 'Age', value: `${ageYears.toFixed(1)} Years` },
       { label: 'Purchase Date', value: fmt(purchase) },
+      { label: 'Installation Date', value: fmt(addDays(purchase, 14)) },
       { label: 'Commissioned Date', value: fmt(commissioned) },
       { label: 'Warranty Expiry', value: fmt(warrantyEnd), note: warrantyDays > 0 ? `(${warrantyDays} days)` : '(expired)', tone: warrantyDays > 90 ? undefined : 'red' },
       { label: 'AMC', value: `Yes (${vendor})` }
@@ -1896,9 +1898,8 @@ export function buildAsset360Lifecycle(asset: AssetRecord, page: Asset360Page): 
     Received: [people[1], `GRN-${m.purchase.getFullYear()}-${r(1000, 9999)}`, 'Goods received and inspected'],
     Installed: [people[4], `INS-${m.purchase.getFullYear()}-${r(100, 999)}`, `Installed at ${asset.area}`],
     Commissioned: [people[4], `COM-${m.purchase.getFullYear()}-${r(100, 999)}`, 'Commissioning tests passed'],
-    Operational: [people[5], '-', 'Handed over to operations'],
-    'Under Maintenance': [people[2], `WO-${TODAY.getFullYear()}-${r(100, 999)}`, 'Taken out of service for repair'],
-    Decommissioned: [people[5], `DEC-${TODAY.getFullYear()}-${r(100, 999)}`, 'Removed from service'],
+    'In Service': [people[5], '-', 'Handed over to operations'],
+    Retired: [people[5], `DEC-${TODAY.getFullYear()}-${r(100, 999)}`, 'Removed from service'],
     Disposed: [people[5], `DSP-${TODAY.getFullYear()}-${r(100, 999)}`, 'Disposed through approved vendor']
   };
 
@@ -1916,7 +1917,7 @@ export function buildAsset360Lifecycle(asset: AssetRecord, page: Asset360Page): 
       note: s.state === 'todo' ? 'Not reached yet' : notes[s.stage]?.[2] ?? '',
       state: s.state
     }))
-    .filter((s) => s.state !== 'todo' || s.stage === 'Decommissioned' || s.stage === 'Disposed');
+    .filter((s) => s.state !== 'todo' || s.stage === 'Retired' || s.stage === 'Disposed');
 
   const usefulLife = m.usefulLife;
   const ageYears = Number(m.ageYears.toFixed(1));
@@ -1959,7 +1960,7 @@ export function buildAsset360Lifecycle(asset: AssetRecord, page: Asset360Page): 
 
   return {
     kpis: [
-      { label: 'Current Stage', value: current?.stage ?? '-', sub: current && current.date !== '-' ? `Since ${current.date}` : '', tone: disposed ? 'grey' : current?.stage === 'Under Maintenance' ? 'amber' : 'green' },
+      { label: 'Current Stage', value: current?.stage ?? '-', sub: current && current.date !== '-' ? `Since ${current.date}` : '', tone: disposed ? 'grey' : 'green' },
       { label: 'Asset Age', value: `${ageYears} years`, sub: `Useful life ${usefulLife} years`, tone: 'purple' },
       { label: 'Remaining Life', value: `${remainingYears} years`, sub: `${100 - lifeUsed}% left · ends ${fmt(eol)}`, tone: lifeTone },
       { label: 'Replacement Due', value: String(replaceYear), sub: `Est. ${aed(replaceCost)}`, tone: recommendation.tone }

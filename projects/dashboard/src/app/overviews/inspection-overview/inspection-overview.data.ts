@@ -86,7 +86,7 @@ export const INSPECTION_OVERVIEW: OvPage = {
       ] }],
     },
     {
-      title: 'Inspection Schedule Status', icon: CalendarDays, span: 3, ratio: [1, 1.4],
+      title: 'Inspection Schedule Status', icon: CalendarDays, span: 3, stack: true,
       widgets: [
         { kind: 'lead', value: '98.5%', label: 'Schedule Adherence', icon: CalendarDays, tone: 'purple', delta: '+1.6%' },
         { kind: 'stats', rows: [

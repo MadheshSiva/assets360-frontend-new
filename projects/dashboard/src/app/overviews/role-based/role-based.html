@@ -20,7 +20,7 @@
     <button type="button" class="manage"><lucide-icon [img]="Settings" [size]="18" />Manage Roles</button>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="Roles">
+  <div class="tabs tabs--filled" role="tablist" aria-label="Roles">
     @for (r of roles; track r.key) {
       <button type="button" role="tab" class="tab" [class.on]="r.key === role()" [attr.aria-selected]="r.key === role()" (click)="select(r.key)">
         <lucide-icon [img]="r.icon" [size]="20" />{{ r.label }}

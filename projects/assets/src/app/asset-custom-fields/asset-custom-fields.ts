@@ -18,7 +18,11 @@ import {
   Eye,
   FolderPlus,
   GripVertical,
+  History,
   Inbox,
+  Info,
+  Lock,
+  TriangleAlert,
   LayoutList,
   Layers,
   ListTree,
@@ -39,22 +43,36 @@ import {
   FieldScope,
   FieldStatus,
   FieldType,
+  DATA_SOURCE_LEGEND,
   LOOKUP_SOURCES,
   SYSTEM_FIELDS,
+  fieldSource,
+  standardFieldMatch,
   typeClass,
+  typeLabel,
 } from './custom-fields.model';
 import { CfFieldLayouts } from './field-layouts/field-layouts';
 
 type ListTab = FieldScope | 'compound';
 type PageTab = ListTab | 'groups' | 'layouts';
 
-type FieldForm = Omit<CustomField, 'id' | 'order' | 'options' | 'parts'> & { optionsText: string; partsText: string };
+type FieldForm = Omit<CustomField, 'id' | 'order' | 'options' | 'parts' | 'schemaVersion'> & { optionsText: string; partsText: string };
+
+/** One published change to the custom-field schema (Dynamic Field Configuration engine). */
+interface SchemaVersion {
+  version: number;
+  at: string;
+  by: string;
+  change: string;
+}
 
 interface GroupForm {
   original: FieldGroup | null;
   name: string;
   description: string;
   status: FieldStatus;
+  /** Asset field group or component field group. */
+  kind: 'Asset' | 'Component';
   /** Assigned fields in display order; applied to the fields on save. */
   fieldIds: number[];
 }
@@ -66,7 +84,18 @@ interface TabMeta {
   subtitle: string;
 }
 
-const FIELD_TYPES: FieldType[] = ['Text', 'Text Area', 'Number', 'Date', 'Dropdown', 'Checkbox', 'Compound', 'Lookup'];
+const FIELD_TYPES: FieldType[] = [
+  'Text', 'Text Area', 'Number', 'Decimal', 'Date', 'Date-Time', 'Dropdown', 'Multi-select', 'Checkbox', 'Unit-based Numeric',
+  'Lookup', 'Asset Reference', 'File', 'Calculated', 'Read-only Integration', 'Compound',
+];
+const NUMERIC_TYPES: FieldType[] = ['Number', 'Decimal', 'Unit-based Numeric'];
+const TEXT_TYPES: FieldType[] = ['Text', 'Text Area'];
+/** Types whose value is produced elsewhere, so they take no default and aren't editable on the asset form. */
+const SYSTEM_VALUE_TYPES: FieldType[] = ['Calculated', 'Read-only Integration', 'Compound', 'File'];
+const UNITS = ['kVA', 'kW', 'V', 'A', 'Hz', 'L', 'L/h', 'kg', 'mm', '°C', 'bar', 'hrs', 'km', '%'];
+const INTEGRATION_SOURCES = ['ERP (SAP S/4HANA)', 'HRMS', 'MES', 'BMS', 'Tracking & IoT (sensor telemetry)', 'Inventory'];
+const EDIT_ROLES = ['Asset Administrator', 'Asset Manager', 'Maintenance Supervisor', 'Technician', 'Auditor'];
+const SAMPLE_ASSETS = ['GEN-00045 · Diesel Generator 250 kVA', 'TRF-00012 · Transformer 500 kVA', 'ATS-00007 · Automatic Transfer Switch'];
 const NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
 const DESCRIPTION_MAX = 500;
 const TOOLTIP_MAX = 250;
@@ -83,6 +112,8 @@ const G_COMPLIANCE = 'Compliance & Certification';
 const G_OPERATIONAL = 'Operational Details';
 const G_FINANCIAL = 'Financial Information';
 const G_MAINTENANCE = 'Maintenance Information';
+const G_C_IDENT = 'Component Identification';
+const G_C_SPEC = 'Component Specifications';
 
 let nextId = 1;
 
@@ -93,14 +124,13 @@ type Seed = [
   type: FieldType,
   group: string,
   required: boolean,
-  extra?: Partial<Pick<CustomField, 'appliesTo' | 'options' | 'parts' | 'lookupSource' | 'description' | 'tooltip' | 'showInDetails' | 'searchable' | 'status' | 'defaultValue'>>,
+  extra?: Partial<Omit<CustomField, 'id' | 'scope' | 'name' | 'label' | 'type' | 'group' | 'required' | 'order'>>,
 ];
 
+// Warranty Expiry, Asset Condition and Installation Date are standard asset-master fields owned by
+// Warranty & Contracts, the Condition Service and Registration / Lifecycle — they are NOT custom fields (review §11).
 const SEEDS: Seed[] = [
-  ['asset', 'warranty_expiry', 'Warranty Expiry Date', 'Date', G_PURCHASE, true, { description: 'Warranty expiry date provided by manufacturer', searchable: true }],
-  ['asset', 'asset_condition', 'Current Condition', 'Dropdown', G_GENERAL, true, { options: ['New', 'Good', 'Fair', 'Poor'], defaultValue: 'Good', showInDetails: true }],
-  ['asset', 'installation_date', 'Installation Date', 'Date', G_GENERAL, false, { showInDetails: true }],
-  ['asset', 'power_rating', 'Power Rating (kVA)', 'Number', G_TECH, true, { showInDetails: true, searchable: true }],
+  ['asset', 'power_rating', 'Power Rating (kVA)', 'Number', G_TECH, true, { showInDetails: true, searchable: true, minValue: '1', maxValue: '5000', schemaVersion: 9 }],
   ['asset', 'voltage', 'Voltage (V)', 'Number', G_TECH, false],
   ['asset', 'serial_number', 'Serial Number', 'Text', G_GENERAL, true, { showInDetails: true, searchable: true }],
   ['asset', 'cost_center', 'Cost Center', 'Dropdown', G_FINANCIAL, false, { options: ['CC-100 Operations', 'CC-200 Facilities', 'CC-300 IT'] }],
@@ -135,20 +165,32 @@ const SEEDS: Seed[] = [
   ['asset', 'service_provider', 'Service Provider', 'Lookup', G_MAINTENANCE, false, { lookupSource: 'Suppliers' }],
   ['asset', 'amc_contract_no', 'AMC Contract No.', 'Text', G_MAINTENANCE, false],
   ['asset', 'runtime_hours', 'Runtime Hours', 'Number', G_MAINTENANCE, false],
-  ['asset', 'maintenance_notes', 'Maintenance Notes', 'Text Area', G_MAINTENANCE, false],
-  // Component fields have their own form and aren't part of the asset field groups.
-  ['component', 'serial_number', 'Serial Number', 'Text', '', true, { showInDetails: true, tooltip: 'Enter the manufacturer serial number of the component.' }],
-  ['component', 'manufacturing_date', 'Manufacturing Date', 'Date', '', false, { showInDetails: true }],
-  ['component', 'warranty_period', 'Warranty Period (Months)', 'Number', '', false, { showInDetails: true, defaultValue: '12' }],
-  ['component', 'material', 'Material', 'Dropdown', '', false, { options: ['Cast Iron', 'Steel', 'Stainless Steel', 'Aluminium', 'Copper', 'Composite'] }],
-  ['component', 'dimensions', 'Dimensions (L x W x H)', 'Compound', '', false, { parts: ['Length (mm)', 'Width (mm)', 'Height (mm)'], showInDetails: true }],
-  ['component', 'weight', 'Weight (kg)', 'Number', '', false, { showInDetails: true }],
-  ['component', 'operating_temperature', 'Operating Temperature', 'Text', '', false, { tooltip: 'Range in °C, e.g. -20 to 55' }],
-  ['component', 'ip_rating', 'IP Rating', 'Dropdown', '', false, { options: ['IP44', 'IP54', 'IP55', 'IP65', 'IP66', 'IP67'] }],
-  ['component', 'supplier', 'Supplier', 'Lookup', '', false, { lookupSource: 'Suppliers', searchable: true }],
-  ['component', 'installation_position', 'Installation Position', 'Dropdown', '', false, { options: ['Front', 'Rear', 'Left', 'Right', 'Top', 'Bottom', 'Internal'] }],
-  ['category', 'fuel_tank_capacity', 'Fuel Tank Capacity (L)', 'Number', G_OPERATIONAL, true, { appliesTo: 'Power Generation' }],
-  ['category', 'rated_output', 'Rated Output', 'Compound', G_OPERATIONAL, true, { appliesTo: 'Power Generation', parts: ['kVA', 'kW', 'Power Factor'] }],
+  ['asset', 'maintenance_notes', 'Maintenance Notes', 'Text Area', G_MAINTENANCE, false, { maxLength: '1000' }],
+  // Review 4.10 field types
+  ['asset', 'rated_output_kva', 'Rated Output', 'Unit-based Numeric', G_TECH, true, { unit: 'kVA', minValue: '1', maxValue: '5000', defaultValue: '250', showInDetails: true, searchable: true, schemaVersion: 12, editRoles: ['Asset Administrator', 'Asset Manager'] }],
+  ['asset', 'power_factor', 'Power Factor', 'Decimal', G_TECH, false, { minValue: '0', maxValue: '1', defaultValue: '0.8', schemaVersion: 12 }],
+  ['asset', 'applicable_standards', 'Applicable Standards', 'Multi-select', G_COMPLIANCE, false, { options: ['ISO 8528', 'IEC 60034', 'NFPA 110', 'UL 2200'], schemaVersion: 11 }],
+  ['asset', 'load_test_window', 'Last Load Test (Date & Time)', 'Date-Time', G_COMPLIANCE, false, { visibleWhenField: 'fuel_type', visibleWhenValue: 'Diesel', schemaVersion: 13 }],
+  ['asset', 'backup_for_asset', 'Backup Power For', 'Asset Reference', G_OPERATIONAL, false, { description: 'Asset this generator backs up (from the Asset Master)', schemaVersion: 13 }],
+  ['asset', 'type_test_certificate', 'Type Test Certificate', 'File', G_COMPLIANCE, false, { description: 'Stored in the common document repository', schemaVersion: 11 }],
+  ['asset', 'fuel_autonomy_hrs', 'Fuel Autonomy (hrs)', 'Calculated', G_TECH, false, { formula: '{fuel_tank_capacity} / {fuel_burn_rate}', showInDetails: true, schemaVersion: 14 }],
+  ['asset', 'erp_cost_object', 'ERP Cost Object', 'Read-only Integration', G_FINANCIAL, false, { integrationSource: 'ERP (SAP S/4HANA)', showInDetails: true, schemaVersion: 10, editRoles: [] }],
+  ['asset', 'engine_run_hours_iot', 'Engine Run Hours (live)', 'Read-only Integration', G_MAINTENANCE, false, { integrationSource: 'Tracking & IoT (sensor telemetry)', showInDetails: true, schemaVersion: 14 }],
+  ['asset', 'serial_plate_ref', 'Nameplate Reference', 'Text', G_GENERAL, false, { pattern: '^[A-Z0-9-]+$', maxLength: '30', editRoles: ['Asset Administrator'], schemaVersion: 13 }],
+  // Component fields have their own form and use the component field groups, not the asset ones.
+  ['component', 'serial_number', 'Serial Number', 'Text', G_C_IDENT, true, { showInDetails: true, tooltip: 'Enter the manufacturer serial number of the component.' }],
+  ['component', 'manufacturing_date', 'Manufacturing Date', 'Date', G_C_IDENT, false, { showInDetails: true }],
+  ['component', 'warranty_period', 'Warranty Period (Months)', 'Number', G_C_IDENT, false, { showInDetails: true, defaultValue: '12' }],
+  ['component', 'material', 'Material', 'Dropdown', G_C_SPEC, false, { options: ['Cast Iron', 'Steel', 'Stainless Steel', 'Aluminium', 'Copper', 'Composite'] }],
+  ['component', 'dimensions', 'Dimensions (L x W x H)', 'Compound', G_C_SPEC, false, { parts: ['Length (mm)', 'Width (mm)', 'Height (mm)'], showInDetails: true }],
+  ['component', 'weight', 'Weight (kg)', 'Unit-based Numeric', G_C_SPEC, false, { showInDetails: true, unit: 'kg' }],
+  ['component', 'operating_temperature', 'Operating Temperature', 'Text', G_C_SPEC, false, { tooltip: 'Range in °C, e.g. -20 to 55' }],
+  ['component', 'ip_rating', 'IP Rating', 'Dropdown', G_C_SPEC, false, { options: ['IP44', 'IP54', 'IP55', 'IP65', 'IP66', 'IP67'] }],
+  ['component', 'supplier', 'Supplier', 'Lookup', G_C_IDENT, false, { lookupSource: 'Suppliers', searchable: true }],
+  ['component', 'installation_position', 'Installation Position', 'Dropdown', G_C_SPEC, false, { options: ['Front', 'Rear', 'Left', 'Right', 'Top', 'Bottom', 'Internal'] }],
+  ['category', 'fuel_tank_capacity', 'Fuel Tank Capacity (L)', 'Number', G_OPERATIONAL, true, { appliesTo: 'Power Generation', inherit: true, minValue: '50', maxValue: '20000' }],
+  ['category', 'fuel_burn_rate', 'Fuel Burn Rate', 'Unit-based Numeric', G_OPERATIONAL, false, { appliesTo: 'Power Generation', inherit: true, unit: 'L/h', minValue: '0' }],
+  ['category', 'rated_output', 'Rated Output', 'Compound', G_OPERATIONAL, true, { appliesTo: 'Power Generation', parts: ['kVA', 'kW', 'Power Factor'], inherit: true }],
   ['category', 'cooling_capacity_tr', 'Cooling Capacity (TR)', 'Number', G_OPERATIONAL, true, { appliesTo: 'HVAC' }],
   ['category', 'ram_gb', 'RAM (GB)', 'Number', G_OPERATIONAL, false, { appliesTo: 'IT Equipment' }],
   ['category', 'ip_address', 'IP Address', 'Text', G_OPERATIONAL, false, { appliesTo: 'IT Equipment', searchable: true }],
@@ -182,9 +224,37 @@ export function buildMockFields(): CustomField[] {
       tooltip: extra.tooltip ?? '',
       status: extra.status ?? 'Active',
       order,
+      unit: extra.unit ?? '',
+      formula: extra.formula ?? '',
+      integrationSource: extra.integrationSource ?? '',
+      apiKey: extra.apiKey ?? apiKeyFor(scope, name),
+      inherit: extra.inherit ?? false,
+      minValue: extra.minValue ?? '',
+      maxValue: extra.maxValue ?? '',
+      maxLength: extra.maxLength ?? '',
+      pattern: extra.pattern ?? '',
+      visibleWhenField: extra.visibleWhenField ?? '',
+      visibleWhenValue: extra.visibleWhenValue ?? '',
+      editRoles: extra.editRoles ?? ['Asset Administrator', 'Asset Manager', 'Maintenance Supervisor'],
+      schemaVersion: extra.schemaVersion ?? 8,
     };
   });
 }
+
+/** Default API mapping key, e.g. asset.custom.power_rating. */
+function apiKeyFor(scope: FieldScope, name: string): string {
+  return `${scope === 'component' ? 'component' : 'asset'}.custom.${name}`;
+}
+
+const SCHEMA_HISTORY: SchemaVersion[] = [
+  { version: 14, at: '2026-12-04 10:12', by: 'Aisha Rahman', change: 'Added Fuel Autonomy (Calculated) and Engine Run Hours (Read-only Integration, Tracking & IoT)' },
+  { version: 13, at: '2026-11-21 15:40', by: 'Aisha Rahman', change: 'Removed Warranty Expiry, Asset Condition and Installation Date — moved to standard asset-master fields' },
+  { version: 12, at: '2026-11-02 09:05', by: 'Rex Kumar', change: 'Rated Output converted to Unit-based Numeric (kVA); Power Factor added (Decimal 0–1)' },
+  { version: 11, at: '2026-10-15 11:30', by: 'Omar Haddad', change: 'Applicable Standards (Multi-select) and Type Test Certificate (File) added to Compliance' },
+  { version: 10, at: '2026-09-28 14:22', by: 'Rex Kumar', change: 'ERP Cost Object mapped from ERP (read-only); API keys published to integration catalogue' },
+  { version: 9, at: '2026-09-02 08:47', by: 'Priya Nair', change: 'Validation rules added: Power Rating 1–5000 kVA' },
+  { version: 8, at: '2026-08-10 16:03', by: 'Aisha Rahman', change: 'Initial schema migrated to the shared Dynamic Field Configuration engine' },
+];
 
 const DEFAULT_GROUPS: Omit<FieldGroup, 'order'>[] = [
   { name: G_GENERAL, description: 'Basic asset information fields', status: 'Active' },
@@ -195,6 +265,8 @@ const DEFAULT_GROUPS: Omit<FieldGroup, 'order'>[] = [
   { name: G_OPERATIONAL, description: 'Daily operational information', status: 'Inactive' },
   { name: G_FINANCIAL, description: 'Cost, depreciation and financial details', status: 'Active' },
   { name: G_MAINTENANCE, description: 'Maintenance related custom fields', status: 'Active' },
+  { name: G_C_IDENT, description: 'Serial, make and warranty of a component', status: 'Active', kind: 'Component' },
+  { name: G_C_SPEC, description: 'Physical and technical specs of a component', status: 'Active', kind: 'Component' },
 ];
 
 type LayoutSeed = [name: string, assetType: string, description: string, status: FieldStatus, sections: [string, string[]][]];
@@ -202,10 +274,10 @@ type LayoutSeed = [name: string, assetType: string, description: string, status:
 const SYS = ['asset_name', 'asset_tag'];
 const LAYOUT_SEEDS: LayoutSeed[] = [
   ['Generator Layout', 'Generator', 'Layout for Generator assets', 'Active', [
-    [G_GENERAL, [...SYS, 'manufacturer', 'model', 'serial_number', 'installation_date']],
-    [G_TECH, ['power_rating', 'voltage', 'frequency', 'fuel_type', 'cooling_system', 'engine_type']],
-    [G_PURCHASE, ['purchase_date', 'warranty_expiry', 'supplier', 'warranty_period']],
-    [G_COMPLIANCE, ['last_calibration']],
+    [G_GENERAL, [...SYS, 'manufacturer', 'model', 'serial_number', 'serial_plate_ref']],
+    [G_TECH, ['rated_output_kva', 'power_factor', 'voltage', 'frequency', 'fuel_type', 'cooling_system', 'engine_type', 'fuel_autonomy_hrs']],
+    [G_PURCHASE, ['purchase_date', 'supplier', 'warranty_period']],
+    [G_COMPLIANCE, ['last_calibration', 'applicable_standards', 'load_test_window']],
     [G_MAINTENANCE, ['maintenance_frequency']],
   ]],
   ['Electrical Equipment', 'Electrical', 'Layout for electrical assets', 'Active', [
@@ -214,14 +286,14 @@ const LAYOUT_SEEDS: LayoutSeed[] = [
     [G_COMPLIANCE, ['ip_rating', 'certification_no', 'last_calibration', 'next_calibration']],
   ]],
   ['HVAC Equipment', 'HVAC', 'Layout for HVAC assets', 'Active', [
-    [G_GENERAL, [...SYS, 'manufacturer', 'model', 'serial_number', 'installation_date']],
+    [G_GENERAL, [...SYS, 'manufacturer', 'model', 'serial_number']],
     [G_TECH, ['cooling_system', 'power_rating', 'efficiency']],
     [G_MAINTENANCE, ['maintenance_frequency', 'last_service_date', 'next_service_date', 'service_provider']],
   ]],
   ['IT Equipment', 'IT Asset', 'Layout for IT assets', 'Active', [
     [G_GENERAL, [...SYS, 'manufacturer', 'model', 'serial_number']],
     [G_LOCATION, ['location_zone', 'custodian', 'assigned_department']],
-    [G_PURCHASE, ['purchase_date', 'warranty_expiry', 'supplier']],
+    [G_PURCHASE, ['purchase_date', 'supplier']],
   ]],
   ['Vehicle Layout', 'Vehicle', 'Layout for vehicle assets', 'Inactive', [
     [G_GENERAL, [...SYS, 'manufacturer', 'model']],
@@ -229,9 +301,9 @@ const LAYOUT_SEEDS: LayoutSeed[] = [
     [G_MAINTENANCE, ['runtime_hours', 'last_service_date', 'next_service_date']],
   ]],
   ['General Asset Layout', 'All Assets', 'Default layout for general assets', 'Active', [
-    [G_GENERAL, [...SYS, 'asset_condition', 'criticality', 'serial_number']],
+    [G_GENERAL, [...SYS, 'criticality', 'serial_number']],
     [G_LOCATION, ['location_zone', 'gps_coordinates']],
-    [G_PURCHASE, ['purchase_date', 'warranty_expiry']],
+    [G_PURCHASE, ['purchase_date']],
   ]],
 ];
 
@@ -293,7 +365,81 @@ export class AssetCustomFields {
   readonly icons = {
     CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Cog, Combine, Copy, Download, EllipsisVertical, Eye,
     FolderPlus, GripVertical, Inbox, LayoutList, Layers, ListTree, Plus, Power, PowerOff, Search, Settings, SquarePen, Trash2, Upload, X,
+    History, Info, Lock, TriangleAlert,
   };
+
+  readonly typeLabel = typeLabel;
+  readonly fieldSource = fieldSource;
+  readonly sourceLegend = DATA_SOURCE_LEGEND;
+  readonly units = UNITS;
+  readonly integrationSources = INTEGRATION_SOURCES;
+  readonly editRoleOptions = EDIT_ROLES;
+  readonly sampleAssets = SAMPLE_ASSETS;
+  schemaHistory: SchemaVersion[] = SCHEMA_HISTORY.map((v) => ({ ...v }));
+  historyOpen = false;
+
+  get schemaVersion(): number {
+    return this.schemaHistory[0].version;
+  }
+
+  isNumericType(t: FieldType): boolean {
+    return NUMERIC_TYPES.includes(t);
+  }
+
+  isTextType(t: FieldType): boolean {
+    return TEXT_TYPES.includes(t);
+  }
+
+  /** Values of these types come from a formula, another system or a file, so there is no default value. */
+  isSystemValueType(t: FieldType): boolean {
+    return SYSTEM_VALUE_TYPES.includes(t);
+  }
+
+  /** Warning when the label or name matches a standard asset-master field (review §11). */
+  get standardMatch(): { label: string; owner: string } | null {
+    return standardFieldMatch(this.form.label) ?? standardFieldMatch(this.form.name);
+  }
+
+  /** Fields the form's field can depend on for conditional visibility (choice fields of the same scope). */
+  get visibilitySources(): CustomField[] {
+    return this.fields.filter(
+      (f) => f !== this.editing && f.scope === this.form.scope && (f.type === 'Dropdown' || f.type === 'Checkbox' || f.type === 'Multi-select'),
+    );
+  }
+
+  visibilityValues(name: string): string[] {
+    const src = this.fields.find((f) => f.scope === this.form.scope && f.name === name);
+    if (!src) return [];
+    return src.type === 'Checkbox' ? ['true', 'false'] : src.options;
+  }
+
+  onVisibilityFieldChange(): void {
+    this.form.visibleWhenValue = this.visibilityValues(this.form.visibleWhenField)[0] ?? '';
+  }
+
+  toggleEditRole(role: string): void {
+    const roles = this.form.editRoles;
+    this.form.editRoles = roles.includes(role) ? roles.filter((r) => r !== role) : [...roles, role];
+  }
+
+  get formApiKey(): string {
+    return this.form.apiKey.trim() || apiKeyFor(this.form.scope, this.form.name.trim() || 'field_name');
+  }
+
+  /** Groups for the asset form (asset and category fields) or the component form. */
+  groupsFor(scope: FieldScope): FieldGroup[] {
+    const kind = scope === 'component' ? 'Component' : 'Asset';
+    return this.sortedGroups.filter((g) => (g.kind ?? 'Asset') === kind);
+  }
+
+  private bumpSchema(change: string): number {
+    const version = this.schemaVersion + 1;
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const at = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    this.schemaHistory.unshift({ version, at, by: 'Rex Kumar', change });
+    return version;
+  }
 
   @ViewChild(CfFieldLayouts) private layoutsView?: CfFieldLayouts;
 
@@ -563,6 +709,7 @@ export class AssetCustomFields {
     this.deleteTargets = [];
     this.groupDeleteTargets = [];
     this.pickerOpen = false;
+    this.historyOpen = false;
   }
 
   // ===== Field side panel =====
@@ -591,6 +738,18 @@ export class AssetCustomFields {
       description: '',
       tooltip: '',
       status: 'Active',
+      unit: '',
+      formula: '',
+      integrationSource: '',
+      apiKey: '',
+      inherit: scope === 'category',
+      minValue: '',
+      maxValue: '',
+      maxLength: '',
+      pattern: '',
+      visibleWhenField: '',
+      visibleWhenValue: '',
+      editRoles: ['Asset Administrator', 'Asset Manager'],
     };
   }
 
@@ -639,6 +798,18 @@ export class AssetCustomFields {
       description: f.description,
       tooltip: f.tooltip,
       status: f.status,
+      unit: f.unit,
+      formula: f.formula,
+      integrationSource: f.integrationSource,
+      apiKey: duplicate ? '' : f.apiKey,
+      inherit: f.inherit,
+      minValue: f.minValue,
+      maxValue: f.maxValue,
+      maxLength: f.maxLength,
+      pattern: f.pattern,
+      visibleWhenField: f.visibleWhenField,
+      visibleWhenValue: f.visibleWhenValue,
+      editRoles: [...f.editRoles],
     };
     this.nameTouched = true;
     this.formSubmitted = false;
@@ -667,13 +838,23 @@ export class AssetCustomFields {
 
   onScopeChange(): void {
     this.form.appliesTo = this.defaultAppliesTo(this.form.scope);
-    this.form.group = this.form.scope === 'component' ? '' : this.form.group || G_GENERAL;
+    const kind = this.form.scope === 'component' ? 'Component' : 'Asset';
+    const current = this.groups.find((g) => g.name === this.form.group);
+    if (!current || (current.kind ?? 'Asset') !== kind) this.form.group = this.form.scope === 'component' ? '' : G_GENERAL;
+    this.form.inherit = this.form.scope === 'category';
+    this.form.visibleWhenField = '';
+    this.form.visibleWhenValue = '';
   }
 
   onTypeChange(): void {
     // A default that doesn't fit the new type would be rejected later; clear it.
     this.form.defaultValue = this.form.type === 'Checkbox' ? 'false' : '';
     if (this.form.type === 'Lookup' && !this.form.lookupSource) this.form.lookupSource = this.lookupSources[0];
+    if (this.form.type === 'Unit-based Numeric' && !this.form.unit) this.form.unit = UNITS[0];
+    if (this.form.type === 'Read-only Integration') {
+      if (!this.form.integrationSource) this.form.integrationSource = INTEGRATION_SOURCES[0];
+      this.form.required = false;
+    }
   }
 
   get formOptions(): string[] {
@@ -706,13 +887,42 @@ export class AssetCustomFields {
   get defaultError(): string | null {
     const v = this.form.defaultValue.trim();
     if (!v) return null;
-    if (this.form.type === 'Number' && !Number.isFinite(Number(v))) return 'Default must be a number.';
+    if (this.isNumericType(this.form.type)) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 'Default must be a number.';
+      if (this.form.type === 'Number' && !Number.isInteger(n)) return 'Number fields take whole numbers; use Decimal for fractions.';
+      if (this.form.minValue.trim() && n < Number(this.form.minValue)) return `Default is below the minimum (${this.form.minValue}).`;
+      if (this.form.maxValue.trim() && n > Number(this.form.maxValue)) return `Default is above the maximum (${this.form.maxValue}).`;
+    }
     if (this.form.type === 'Dropdown' && !this.formOptions.includes(v)) return 'Default must be one of the options.';
     return null;
   }
 
   get optionsError(): string | null {
-    return this.form.type === 'Dropdown' && this.formOptions.length < 2 ? 'Add at least two options, one per line.' : null;
+    return (this.form.type === 'Dropdown' || this.form.type === 'Multi-select') && this.formOptions.length < 2
+      ? 'Add at least two options, one per line.'
+      : null;
+  }
+
+  /** Validation-rule problems: min above max, or a pattern that isn't a valid regular expression. */
+  get rulesError(): string | null {
+    const { minValue, maxValue, pattern, maxLength } = this.form;
+    if (minValue.trim() && !Number.isFinite(Number(minValue))) return 'Minimum must be a number.';
+    if (maxValue.trim() && !Number.isFinite(Number(maxValue))) return 'Maximum must be a number.';
+    if (minValue.trim() && maxValue.trim() && Number(minValue) > Number(maxValue)) return 'Minimum cannot be greater than maximum.';
+    if (maxLength.trim() && !(Number(maxLength) > 0)) return 'Max length must be a positive number.';
+    if (pattern.trim()) {
+      try {
+        new RegExp(pattern);
+      } catch {
+        return 'Pattern is not a valid regular expression.';
+      }
+    }
+    return null;
+  }
+
+  get formulaError(): string | null {
+    return this.form.type === 'Calculated' && !this.form.formula.trim() ? 'Enter the calculation formula.' : null;
   }
 
   get partsError(): string | null {
@@ -723,38 +933,57 @@ export class AssetCustomFields {
     this.formSubmitted = true;
     const f = this.form;
     if (this.nameError || !f.label.trim() || this.defaultError || this.optionsError || this.partsError) return;
+    if (this.rulesError || this.formulaError) return;
+    // Standard asset-master fields (Warranty Expiry, Asset Condition, Installation Date…) can't be recreated as custom fields.
+    if (this.standardMatch) return;
     if (f.description.length > DESCRIPTION_MAX || f.tooltip.length > TOOLTIP_MAX) return;
     if (f.scope !== 'asset' && !f.appliesTo) return;
 
+    const numeric = this.isNumericType(f.type);
+    const text = this.isTextType(f.type);
     const values = {
       scope: f.scope,
       appliesTo: f.scope === 'asset' ? '' : f.appliesTo,
       name: f.name.trim(),
       label: f.label.trim(),
       type: f.type,
-      group: f.scope === 'component' ? '' : f.group,
-      required: f.required,
+      group: f.group,
+      required: f.type === 'Read-only Integration' || f.type === 'Calculated' ? false : f.required,
       showInDetails: f.showInDetails,
       searchable: f.searchable,
-      defaultValue: f.type === 'Compound' ? '' : f.defaultValue.trim(),
-      options: f.type === 'Dropdown' ? this.formOptions : [],
+      defaultValue: this.isSystemValueType(f.type) ? '' : f.defaultValue.trim(),
+      options: f.type === 'Dropdown' || f.type === 'Multi-select' ? this.formOptions : [],
       parts: f.type === 'Compound' ? this.formParts : [],
       lookupSource: f.type === 'Lookup' ? f.lookupSource : '',
       description: f.description.trim(),
       tooltip: f.tooltip.trim(),
       status: f.status,
+      unit: f.type === 'Unit-based Numeric' ? f.unit : '',
+      formula: f.type === 'Calculated' ? f.formula.trim() : '',
+      integrationSource: f.type === 'Read-only Integration' ? f.integrationSource : '',
+      apiKey: this.formApiKey,
+      inherit: f.scope === 'category' && f.inherit,
+      minValue: numeric ? f.minValue.trim() : '',
+      maxValue: numeric ? f.maxValue.trim() : '',
+      maxLength: text ? f.maxLength.trim() : '',
+      pattern: text ? f.pattern.trim() : '',
+      visibleWhenField: f.visibleWhenField,
+      visibleWhenValue: f.visibleWhenField ? f.visibleWhenValue : '',
+      editRoles: f.type === 'Read-only Integration' || f.type === 'Calculated' ? [] : [...f.editRoles],
     };
 
     if (this.editing) {
       const groupChanged = this.editing.group !== values.group;
-      Object.assign(this.editing, values);
+      const schemaVersion = this.bumpSchema(`${values.label} (${values.name}) updated`);
+      Object.assign(this.editing, values, { schemaVersion });
       if (groupChanged) this.editing.order = this.nextOrder(values.group);
-      this.showToast(`${values.label} saved.`);
+      this.showToast(`${values.label} saved · schema v${schemaVersion}.`);
     } else {
-      const created: CustomField = { id: nextId++, ...values, order: this.nextOrder(values.group) };
+      const schemaVersion = this.bumpSchema(`${values.label} (${values.name}, ${typeLabel(values.type)}) added`);
+      const created: CustomField = { id: nextId++, ...values, order: this.nextOrder(values.group), schemaVersion };
       this.fields.push(created);
       this.editing = created;
-      this.showToast(`${values.label} added.`);
+      this.showToast(`${values.label} added · schema v${schemaVersion}.`);
     }
     this.formSubmitted = false;
   }
@@ -851,14 +1080,28 @@ export class AssetCustomFields {
     if (scope === 'category' && !appliesTo) return null;
     if (type === 'Compound' && parts.length < 2) return null;
     if (type === 'Lookup' && !LOOKUP_SOURCES[lookupSource]) return null;
+    if (standardFieldMatch(name) || standardFieldMatch(label)) return null;
     return {
+      unit: str(r['unit']),
+      formula: str(r['formula']),
+      integrationSource: str(r['integrationSource']),
+      apiKey: str(r['apiKey']) || apiKeyFor(scope, name),
+      inherit: r['inherit'] === true,
+      minValue: str(r['minValue']),
+      maxValue: str(r['maxValue']),
+      maxLength: str(r['maxLength']),
+      pattern: str(r['pattern']),
+      visibleWhenField: str(r['visibleWhenField']),
+      visibleWhenValue: str(r['visibleWhenValue']),
+      editRoles: list(r['editRoles']),
+      schemaVersion: this.schemaVersion,
       id: nextId++,
       scope,
       appliesTo: scope === 'asset' ? '' : appliesTo,
       name,
       label,
       type,
-      group: scope === 'component' ? '' : str(r['group']),
+      group: str(r['group']),
       required: r['required'] === true,
       showInDetails: r['showInDetails'] !== false,
       searchable: r['searchable'] === true,
@@ -913,9 +1156,10 @@ export class AssetCustomFields {
     else this.checkedGroups.add(g);
   }
 
-  /** Field groups organise the asset form, so component fields aren't counted. */
+  /** Asset groups hold asset and category fields; component groups hold component fields. */
   groupFields(group: string): CustomField[] {
-    return this.fields.filter((f) => f.scope !== 'component' && f.group === group).sort((a, b) => a.order - b.order);
+    const component = this.groups.find((g) => g.name === group)?.kind === 'Component';
+    return this.fields.filter((f) => (f.scope === 'component') === component && f.group === group).sort((a, b) => a.order - b.order);
   }
 
   setGroupStatus(groups: FieldGroup[], status: FieldStatus): void {
@@ -939,6 +1183,7 @@ export class AssetCustomFields {
       name: g?.name ?? '',
       description: g?.description ?? '',
       status: g?.status ?? 'Active',
+      kind: g?.kind ?? 'Asset',
       fieldIds: g ? this.groupFields(g.name).map((f) => f.id) : [],
     };
     this.groupSubmitted = false;
@@ -1019,9 +1264,9 @@ export class AssetCustomFields {
         if (this.form.group === old) this.form.group = name;
         if (this.groupFilter === old) this.groupFilter = name;
       }
-      Object.assign(group, { name, description: e.description.trim(), status: e.status });
+      Object.assign(group, { name, description: e.description.trim(), status: e.status, kind: e.kind });
     } else {
-      group = { name, description: e.description.trim(), status: e.status, order: this.groups.length };
+      group = { name, description: e.description.trim(), status: e.status, kind: e.kind, order: this.groups.length };
       this.groups.push(group);
     }
     // Fields removed from the draft become unassigned; fields added move here from their old group.
@@ -1048,9 +1293,10 @@ export class AssetCustomFields {
   get pickerRows(): CustomField[] {
     const assigned = new Set(this.groupForm?.fieldIds ?? []);
     const q = this.pickerSearch.trim().toLowerCase();
+    const component = this.groupForm?.kind === 'Component';
     return this.fields.filter(
       (f) =>
-        f.scope !== 'component' &&
+        (f.scope === 'component') === component &&
         !assigned.has(f.id) &&
         (!q || [f.name, f.label, f.group, f.appliesTo].some((v) => v.toLowerCase().includes(q))),
     );

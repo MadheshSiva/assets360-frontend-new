@@ -38,6 +38,9 @@ import {
   stateTone,
   statusTone,
 } from './status-condition.service';
+import { AssetStateDimensions, stateDimensionsOf } from './asset-state';
+import { StatusModelPanel } from './review/status-model-panel';
+import { SourceTag } from './review/review-bits';
 
 /** Asset Summary, Status Change History, Condition Assessment History. */
 type View = 'assets' | 'status' | 'condition';
@@ -65,7 +68,7 @@ const POOR_OR_CRITICAL = 'Poor,Critical';
 @Component({
   selector: 'app-asset-status-condition-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, StatusModelPanel, SourceTag],
   templateUrl: './asset-status-condition-overview.html',
   styleUrls: [
     '../asset-status-condition/asset-status-condition.css',
@@ -84,10 +87,17 @@ export class AssetStatusConditionOverview implements OnInit, OnDestroy {
   readonly formatDate = formatDate;
   readonly formatDateTime = formatDateTime;
   readonly dueState = dueState;
+  /** The 8 state dimensions of an asset (details panel). */
+  private dimCache = new Map<string, AssetStateDimensions | null>();
+  dimensionsOf(a: StatusConditionAsset): AssetStateDimensions | null {
+    const key = a.assetTag ?? a.assetRegistrationId;
+    if (!this.dimCache.has(key)) this.dimCache.set(key, stateDimensionsOf(a.assetTag));
+    return this.dimCache.get(key) ?? null;
+  }
   readonly statusMaster = STATUS_MASTER;
   readonly conditionMaster = CONDITION_MASTER;
   readonly transitions = STATUS_TRANSITIONS;
-  readonly sources = ['Inspection', 'Maintenance', 'Manual', 'IoT Alert', 'Audit', 'Operator Report'];
+  readonly sources = ['Maintenance', 'Inspection', 'Manual', 'IoT'];
   readonly sites = [...new Set(ASSET_RECORDS.map((a) => a.site))].sort();
   readonly categories = [...new Set(ASSET_RECORDS.map((a) => a.category))].sort();
   readonly criticalities = ['Critical', 'High', 'Medium', 'Low'];

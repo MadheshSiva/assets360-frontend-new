@@ -12,20 +12,30 @@ import {
   ArrowUpDown,
   Boxes,
   CalendarDays,
+  Check,
   Clock,
   Download,
   EllipsisVertical,
+  GitCompareArrows,
+  Info,
   List,
   Map as MapIcon,
   MapPin,
   Plus,
+  Radio,
   Search,
+  ShieldCheck,
   Table,
+  Tags,
+  TriangleAlert,
   X,
 } from 'lucide-angular';
 import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, DateScopeService, SiteScopeService, TODAY, findAsset } from 'shared-ui';
 import { LocationHistory } from './location-history';
-import { GEOFENCE, LOCATION_SOURCES, Movement, MovementType, PLACES, Place, findPlace, historyOf, parseLocal, recordMovement, sourceShort, stamp } from './location-history.data';
+import {
+  AUTHORIZED_LOCATION_USERS, GEOFENCE, LOCATION_SOURCES, MIN_CONFIDENCE, Movement, MovementType, OFFLINE_AFTER_HOURS, PLACES, Place, SOURCE_META, TagLink, Verification,
+  confidenceOf, findPlace, historyOf, parseLocal, placeParts, recordMovement, sourceShort, stamp, tagHash, tagLinksOf, verificationOf,
+} from './location-history.data';
 
 /** One location change: an asset arriving at a place. */
 interface LocationEvent {
@@ -45,6 +55,33 @@ interface SummaryRow {
   current: LocationEvent;
   previous: string;
   changes: number;
+  /** Outcome of the explicit verification rules for the current location. */
+  verify: { status: Verification; rule: string };
+  /** False when the tracker has not reported for OFFLINE_AFTER_HOURS: the location shown is the Last Known Location. */
+  online: boolean;
+  /** Last time any tag or scan saw the asset ("YYYY-MM-DDTHH:mm"). */
+  lastDetected: string;
+}
+
+/** Assigned location (Assignment) compared with the observed one (Location Engine). */
+interface ReconRow {
+  row: SummaryRow;
+  assigned: Place;
+  /** match: same place; expected: away for maintenance; discrepancy: needs a decision. */
+  state: 'match' | 'expected' | 'discrepancy';
+  resolution: string;
+}
+
+/** Everything the review lists for one asset's location (review 4.7), shown in the details drawer. */
+interface LocationDetail {
+  row: SummaryRow;
+  building: string;
+  floor: string;
+  accuracy: string;
+  confidence: number | null;
+  dwellNow: number;
+  assigned: Place;
+  links: TagLink[];
 }
 
 interface TrendPoint {
@@ -87,8 +124,8 @@ type Tab = 'summary' | 'events';
 const CURRENT_USER = 'Rex Kumar';
 const DAY = 86_400_000;
 const isoDay = (d: Date) => stamp(d).slice(0, 10);
-/** Colour per source, in the validated chart order (BLE, GPS, Manual, QR Scan, RFID). */
-const SOURCE_COLORS = ['#7c4dff', '#d4900f', '#1e88e5', '#1f9d55', '#e0489a'];
+/** Colour per source, in LOCATION_SOURCES order (GPS, BLE, BLE AoA, UWB, RFID, Wi-Fi, Barcode/QR, Manual Entry, ERP/MES). */
+const SOURCE_COLORS = ['#d4900f', '#7c4dff', '#0e9aa7', '#c2410c', '#e0489a', '#64748b', '#1f9d55', '#1e88e5', '#8b5e3c'];
 
 /** Chart box (SVG user units). */
 const TREND = { w: 340, h: 170, left: 34, right: 10, top: 10, bottom: 26 };
@@ -103,10 +140,40 @@ const PLAN = { w: 760, h: 380, pad: 40 };
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, LocationHistory],
   templateUrl: './location-history-overview.html',
-  styleUrls: ['./location-history-overview.css'],
+  styleUrls: ['./location-history-overview.css', './location-history-ext.css'],
 })
 export class LocationHistoryOverview {
-  readonly icons = { ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, Boxes, CalendarDays, Clock, Download, EllipsisVertical, List, MapIcon, MapPin, Plus, Search, Table, X };
+  readonly icons = {
+    ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, Boxes, CalendarDays, Check, Clock, Download, EllipsisVertical, GitCompareArrows, Info, List, MapIcon, MapPin, Plus, Radio, Search,
+    ShieldCheck, Table, Tags, TriangleAlert, X,
+  };
+  readonly minConfidence = MIN_CONFIDENCE;
+  readonly offlineHours = OFFLINE_AFTER_HOURS;
+  readonly authorizedUsers = AUTHORIZED_LOCATION_USERS;
+  /** Data-source codes shown as small tags on fields (review: common rules). */
+  readonly dataSources = [
+    { code: 'FE', label: 'Frontend Input (manual / configured)' },
+    { code: 'LM', label: 'Linked Master (from another module)' },
+    { code: 'BE', label: 'Backend Processing (calculated)' },
+    { code: 'FD', label: 'Field Device (GPS / BLE / RFID / UWB ...)' },
+    { code: 'EXT', label: 'External Integration (ERP / MES)' },
+  ];
+  /** Which module answers which location question (review 4.7). */
+  readonly responsibilities = [
+    { name: 'Real-Time Location', q: 'Where is the asset now?', link: '/tracking-iot/real-time-location' },
+    { name: 'Tracking & Telemetry', q: 'What does the device report?', link: '/tracking-iot/tracking-telemetry' },
+    { name: 'Location History', q: 'Where was it previously?', link: '' },
+    { name: 'Movement & Custody', q: 'Was the movement authorised and completed?', link: '/movement-custody/asset-movement' },
+    { name: 'Geofence & Alerts', q: 'Did it enter or leave a restricted zone?', link: '/tracking-iot/geofence-alerts' },
+    { name: 'Assignment', q: 'Where should it normally be?', link: '/movement-custody/assignment-ownership' },
+  ];
+  /** Verification rules, in the order they are applied. */
+  readonly verificationRules = [
+    'Barcode/QR scan at the location → Verified',
+    'ERP/MES transaction → Verified (system of record)',
+    'Manual Entry by the custodian or an authorised location user → Verified; by anyone else → Pending Review',
+    `Device reading (GPS, BLE, BLE AoA, UWB, RFID, Wi-Fi) with confidence ≥ ${MIN_CONFIDENCE}% → Verified; below → Unverified`,
+  ];
   readonly typeIcons = ASSET_TYPE_ICONS;
   readonly assets = ASSET_RECORDS;
   readonly places = PLACES;
@@ -147,6 +214,16 @@ export class LocationHistoryOverview {
   hoverDay: TrendPoint | null = null;
   hoverSlice: DonutSlice | null = null;
   hoverSpot: MapSpot | null = null;
+
+  /** Asset whose location details drawer is open. */
+  detailTag = '';
+  /** Location Reconciliation: show every discrepancy, not only the first five. */
+  reconAll = false;
+  /** Assigned locations changed here with "Accept observed" (DEMO MODE: Assignment owns them). */
+  private readonly assignedOverride = new Map<string, string>();
+  /** Decision taken per asset in Location Reconciliation. */
+  private readonly resolutions = new Map<string, string>();
+  private requestSeq = 0;
 
   form: MovementForm | null = null;
   formError = '';
@@ -249,10 +326,30 @@ export class LocationHistoryOverview {
       const own = this.allEvents.filter((e) => e.asset === asset);
       const current = own[0];
       if (!current || !this.placeMatches(current) || (from && current.m.at.slice(0, 10) < from) || !this.dateScope.matches(current.m.at)) continue;
-      rows.push({ asset, current, previous: current.from, changes: own.length });
+      rows.push(this.makeRow(asset, own));
     }
     const dir = this.sortAsc ? 1 : -1;
     return rows.sort((a, b) => dir * (this.sortKey === 'tag' ? a.asset.tag.localeCompare(b.asset.tag) : a.current.m.at.localeCompare(b.current.m.at)));
+  }
+
+  /** Summary row of one asset, whatever the filters. */
+  private rowOf(asset: AssetRecord): SummaryRow | null {
+    const own = this.allEvents.filter((e) => e.asset === asset);
+    return own.length ? this.makeRow(asset, own) : null;
+  }
+
+  private makeRow(asset: AssetRecord, own: LocationEvent[]): SummaryRow {
+    const current = own[0];
+    const h = tagHash(asset.tag);
+    const now = new Date();
+    const hoursSince = (now.getTime() - parseLocal(current.m.at).getTime()) / 3_600_000;
+    // DEMO MODE: a few trackers have stopped reporting; Tracking & IoT owns this state
+    const online = asset.tag === 'GEN-00045' || h % 5 > 1 || hoursSince < OFFLINE_AFTER_HOURS;
+    const seen = stamp(new Date(now.getTime() - ((h % 14) + 1) * 60_000));
+    return {
+      asset, current, previous: current.from, changes: own.length, verify: verificationOf(current.m, historyOf(asset).custodian), online,
+      lastDetected: online ? (seen > current.m.at ? seen : current.m.at) : current.m.at,
+    };
   }
 
   get sortedEvents(): LocationEvent[] {
@@ -289,9 +386,122 @@ export class LocationHistoryOverview {
     return d.length ? this.fmtDwell(Math.round(d.reduce((s, v) => s + v, 0) / d.length)) : '—';
   }
 
-  /** Assets whose current location was entered by hand rather than read from a tag or scan. */
+  /** Assets whose current location is not Verified under the explicit rules (Pending Review or low-confidence device reading). Manual entries by authorised users count as Verified. */
   get unverified(): number {
-    return this.summary.filter((r) => r.current.m.source === 'Manual Update').length;
+    return this.summary.filter((r) => r.verify.status !== 'Verified').length;
+  }
+
+  get pendingReview(): number {
+    return this.summary.filter((r) => r.verify.status === 'Pending Review').length;
+  }
+
+  get offlineCount(): number {
+    return this.summary.filter((r) => !r.online).length;
+  }
+
+  // ===== Location Reconciliation (assigned vs observed) =====
+
+  /** Where the asset should normally be: its Location assignment (DEMO MODE: the place it is most often recorded at). */
+  private assignedOf(asset: AssetRecord): Place {
+    const chosen = this.assignedOverride.get(asset.tag);
+    if (chosen) return findPlace(chosen);
+    const counts = new Map<string, number>();
+    for (const m of historyOf(asset).movements) counts.set(m.location, (counts.get(m.location) ?? 0) + 1);
+    const best = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    return findPlace(best ? best[0] : '');
+  }
+
+  /** Every asset matching the asset filters and header site, assigned vs observed location. */
+  get recon(): ReconRow[] {
+    const out: ReconRow[] = [];
+    for (const asset of this.assets) {
+      if (!this.assetMatches(asset)) continue;
+      const row = this.rowOf(asset);
+      if (!row || !(row.current.place.site === '—' || this.siteScope.matches(row.current.place.site))) continue;
+      const assigned = this.assignedOf(asset);
+      const state = assigned.name === row.current.place.name ? 'match' : row.current.place.type === 'Maintenance' ? 'expected' : 'discrepancy';
+      out.push({ row, assigned, state, resolution: this.resolutions.get(asset.tag) ?? '' });
+    }
+    return out;
+  }
+
+  /** Discrepancies, open ones first; decisions taken stay listed with their outcome. */
+  get reconIssues(): ReconRow[] {
+    return this.recon
+      .filter((r) => r.state === 'discrepancy' || r.resolution)
+      .sort((a, b) => Number(!!a.resolution) - Number(!!b.resolution) || b.row.current.m.at.localeCompare(a.row.current.m.at));
+  }
+
+  reconCount(state: ReconRow['state']): number {
+    return this.recon.filter((r) => r.state === state && !r.resolution).length;
+  }
+
+  get reconResolved(): number {
+    return this.recon.filter((r) => r.resolution).length;
+  }
+
+  get reconShown(): ReconRow[] {
+    const list = this.reconIssues;
+    return this.reconAll ? list : list.slice(0, 5);
+  }
+
+  acceptObserved(r: ReconRow): void {
+    const tag = r.row.asset.tag;
+    this.assignedOverride.set(tag, r.row.current.place.name);
+    this.resolutions.set(tag, `Accepted observed: assigned location updated to ${r.row.current.place.name} (Assignment)`);
+    this.showToast(`${tag}: assigned location is now ${r.row.current.place.name}.`);
+  }
+
+  keepAssigned(r: ReconRow): void {
+    const tag = r.row.asset.tag;
+    this.resolutions.set(tag, `Kept assigned: return to ${r.assigned.name} requested; observed location flagged`);
+    this.showToast(`${tag}: kept at ${r.assigned.name}; the custodian is asked to return it.`);
+  }
+
+  raiseMovement(r: ReconRow): void {
+    const tag = r.row.asset.tag;
+    const id = `MR-${String(2600 + ++this.requestSeq)}`;
+    this.resolutions.set(tag, `Movement request ${id} raised in Movement & Custody`);
+    this.showToast(`${id} raised: move ${tag} from ${r.row.current.place.name} to ${r.assigned.name}.`);
+  }
+
+  // ===== Location details drawer =====
+
+  openDetail(tag: string): void {
+    this.menuOpen = '';
+    this.detailTag = tag;
+  }
+
+  get detail(): LocationDetail | null {
+    const asset = findAsset(this.detailTag);
+    const row = asset ? this.rowOf(asset) : null;
+    if (!asset || !row) return null;
+    const parts = placeParts(row.current.place);
+    return {
+      row, building: parts.building, floor: parts.floor, accuracy: SOURCE_META[row.current.m.source]?.accuracy ?? '—', confidence: confidenceOf(row.current.m),
+      dwellNow: Math.max(0, Math.round((Date.now() - parseLocal(row.current.m.at).getTime()) / 60_000)), assigned: this.assignedOf(asset), links: tagLinksOf(asset),
+    };
+  }
+
+  /** Model shown for an asset (GEN-00045 follows the Model Master: Caterpillar C250D6E). */
+  modelOf(a: AssetRecord): string {
+    return a.tag === 'GEN-00045' ? 'Caterpillar C250D6E' : `${a.manufacturer} ${a.model}`;
+  }
+
+  eventVerify(e: LocationEvent): { status: Verification; rule: string } {
+    return verificationOf(e.m, historyOf(e.asset).custodian);
+  }
+
+  verifyClass(v: Verification): string {
+    return v === 'Verified' ? 'ver-ok' : v === 'Pending Review' ? 'ver-pending' : 'ver-no';
+  }
+
+  confidenceOf(m: Movement): number | null {
+    return confidenceOf(m);
+  }
+
+  accuracyOf(m: Movement): string {
+    return SOURCE_META[m.source]?.accuracy ?? '—';
   }
 
   private delta(now: number, before: number): number | null {
@@ -523,6 +733,10 @@ export class LocationHistoryOverview {
     return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
   }
 
+  fmtStamp(at: string): string {
+    return `${this.fmtDate(at)} ${at.slice(11)}`;
+  }
+
   fmtDate(at: string): string {
     return parseLocal(at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
@@ -588,14 +802,16 @@ export class LocationHistoryOverview {
       const data = rows.map((r) => ({
         'Asset ID': r.asset.tag, 'Asset Name': r.asset.name, 'Asset Type': r.asset.type, Category: r.asset.category, Site: r.current.place.site,
         'Current Location': r.current.place.name, Zone: r.current.place.zone, 'Previous Location': r.previous || '—', 'Last Movement': r.current.m.at.replace('T', ' '),
-        Source: sourceShort(r.current.m.source), Status: r.asset.status, 'Location Changes': r.changes,
+        Source: sourceShort(r.current.m.source), 'Last Detected': r.lastDetected.replace('T', ' '), Tracker: r.online ? 'Online' : 'Offline (last known location)',
+        Verification: r.verify.status, 'Verification Rule': r.verify.rule, Accuracy: this.accuracyOf(r.current.m), 'Confidence %': confidenceOf(r.current.m) ?? 'User-declared',
+        Coordinates: `${r.current.place.lat}, ${r.current.place.lng}`, Status: r.asset.status, 'Location Changes': r.changes,
       }));
       XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(data), 'Asset Summary');
     } else {
       const rows = this.sortedEvents.filter((e) => !this.selected.size || this.selected.has(e.key));
       const data = rows.map((e) => ({
         'Date & Time': e.m.at.replace('T', ' '), 'Asset ID': e.asset.tag, 'Asset Name': e.asset.name, From: e.from || '—', To: e.place.name, Site: e.place.site, Zone: e.place.zone,
-        'Movement Type': e.m.movement, Source: sourceShort(e.m.source), Remarks: e.m.remarks, 'Dwell Time': this.fmtDwell(e.dwell), 'Recorded By': e.m.by,
+        'Movement Type': e.m.movement, Source: sourceShort(e.m.source), Verification: verificationOf(e.m, historyOf(e.asset).custodian).status, Remarks: e.m.remarks, 'Dwell Time': this.fmtDwell(e.dwell), 'Recorded By': e.m.by,
       }));
       XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(data), 'Location Changes');
     }
@@ -611,6 +827,7 @@ export class LocationHistoryOverview {
   onEscape(): void {
     this.menuOpen = '';
     this.form = null;
+    this.detailTag = '';
   }
 
   private showToast(message: string): void {

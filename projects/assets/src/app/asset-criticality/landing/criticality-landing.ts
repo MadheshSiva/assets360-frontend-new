@@ -36,6 +36,7 @@ import {
   CriticalityKpis,
   EMPTY_FILTERS,
 } from '../criticality-api.service';
+import { CriticalityReviewPanel } from '../criticality-review-panel/criticality-review-panel';
 
 type View = 'assets' | 'history';
 
@@ -105,7 +106,7 @@ const LEVEL_COLORS: Record<string, string> = { critical: '#C62828', high: '#EF6C
 @Component({
   selector: 'app-criticality-landing',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, FilterSelect],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, FilterSelect, CriticalityReviewPanel],
   templateUrl: './criticality-landing.html',
   styleUrls: [
     '../../asset-status-condition/asset-status-condition.css',

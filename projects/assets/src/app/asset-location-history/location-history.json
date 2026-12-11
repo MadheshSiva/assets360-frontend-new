@@ -27,8 +27,8 @@
   "assets": {
     "GEN-00045": {
       "serialNumber": "CAT9X12345",
-      "assignedTo": "Maintenance Dept.",
-      "custodian": "Ahmed Khan",
+      "assignedTo": "Facilities Dept.",
+      "custodian": "Ahmed Basim",
       "movements": [
         { "id": 8, "at": "2026-10-15T10:25", "location": "Main Plant - Block A", "movement": "In", "source": "GPS Tag", "remarks": "Moved from workshop", "by": "System" },
         { "id": 7, "at": "2026-10-14T16:10", "location": "Maintenance Workshop", "movement": "In", "source": "Manual Update", "remarks": "Sent for preventive maintenance", "by": "Ahmed Khan" },

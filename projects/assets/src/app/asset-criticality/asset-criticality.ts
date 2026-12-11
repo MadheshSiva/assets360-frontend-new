@@ -28,6 +28,7 @@ import {
 import { combineLatest } from 'rxjs';
 import { SiteScopeService } from 'shared-ui';
 import { CriticalityApiService, CriticalityAssessment, statusText } from './criticality-api.service';
+import { CriticalityReviewPanel } from './criticality-review-panel/criticality-review-panel';
 import {
   ASSET_RECORDS,
   ASSET_TYPE_ICONS,
@@ -105,7 +106,7 @@ function addMonths(iso: string, months: number): string {
 @Component({
   selector: 'app-asset-criticality',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, CriticalityReviewPanel],
   templateUrl: './asset-criticality.html',
   // Shares the Status & Condition page's header, tab, table and modal styles
   styleUrls: [

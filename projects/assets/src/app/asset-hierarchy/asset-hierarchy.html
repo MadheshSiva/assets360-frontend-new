@@ -17,7 +17,203 @@
     </div>
   </div>
 
-  <div class="ah-body">
+  <!-- Separate hierarchy structures (review 4.5): Location / Organizational / Physical / Functional -->
+  <div class="card hv-bar">
+    <div class="hv-tabs" role="tablist" aria-label="Hierarchy views">
+      <button
+        *ngFor="let t of viewTabs"
+        type="button"
+        role="tab"
+        class="hv-tab"
+        [class.is-active]="view === t.key"
+        [attr.aria-selected]="view === t.key"
+        (click)="setView(t.key)"
+      >
+        <lucide-icon [img]="viewIcons[t.key]" [size]="17"></lucide-icon>
+        <span class="hv-tab-text">
+          <strong>{{ t.label }}</strong>
+          <small>{{ t.levels }}</small>
+        </span>
+        <span class="src-tag" [attr.data-src]="t.source">{{ t.source }}</span>
+      </button>
+    </div>
+    <div class="src-legend" aria-label="Data source legend">
+      <span class="src-legend-title">Data source:</span>
+      <span *ngFor="let d of dataSources" class="src-legend-item" [title]="d.hint">
+        <span class="src-tag" [attr.data-src]="d.code">{{ d.code }}</span>{{ d.label }}
+      </span>
+    </div>
+  </div>
+
+  <div class="hv-note" [class.hv-note--lm]="viewTab.readOnly" role="note">
+    <lucide-icon [img]="viewTab.readOnly ? icons.Lock : icons.Info" [size]="16"></lucide-icon>
+    <span [ngSwitch]="view">
+      <ng-container *ngSwitchCase="'location'">
+        <strong>Read-only &middot; from Administration &rsaquo; Location Master (LM).</strong>
+        Site &rarr; Building &rarr; Floor &rarr; Room is the live Location Master structure, not a copy; maintain it there.
+        A location change does not change an asset's physical parent.
+      </ng-container>
+      <ng-container *ngSwitchCase="'organizational'">
+        <strong>Read-only &middot; from Administration &rsaquo; Organization &amp; Department Master (LM).</strong>
+        Organization &rarr; Department ownership. Changing an asset's department does not move it physically or change its parent asset.
+      </ng-container>
+      <ng-container *ngSwitchCase="'functional'">
+        <strong>Functional hierarchy (FE).</strong>
+        Assets grouped by the operational function they serve, independent of where they are installed or which department owns them.
+      </ng-container>
+      <ng-container *ngSwitchDefault>
+        <strong>Physical hierarchy &middot; System &rarr; Equipment &rarr; Assembly (FE).</strong>
+        Parent-child asset structure edited here. Site / building / floor groupings in this tree are context from Location Master (LM, read-only).
+        A location change does not automatically change the physical parent asset, and circular parent-child links are blocked.
+      </ng-container>
+    </span>
+  </div>
+
+  <!-- ===== Read-only views: Location / Organizational / Functional ===== -->
+  <div *ngIf="view !== 'physical'" class="ah-body">
+    <aside class="card tree-card">
+      <div class="card-head">
+        <span class="icon-tile"><lucide-icon [img]="viewIcons[view]" [size]="18"></lucide-icon></span>
+        <h2 class="grow">{{ viewTab.label }} Hierarchy</h2>
+        <span class="src-tag" [attr.data-src]="viewTab.source">{{ viewTab.source }}</span>
+      </div>
+      <p class="hv-owner"><lucide-icon [img]="viewTab.readOnly ? icons.Lock : icons.SquarePen" [size]="13"></lucide-icon>Owner: {{ viewTab.owner }}</p>
+      <ul class="tree" role="tree">
+        <ng-container *ngTemplateOutlet="viewNodeTpl; context: { $implicit: viewRoot, depth: 0 }"></ng-container>
+      </ul>
+    </aside>
+
+    <ng-template #viewNodeTpl let-n let-depth="depth">
+      <li role="treeitem" [attr.aria-selected]="n.id === viewSelected.id">
+        <div
+          class="tree-row"
+          [class.is-selected]="n.id === viewSelected.id"
+          [class.is-group]="!n.assetTag"
+          [class.is-top]="depth < 2"
+          [style.padding-left.px]="4 + depth * 26"
+          (click)="selectView(n)"
+        >
+          <button
+            *ngIf="n.children.length; else viewLeaf"
+            type="button"
+            class="caret"
+            (click)="toggleViewNode(n, $event)"
+            [attr.aria-label]="(viewCollapsed.has(n.id) ? 'Expand ' : 'Collapse ') + n.name"
+          >
+            <lucide-icon [img]="viewCollapsed.has(n.id) ? icons.ChevronRight : icons.ChevronDown" [size]="16"></lucide-icon>
+          </button>
+          <ng-template #viewLeaf><span class="caret"></span></ng-template>
+          <lucide-icon class="node-icon" [ngClass]="n.assetTag ? 'node-icon--asset' : 'node-icon--site'" [img]="viewNodeIcon(n)" [size]="17"></lucide-icon>
+          <span class="node-name">{{ n.name }}</span>
+          <span *ngIf="!n.assetTag" class="count">{{ viewAssetCount(n) }}</span>
+        </div>
+        <ul *ngIf="n.children.length && !viewCollapsed.has(n.id)" role="group">
+          <ng-container *ngFor="let c of n.children; trackBy: trackByViewId">
+            <ng-container *ngTemplateOutlet="viewNodeTpl; context: { $implicit: c, depth: depth + 1 }"></ng-container>
+          </ng-container>
+        </ul>
+      </li>
+    </ng-template>
+
+    <div class="right-col">
+      <div class="card panel">
+        <div class="card-head">
+          <span class="icon-tile"><lucide-icon [img]="viewNodeIcon(viewSelected)" [size]="18"></lucide-icon></span>
+          <h2 class="grow">Selected {{ viewSelected.level }}</h2>
+          <span *ngIf="viewTab.readOnly" class="hv-ro"><lucide-icon [img]="icons.Lock" [size]="13"></lucide-icon>Read-only</span>
+        </div>
+        <div class="selected-body">
+          <div class="selected-image">
+            <lucide-icon [img]="viewNodeIcon(viewSelected)" [size]="44" [strokeWidth]="1.4"></lucide-icon>
+          </div>
+          <div class="selected-info">
+            <h3>{{ viewSelected.name }}</h3>
+            <dl class="facts">
+              <div><dt>{{ viewSelected.assetTag ? 'Asset Tag / ID' : 'Code' }} <span class="src-tag" [attr.data-src]="viewSelected.assetTag ? 'LM' : viewTab.source">{{ viewSelected.assetTag ? 'LM' : viewTab.source }}</span></dt><dd class="mono">{{ viewSelected.code }}</dd></div>
+              <div><dt>Level</dt><dd>{{ viewSelected.level }}</dd></div>
+              <div><dt>Parent <span class="src-tag" [attr.data-src]="viewTab.source">{{ viewTab.source }}</span></dt><dd>{{ viewParent ? viewParent.name : '–' }}</dd></div>
+              <div><dt>Child Count <span class="src-tag" data-src="BE">BE</span></dt><dd>{{ viewSelected.children.length }}</dd></div>
+              <div *ngIf="!viewSelected.assetTag"><dt>Asset Count <span class="src-tag" data-src="BE">BE</span></dt><dd>{{ viewAssetCount(viewSelected) }}</dd></div>
+              <ng-container *ngIf="viewSelected.assetTag as tag">
+                <div><dt>Asset Type &amp; Model <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ viewSelected.type }} &middot; {{ viewSelected.model }}</dd></div>
+                <div><dt>Manufacturer <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ viewSelected.manufacturer }}</dd></div>
+                <div><dt>Organization <span class="src-tag" data-src="LM">LM</span></dt><dd>Asset360 Holdings</dd></div>
+                <div><dt>Department <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ viewSelected.department }}</dd></div>
+                <div class="facts-wide"><dt>Location <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ viewSelected.location }}</dd></div>
+                <div class="facts-wide">
+                  <dt>Physical Parent <span class="src-tag" data-src="BE">BE</span></dt>
+                  <dd>{{ physicalParentOf(tag) }} <span class="muted">&middot; from the Physical hierarchy; not changed by location or department changes</span></dd>
+                </div>
+                <div class="facts-wide"><dt>Internal Asset ID (UUID) <span class="src-tag" data-src="BE">BE</span></dt><dd class="mono">{{ internalId(tag) }}</dd></div>
+              </ng-container>
+              <div class="facts-wide"><dt>Hierarchy Path <span class="src-tag" data-src="BE">BE</span></dt><dd>{{ viewPathText(viewPath) }}</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="card-head card-head--plain">
+          <h2>Hierarchy Path</h2>
+        </div>
+        <nav class="path" aria-label="Hierarchy path">
+          <ng-container *ngFor="let p of viewPath; let last = last">
+            <button type="button" class="path-chip" [class.is-current]="last" (click)="selectView(p)" [attr.aria-current]="last ? 'location' : null">
+              <lucide-icon [img]="viewNodeIcon(p)" [size]="15"></lucide-icon>
+              {{ p.name }}
+            </button>
+            <lucide-icon *ngIf="!last" class="path-sep" [img]="icons.ChevronRight" [size]="16"></lucide-icon>
+          </ng-container>
+        </nav>
+      </div>
+
+      <div class="card panel">
+        <div class="card-head">
+          <span class="icon-tile"><lucide-icon [img]="viewIcons[view]" [size]="18"></lucide-icon></span>
+          <div class="grow">
+            <h2>Children ({{ viewSelected.children.length }})</h2>
+            <p>Items directly under {{ viewSelected.name }} in the {{ viewTab.label | lowercase }} hierarchy</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th>Name</th>
+                <th>Code / Asset Tag</th>
+                <th>Level</th>
+                <th>Asset Type &amp; Model</th>
+                <th>Child Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of viewSelected.children; let i = index; trackBy: trackByViewId">
+                <td class="col-num">{{ i + 1 }}</td>
+                <td>
+                  <button type="button" class="name-btn" (click)="selectView(c)">
+                    <span class="thumb"><lucide-icon [img]="viewNodeIcon(c)" [size]="17"></lucide-icon></span>
+                    {{ c.name }}
+                  </button>
+                </td>
+                <td class="mono">{{ c.code }}</td>
+                <td>{{ c.level }}</td>
+                <td><ng-container *ngIf="c.assetTag; else noTypeModel">{{ c.type }} &middot; {{ c.model }}</ng-container><ng-template #noTypeModel>–</ng-template></td>
+                <td>{{ c.assetTag ? c.children.length : viewAssetCount(c) + ' assets' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div *ngIf="!viewSelected.children.length" class="empty">
+            <lucide-icon [img]="icons.Inbox" [size]="32"></lucide-icon>
+            <h3>Nothing under {{ viewSelected.name }}</h3>
+            <p>Select a higher level in the tree to see its children.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="view === 'physical'" class="ah-body">
     <!-- ===== Left: hierarchy tree ===== -->
     <aside class="card tree-card">
       <div class="card-head">
@@ -138,17 +334,27 @@
           <div class="selected-info">
             <h3>{{ selected.name }}</h3>
             <dl class="facts">
-              <div><dt>{{ selected.kind === 'asset' ? 'Asset Tag / ID' : 'Code' }}</dt><dd class="mono">{{ selected.tag }}</dd></div>
+              <div><dt>{{ selected.kind === 'asset' ? 'Asset Tag / ID' : 'Code' }} <span class="src-tag" [attr.data-src]="selected.kind === 'asset' ? 'LM' : 'FE'">{{ selected.kind === 'asset' ? 'LM' : 'FE' }}</span></dt><dd class="mono">{{ selected.tag }}</dd></div>
               <div><dt>{{ selected.kind === 'asset' ? 'Asset Type' : 'Level' }}</dt><dd>{{ typeLabel(selected) }}</dd></div>
               <ng-container *ngIf="selected.kind === 'asset'; else groupFacts">
-                <div><dt>Model</dt><dd>{{ selected.model || '–' }}</dd></div>
-                <div><dt>Manufacturer</dt><dd>{{ selected.manufacturer || '–' }}</dd></div>
+                <div><dt>Model <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ selected.model || '–' }}</dd></div>
+                <div><dt>Manufacturer <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ selected.manufacturer || '–' }}</dd></div>
                 <div>
-                  <dt>Status</dt>
+                  <dt>Status <span class="src-tag" data-src="LM">LM</span></dt>
                   <dd><span class="pill" [ngClass]="statusClass(selected.status)"><span class="dot"></span>{{ selected.status }}</span></dd>
                 </div>
+                <div><dt>Physical Level <span class="src-tag" data-src="BE">BE</span></dt><dd>{{ physicalLevel(selected) }}</dd></div>
+                <div><dt>Parent Asset <span class="src-tag" data-src="FE">FE</span></dt><dd>{{ parentAssetOf(selected) }}</dd></div>
+                <div><dt>Child Asset Count <span class="src-tag" data-src="BE">BE</span></dt><dd>{{ children.length }}</dd></div>
+                <ng-container *ngIf="recordFor(selected) as rec">
+                  <div><dt>Department <span class="src-tag" data-src="LM">LM</span></dt><dd>{{ rec.department }}</dd></div>
+                  <div class="facts-wide"><dt>Organization &amp; Location <span class="src-tag" data-src="LM">LM</span></dt><dd>Asset360 Holdings &middot; {{ rec.site }} &rsaquo; {{ rec.area }}</dd></div>
+                </ng-container>
+                <div class="facts-wide"><dt>Hierarchy Path <span class="src-tag" data-src="BE">BE</span></dt><dd>{{ pathText(selected) }}</dd></div>
+                <div class="facts-wide"><dt>Internal Asset ID (UUID) <span class="src-tag" data-src="BE">BE</span></dt><dd class="mono">{{ internalId(selected.tag) }}</dd></div>
               </ng-container>
               <ng-template #groupFacts>
+                <div><dt>Physical Level</dt><dd>{{ physicalLevel(selected) }}</dd></div>
                 <div><dt>Total Assets</dt><dd>{{ assetCount(selected) | number }}</dd></div>
                 <div><dt>Direct Children</dt><dd>{{ children.length }}</dd></div>
                 <div *ngIf="selected.kind !== 'root'">
@@ -298,6 +504,57 @@
     </div>
   </div>
 
+  <!-- ===== Hierarchy change history ===== -->
+  <div class="card panel">
+    <div class="card-head">
+      <span class="icon-tile"><lucide-icon [img]="icons.History" [size]="18"></lucide-icon></span>
+      <div class="grow">
+        <h2>Hierarchy Change History ({{ historyRows.length }})</h2>
+        <p>Parent, location and department changes are recorded separately &mdash; a location change does not change the physical parent asset.</p>
+      </div>
+      <div *ngIf="view === 'physical'" class="hist-scope" role="group" aria-label="History scope">
+        <button type="button" [class.is-active]="historyScope === 'all'" (click)="historyScope = 'all'">All</button>
+        <button type="button" [class.is-active]="historyScope === 'selected'" (click)="historyScope = 'selected'">{{ selected.name }}</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date / Time</th>
+            <th>Asset / Node</th>
+            <th>Change</th>
+            <th>Hierarchy</th>
+            <th>From</th>
+            <th>To</th>
+            <th>By</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let h of historyRows">
+            <td class="mono">{{ h.date }}</td>
+            <td><strong>{{ h.name }}</strong><br /><span class="mono muted">{{ h.tag }}</span></td>
+            <td>
+              <span class="hist-pill" [ngClass]="historyClass(h.change)">{{ h.change }}</span>
+              <small class="hist-note">{{ h.note }}</small>
+            </td>
+            <td>{{ h.hierarchy }}</td>
+            <td>{{ h.from }}</td>
+            <td>{{ h.to }}</td>
+            <td>{{ h.by }}</td>
+            <td><span class="src-tag" [attr.data-src]="h.source">{{ h.source }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div *ngIf="!historyRows.length" class="empty">
+        <lucide-icon [img]="icons.History" [size]="32"></lucide-icon>
+        <h3>No hierarchy changes for {{ selected.name }}</h3>
+        <p>Moves, parent changes and removals are recorded here.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== Edit modal (new nodes use the Create Hierarchy Node modal below) ===== -->
   <div *ngIf="formOpen && editingNode" class="overlay" (click)="formOpen = false">
     <form class="modal" role="dialog" aria-modal="true" aria-labelledby="node-form-title" (click)="$event.stopPropagation()" (ngSubmit)="saveForm()">
@@ -316,10 +573,14 @@
           </label>
           <label class="field">
             <span class="field-label">Parent</span>
-            <select class="control" name="parentId" [(ngModel)]="form.parentId">
+            <select class="control" name="parentId" [(ngModel)]="form.parentId" [class.is-invalid]="!!formCycleError">
               <option *ngFor="let o of parentOptions" [ngValue]="o.id">{{ o.label }}</option>
             </select>
           </label>
+        </div>
+        <div *ngIf="formCycleError" class="cycle-alert" role="alert">
+          <lucide-icon [img]="icons.TriangleAlert" [size]="16"></lucide-icon>
+          <span>{{ formCycleError }}</span>
         </div>
         <div class="field-pair">
           <label class="field">
@@ -471,11 +732,15 @@
             </optgroup>
           </select>
         </label>
-        <p class="hint">Everything under the moved item{{ movingNodes.length === 1 ? '' : 's' }} moves with {{ movingNodes.length === 1 ? 'it' : 'them' }}.</p>
+        <div *ngIf="moveCycleError" class="cycle-alert" role="alert">
+          <lucide-icon [img]="icons.TriangleAlert" [size]="16"></lucide-icon>
+          <span>{{ moveCycleError }}</span>
+        </div>
+        <p class="hint">Everything under the moved item{{ movingNodes.length === 1 ? '' : 's' }} moves with {{ movingNodes.length === 1 ? 'it' : 'them' }}. The assigned location is not changed by a parent move.</p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" (click)="moveTarget = null">Cancel</button>
-        <button type="button" class="btn btn-primary" [disabled]="moveParentId === null" (click)="confirmMove()">Move</button>
+        <button type="button" class="btn btn-primary" [disabled]="moveParentId === null || !!moveCycleError" (click)="confirmMove()">Move</button>
       </div>
     </div>
   </div>

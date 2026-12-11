@@ -6,19 +6,21 @@ import {
   LucideAngularModule, Activity, AlertTriangle, ArrowLeft, ArrowRightLeft, CalendarClock, CircleDollarSign, FileText, History, Recycle, RefreshCw,
   ShieldCheck, Wrench, X,
 } from 'lucide-angular';
-import { AssetRecord, LifecycleStage, TODAY, allowedNextStages, findAsset, lifecycleStage, lifecycleStages, toIsoDate } from 'shared-ui';
+import { AssetRecord, LifecycleStage, TODAY, findAsset, toIsoDate } from 'shared-ui';
 import {
   LifecycleEvent, LifecycleRecord, TransitionInput, accumulatedDepreciation, ageYears, conditionOf, disposalChecks, disposalHandoff, disposalProgress,
   disposalRequestsOf, eolState, eventsOf, lifecycleOf, lifecycleVersion, lifeUsed, netBookValue, plannedReplacement, recordTransition, stageColor, stageName,
-  stageOf, transitionErrors,
+  stageOf, transitionErrors, allowedNextStages, lifecycleStage, lifecycleStages, RETIREMENT_REASONS, effectiveLife, extensionYears, replacementVariance,
+  pendingApprovalOf, submitTransitionApproval,
 } from './lifecycle.data';
 
-type Tab = 'overview' | 'timeline' | 'maintenance' | 'financial' | 'warranty' | 'replacement' | 'disposal' | 'documents' | 'activity';
+type Tab = 'overview' | 'timeline' | 'maintenance' | 'refurb' | 'financial' | 'warranty' | 'replacement' | 'disposal' | 'documents' | 'activity';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'overview', label: 'Overview' },
   { key: 'timeline', label: 'Lifecycle Timeline' },
   { key: 'maintenance', label: 'Maintenance Summary' },
+  { key: 'refurb', label: 'Refurbishment & Life Extensions' },
   { key: 'financial', label: 'Financial Summary' },
   { key: 'warranty', label: 'Warranty & Contracts' },
   { key: 'replacement', label: 'Replacement Planning' },
@@ -33,7 +35,7 @@ const TABS: { key: Tab; label: string }[] = [
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './lifecycle-detail.html',
-  styleUrls: ['../asset-location-history/location-history-overview.css', './lifecycle-overview.css'],
+  styleUrls: ['../asset-location-history/location-history-overview.css', './lifecycle-overview.css', './lifecycle-ext.css'],
 })
 export class LifecycleDetail {
   @Input({ required: true }) tag = '';
@@ -87,6 +89,24 @@ export class LifecycleDetail {
   get disposalStatus() { return disposalProgress(this.tag); }
   get disposals() { return disposalRequestsOf(this.tag); }
   get checks() { return this.asset ? disposalChecks(this.asset) : { blockers: [], warnings: [] }; }
+
+  readonly retirementReasons = RETIREMENT_REASONS;
+  readonly dataSources = [
+    { code: 'FE', label: 'Frontend Input' },
+    { code: 'LM', label: 'Linked Master' },
+    { code: 'BE', label: 'Backend Processing' },
+    { code: 'FD', label: 'Field Device' },
+    { code: 'EXT', label: 'External Integration' },
+  ];
+  get life(): number { return this.rec ? effectiveLife(this.rec) : 0; }
+  get extended(): number { return this.rec ? extensionYears(this.rec) : 0; }
+  get variance(): number | null { return this.rec ? replacementVariance(this.rec) : null; }
+  get pendingApproval() { lifecycleVersion(); return pendingApprovalOf(this.tag); }
+  get refurbCost(): number { return (this.rec?.refurbishments ?? []).reduce((n, r) => n + r.cost, 0); }
+
+  extensionClass(s: string): string {
+    return s === 'Approved' ? 'st-green' : s === 'Rejected' ? 'st-red' : 'st-amber';
+  }
 
   seqOf(code: string): number {
     return lifecycleStage(code)?.sequence ?? 0;
@@ -165,6 +185,18 @@ export class LifecycleDetail {
     const e = recordTransition(a, this.form);
     this.stageOpen = false;
     this.toast = `${stageName(e.from)} → ${stageName(e.to)} recorded`;
+    setTimeout(() => (this.toast = ''), 4000);
+  }
+
+  /** Sends a transition that needs approval to the approvals queue (Lifecycle Transition Rules). */
+  submitForApproval(): void {
+    const a = this.asset;
+    if (!a) return;
+    this.errors = transitionErrors(a, this.form, true);
+    if (this.errors.length) return;
+    const req = submitTransitionApproval(a, this.form);
+    this.stageOpen = false;
+    this.toast = `${req.id} sent for approval (${req.approverRole})`;
     setTimeout(() => (this.toast = ''), 4000);
   }
 

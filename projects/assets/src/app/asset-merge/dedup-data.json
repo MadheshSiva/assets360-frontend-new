@@ -6,7 +6,10 @@
       "supplier": "Al Bahar",
       "value": 250000,
       "lastModified": "2026-09-12",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000045",
+      "rfid": "E280-1160-4045-GEN",
+      "model": "C250D6E"
     },
     "HVAC-00112": {
       "serialNumber": "CR30XA-22-04417",
@@ -14,7 +17,9 @@
       "supplier": "Gulf Cooling Systems LLC",
       "value": 520000,
       "lastModified": "2026-09-04",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000112",
+      "rfid": "E280-1160-4112-HVAC"
     },
     "UPS-00078": {
       "serialNumber": "GVS100-2305-1188",
@@ -22,7 +27,9 @@
       "supplier": "PowerTech Solutions LLC",
       "value": 95000,
       "lastModified": "2026-09-07",
-      "modifiedBy": "Omar Khan"
+      "modifiedBy": "Omar Khan",
+      "erpRef": "FA-1000078",
+      "rfid": ""
     },
     "FLT-00021": {
       "serialNumber": "8FBE20-60321",
@@ -30,7 +37,9 @@
       "supplier": "Emirates Material Handling",
       "value": 120000,
       "lastModified": "2026-09-10",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000021",
+      "rfid": "E280-1160-4021-FLT"
     },
     "FP-00056": {
       "serialNumber": "NKF150-P2-21-0907",
@@ -38,7 +47,9 @@
       "supplier": "SafeGuard Fire Systems",
       "value": 140000,
       "lastModified": "2026-09-13",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000056",
+      "rfid": "E280-1160-4056-FP"
     },
     "AC-00311": {
       "serialNumber": "DKN-FTKF140-24-3312",
@@ -46,7 +57,9 @@
       "supplier": "CoolAir Trading",
       "value": 9500,
       "lastModified": "2026-09-16",
-      "modifiedBy": "Omar Khan"
+      "modifiedBy": "Omar Khan",
+      "erpRef": "FA-1000311",
+      "rfid": ""
     },
     "IT-00189": {
       "serialNumber": "SVC-7HX2Q34",
@@ -54,7 +67,9 @@
       "supplier": "TechWorld Computers",
       "value": 6200,
       "lastModified": "2026-09-19",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000189",
+      "rfid": "E280-1160-4189-IT"
     },
     "CCTV-00234": {
       "serialNumber": "HK2143-L23-88412",
@@ -62,7 +77,9 @@
       "supplier": "SecureVision Systems",
       "value": 1800,
       "lastModified": "2026-09-22",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000234",
+      "rfid": "E280-1160-4234-CCTV"
     },
     "TRF-00067": {
       "serialNumber": "ABB-RB1000-20-5521",
@@ -70,7 +87,9 @@
       "supplier": "Voltline Electrical Contracting",
       "value": 410000,
       "lastModified": "2026-09-25",
-      "modifiedBy": "Omar Khan"
+      "modifiedBy": "Omar Khan",
+      "erpRef": "FA-1000067",
+      "rfid": ""
     },
     "SOL-00456": {
       "serialNumber": "JKM550N-24-77810",
@@ -78,7 +97,9 @@
       "supplier": "SunGrid Renewables",
       "value": 850,
       "lastModified": "2026-09-28",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000456",
+      "rfid": "E280-1160-4456-SOL"
     },
     "GEN-00052": {
       "serialNumber": "CMS-C500N5-21-0412",
@@ -86,7 +107,9 @@
       "supplier": "PowerGen Services LLC",
       "value": 450000,
       "lastModified": "2026-10-01",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000052",
+      "rfid": "E280-1160-4052-GEN"
     },
     "HVAC-00118": {
       "serialNumber": "TR-CSAA-22-1180",
@@ -94,7 +117,9 @@
       "supplier": "Gulf Cooling Systems LLC",
       "value": 180000,
       "lastModified": "2026-10-04",
-      "modifiedBy": "Omar Khan"
+      "modifiedBy": "Omar Khan",
+      "erpRef": "FA-1000118",
+      "rfid": ""
     },
     "IT-00204": {
       "serialNumber": "SVC-5CG3421KQ",
@@ -102,7 +127,9 @@
       "supplier": "TechWorld Computers",
       "value": 6200,
       "lastModified": "2026-10-07",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000204",
+      "rfid": "E280-1160-4204-IT"
     },
     "CCTV-00241": {
       "serialNumber": "AXIS-P1455-23-6610",
@@ -110,7 +137,9 @@
       "supplier": "SecureVision Systems",
       "value": 2400,
       "lastModified": "2026-10-10",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000241",
+      "rfid": "E280-1160-4241-CCTV"
     },
     "FLT-00033": {
       "serialNumber": "JH-EJE120-23-2207",
@@ -118,7 +147,9 @@
       "supplier": "Emirates Material Handling",
       "value": 28000,
       "lastModified": "2026-09-03",
-      "modifiedBy": "Omar Khan"
+      "modifiedBy": "Omar Khan",
+      "erpRef": "FA-1000033",
+      "rfid": ""
     },
     "FP-00061": {
       "serialNumber": "HW-NFS2-21-3030-77",
@@ -126,7 +157,9 @@
       "supplier": "SafeGuard Fire Systems",
       "value": 65000,
       "lastModified": "2026-09-06",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000061",
+      "rfid": "E280-1160-4061-FP"
     },
     "UPS-00081": {
       "serialNumber": "EAT-93PM60-22-1010",
@@ -134,7 +167,9 @@
       "supplier": "PowerTech Solutions LLC",
       "value": 66500,
       "lastModified": "2026-09-09",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000081",
+      "rfid": "E280-1160-4081-UPS"
     },
     "TRF-00072": {
       "serialNumber": "SIE-GEA500-21-0630",
@@ -142,7 +177,9 @@
       "supplier": "Voltline Electrical Contracting",
       "value": 246000,
       "lastModified": "2026-09-12",
-      "modifiedBy": "Omar Khan"
+      "modifiedBy": "Omar Khan",
+      "erpRef": "FA-1000072",
+      "rfid": ""
     },
     "AC-00318": {
       "serialNumber": "DKN-FTKF71-23-0508",
@@ -150,7 +187,9 @@
       "supplier": "CoolAir Trading",
       "value": 9500,
       "lastModified": "2026-09-15",
-      "modifiedBy": "Rex Kumar"
+      "modifiedBy": "Rex Kumar",
+      "erpRef": "FA-1000318",
+      "rfid": "E280-1160-4318-AC"
     },
     "SOL-00462": {
       "serialNumber": "JKM550N-22-31045",
@@ -158,7 +197,9 @@
       "supplier": "SunGrid Renewables",
       "value": 850,
       "lastModified": "2026-09-18",
-      "modifiedBy": "Sara Ali"
+      "modifiedBy": "Sara Ali",
+      "erpRef": "FA-1000462",
+      "rfid": "E280-1160-4462-SOL"
     }
   },
   "candidates": [
@@ -167,8 +208,10 @@
       "name": "Generator 250KVA",
       "type": "Generator",
       "manufacturer": "Caterpillar",
-      "model": "C9.3",
+      "model": "C250D6E",
       "serialNumber": "CAT2026G45001",
+      "erpRef": "",
+      "rfid": "E280-1160-4045-GEN",
       "category": "Power Generation",
       "location": "Head Office - Building A - ER101",
       "status": "Active",
@@ -184,8 +227,10 @@
       "name": "Caterpillar Generator",
       "type": "Generator",
       "manufacturer": "Caterpillar",
-      "model": "C9.3",
+      "model": "C250D6E",
       "serialNumber": "CAT2026G45001",
+      "erpRef": "FA-1000045",
+      "rfid": "",
       "category": "Power Generation",
       "location": "Main Plant - A",
       "status": "Active",
@@ -201,8 +246,10 @@
       "name": "Diesel Gen 250 kVA",
       "type": "Generator",
       "manufacturer": "Caterpillar",
-      "model": "C9.3",
+      "model": "C250D6E",
       "serialNumber": "",
+      "erpRef": "",
+      "rfid": "",
       "category": "Power Generation",
       "location": "Head Office - Building A",
       "status": "Active",
@@ -220,6 +267,8 @@
       "manufacturer": "Grundfos",
       "model": "NKF 150",
       "serialNumber": "NKF150-P2-21-0907",
+      "erpRef": "",
+      "rfid": "",
       "category": "Safety & Security",
       "location": "Head Office - Basement",
       "status": "Active",
@@ -237,6 +286,8 @@
       "manufacturer": "Grundfos",
       "model": "NKF150",
       "serialNumber": "",
+      "erpRef": "",
+      "rfid": "",
       "category": "Safety & Security",
       "location": "Head Office - Building A - Basement",
       "status": "Active",
@@ -254,6 +305,8 @@
       "manufacturer": "Schneider Electric",
       "model": "Galaxy VS 100",
       "serialNumber": "GVS100-2305-1188",
+      "erpRef": "FA-1000078",
+      "rfid": "",
       "category": "Electrical",
       "location": "Data Centre - DC Room",
       "status": "Active",
@@ -271,6 +324,8 @@
       "manufacturer": "Schneider",
       "model": "Galaxy VS100",
       "serialNumber": "GVS100-2305-1189",
+      "erpRef": "",
+      "rfid": "",
       "category": "Electrical",
       "location": "Data Center - Building A - DC Room",
       "status": "Active",
@@ -288,6 +343,8 @@
       "manufacturer": "Trane",
       "model": "Performance CSAA",
       "serialNumber": "TR-CSAA-22-1180",
+      "erpRef": "",
+      "rfid": "",
       "category": "HVAC",
       "location": "Building 1",
       "status": "Active",
@@ -305,6 +362,8 @@
       "manufacturer": "Carrier",
       "model": "30XA 400",
       "serialNumber": "CR30XA-22-04417",
+      "erpRef": "FA-1000112",
+      "rfid": "",
       "category": "HVAC",
       "location": "Head Office - Building B - Roof",
       "status": "Active",
@@ -322,6 +381,8 @@
       "manufacturer": "ABB",
       "model": "RESIBLOC 1000",
       "serialNumber": "ABB-RB1000-20-5521",
+      "erpRef": "FA-1000067",
+      "rfid": "",
       "category": "Electrical",
       "location": "Main Substation",
       "status": "Active",
@@ -339,6 +400,8 @@
       "manufacturer": "ABB",
       "model": "Resibloc 1000",
       "serialNumber": "",
+      "erpRef": "",
+      "rfid": "",
       "category": "Electrical",
       "location": "Main Substation - Outdoor",
       "status": "In Repair",
@@ -356,6 +419,8 @@
       "manufacturer": "Toyota",
       "model": "8FBE20",
       "serialNumber": "8FBE20-60321",
+      "erpRef": "",
+      "rfid": "E280-1160-4021-FLT",
       "category": "Material Handling",
       "location": "Warehouse",
       "status": "Active",
@@ -373,6 +438,8 @@
       "manufacturer": "Daikin",
       "model": "FTKF140",
       "serialNumber": "DKN-FTKF140-24-3312",
+      "erpRef": "FA-1000311",
+      "rfid": "",
       "category": "HVAC",
       "location": "Building C - 2nd Floor",
       "status": "Active",
@@ -390,6 +457,8 @@
       "manufacturer": "Daikin",
       "model": "FTKF140",
       "serialNumber": "",
+      "erpRef": "",
+      "rfid": "",
       "category": "HVAC",
       "location": "Building C - 2nd Floor",
       "status": "Active",
@@ -407,6 +476,8 @@
       "manufacturer": "Dell",
       "model": "Latitude 5440",
       "serialNumber": "SVC-7HX2Q34",
+      "erpRef": "",
+      "rfid": "E280-1160-4189-IT",
       "category": "IT Equipment",
       "location": "Head Office - IT Department",
       "status": "Active",
@@ -424,6 +495,8 @@
       "manufacturer": "Dell",
       "model": "Latitude 5440",
       "serialNumber": "SVC-8KQ2M71",
+      "erpRef": "",
+      "rfid": "",
       "category": "IT Equipment",
       "location": "Head Office - IT Department",
       "status": "Active",
@@ -441,6 +514,8 @@
       "manufacturer": "Hikvision",
       "model": "DS-2CD2143",
       "serialNumber": "HK2143-L23-88412",
+      "erpRef": "",
+      "rfid": "E280-1160-4234-CCTV",
       "category": "Security",
       "location": "Building A - Ground Floor",
       "status": "Active",
@@ -458,6 +533,8 @@
       "manufacturer": "Hikvision",
       "model": "DS-2CD2143G2",
       "serialNumber": "",
+      "erpRef": "",
+      "rfid": "",
       "category": "Security",
       "location": "Building A",
       "status": "Active",
@@ -475,6 +552,8 @@
       "manufacturer": "Schneider",
       "model": "Prisma G",
       "serialNumber": "DB-001",
+      "erpRef": "",
+      "rfid": "",
       "category": "Electrical",
       "location": "Head Office - Building A - ER-101",
       "status": "Active",
@@ -492,6 +571,8 @@
       "manufacturer": "Schneider Electric",
       "model": "Prisma G",
       "serialNumber": "DB-001",
+      "erpRef": "FA-2000110",
+      "rfid": "",
       "category": "Electrical",
       "location": "Head Office - Building A",
       "status": "Active",

@@ -39,9 +39,20 @@
       <div class="a3-ident">
         <div class="a3-title">
           <h1>{{ p.tag }}</h1>
-          <span class="a3-pill a3-pill--{{ p.statusTone }}">{{ p.status }}</span>
+          @if (extra(); as x) {
+            <!-- Lifecycle Stage and Operational Status are separate dimensions (never one "status") -->
+            @for (s of x.states.slice(0, 2); track s.label) {
+              <span class="a3-pill a3-pill--{{ s.tone }}" [title]="s.label + ' - from ' + s.owner"><small class="a3-pill__k">{{ s.label }}:</small> {{ s.value }}</span>
+            }
+          }
         </div>
         <p class="a3-name">{{ p.name }}</p>
+        @if (extra(); as x) {
+          <p class="a3-uuid">
+            <span>Asset Tag <b>{{ p.tag }}</b></span>
+            <span>Internal Asset ID (UUID) <code>{{ x.uuid }}</code> <span class="a3-src a3-src--BE" title="Backend Processing - generated once, never changes">BE</span></span>
+          </p>
+        }
 
         <div class="a3-facts">
           @for (col of p.header; track $index) {
@@ -100,6 +111,46 @@
     <!-- ===== Overview ===== -->
     @if (activeTab() === 'overview') {
     <div class="a3-grid">
+      @if (extra(); as x) {
+        <!-- 8 separate state dimensions (review 4.13) - each has its own owner, never combined -->
+        <section class="a3-card a3-span12">
+          <header class="a3-card__head">
+            <h3>Asset State <small>(8 separate dimensions)</small></h3>
+            <ul class="a3-srclegend" aria-label="Data source codes">
+              @for (d of dataSources; track d.code) { <li [title]="d.label"><span class="a3-src a3-src--{{ d.code }}">{{ d.code }}</span> {{ d.label }}</li> }
+            </ul>
+          </header>
+          <div class="a3-states">
+            @for (s of x.states; track s.label) {
+              <div class="a3-state" [title]="'Allowed values: ' + s.values.join(', ')">
+                <small>{{ s.label }}</small>
+                <span class="a3-pill a3-pill--{{ s.tone }}">{{ s.value }}</span>
+                <small class="a3-muted">from {{ s.owner }} <span class="a3-src a3-src--{{ s.source }}">{{ s.source }}</span></small>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Consolidated fields: shown here, owned (and edited) by their source module -->
+        <section class="a3-card a3-span12">
+          <header class="a3-card__head">
+            <h3>Identity &amp; Source of Truth <small>(read-only unless owned by Asset Master)</small></h3>
+          </header>
+          <dl class="a3-owned">
+            @for (f of x.owned; track f.label) {
+              <div>
+                <dt>{{ f.label }}</dt>
+                <dd [class.a3-mono]="f.mono">{{ f.value }}</dd>
+                <dd class="a3-muted">
+                  @if (f.editable) { Editable · {{ f.owner }} } @else { Read-only · from {{ f.owner }} }
+                  <span class="a3-src a3-src--{{ f.source }}">{{ f.source }}</span>
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+
       <!-- Key Information -->
       <section class="a3-card">
         <header class="a3-card__head">
@@ -341,7 +392,7 @@
     </div>
     }
 
-    <!-- ===== IoT & Telemetry ===== -->
+    <!-- ===== Telemetry & Meters (was IoT & Telemetry) ===== -->
     @if (activeTab() === 'iot' && iot(); as io) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -476,6 +527,34 @@
               </li>
             }
           </ul>
+        </section>
+      </div>
+    }
+
+    <!-- Telemetry & Meters: meter readings (owned by Tracking & IoT, read-only here) -->
+    @if (activeTab() === 'iot' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span12">
+          <header class="a3-card__head">
+            <h3>Meters <small>(read-only · from Tracking &amp; IoT)</small></h3>
+            <button type="button" class="a3-link" (click)="go('/tracking-iot/real-time-location')">Open Tracking &amp; IoT <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Meter</th><th>Current Reading</th><th>Last Reading</th><th>Source</th><th>Maintenance / Alert Trigger</th></tr></thead>
+              <tbody>
+                @for (m of x.meters; track m.name) {
+                  <tr>
+                    <td class="a3-strong">{{ m.name }}</td>
+                    <td>{{ m.reading }}</td>
+                    <td>{{ m.last }}</td>
+                    <td><span class="a3-src a3-src--{{ m.source }}">{{ m.source }}</span></td>
+                    <td>{{ m.trigger }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     }
@@ -1148,7 +1227,7 @@
       </div>
     }
 
-    <!-- ===== Documents ===== -->
+    <!-- ===== Documents & Images ===== -->
     @if (activeTab() === 'documents' && docsTab(); as dc) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -1267,6 +1346,31 @@
             </ul>
           </section>
         </div>
+      </div>
+    }
+
+    <!-- Documents & Images: image gallery -->
+    @if (activeTab() === 'documents' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span12">
+          <header class="a3-card__head">
+            <h3>Images <small>({{ x.images.length }})</small></h3>
+            <button type="button" class="a3-link" (click)="go('/assets/images', true)">Open Asset Images <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <ul class="a3-gallery">
+            @for (im of x.images; track im.title) {
+              <li>
+                <div class="a3-gallery__thumb">
+                  @if (im.primary && p.image && !imageFailed()) { <img [src]="p.image" [alt]="p.name + ' - ' + im.title" /> }
+                  @else { <lucide-icon [img]="im.kind === 'Nameplate' || im.kind === 'Tag Photo' ? icons.Tag : im.primary ? icons.Image : icons.Camera" [size]="28"></lucide-icon> }
+                  @if (im.primary) { <span class="a3-pill a3-pill--purple">Primary</span> }
+                </div>
+                <b>{{ im.title }}</b>
+                <small class="a3-muted">{{ im.kind }} · {{ im.date }} · {{ im.by }}</small>
+              </li>
+            }
+          </ul>
+        </section>
       </div>
     }
 
@@ -1417,7 +1521,29 @@
       </div>
     }
 
-    <!-- ===== Movement ===== -->
+    <!-- ===== Assignment & Custody ===== -->
+    @if (activeTab() === 'movement' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span12">
+          <header class="a3-card__head">
+            <h3>Assignment Roles</h3>
+            <span class="a3-pill a3-pill--{{ x.states[5].tone }}">Custody Status: {{ x.states[5].value }}</span>
+          </header>
+          <div class="a3-states a3-states--3">
+            @for (ro of x.roles; track ro.role) {
+              <div class="a3-state">
+                <small>{{ ro.role }}</small>
+                <b>{{ ro.value }}</b>
+                <small class="a3-muted">{{ ro.detail }}</small>
+                <small class="a3-muted">from {{ ro.owner }} <span class="a3-src a3-src--{{ ro.source }}">{{ ro.source }}</span></small>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- Movement & custody records (owned by Movement & Custody) -->
     @if (activeTab() === 'movement' && movementTab(); as mv) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -1536,7 +1662,7 @@
       </div>
     }
 
-    <!-- ===== Audit ===== -->
+    <!-- ===== Audit & Verification ===== -->
     @if (activeTab() === 'audit' && auditTab(); as au) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -1647,7 +1773,7 @@
       </div>
     }
 
-    <!-- ===== Lifecycle ===== -->
+    <!-- ===== Lifecycle & Timeline ===== -->
     @if (activeTab() === 'lifecycle' && lifecycleTab(); as lc) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -1767,7 +1893,7 @@
       </div>
     }
 
-    <!-- ===== Activity ===== -->
+    <!-- ===== Activity (Asset Activity Timeline) ===== -->
     @if (activeTab() === 'activity' && activityTab(); as ac) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -1875,7 +2001,7 @@
       </div>
     }
 
-    <!-- ===== Location ===== -->
+    <!-- ===== Location & Tracking ===== -->
     @if (activeTab() === 'location' && location(); as l) {
       <div class="a3-grid">
         <!-- KPI tiles -->
@@ -1993,6 +2119,349 @@
             </ul>
           </section>
         </div>
+      </div>
+    }
+
+    <!-- Location & Tracking: assigned vs observed location, identifiers and tag association history -->
+    @if (activeTab() === 'location' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span6">
+          <header class="a3-card__head">
+            <h3>Assigned vs Observed Location</h3>
+            <span class="a3-pill a3-pill--{{ x.placement.matchTone }}">{{ x.placement.match }}</span>
+          </header>
+          <dl class="a3-kv">
+            <dt>Assigned Location</dt>
+            <dd>{{ x.placement.assigned }} <small class="a3-muted">from Assignment</small> <span class="a3-src a3-src--LM">LM</span></dd>
+            <dt>Observed Location</dt>
+            <dd>{{ x.placement.observed }} <small class="a3-muted">from Location Engine</small> <span class="a3-src a3-src--{{ x.states[6].value === 'Not Tracked' ? 'FE' : 'FD' }}">{{ x.states[6].value === 'Not Tracked' ? 'FE' : 'FD' }}</span></dd>
+            <dt>Last Seen</dt>
+            <dd>{{ x.placement.lastSeen }}</dd>
+            <dt>Tracking Status</dt>
+            <dd><span class="a3-pill a3-pill--{{ x.states[6].tone }}">{{ x.states[6].value }}</span></dd>
+            <dt>Verification Status</dt>
+            <dd><span class="a3-pill a3-pill--{{ x.states[7].tone }}">{{ x.states[7].value }}</span></dd>
+          </dl>
+          <p class="a3-note"><lucide-icon [img]="icons.Info" [size]="14"></lucide-icon> {{ x.placement.rule }} A tracker going offline changes Tracking Status only, never Operational Status.</p>
+        </section>
+
+        <section class="a3-card a3-span6">
+          <header class="a3-card__head">
+            <h3>Identifiers &amp; Devices</h3>
+            <small class="a3-muted">All linked to Internal ID {{ x.uuid.slice(0, 8) }}…</small>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Type</th><th>Identifier</th><th>Linked</th><th>Owner</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (t of x.identifiers; track t.type) {
+                  <tr>
+                    <td class="a3-strong">{{ t.type }}</td>
+                    <td class="a3-mono">{{ t.value }}</td>
+                    <td>{{ t.linked }}</td>
+                    <td>{{ t.owner }}</td>
+                    <td><span class="a3-pill a3-pill--{{ t.tone }}">{{ t.status }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <h4 class="a3-subhead">Tag Association History</h4>
+          <ul class="a3-activity">
+            @for (e of x.tagEvents; track e.date + e.event) {
+              <li><i></i><span>{{ e.event }} <span class="a3-mono">{{ e.identifier }}</span><small class="a3-muted">{{ e.date }} · {{ e.by }}</small></span></li>
+            }
+          </ul>
+        </section>
+      </div>
+    }
+
+    <!-- ===== Specifications ===== -->
+    @if (activeTab() === 'specs' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span4">
+          <header class="a3-card__head">
+            <h3>Model <small>(Model / Manufacturer Master)</small></h3>
+            <button type="button" class="a3-link" (click)="go('/assets/types-models')">Open Types &amp; Models <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <dl class="a3-kv">
+            <dt>Manufacturer</dt><dd>{{ x.model.manufacturer }} <span class="a3-src a3-src--LM">LM</span></dd>
+            <dt>Model</dt><dd class="a3-strong">{{ x.model.name }} <span class="a3-src a3-src--LM">LM</span></dd>
+            <dt>Model Version</dt><dd><span class="a3-pill a3-pill--purple">{{ x.model.version }}</span></dd>
+            <dt>Version Released</dt><dd>{{ x.model.released }}</dd>
+            <dt>Category</dt><dd>{{ x.categoryPath[0] }}</dd>
+            <dt>Subcategory</dt><dd>{{ x.categoryPath[1] }}</dd>
+            <dt>Asset Type</dt><dd>{{ x.categoryPath[2] }}</dd>
+            <dt>Useful Life</dt><dd>{{ x.model.usefulLife }}</dd>
+          </dl>
+          <h4 class="a3-subhead">Inherited from Model</h4>
+          <ul class="a3-plain">
+            @for (t of x.model.templates; track t) { <li><lucide-icon [img]="icons.Check" [size]="14"></lucide-icon> {{ t }}</li> }
+          </ul>
+        </section>
+
+        <section class="a3-card a3-span8">
+          <header class="a3-card__head">
+            <h3>Technical Specifications <small>({{ x.specs.length }} · {{ x.overrides }} set on this asset)</small></h3>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Group</th><th>Specification</th><th>Value</th><th>Source</th></tr></thead>
+              <tbody>
+                @for (s of x.specs; track s.label) {
+                  <tr>
+                    <td class="a3-muted">{{ s.group }}</td>
+                    <td class="a3-strong">{{ s.label }}</td>
+                    <td>{{ s.value }}</td>
+                    <td>
+                      @if (s.inherited) { <span class="a3-pill a3-pill--purple">Inherited · {{ x.model.name }} {{ x.model.version }}</span> <span class="a3-src a3-src--LM">LM</span> }
+                      @else { <span class="a3-pill a3-pill--amber">Asset override</span> <span class="a3-src a3-src--FE">FE</span> }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ===== Hierarchy & Components ===== -->
+    @if (activeTab() === 'hierarchy' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span4">
+          <header class="a3-card__head">
+            <h3>Asset Hierarchy</h3>
+            <button type="button" class="a3-link" (click)="go('/assets/hierarchy', true)">Open Hierarchy <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <p class="a3-path">
+            @for (n of x.path; track n.tag; let last = $last) { <span>{{ n.tag }}</span>@if (!last) { <lucide-icon [img]="icons.ChevronRight" [size]="12"></lucide-icon> } }
+          </p>
+          <ol class="a3-tree">
+            @for (n of x.path; track n.tag) {
+              <li [class.is-now]="n.current"><small class="a3-muted">{{ n.level }}</small><b>{{ n.tag }}</b> <span>{{ n.name }}</span></li>
+            }
+            @for (c of x.children; track c.tag) {
+              <li class="a3-tree__child"><small class="a3-muted">{{ c.level }}</small><b>{{ c.tag }}</b> <span>{{ c.name }}</span></li>
+            }
+          </ol>
+          <p class="a3-note"><lucide-icon [img]="icons.Info" [size]="14"></lucide-icon> Physical asset hierarchy only - locations and departments are separate structures.</p>
+        </section>
+
+        <section class="a3-card a3-span8">
+          <header class="a3-card__head">
+            <h3>Installed Components <small>(part of this asset · from Components)</small></h3>
+            <button type="button" class="a3-link" (click)="go('/assets/components', true)">Open Components <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Component ID</th><th>Component</th><th>Part / Model</th><th>Serial No.</th><th>Installed</th><th>Condition</th></tr></thead>
+              <tbody>
+                @for (c of x.components; track c.id) {
+                  <tr>
+                    <td class="a3-strong">{{ c.id }}</td>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.partNo }}</td>
+                    <td class="a3-mono">{{ c.serial }}</td>
+                    <td>{{ c.installed }}</td>
+                    <td><span class="a3-pill a3-pill--{{ c.tone }}">{{ c.condition }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="a3-card a3-span12">
+          <header class="a3-card__head">
+            <h3>Spare Parts <small>(stock items, not installed · read-only from Inventory)</small></h3>
+            <span class="a3-src a3-src--LM">LM</span>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Spare Part</th><th>Part No.</th><th class="num">On Hand</th><th class="num">Min. Level</th><th>Store</th><th>Stock</th></tr></thead>
+              <tbody>
+                @for (s of x.spares; track s.partNo) {
+                  <tr>
+                    <td class="a3-strong">{{ s.name }}</td>
+                    <td>{{ s.partNo }}</td>
+                    <td class="num">{{ s.onHand }}</td>
+                    <td class="num">{{ s.min }}</td>
+                    <td>{{ s.store }}</td>
+                    <td><span class="a3-pill a3-pill--{{ s.tone }}">{{ s.tone === 'red' ? 'Below minimum' : s.tone === 'amber' ? 'At minimum' : 'OK' }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    }
+
+    <!-- ===== Relationships ===== -->
+    @if (activeTab() === 'relationships' && extra(); as x) {
+      <div class="a3-grid">
+        <section class="a3-card a3-span8">
+          <header class="a3-card__head">
+            <h3>Asset Relationships <small>({{ x.relations.length }})</small></h3>
+            <button type="button" class="a3-link" (click)="go('/assets/relationships', true)">Open Relationships <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Source</th><th>Relationship Type</th><th>Target</th><th>Direction</th><th>Impact</th></tr></thead>
+              <tbody>
+                @for (rl of x.relations; track rl.source + rl.type + rl.target) {
+                  <tr>
+                    <td><b>{{ rl.source }}</b><small class="a3-muted a3-block">{{ rl.sourceName }}</small></td>
+                    <td><span class="a3-pill a3-pill--blue">{{ rl.type }}</span></td>
+                    <td><b>{{ rl.target }}</b><small class="a3-muted a3-block">{{ rl.targetName }}</small></td>
+                    <td>{{ rl.direction }}</td>
+                    <td><span class="a3-pill" [class.a3-pill--red]="rl.impact === 'High'" [class.a3-pill--amber]="rl.impact === 'Medium'" [class.a3-pill--green]="rl.impact === 'Low'">{{ rl.impact }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="a3-card a3-span4">
+          <header class="a3-card__head"><h3>Failure Impact</h3></header>
+          <ul class="a3-devices">
+            @for (rl of x.relations; track rl.source + rl.type + rl.target) {
+              <li>
+                <span class="a3-pending__icon a3-tint--{{ rl.impact === 'High' ? 'red' : rl.impact === 'Medium' ? 'amber' : 'green' }}"><lucide-icon [img]="icons.Share2" [size]="16"></lucide-icon></span>
+                <span class="a3-pending__text"><b>{{ rl.direction === 'Outgoing' ? rl.target : rl.source }}</b><small class="a3-muted">{{ rl.note }}</small></span>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    }
+
+    <!-- ===== Health & Criticality (kept separate) ===== -->
+    @if (activeTab() === 'health' && extra(); as x) {
+      <div class="a3-grid">
+        <div class="a3-kpis">
+          <div class="a3-kpi">
+            <span class="a3-kpi__icon a3-tint--{{ x.health.statusTone }}"><lucide-icon [img]="icons.HeartPulse" [size]="18"></lucide-icon></span>
+            <span class="a3-kpi__text">
+              <small>Health Score</small>
+              <b>@if (x.health.score !== null) { {{ x.health.score }} / 100 } @else { Not Assessed }</b>
+              <small class="a3-muted">Status {{ x.health.status }} · from Health Calculation Engine</small>
+            </span>
+          </div>
+          <div class="a3-kpi">
+            <span class="a3-kpi__icon a3-tint--purple"><lucide-icon [img]="icons.Gauge" [size]="18"></lucide-icon></span>
+            <span class="a3-kpi__text">
+              <small>Health Grade</small>
+              <b>{{ x.health.grade }}</b>
+              <small class="a3-muted" title="Grade A-E is for fleet benchmarking and capital planning; Status drives alerts and work priority">For benchmarking &amp; capital planning</small>
+            </span>
+          </div>
+          <div class="a3-kpi">
+            <span class="a3-kpi__icon a3-tint--{{ x.health.coverage === 100 ? 'green' : 'amber' }}"><lucide-icon [img]="icons.Layers" [size]="18"></lucide-icon></span>
+            <span class="a3-kpi__text">
+              <small>Input Coverage</small>
+              <b>{{ x.health.coverage }}%</b>
+              <small class="a3-muted">Confidence {{ x.health.confidence }}</small>
+            </span>
+          </div>
+          <div class="a3-kpi">
+            <span class="a3-kpi__icon a3-tint--{{ x.criticality.tone }}"><lucide-icon [img]="icons.ShieldAlert" [size]="18"></lucide-icon></span>
+            <span class="a3-kpi__text">
+              <small>Criticality</small>
+              <b>{{ x.criticality.level }} · {{ x.criticality.score }}%</b>
+              <small class="a3-muted">from Asset Criticality · {{ x.criticality.approval }}</small>
+            </span>
+          </div>
+        </div>
+
+        <section class="a3-card a3-span8">
+          <header class="a3-card__head">
+            <h3>Health Score Inputs</h3>
+            <button type="button" class="a3-link" (click)="go('/assets/health-score', true)">Open Health Score <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Input</th><th class="num">Weight</th><th class="num">Score</th><th class="num">Contribution</th><th>Owner</th><th>Source</th><th>Updated</th><th>Freshness</th></tr></thead>
+              <tbody>
+                @for (i of x.health.inputs; track i.label) {
+                  <tr>
+                    <td class="a3-strong"><i class="a3-dot" [style.background]="i.color"></i>{{ i.label }}</td>
+                    <td class="num">{{ i.weight }}%</td>
+                    @if (i.score !== null) {
+                      <td class="num">{{ i.score }}</td>
+                      <td class="num">{{ i.contribution }}</td>
+                    } @else {
+                      <td class="num a3-muted">-</td>
+                      <td class="num a3-muted">excluded</td>
+                    }
+                    <td>{{ i.owner }}</td>
+                    <td><span class="a3-src a3-src--{{ i.source }}">{{ i.source }}</span></td>
+                    <td>{{ i.updated }}</td>
+                    <td><span class="a3-pill" [class.a3-pill--green]="i.freshness === 'Fresh'" [class.a3-pill--amber]="i.freshness === 'Stale'" [class.a3-pill--red]="i.freshness === 'Missing'">{{ i.freshness }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="a3-note"><lucide-icon [img]="icons.Info" [size]="14"></lucide-icon> Missing or stale inputs are never treated as healthy: they are excluded and the score is marked Incomplete. Tracker battery health is not asset health.</p>
+        </section>
+
+        <section class="a3-card a3-span4">
+          <header class="a3-card__head"><h3>Health Details</h3></header>
+          <dl class="a3-kv">
+            <dt>Health Status</dt><dd><span class="a3-pill a3-pill--{{ x.health.statusTone }}">{{ x.health.status }}</span></dd>
+            <dt>Grade</dt><dd>{{ x.health.grade }}</dd>
+            <dt>Calculation Date</dt><dd>{{ x.health.calculated }}</dd>
+            <dt>Assessment Date</dt><dd>{{ x.health.assessed }}</dd>
+            <dt>Next Assessment</dt><dd>{{ x.health.next }}</dd>
+            <dt>Input Coverage</dt><dd>{{ x.health.coverage }}%</dd>
+            <dt>Score Confidence</dt><dd>{{ x.health.confidence }}</dd>
+            <dt>Calculation Method</dt><dd>{{ x.health.method }}</dd>
+          </dl>
+          <h4 class="a3-subhead">Health Trend <small class="a3-muted">(last 6 months)</small></h4>
+          <svg class="a3-trend" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><polyline [attr.points]="spark(x.health.trend)" /></svg>
+        </section>
+
+        <section class="a3-card a3-span8">
+          <header class="a3-card__head">
+            <h3>Criticality Assessment <small>(separate from health)</small></h3>
+            <button type="button" class="a3-link" (click)="go('/assets/criticality', true)">Open Criticality <lucide-icon [img]="icons.ArrowRight" [size]="14"></lucide-icon></button>
+          </header>
+          <div class="a3-table">
+            <table>
+              <thead><tr><th>Criterion</th><th class="num">Weight</th><th>Rating (1-5)</th><th class="num">Points</th></tr></thead>
+              <tbody>
+                @for (c of x.criticality.criteria; track c.label) {
+                  <tr>
+                    <td class="a3-strong">{{ c.label }}</td>
+                    <td class="num">{{ c.weight }}%</td>
+                    <td><span class="a3-dots" [title]="c.rating + ' of 5'">@for (n of [1, 2, 3, 4, 5]; track n) { <i [class.on]="n <= c.rating"></i> }</span> {{ c.rating }}</td>
+                    <td class="num">{{ c.points }}</td>
+                  </tr>
+                }
+                <tr class="a3-total"><td>Total</td><td class="num">100%</td><td><span class="a3-pill a3-pill--{{ x.criticality.tone }}">{{ x.criticality.level }}</span></td><td class="num">{{ x.criticality.score }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="a3-note"><lucide-icon [img]="icons.Info" [size]="14"></lucide-icon> Thresholds: Critical ≥ 80 · High ≥ 60 · Medium ≥ 40 · Low &lt; 40. Weights and thresholds are configurable; safety-critical overrides need justification and approval.</p>
+        </section>
+
+        <section class="a3-card a3-span4">
+          <header class="a3-card__head"><h3>Criticality Details</h3></header>
+          <dl class="a3-kv">
+            <dt>Criticality Level</dt><dd><span class="a3-pill a3-pill--{{ x.criticality.tone }}">{{ x.criticality.level }}</span></dd>
+            <dt>Assessor</dt><dd>{{ x.criticality.assessor }}</dd>
+            <dt>Assessment Date</dt><dd>{{ x.criticality.assessed }}</dd>
+            <dt>Next Review Due</dt><dd>{{ x.criticality.nextReview }}</dd>
+            <dt>Approval Status</dt><dd><span class="a3-pill a3-pill--{{ x.criticality.approvalTone }}">{{ x.criticality.approval }}</span></dd>
+          </dl>
+          <h4 class="a3-subhead">Drives</h4>
+          <dl class="a3-kv a3-kv--tight">
+            @for (f of x.criticality.influences; track f.label) { <dt>{{ f.label }}</dt><dd>{{ f.value }}</dd> }
+          </dl>
+        </section>
       </div>
     }
 

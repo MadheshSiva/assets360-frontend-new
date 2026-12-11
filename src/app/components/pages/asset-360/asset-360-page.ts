@@ -11,6 +11,7 @@ import {
   BookOpen,
   Calculator,
   Calendar,
+  Camera,
   CalendarClock,
   Check,
   ChevronRight,
@@ -26,15 +27,20 @@ import {
   Folder,
   Gauge,
   HardDrive,
+  HeartPulse,
   History,
   House,
+  Image,
   Info,
   LayoutGrid,
+  Layers,
+  ListTree,
   LucideAngularModule,
   LucideIconData,
   MapPin,
   Maximize2,
   Move,
+  Package,
   Pencil,
   Radio,
   RefreshCw,
@@ -42,16 +48,21 @@ import {
   Search,
   ShieldCheck,
   ShieldAlert,
+  Share2,
   Signal,
+  SlidersHorizontal,
+  Tag,
   TrendingDown,
   TriangleAlert,
   Upload,
   UserRound,
+  Users,
   Wrench,
   Zap
 } from 'lucide-angular';
 import { ASSET_RECORDS, TODAY } from 'shared-ui';
 import { ACTIVITY_COLORS, ActivityDay, ActivityType, Asset360Activity, buildAsset360Activity, Asset360Lifecycle, buildAsset360Lifecycle, Asset360Audit, AuditAction, buildAsset360Audit, Asset360Movement, buildAsset360Movement, Asset360Compliance, buildAsset360Compliance, Asset360Documents, DocCategory, DocFile, buildAsset360Documents, Asset360Warranty, buildAsset360Warranty, Asset360Financial, buildAsset360Financial, Asset360Utilization, buildAsset360Utilization, Asset360Inspection, buildAsset360Inspection, Asset360Iot, Asset360Location, Asset360Maintenance, buildAsset360Maintenance, Asset360Page, PendingRow, TelemetryMetric, buildAsset360Iot, buildAsset360Location, buildAsset360Page } from './asset-360-page.data';
+import { Asset360Extra, DATA_SOURCES, buildAsset360Extra } from './asset-360-extra.data';
 
 interface TabLink {
   key: string;
@@ -75,34 +86,42 @@ interface TabLink {
   selector: 'app-asset-360-page',
   imports: [LucideAngularModule, RouterLink],
   templateUrl: './asset-360-page.html',
-  styleUrls: ['./asset-360-page.css', './asset-360-tabs.css']
+  styleUrls: ['./asset-360-page.css', './asset-360-tabs.css', './asset-360-review.css']
 })
 export class Asset360PageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly icons = {
-    Activity, ArrowLeft, ArrowLeftRight, ArrowRight, Bell, BookOpen, Calculator, Calendar, CalendarClock, Check, ChevronRight, CircleCheck, CircleX, CircleDollarSign, ClipboardCheck, ClipboardList,
+    Activity, ArrowLeft, ArrowLeftRight, ArrowRight, Bell, BookOpen, Calculator, Calendar, CalendarClock, Camera, HeartPulse, Image, Layers, ListTree, Package, Share2, SlidersHorizontal, Tag, Users, Check, ChevronRight, CircleCheck, CircleX, CircleDollarSign, ClipboardCheck, ClipboardList,
     Clock, Cpu, Ellipsis, FileText, Folder, Gauge, HardDrive, History, House, Info, LayoutGrid, MapPin, Maximize2, Move, Pencil, Radio, RefreshCw, ScanLine, Search, ShieldCheck,
     ShieldAlert, Signal, TrendingDown, TriangleAlert, Upload, UserRound, Wrench, Zap
   };
 
+  /** Tabs 1-15 follow the owner review (Asset 360° Details); Utilization, Compliance and the Asset Activity Timeline stay after them. */
   readonly tabs: TabLink[] = [
     { key: 'overview', label: 'Overview', icon: LayoutGrid, inline: true },
-    { key: 'location', label: 'Location', icon: MapPin, inline: true },
-    { key: 'iot', label: 'IoT & Telemetry', icon: Radio, inline: true },
+    { key: 'specs', label: 'Specifications', icon: SlidersHorizontal, inline: true },
+    { key: 'location', label: 'Location & Tracking', icon: MapPin, inline: true },
+    { key: 'movement', label: 'Assignment & Custody', icon: Users, inline: true },
+    { key: 'hierarchy', label: 'Hierarchy & Components', icon: ListTree, inline: true },
+    { key: 'relationships', label: 'Relationships', icon: Share2, inline: true },
     { key: 'maintenance', label: 'Maintenance', icon: Wrench, inline: true },
     { key: 'inspection', label: 'Inspection', icon: ClipboardCheck, inline: true },
-    { key: 'utilization', label: 'Utilization', icon: Gauge, inline: true },
+    { key: 'iot', label: 'Telemetry & Meters', icon: Radio, inline: true },
     { key: 'financial', label: 'Financial', icon: CircleDollarSign, inline: true },
     { key: 'warranty', label: 'Warranty & Contracts', icon: ShieldCheck, inline: true },
-    { key: 'documents', label: 'Documents', icon: FileText, inline: true },
+    { key: 'documents', label: 'Documents & Images', icon: FileText, inline: true },
+    { key: 'health', label: 'Health & Criticality', icon: HeartPulse, inline: true },
+    { key: 'audit', label: 'Audit & Verification', icon: ClipboardList, inline: true },
+    { key: 'lifecycle', label: 'Lifecycle & Timeline', icon: RefreshCw, inline: true },
+    { key: 'utilization', label: 'Utilization', icon: Gauge, inline: true },
     { key: 'compliance', label: 'Compliance', icon: ShieldAlert, inline: true },
-    { key: 'movement', label: 'Movement', icon: Move, inline: true },
-    { key: 'audit', label: 'Audit', icon: ClipboardList, inline: true },
-    { key: 'lifecycle', label: 'Lifecycle', icon: RefreshCw, inline: true },
     { key: 'activity', label: 'Activity', icon: Activity, inline: true }
   ];
+
+  /** Data source codes legend (FE / LM / BE / FD / EXT) */
+  readonly dataSources = DATA_SOURCES;
 
   readonly pendingIcons: Record<PendingRow['kind'], LucideIconData> = {
     pm: Wrench,
@@ -118,6 +137,12 @@ export class Asset360PageComponent {
   readonly page = computed<Asset360Page | null>(() => {
     const asset = ASSET_RECORDS.find((a) => a.tag.toLowerCase() === this.tag().toLowerCase());
     return asset ? buildAsset360Page(asset) : null;
+  });
+
+  /** Review additions: state dimensions, owner modules, specs, hierarchy, relationships, health & criticality, roles, tags, meters, images */
+  readonly extra = computed<Asset360Extra | null>(() => {
+    const p = this.page();
+    return p ? buildAsset360Extra(p) : null;
   });
 
   /** Location data for the Location tab */

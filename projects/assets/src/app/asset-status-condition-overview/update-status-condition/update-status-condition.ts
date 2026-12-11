@@ -56,6 +56,7 @@ import {
   stateTone,
   statusTone,
 } from '../status-condition.service';
+import { StatusModelPanel } from '../review/status-model-panel';
 
 type Step = 1 | 2 | 3;
 type CheckState = 'ok' | 'warn' | 'error';
@@ -119,7 +120,7 @@ const DEFAULT_OPTIONS: StatusConditionOptions = {
     'Visual Inspection', 'Functional Test', 'Performance Test', 'Vibration Analysis', 'Thermography', 'Oil Analysis',
     'Ultrasonic Test', 'Sensor Reading', 'Other',
   ],
-  assessmentSources: ['Inspection', 'Maintenance', 'Manual', 'IoT Alert', 'Audit', 'Operator Report'],
+  assessmentSources: ['Maintenance', 'Inspection', 'Manual', 'IoT'],
   operationalImpacts: ['No Impact', 'Reduced Capacity', 'Partial Shutdown', 'Full Shutdown', 'Safety Risk'],
   downtimeUnits: ['Hours', 'Days'],
   approvalLevels: [
@@ -140,9 +141,7 @@ const DEFAULT_OPTIONS: StatusConditionOptions = {
     Inspection: ['Visual Inspection', 'Functional Test', 'Thermography', 'Ultrasonic Test', 'Vibration Analysis', 'Oil Analysis', 'Other'],
     Maintenance: ['Functional Test', 'Performance Test', 'Vibration Analysis', 'Oil Analysis', 'Thermography', 'Visual Inspection', 'Other'],
     Manual: ['Visual Inspection', 'Functional Test', 'Other'],
-    'IoT Alert': ['Sensor Reading', 'Vibration Analysis', 'Performance Test', 'Other'],
-    Audit: ['Visual Inspection', 'Functional Test', 'Other'],
-    'Operator Report': ['Visual Inspection', 'Functional Test', 'Performance Test', 'Other'],
+    IoT: ['Sensor Reading', 'Vibration Analysis', 'Performance Test', 'Other'],
   },
 };
 
@@ -211,7 +210,7 @@ function emptyForm(user: string): ChangeForm {
 @Component({
   selector: 'app-update-status-condition',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, StatusModelPanel],
   templateUrl: './update-status-condition.html',
   styleUrls: [
     '../../asset-status-condition/asset-status-condition.css',
@@ -677,7 +676,7 @@ export class UpdateStatusCondition implements OnDestroy {
     for (const [key, label] of this.requiredFields) {
       if (!`${this.form[key] ?? ''}`.trim()) errors[key] = `${label} is required.`;
     }
-    if (this.form.newCondition && !this.form.assessedBy.trim() && this.form.assessmentSource !== 'IoT Alert') errors.assessedBy = 'Assessed by is required for a manual assessment.';
+    if (this.form.newCondition && !this.form.assessedBy.trim() && this.form.assessmentSource !== 'IoT') errors.assessedBy = 'Assessed by is required for a manual assessment.';
     if (this.needsApproval && !this.form.remarks.trim()) errors.remarks = 'Justification is required for this high-impact change.';
     if (this.form.remarks.length > REMARKS_MAX) errors.remarks = `Remarks cannot be longer than ${REMARKS_MAX} characters.`;
     const assessed = joinLocal(this.form.assessmentDate, this.form.assessmentTime);

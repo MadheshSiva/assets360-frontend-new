@@ -29,9 +29,13 @@ import {
   FolderPlus,
   Forklift,
   Gauge,
+  History,
   Inbox,
+  Info,
   Layers,
   Link2,
+  Lock,
+  MapPin,
   MoveRight,
   Network,
   Package,
@@ -43,6 +47,8 @@ import {
   SquarePen,
   ToggleRight,
   Trash2,
+  TriangleAlert,
+  Users,
   Warehouse,
   Workflow,
   X,
@@ -52,6 +58,9 @@ import { ASSET_RECORDS, AssetRecord, SiteScopeService } from 'shared-ui';
 import {
   HIERARCHY_ROOT, HierarchyNode, HierarchyStatus, NodeKind, group, registeredAsset,
 } from './asset-hierarchy.data';
+import {
+  DATA_SOURCES, DataSource, HIERARCHY_HISTORY, HIERARCHY_VIEW_TABS, HierarchyChange, HierarchyView, HierarchyViewTab, VIEW_TREES, ViewNode,
+} from './hierarchy-views.data';
 
 type AssetStatus = HierarchyStatus;
 
@@ -96,12 +105,12 @@ const DIAGRAM_ROW_LIMIT = 6;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
   templateUrl: './asset-hierarchy.html',
-  styleUrl: './asset-hierarchy.css',
+  styleUrls: ['./asset-hierarchy.css', './asset-hierarchy-ext.css'],
 })
 export class AssetHierarchy {
   readonly icons = {
     Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Download, Ellipsis, EllipsisVertical, Eye,
-    FolderPlus, Inbox, Link2, MoveRight, Network, PackagePlus, Plus, Search, SquarePen, Trash2, Workflow, X,
+    FolderPlus, History, Inbox, Info, Link2, Lock, MapPin, MoveRight, Network, PackagePlus, Plus, Search, SquarePen, Trash2, TriangleAlert, Users, Workflow, X,
   };
 
   readonly kindIcons = {
@@ -137,6 +146,25 @@ export class AssetHierarchy {
   readonly groupKinds: NodeForm['kind'][] = ['site', 'building', 'area', 'floor', 'system'];
   readonly statusOptions: AssetStatus[] = ['Active', 'Under Maintenance', 'In Repair', 'Inactive'];
   readonly diagramRowLimit = DIAGRAM_ROW_LIMIT;
+
+  // ===== Separate hierarchy views (review 4.5): Location / Organizational / Physical / Functional =====
+  readonly viewTabs = HIERARCHY_VIEW_TABS;
+  readonly viewIcons = { location: MapPin, organizational: Users, physical: Network, functional: Workflow };
+  private readonly levelIcons: Record<string, typeof Boxes> = {
+    Root: Building2, Site: Building2, Building: Building, Floor: Layers, Room: MapPin, Organization: Building2,
+    Department: Users, Function: Workflow, Asset: Boxes,
+  };
+  readonly dataSources = DATA_SOURCES;
+  view: HierarchyView = 'physical';
+  /** Selected node per read-only view (empty = the view's root). */
+  viewSelectedIds: Record<Exclude<HierarchyView, 'physical'>, string> = { location: '', organizational: '', functional: '' };
+  /** Collapsed nodes in the read-only view trees (all open by default). */
+  viewCollapsed = new Set<string>();
+
+  // ===== Hierarchy change history =====
+  /** Shared for the session; new changes are added on top. */
+  history: HierarchyChange[] = HIERARCHY_HISTORY;
+  historyScope: 'selected' | 'all' = 'all';
 
   // Shared with Asset List (sub assets), kept for the session
   root: HierarchyNode = HIERARCHY_ROOT;
@@ -192,6 +220,135 @@ export class AssetHierarchy {
         if (!this.selectedPath.every((n) => this.inScope(n))) this.selectedId = this.root.id;
       });
     });
+  }
+
+  // ===== Hierarchy views =====
+
+  setView(v: HierarchyView): void {
+    this.view = v;
+    this.openMenu = null;
+  }
+
+  get viewTab(): HierarchyViewTab {
+    return this.viewTabs.find((t) => t.key === this.view) ?? this.viewTabs[2];
+  }
+
+  /** Root of the read-only tree for the current view (the Physical view uses the editable tree instead). */
+  get viewRoot(): ViewNode {
+    return VIEW_TREES[this.view === 'physical' ? 'location' : this.view];
+  }
+
+  private viewKey(): Exclude<HierarchyView, 'physical'> {
+    return this.view === 'physical' ? 'location' : this.view;
+  }
+
+  private findView(n: ViewNode, id: string, trail: ViewNode[] = []): ViewNode[] | null {
+    const path = [...trail, n];
+    if (n.id === id) return path;
+    for (const c of n.children) {
+      const hit = this.findView(c, id, path);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  /** Root-first path to the selected node of the current read-only view. */
+  get viewPath(): ViewNode[] {
+    const id = this.viewSelectedIds[this.viewKey()];
+    return (id && this.findView(this.viewRoot, id)) || [this.viewRoot];
+  }
+
+  get viewSelected(): ViewNode {
+    const path = this.viewPath;
+    return path[path.length - 1];
+  }
+
+  get viewParent(): ViewNode | null {
+    const path = this.viewPath;
+    return path.length > 1 ? path[path.length - 2] : null;
+  }
+
+  viewNodeIcon(n: ViewNode) {
+    return this.levelIcons[n.level] ?? Boxes;
+  }
+
+  selectView(n: ViewNode): void {
+    this.viewSelectedIds[this.viewKey()] = n.id;
+  }
+
+  toggleViewNode(n: ViewNode, event: Event): void {
+    event.stopPropagation();
+    if (this.viewCollapsed.has(n.id)) this.viewCollapsed.delete(n.id);
+    else this.viewCollapsed.add(n.id);
+  }
+
+  /** Assets at or below a view node. */
+  viewAssetCount(n: ViewNode): number {
+    return (n.assetTag ? 1 : 0) + n.children.reduce((sum, c) => sum + this.viewAssetCount(c), 0);
+  }
+
+  viewPathText(path: ViewNode[]): string {
+    return path.slice(1).map((p) => p.name).join(' › ') || path[0].name;
+  }
+
+  /** Physical parent of a registered asset in the editable (physical) tree, by tag. */
+  physicalParentOf(tag: string): string {
+    const t = tag.toUpperCase();
+    const node = this.findBy((x) => x.kind === 'asset' && x.tag.toUpperCase() === t);
+    const parent = node ? this.parentOf(node.id) : null;
+    return parent ? `${parent.name}${parent.kind === 'asset' ? ' (' + parent.tag + ')' : ''}` : '–';
+  }
+
+  /** Physical level of a node in the editable tree: System → Equipment → Assembly; other levels are Location Master context. */
+  physicalLevel(n: HierarchyNode): string {
+    if (n.kind === 'system') return 'System';
+    if (n.kind !== 'asset') return n.kind === 'root' ? 'Root' : `${KIND_LABELS[n.kind]} (Location context)`;
+    return this.parentOf(n.id)?.kind === 'asset' ? 'Assembly / Sub-asset' : 'Equipment';
+  }
+
+  /** Register record for an asset node (department, site, area). */
+  recordFor(n: HierarchyNode): AssetRecord | undefined {
+    const t = n.tag.toUpperCase();
+    return n.kind === 'asset' ? ASSET_RECORDS.find((r) => r.tag.toUpperCase() === t) : undefined;
+  }
+
+  /** Permanent internal asset_id (UUID), separate from the visible tag; deterministic for the demo. */
+  internalId(tag: string): string {
+    let h = 0x811c9dc5;
+    for (const ch of tag) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const hex = (seed: number, len: number) => ((Math.imul(h ^ seed, 2654435761) >>> 0).toString(16).padStart(8, '0')).slice(0, len);
+    return `${hex(1, 8)}-${hex(2, 4)}-4${hex(3, 3)}-a${hex(4, 3)}-${hex(5, 8)}${hex(6, 4)}`;
+  }
+
+  /** Text path of a node in the editable tree ("Head Office › Building A › …"). */
+  pathText(n: HierarchyNode): string {
+    return this.lineage(n.id).slice(1).map((a) => a.name).join(' › ') || n.name;
+  }
+
+  /** Parent asset (not grouping level) of an asset node, or '–'. */
+  parentAssetOf(n: HierarchyNode): string {
+    const p = this.parentOf(n.id);
+    return p && p.kind === 'asset' ? `${p.name} (${p.tag})` : '–';
+  }
+
+  // ===== Change history =====
+
+  get historyRows(): HierarchyChange[] {
+    if (this.view !== 'physical' || this.historyScope === 'all' || this.selected.kind === 'root') return this.history;
+    const tags = new Set<string>();
+    this.walk(this.selected, (x) => tags.add(x.tag.toUpperCase()));
+    return this.history.filter((h) => tags.has(h.tag.toUpperCase()));
+  }
+
+  private logChange(n: HierarchyNode, change: HierarchyChange['change'], from: string, to: string, note: string, source: DataSource = 'FE'): void {
+    const d = new Date();
+    const pad = (v: number) => String(v).padStart(2, '0');
+    const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    this.history.unshift({ date, tag: n.tag, name: n.name, change, hierarchy: 'Physical', from, to, by: 'You', note, source });
+  }
+
+  historyClass(change: HierarchyChange['change']): string {
+    return 'hist--' + change.toLowerCase().replace(/\s+/g, '-');
   }
 
   // ===== Tree helpers =====
@@ -440,6 +597,10 @@ export class AssetHierarchy {
     this.deleteTarget = null;
   }
 
+  trackByViewId(_: number, n: ViewNode): string {
+    return n.id;
+  }
+
   viewDetails(n: HierarchyNode): void {
     this.openMenu = null;
     if (n.kind === 'asset') {
@@ -455,16 +616,36 @@ export class AssetHierarchy {
     return { kind: 'asset', name: '', tag: '', type: '', model: '', manufacturer: '', status: 'Active', parentId };
   }
 
-  /** Parents a new node can be placed under, indented by depth. */
+  /**
+   * Parents a node can be placed under, indented by depth. The node itself and its descendants are listed (marked)
+   * so choosing one shows the circular-hierarchy validation message instead of silently disappearing.
+   */
   get parentOptions(): { id: number; label: string }[] {
     const out: { id: number; label: string }[] = [];
+    const editing = this.editingNode;
     const visit = (n: HierarchyNode, depth: number) => {
-      if (this.editingNode && this.isInSubtree(n, this.editingNode)) return;
-      out.push({ id: n.id, label: `${'   '.repeat(depth)}${n.name}` });
+      const inside = !!editing && this.isInSubtree(n, editing);
+      const mark = inside ? (n.id === editing?.id ? ' (this item)' : ' (descendant)') : '';
+      out.push({ id: n.id, label: `${'   '.repeat(depth)}${n.name}${mark}` });
       n.children.forEach((c) => visit(c, depth + 1));
     };
     visit(this.root, 0);
     return out;
+  }
+
+  /** Circular parent-child check: a node can never be placed under itself or one of its own descendants. */
+  cycleError(nodes: HierarchyNode[], parentId: number | null): string {
+    const parent = this.find(parentId);
+    if (!parent) return '';
+    const hit = nodes.find((m) => this.isInSubtree(parent, m));
+    if (!hit) return '';
+    return parent.id === hit.id
+      ? `Circular hierarchy not allowed: ${hit.name} cannot be its own parent.`
+      : `Circular hierarchy not allowed: ${parent.name} (${parent.tag}) is a descendant of ${hit.name} (${hit.tag}). Choose a parent outside its branch.`;
+  }
+
+  get formCycleError(): string {
+    return this.editingNode ? this.cycleError([this.editingNode], Number(this.form.parentId)) : '';
   }
 
   openEdit(n: HierarchyNode = this.selected): void {
@@ -492,12 +673,16 @@ export class AssetHierarchy {
 
   get formValid(): boolean {
     const f = this.form;
-    return !!f.name.trim() && !!f.tag.trim() && !this.isTagTaken(f.tag) && (f.kind !== 'asset' || !!f.type.trim());
+    return !!f.name.trim() && !!f.tag.trim() && !this.isTagTaken(f.tag) && (f.kind !== 'asset' || !!f.type.trim()) && !this.formCycleError;
   }
 
   /** Saves the Edit form. New nodes are added through the Create Hierarchy Node form (saveNode). */
   saveForm(): void {
     this.formSubmitted = true;
+    if (this.editingNode && this.formCycleError) {
+      const p = this.find(Number(this.form.parentId));
+      this.logChange(this.editingNode, 'Circular Link Blocked', this.editingNode.name, p ? `${p.name} (${p.tag})` : '–', this.formCycleError, 'BE');
+    }
     if (!this.formValid || !this.editingNode) return;
     const f = this.form;
     const isAsset = f.kind === 'asset';
@@ -514,9 +699,15 @@ export class AssetHierarchy {
 
     const n = this.editingNode;
     const kindChanged = n.kind !== values.kind;
+    const oldParent = this.parentOf(n.id);
     Object.assign(n, values);
     if (kindChanged) n.icon = n.kind === 'asset' ? this.guessIcon(n.type) : 'generic';
     this.reparent(n, parent);
+    if (oldParent && oldParent.id !== parent.id) {
+      this.logChange(n, 'Parent Changed', `${oldParent.name} (${oldParent.tag})`, `${parent.name} (${parent.tag})`, 'Parent changed in Edit. Assigned location is not changed by this.');
+    } else {
+      this.logChange(n, 'Node Edited', '–', '–', 'Name / tag / type details updated.');
+    }
     this.showToast(`${n.name} updated.`);
     this.formOpen = false;
   }
@@ -616,6 +807,7 @@ export class AssetHierarchy {
       isNew: true,
     };
     parent.children.push(created);
+    this.logChange(created, 'Node Created', '–', `${parent.name} (${parent.tag})`, `${KIND_LABELS[created.kind]} node created.`);
     this.nodeFormOpen = false;
     // Show the new node in place: clear any search that could hide it and open every level above it
     this.treeSearch = '';
@@ -634,17 +826,25 @@ export class AssetHierarchy {
     this.moveParentId = this.parentOf(n.id)?.id ?? null;
   }
 
-  /** Destinations for a move: anywhere outside the moved nodes' own subtrees. */
+  /**
+   * Destinations for a move. The moved nodes' own subtrees are listed (marked) so choosing one shows the
+   * circular-hierarchy validation message.
+   */
   get moveOptions(): { id: number; label: string }[] {
     const moving = this.movingNodes;
     const out: { id: number; label: string }[] = [];
     const visit = (n: HierarchyNode, depth: number) => {
-      if (moving.some((m) => m.id === n.id)) return;
-      out.push({ id: n.id, label: `${'   '.repeat(depth)}${n.name}` });
+      const inside = moving.some((m) => this.isInSubtree(n, m));
+      const mark = inside ? (moving.some((m) => m.id === n.id) ? ' (moving item)' : ' (descendant)') : '';
+      out.push({ id: n.id, label: `${'   '.repeat(depth)}${n.name}${mark}` });
       n.children.forEach((c) => visit(c, depth + 1));
     };
     visit(this.root, 0);
     return out;
+  }
+
+  get moveCycleError(): string {
+    return this.moveParentId !== null && this.moveParentId > 0 ? this.cycleError(this.movingNodes, this.moveParentId) : '';
   }
 
   /** The move modal acts on all checked child rows when the target is one of them. */
@@ -678,9 +878,15 @@ export class AssetHierarchy {
       return;
     }
     const dest = this.find(this.moveParentId);
-    if (!dest) return;
+    if (!dest || this.moveCycleError) return;
     const nodes = this.movingNodes;
-    nodes.forEach((n) => this.reparent(n, dest));
+    nodes.forEach((n) => {
+      const from = this.parentOf(n.id);
+      if (from && from.id !== dest.id) {
+        this.logChange(n, 'Parent Changed', `${from.name} (${from.tag})`, `${dest.name} (${dest.tag})`, 'Moved in the hierarchy. Assigned location is not changed by this.');
+      }
+      this.reparent(n, dest);
+    });
     this.expanded.add(dest.id);
     this.checkedChildren.clear();
     this.moveTarget = null;
@@ -738,7 +944,11 @@ export class AssetHierarchy {
     const sel = this.selected;
     const nodes = [...this.assignChecked].map((id) => this.find(id)).filter((n): n is HierarchyNode => !!n);
     // Never move a node underneath itself.
-    nodes.filter((n) => !this.isInSubtree(sel, n)).forEach((n) => this.reparent(n, sel));
+    nodes.filter((n) => !this.isInSubtree(sel, n)).forEach((n) => {
+      const from = this.parentOf(n.id);
+      if (from) this.logChange(n, 'Parent Changed', `${from.name} (${from.tag})`, `${sel.name} (${sel.tag})`, 'Assigned under a new parent.');
+      this.reparent(n, sel);
+    });
     this.expanded.add(sel.id);
     this.assignOpen = false;
     this.showToast(`${nodes.length} asset${nodes.length === 1 ? '' : 's'} assigned to ${sel.name}.`);
@@ -761,6 +971,7 @@ export class AssetHierarchy {
     if (!n) return;
     const parent = this.parentOf(n.id);
     if (parent) {
+      this.logChange(n, 'Node Removed', `${parent.name} (${parent.tag})`, '–', 'Removed from the hierarchy (asset record itself is kept).');
       parent.children.splice(parent.children.indexOf(n), 1);
       if (this.selectedId === n.id) this.selectedId = parent.id;
     }

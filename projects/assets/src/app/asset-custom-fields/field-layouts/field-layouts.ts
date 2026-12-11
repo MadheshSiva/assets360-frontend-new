@@ -257,10 +257,12 @@ export class CfFieldLayouts implements OnInit {
     return this.poolFor(this.selected.assetType).filter((f) => !q || [f.name, f.label, f.type].some((v) => v.toLowerCase().includes(q)));
   }
 
-  /** Active groups without a section yet, for "Add Group". */
+  /** Active asset groups without a section yet, for "Add Group" (component groups lay out the component form). */
   get addableGroups(): FieldGroup[] {
     const present = new Set(this.draft.map((s) => s.group));
-    return [...this.groups].sort((a, b) => a.order - b.order).filter((g) => g.status === 'Active' && !present.has(g.name));
+    return [...this.groups]
+      .sort((a, b) => a.order - b.order)
+      .filter((g) => g.status === 'Active' && g.kind !== 'Component' && !present.has(g.name));
   }
 
   // ===== Designer edits =====

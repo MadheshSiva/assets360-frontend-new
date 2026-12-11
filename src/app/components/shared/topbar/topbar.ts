@@ -125,6 +125,26 @@ export class Topbar {
   readonly siteScope = inject(SiteScopeService);
   siteOpen = false;
 
+  /** Opens/closes one header menu; opening it closes every other header menu so they never overlap. */
+  toggleTopMenu(menu: 'site' | 'apps' | 'appearance'): void {
+    const open = menu === 'site' ? !this.siteOpen : menu === 'apps' ? !this.appsOpen : !this.appearanceOpen;
+    if (open) this.closeOtherTopMenus(menu);
+    if (menu === 'site') this.siteOpen = open;
+    else if (menu === 'apps') this.appsOpen = open;
+    else this.appearanceOpen = open;
+  }
+
+  /** Closes every header menu except the one being opened. */
+  closeOtherTopMenus(keep: 'site' | 'date' | 'apps' | 'appearance' | 'notifications' | 'profile'): void {
+    if (keep !== 'site') this.siteOpen = false;
+    if (keep !== 'date') this.dateOpen = false;
+    if (keep !== 'apps') this.appsOpen = false;
+    if (keep !== 'appearance') this.appearanceOpen = false;
+    if (keep !== 'notifications') this.closeNotifications();
+    if (keep !== 'profile') this.closeProfileMenu();
+    this.searchOpen = false;
+  }
+
   chooseSite(id: string): void {
     this.siteScope.select(id);
     this.siteOpen = false;
@@ -143,6 +163,7 @@ export class Topbar {
   toggleDateMenu(): void {
     this.dateOpen = !this.dateOpen;
     if (!this.dateOpen) return;
+    this.closeOtherTopMenus('date');
     // the custom range shows the dates already chosen
     const v = this.dateScope.value();
     this.customOpen = v.preset === 'custom';
@@ -244,7 +265,7 @@ export class Topbar {
   }
   breadcrumbs: BreadcrumbItem[] = [];
   isDropdownOpen = false;
-  flyoutPosition: { top: number; left: number } | null = null;
+  flyoutPosition: { top: number; right: number } | null = null;
 
   readonly icons = { Check, ChevronRight, CircleQuestionMark, ExternalLink, Eye, EyeOff, FileText, Globe, Landmark, Lock, LogOut, Settings, Sparkles, User, Users, X };
   readonly sites = ['All Sites', 'Head Office', 'Dubai Plant', 'Abu Dhabi', 'Sharjah Warehouse', 'Al Ain Depot', 'Central Store'];
@@ -291,7 +312,7 @@ export class Topbar {
   private toastTimer?: ReturnType<typeof setTimeout>;
 
   isNotificationsOpen = false;
-  notificationsFlyoutPosition: { top: number; left: number } | null = null;
+  notificationsFlyoutPosition: { top: number; right: number } | null = null;
 
   constructor(
     private router: Router,
@@ -329,15 +350,11 @@ export class Topbar {
 
   toggleNotifications(triggerEl: EventTarget | null): void {
     this.isNotificationsOpen = !this.isNotificationsOpen;
+    if (this.isNotificationsOpen) this.closeOtherTopMenus('notifications');
     if (this.isNotificationsOpen && triggerEl instanceof HTMLElement) {
       // The flyout is position: fixed, so it uses viewport coordinates (no scroll offset): it always opens right under
       // the bell, however far the page is scrolled. Its right edge lines up with the bell, kept on screen.
-      const rect = triggerEl.getBoundingClientRect();
-      const width = Math.min(300, window.innerWidth - 24);
-      this.notificationsFlyoutPosition = {
-        top: rect.bottom + 8,
-        left: Math.max(12, rect.right - width)
-      };
+      this.notificationsFlyoutPosition = this.flyoutUnder(triggerEl);
     } else {
       this.notificationsFlyoutPosition = null;
     }
@@ -384,18 +401,27 @@ export class Topbar {
   toggleAdminDropdown(triggerEl: EventTarget | null): void {
     this.isDropdownOpen = !this.isDropdownOpen;
     this.section = '';
-    if (this.isDropdownOpen) this.closeNotifications();
+    if (this.isDropdownOpen) this.closeOtherTopMenus('profile');
     if (this.isDropdownOpen && triggerEl instanceof HTMLElement) {
-      const rect = triggerEl.getBoundingClientRect();
       // right edge lines up with the profile chip
-      const width = Math.min(300, window.innerWidth - 16);
-      this.flyoutPosition = {
-        top: rect.bottom + 8,
-        left: Math.max(8, rect.right - width)
-      };
+      this.flyoutPosition = this.flyoutUnder(triggerEl);
     } else {
       this.flyoutPosition = null;
     }
+  }
+
+  /**
+   * Fixed-position flyout right under the trigger, right edges aligned. Anchored with right so the flyout's own
+   * width doesn't matter. The app runs at CSS zoom (--app-zoom, 0.94 on laptop widths): measured rects are in screen
+   * px while top/right are applied in CSS px and scaled by the zoom, so divide by it.
+   */
+  private flyoutUnder(triggerEl: HTMLElement): { top: number; right: number } {
+    const rect = triggerEl.getBoundingClientRect();
+    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-zoom')) || 1;
+    return {
+      top: (rect.bottom + 8) / zoom,
+      right: Math.max(8, window.innerWidth - rect.right) / zoom
+    };
   }
 
   private closeProfileMenu(): void {

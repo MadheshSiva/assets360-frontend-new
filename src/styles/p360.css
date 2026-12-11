@@ -247,6 +247,14 @@ main.layout-content:not(#p360) .tabs > button:is(.on, .active, [aria-selected='t
   color: var(--p360-primary);
   font-weight: 500;
 }
+/* Filled variant (e.g. Role-based Dashboard role tabs): the active tab is a solid primary button */
+main.layout-content:not(#p360) .tabs.tabs--filled > button:is(.on, .active, [aria-selected='true']) {
+  background: #4f2bd8;
+  border-color: #4f2bd8;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(79, 43, 216, 0.28);
+}
 
 /* ---------- tab patterns beyond .tabs: strips with an underline (.sub-tabs, .utabs, .dp-tabs, .p-tabs, .form-tabs) keep their
    structure but share the type scale and the primary colour; pill tabs (.tab, .cp-tab, .dp-tab, .aa-tab, .seg) get the

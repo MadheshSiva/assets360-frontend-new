@@ -8,30 +8,34 @@
 
   <header class="ov-head">
     <h1>Asset Health Score</h1>
-    <p>Health score and assessment status of every asset. Open an asset to see its full health breakdown and history.</p>
+    <p>Health score and assessment status of every asset. Open an asset to see its full health breakdown and history. Health Status is the action band; Grade (A–E) is the score band used for comparison. Missing or stale inputs show as Incomplete / Not Assessed, never as healthy.</p>
   </header>
 
   <!-- KPIs -->
-  <div class="ov-kpis">
+  <div class="ov-kpis ov-kpis--6">
     <div class="card ov-kpi">
       <span class="ov-kpi-icon"><lucide-icon [img]="icons.Activity" [size]="20"></lucide-icon></span>
       <div><span class="ov-kpi-label">Avg. Health Score</span><strong>{{ avgScore !== null ? avgScore + '%' : '-' }}</strong></div>
     </div>
     <div class="card ov-kpi">
       <span class="ov-kpi-icon"><lucide-icon [img]="icons.HeartPulse" [size]="20"></lucide-icon></span>
-      <div><span class="ov-kpi-label">Healthy / Good</span><strong>{{ countStatus('Healthy', 'Good') }}</strong></div>
+      <div><span class="ov-kpi-label">Healthy</span><strong>{{ countStatus('Healthy') }}</strong></div>
     </div>
     <div class="card ov-kpi">
       <span class="ov-kpi-icon ov-kpi-icon--warn"><lucide-icon [img]="icons.Wrench" [size]="20"></lucide-icon></span>
-      <div><span class="ov-kpi-label">Fair</span><strong>{{ countStatus('Fair') }}</strong></div>
+      <div><span class="ov-kpi-label">Monitor</span><strong>{{ countStatus('Monitor') }}</strong></div>
     </div>
     <div class="card ov-kpi">
       <span class="ov-kpi-icon ov-kpi-icon--danger"><lucide-icon [img]="icons.TriangleAlert" [size]="20"></lucide-icon></span>
-      <div><span class="ov-kpi-label">Poor / Critical</span><strong>{{ countStatus('Poor', 'Critical') }}</strong></div>
+      <div><span class="ov-kpi-label">Action Required / Critical</span><strong>{{ countStatus('Action Required', 'Critical') }}</strong></div>
+    </div>
+    <div class="card ov-kpi" title="Missing or stale inputs: never counted as healthy">
+      <span class="ov-kpi-icon ov-kpi-icon--warn"><lucide-icon [img]="icons.TriangleAlert" [size]="20"></lucide-icon></span>
+      <div><span class="ov-kpi-label">Incomplete / Not Assessed</span><strong>{{ countStatus('Incomplete', 'Not Assessed') }}</strong></div>
     </div>
     <div class="card ov-kpi">
       <span class="ov-kpi-icon ov-kpi-icon--warn"><lucide-icon [img]="icons.CalendarClock" [size]="20"></lucide-icon></span>
-      <div><span class="ov-kpi-label">Overdue Assessments</span><strong>{{ overdueAssessments }}</strong></div>
+      <div [attr.title]="'Same counting rule as Status & Condition and Criticality: next assessment date before today, in-service assets'"><span class="ov-kpi-label">Overdue Assessments</span><strong>{{ overdueAssessments }}</strong></div>
     </div>
   </div>
 
@@ -59,11 +63,15 @@
             <th>Asset</th>
             <th>Category</th>
             <th>Location</th>
-            <th>Health Score</th>
-            <th>Health Status</th>
-            <th>Grade</th>
-            <th>Assessed On</th>
-            <th>Next Assessment</th>
+            <th>Health Score<app-src [code]="'BE'"></app-src></th>
+            <th>Health Status<app-src [code]="'BE'"></app-src></th>
+            <th>Grade<app-src [code]="'BE'"></app-src></th>
+            <th>Input Coverage<app-src [code]="'BE'"></app-src></th>
+            <th>Confidence</th>
+            <th>Trend</th>
+            <th>Calculated On<app-src [code]="'BE'"></app-src></th>
+            <th>Assessed On<app-src [code]="'LM'"></app-src></th>
+            <th>Next Assessment<app-src [code]="'BE'"></app-src></th>
             <th>Next Maintenance</th>
             <th>Assessed By</th>
             <th class="col-actions">View</th>
@@ -86,9 +94,13 @@
               </div>
             </td>
             <td>
-              <span *ngIf="r.status; else dash" class="pill pill--xs" [ngClass]="'pill--' + statusTone(r.status)"><span class="dot"></span>{{ r.status }}</span>
+              <span *ngIf="r.status; else dash" class="pill pill--xs" [ngClass]="statusTone(r)"><span class="dot"></span>{{ r.status }}</span>
             </td>
             <td>{{ r.grade || '-' }}</td>
+            <td>{{ r.score !== null ? r.coverage + '%' : '-' }}</td>
+            <td>{{ r.confidence }}</td>
+            <td>{{ r.trend }}</td>
+            <td class="nowrap">{{ r.calculationDate ? (r.calculationDate | date: 'dd MMM yyyy') : '-' }}</td>
             <td class="nowrap">{{ r.assessmentDate ? (r.assessmentDate | date: 'dd MMM yyyy') : '-' }}</td>
             <td class="nowrap" [class.text-danger]="isPast(r.nextAssessment)">
               {{ r.nextAssessment ? (r.nextAssessment | date: 'dd MMM yyyy') : '-' }}<small *ngIf="isPast(r.nextAssessment)"> (Overdue)</small>
@@ -104,18 +116,21 @@
             </td>
           </tr>
           <tr *ngIf="!loading && !filtered.length">
-            <td colspan="11" class="ov-empty">
+            <td colspan="15" class="ov-empty">
               <lucide-icon [img]="icons.Inbox" [size]="28"></lucide-icon>
               <p>No assets match the filters.</p>
             </td>
           </tr>
           <tr *ngIf="loading">
-            <td colspan="11" class="ov-empty">Loading assets…</td>
+            <td colspan="15" class="ov-empty">Loading assets…</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="ov-count" *ngIf="!loading">Showing {{ filtered.length }} of {{ rows.length }} assets</p>
+
+    <!-- Inputs & weights (configuration P1), Status vs Grade, sensor limits, counts, legend -->
+    <app-health-review-panel></app-health-review-panel>
   </div>
 
   <ng-template #dash>-</ng-template>

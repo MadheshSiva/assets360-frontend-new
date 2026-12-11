@@ -32,19 +32,17 @@ export interface RelationshipType {
 const POWER = ['Generator', 'UPS', 'Transformer', 'Solar Panel'];
 const COOLING = ['Chiller', 'AHU', 'Air Conditioner'];
 
+/** The relationship types of the owner review (4.9), in that order. */
 export const RELATIONSHIP_TYPES: RelationshipType[] = [
   { code: 'SUPPLIES_POWER', name: 'Supplies Power To', inverse: 'Receives Power From', directional: true, sourceTypes: POWER, targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Generator → UPS' },
   { code: 'BACKUP_FOR', name: 'Backup For', inverse: 'Backed Up By', directional: true, sourceTypes: [], targetTypes: [], sameType: true, cyclesAllowed: false, impact: false, dependency: true, example: 'Generator B → Generator A' },
-  { code: 'FEEDS', name: 'Feeds', inverse: 'Fed By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Pump → Water Tank' },
+  { code: 'DEPENDS_ON', name: 'Depends On', inverse: 'Required By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Server → UPS' },
   { code: 'CONNECTED_TO', name: 'Connected To', inverse: 'Connected To', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Network Switch ↔ Server' },
-  { code: 'COMMUNICATES_WITH', name: 'Communicates With', inverse: 'Communicates With', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'PLC ↔ SCADA Server' },
   { code: 'CONTROLS', name: 'Controls', inverse: 'Controlled By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Controller → Motor' },
   { code: 'MONITORS', name: 'Monitors', inverse: 'Monitored By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Sensor → Equipment' },
+  { code: 'SUPPLIES_MATERIAL', name: 'Supplies Material To', inverse: 'Receives Material From', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Chiller → AHU (chilled water)' },
+  { code: 'COMMUNICATES_WITH', name: 'Communicates With', inverse: 'Communicates With', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'PLC ↔ SCADA Server' },
   { code: 'COOLS', name: 'Cools', inverse: 'Cooled By', directional: true, sourceTypes: COOLING, targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Chiller → Server Room Equipment' },
-  { code: 'SUPPORTS', name: 'Supports', inverse: 'Supported By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Hydraulic Unit → Production Machine' },
-  { code: 'OPERATES_WITH', name: 'Operates With', inverse: 'Operates With', directional: false, sourceTypes: ['Forklift', 'Pallet Jack'], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Forklift ↔ Attachment' },
-  { code: 'SHARES_INFRA', name: 'Shares Infrastructure With', inverse: 'Shares Infrastructure With', directional: false, sourceTypes: [], targetTypes: [], cyclesAllowed: true, impact: false, dependency: false, example: 'Equipment A ↔ Equipment B' },
-  { code: 'DEPENDS_ON', name: 'Depends On', inverse: 'Required By', directional: true, sourceTypes: [], targetTypes: [], cyclesAllowed: false, impact: true, dependency: true, example: 'Server → UPS' },
 ];
 
 export function relType(code: string): RelationshipType {
@@ -113,18 +111,18 @@ const SEED: Seed[] = [
   ['UPS-00081', 'SUPPLIES_POWER', 'FP-00061', 'Active', 'Critical', 'Hard Dependency', '2021-06-15', '', 'Safety', 'Fire alarm panel battery-backed supply.'],
   ['UPS-00081', 'BACKUP_FOR', 'UPS-00078', 'Active', 'High', 'Redundant / Backup Dependency', '2022-01-10', '', 'IT', 'N+1 redundancy for the data-centre load.'],
   ['HVAC-00112', 'COOLS', 'UPS-00078', 'Active', 'High', 'Soft Dependency', '2020-09-01', '', 'Facilities', 'Keeps the UPS room below 25 °C.'],
-  ['HVAC-00118', 'SUPPORTS', 'HVAC-00112', 'Active', 'Medium', 'Soft Dependency', '2015-03-10', '', 'Facilities', 'Air handling for the chilled-water circuit.'],
+  ['HVAC-00112', 'SUPPLIES_MATERIAL', 'HVAC-00118', 'Active', 'Medium', 'Soft Dependency', '2015-03-10', '', 'Facilities', 'Chilled water supply to the AHU cooling coil.'],
   ['HVAC-00112', 'DEPENDS_ON', 'TRF-00067', 'Active', 'High', 'Hard Dependency', '2015-03-10', '', 'Engineering', 'Chiller compressors run on the substation feed.'],
   ['FP-00061', 'CONTROLS', 'FP-00056', 'Active', 'Critical', 'Hard Dependency', '2016-09-01', '', 'Safety', 'Alarm panel starts the fire pump on detection.'],
   ['FP-00061', 'MONITORS', 'HVAC-00118', 'Active', 'Medium', '', '2016-09-01', '', 'Safety', 'Smoke detection in the AHU plant room; shuts the AHU down on alarm.'],
   ['SOL-00456', 'SUPPLIES_POWER', 'TRF-00072', 'Active', 'Low', 'Soft Dependency', '2019-04-15', '', 'Engineering', 'Rooftop PV export to the Building C transformer.'],
   ['SOL-00462', 'SUPPLIES_POWER', 'TRF-00072', 'Inactive', 'Low', 'Soft Dependency', '2019-04-15', '2026-09-02', 'Engineering', 'Panel disposed; relationship kept for history.'],
-  ['FLT-00021', 'OPERATES_WITH', 'FLT-00033', 'Active', 'Low', '', '2019-04-20', '', 'Logistics', 'Shared charging bay and attachment set.'],
+  ['FLT-00021', 'CONNECTED_TO', 'FLT-00033', 'Active', 'Low', '', '2019-04-20', '', 'Logistics', 'Shared charging bay and attachment set.'],
   ['CCTV-00234', 'COMMUNICATES_WITH', 'IT-00189', 'Active', 'Low', '', '2023-09-18', '', 'IT', 'Viewing station for the dome cameras.'],
   ['CCTV-00241', 'CONNECTED_TO', 'IT-00204', 'Active', 'Low', '', '2023-01-23', '', 'IT', 'Recorder export client.'],
   ['AC-00318', 'BACKUP_FOR', 'AC-00311', 'Inactive', 'Low', 'Redundant / Backup Dependency', '2016-05-16', '2026-06-30', 'Facilities', 'Spare unit moved to storage.'],
   ['IT-00189', 'DEPENDS_ON', 'UPS-00078', 'Active', 'Medium', 'Soft Dependency', '2023-09-18', '', 'IT', 'Docking station on the protected circuit.'],
-  ['TRF-00067', 'SHARES_INFRA', 'TRF-00072', 'Active', 'Medium', '', '2017-05-15', '', 'Engineering', 'Shared 11 kV ring main unit.'],
+  ['TRF-00067', 'CONNECTED_TO', 'TRF-00072', 'Active', 'Medium', '', '2017-05-15', '', 'Engineering', 'Shared 11 kV ring main unit.'],
   ['GEN-00052', 'SUPPLIES_POWER', 'FP-00056', 'Pending', 'Critical', 'Hard Dependency', '2026-12-15', '', 'Safety', 'Dedicated supply to the fire pump after commissioning.'],
 ];
 
@@ -303,6 +301,99 @@ export function impactOf(tag: string): ImpactRow[] {
   // A backup that is itself affected can't take over
   for (const row of out) row.backups = row.backups.filter((b) => !seen.has(b));
   return out;
+}
+
+// ===== Data sources (review common rules) =====
+
+export type DataSource = 'FE' | 'LM' | 'BE' | 'FD' | 'EXT';
+
+export const DATA_SOURCES: { code: DataSource; label: string; hint: string }[] = [
+  { code: 'FE', label: 'Frontend Input', hint: 'Entered or configured manually on this screen' },
+  { code: 'LM', label: 'Linked Master', hint: 'Selected from another module’s master (read-only here)' },
+  { code: 'BE', label: 'Backend Processing', hint: 'Generated, calculated or aggregated by the system' },
+  { code: 'FD', label: 'Field Device', hint: 'RFID / BLE / GPS / sensors / PLC' },
+  { code: 'EXT', label: 'External Integration', hint: 'ERP / HRMS / MES / BMS' },
+];
+
+// ===== Redundancy groups (derived from Backup For) =====
+
+export interface RedundancyMember {
+  tag: string;
+  role: 'Primary' | 'Backup';
+  /** Relationship that makes it a backup (none for the primary). */
+  via: Relationship | null;
+}
+
+export interface RedundancyGroup {
+  name: string;
+  primary: string;
+  members: RedundancyMember[];
+  /** "N+1", "N+2" … from the number of backups */
+  configuration: string;
+  /** Protected: at least one available backup; Degraded: a member is unavailable; Not protected: no available backup. */
+  state: 'Protected' | 'Degraded' | 'Not protected';
+  note: string;
+}
+
+const GROUP_NAMES: Record<string, string> = {
+  'GEN-00045': 'Head Office Standby Power',
+  'UPS-00078': 'Data Center UPS',
+  'AC-00311': 'Building C Cooling',
+};
+
+/** Asset statuses that make a member unavailable to take over. */
+const UNAVAILABLE = ['In Repair', 'Under Maintenance', 'Disposed', 'In Storage'];
+
+/** One group per protected asset: the asset plus every non-inactive Backup For pointing at it. */
+export function redundancyGroups(): RedundancyGroup[] {
+  const byPrimary = new Map<string, Relationship[]>();
+  for (const r of RELATIONSHIPS) {
+    if (r.type !== 'BACKUP_FOR' || r.status === 'Inactive') continue;
+    byPrimary.set(r.target, [...(byPrimary.get(r.target) ?? []), r]);
+  }
+  return [...byPrimary.entries()].map(([primary, links]) => {
+    const members: RedundancyMember[] = [{ tag: primary, role: 'Primary', via: null }, ...links.map((r) => ({ tag: r.source, role: 'Backup' as const, via: r }))];
+    const available = links.filter((r) => isEffective(r) && !UNAVAILABLE.includes(findAsset(r.source)?.status ?? ''));
+    const anyDown = members.some((m) => UNAVAILABLE.includes(findAsset(m.tag)?.status ?? '')) || links.some((r) => !isEffective(r));
+    const state: RedundancyGroup['state'] = !available.length ? 'Not protected' : anyDown ? 'Degraded' : 'Protected';
+    const note = !available.length
+      ? 'No backup can take over right now (pending, out of dates or unavailable).'
+      : `${available.length} of ${links.length} backup${links.length === 1 ? '' : 's'} available to take over ${primary}.`;
+    return { name: GROUP_NAMES[primary] ?? `${primary} Redundancy`, primary, members, configuration: `N+${links.length}`, state, note };
+  });
+}
+
+/** Redundancy group an asset belongs to, if any. */
+export function groupOf(tag: string): RedundancyGroup | null {
+  return redundancyGroups().find((g) => g.members.some((m) => m.tag === tag)) ?? null;
+}
+
+// ===== Confirmed failures (owned by Maintenance / Tracking & IoT; read-only here) =====
+
+export interface FailureEvent {
+  id: string;
+  tag: string;
+  /** yyyy-mm-ddTHH:mm */
+  reportedAt: string;
+  ownerModule: 'Maintenance' | 'Tracking & IoT';
+  source: DataSource;
+  reference: string;
+  description: string;
+}
+
+export const CONFIRMED_FAILURES: FailureEvent[] = [
+  {
+    id: 'FL-2026-0112', tag: 'TRF-00067', reportedAt: '2026-12-08T06:40', ownerModule: 'Maintenance', source: 'LM', reference: 'WO-2026-0471',
+    description: 'On-load tap changer failure confirmed by inspection; transformer is In Repair.',
+  },
+  {
+    id: 'FL-2026-0109', tag: 'HVAC-00118', reportedAt: '2026-12-02T11:15', ownerModule: 'Tracking & IoT', source: 'FD', reference: 'ALM-AHU118-2231',
+    description: 'Supply fan motor over-current trip (BMS alarm), confirmed by technician; AHU Under Maintenance.',
+  },
+];
+
+export function failureOf(tag: string): FailureEvent | null {
+  return CONFIRMED_FAILURES.find((f) => f.tag === tag) ?? null;
 }
 
 export function assetLabel(tag: string): string {

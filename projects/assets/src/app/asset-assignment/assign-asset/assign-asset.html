@@ -221,10 +221,17 @@
           <div class="radios" role="radiogroup" aria-label="Assign to">
             <label *ngFor="let t of assignmentTypes" class="radio" [class.is-on]="w.target === t"><input type="radio" name="target" [checked]="w.target === t" (change)="setTarget(t)" />Assign to {{ targetLabels[t] }}</label>
           </div>
+          <div class="form-grid form-grid--2">
+            <label class="field"><span class="field-label">Assignment Type <em>*</em> <span class="ds ds-fe">FE</span></span>
+              <select class="control" [(ngModel)]="w.role"><option *ngFor="let r of roles" [value]="r.role">{{ r.role }}</option></select>
+              <small class="role-hint">{{ roleDesc(w.role) }}</small>
+            </label>
+            <p class="aa-custody-note aa-custody-note--box"><lucide-icon [img]="icons.Info" [size]="14"></lucide-icon><span>One asset can hold several roles at once. Only an existing <strong>{{ w.role }}</strong> record is handed over<ng-container *ngIf="keptRoles">; {{ keptRoles }} other active role{{ keptRoles === 1 ? '' : 's' }} of the selected asset(s) stay unchanged</ng-container>. Physical handover is recorded in Movement &amp; Custody.</span></p>
+          </div>
 
           <!-- Shared: assignment type and period -->
           <ng-template #period>
-            <label class="field"><span class="field-label">Assignment Type <em>*</em></span><select class="control" [(ngModel)]="w.transfer"><option *ngFor="let t of transferTypes" [value]="t">{{ t }}</option></select></label>
+            <label class="field"><span class="field-label">Usage Type <em>*</em></span><select class="control" [(ngModel)]="w.transfer"><option *ngFor="let t of transferTypes" [value]="t">{{ t }}</option></select></label>
             <label class="field"><span class="field-label">From Date <em>*</em></span><input class="control" type="date" [(ngModel)]="w.from" /></label>
             <div class="field period-to">
               <span class="field-label period-to-label"><span>To Date <em *ngIf="!w.openEnded">*</em></span><label class="check check--inline"><input type="checkbox" [(ngModel)]="w.openEnded" (ngModelChange)="onOpenEnded()" />Open Ended</label></span>
@@ -484,6 +491,17 @@
               </ul>
             </div>
             <p *ngIf="fileError" class="form-error" role="alert">{{ fileError }}</p>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend><lucide-icon [img]="icons.Signature" [size]="18"></lucide-icon>Acceptance &amp; Approval</legend>
+            <div class="accept-grid">
+              <label class="check"><input type="checkbox" [(ngModel)]="w.requireAcceptance" />Assignee must accept (digital signature)</label>
+              <label class="field"><span class="field-label">Acceptance Method</span><select class="control" [(ngModel)]="w.acceptanceMethod" [disabled]="!w.requireAcceptance"><option *ngFor="let m of acceptanceMethods" [value]="m">{{ m }}</option></select></label>
+              <label class="check"><input type="checkbox" [(ngModel)]="w.requireApproval" />Requires approval before it becomes active</label>
+              <label class="field"><span class="field-label">Approver</span><select class="control" [(ngModel)]="w.approver" [disabled]="!w.requireApproval"><option *ngFor="let a of approvers" [value]="a">{{ a }}</option></select></label>
+            </div>
+            <p class="muted">Until accepted, the assignment shows as <em>Acceptance Pending</em> on Assignment / Ownership; reminders and overdue alerts follow from there.</p>
           </fieldset>
 
           <fieldset class="group">

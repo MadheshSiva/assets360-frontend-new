@@ -6,14 +6,14 @@
 .legend { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .legend li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .legend i { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 3px; }
-.legend .name { flex: 1 1 auto; min-width: 64px; white-space: normal; line-height: 1.2; }
+.legend .name { flex: 1 1 auto; min-width: 64px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
 /* narrow panels: legend under the donut */
 @container (max-width: 360px) {
   .w-donut { flex-direction: column; gap: 12px; }
   .w-donut .legend { width: 100%; }
 }
-.legend b { font-weight: 600; }
-.legend em { min-width: 52px; font-style: normal; text-align: right; color: #1c1442; }
+.legend b { flex: 0 0 auto; min-width: 40px; text-align: right; font-weight: 600; }
+.legend em { flex: 0 0 auto; min-width: 52px; font-style: normal; text-align: right; color: #1c1442; }
 .legend--side { flex: 0 0 auto; }
 
 /* ===== Cartesian chart ===== */
@@ -54,8 +54,10 @@
 .stats .name { flex: 1 1 auto; }
 .stats b { font-weight: 700; }
 .stats.boxed { border-radius: 8px; background: #f7f8fb; }
-.stats li { min-width: 0; }
-.stats li b { overflow-wrap: anywhere; }
+.stats li { min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+.stats li .name { min-width: 0; }
+/* a value never breaks mid-number: on a narrow row it moves, whole, to its own line (right-aligned) */
+.stats li b { margin-left: auto; white-space: nowrap; }
 
 /* ===== Table ===== */
 .w-table { display: flex; flex-direction: column; gap: 8px; min-width: 0; }

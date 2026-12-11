@@ -15,29 +15,29 @@ interface StatusSeed {
   nextAssessmentDue: string | null;
 }
 
-/** Latest assessment per asset (from the asset detail JSON status data). */
+/** Latest assessment per asset; health scores are the Health Calculation Engine scores (asset-details/<tag>.json health). */
 const STATUS_SEED: Record<string, StatusSeed> = {
   'GEN-00045': { status: 'Active', condition: 'Good', healthScore: 85, lastAssessmentDate: '2025-09-01T09:30:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-03-01' },
   'HVAC-00112': { status: 'Active', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-05-18T10:00:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2026-11-18' },
-  'UPS-00078': { status: 'Active', condition: 'Good', healthScore: 89, lastAssessmentDate: '2026-06-12T11:00:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2026-12-12' },
+  'UPS-00078': { status: 'Active', condition: 'Good', healthScore: 91, lastAssessmentDate: '2026-06-12T11:00:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2026-12-12' },
   'FLT-00021': { status: 'Active', condition: 'Good', healthScore: 90, lastAssessmentDate: '2026-09-05T08:45:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-03-05' },
-  'FP-00056': { status: 'Under Maintenance', condition: 'Fair', healthScore: 78, lastAssessmentDate: '2026-10-03T09:15:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2027-04-03' },
-  'AC-00311': { status: 'Active', condition: 'Good', healthScore: 87, lastAssessmentDate: '2026-08-14T10:30:00', lastAssessmentSource: 'Audit', nextAssessmentDue: '2027-02-14' },
-  'IT-00189': { status: 'Active', condition: 'Good', healthScore: 86, lastAssessmentDate: '2026-07-01T14:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2027-01-01' },
-  'CCTV-00234': { status: 'Active', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-09-08T09:00:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-03-08' },
-  'TRF-00067': { status: 'Out of Service', condition: 'Poor', healthScore: 60, lastAssessmentDate: '2026-09-19T08:30:00', lastAssessmentSource: 'IoT Alert', nextAssessmentDue: '2027-03-19' },
-  'SOL-00456': { status: 'Active', condition: 'Good', healthScore: 91, lastAssessmentDate: '2026-04-22T10:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-10-22' },
-  'GEN-00052': { status: 'Active', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-10-12T09:45:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-04-12' },
-  'HVAC-00118': { status: 'Under Maintenance', condition: 'Fair', healthScore: 81, lastAssessmentDate: '2026-10-09T11:15:00', lastAssessmentSource: 'IoT Alert', nextAssessmentDue: '2027-04-09' },
-  'IT-00204': { status: 'Active', condition: 'Excellent', healthScore: 91, lastAssessmentDate: '2026-07-15T13:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2027-01-15' },
-  'CCTV-00241': { status: 'Active', condition: 'Good', healthScore: 87, lastAssessmentDate: '2026-09-18T09:30:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-03-18' },
-  'FLT-00033': { status: 'Out of Service', condition: 'Poor', healthScore: 68, lastAssessmentDate: '2026-10-07T10:00:00', lastAssessmentSource: 'Operator Report', nextAssessmentDue: '2027-04-07' },
+  'FP-00056': { status: 'Under Maintenance', condition: 'Fair', healthScore: 63, lastAssessmentDate: '2026-10-03T09:15:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2027-04-03' },
+  'AC-00311': { status: 'Active', condition: 'Good', healthScore: 82, lastAssessmentDate: '2026-08-14T10:30:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2027-02-14' },
+  'IT-00189': { status: 'Active', condition: 'Good', healthScore: 91, lastAssessmentDate: '2026-07-01T14:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2027-01-01' },
+  'CCTV-00234': { status: 'Active', condition: 'Good', healthScore: 87, lastAssessmentDate: '2026-09-08T09:00:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-03-08' },
+  'TRF-00067': { status: 'Out of Service', condition: 'Poor', healthScore: 46, lastAssessmentDate: '2026-09-19T08:30:00', lastAssessmentSource: 'IoT', nextAssessmentDue: '2027-03-19' },
+  'SOL-00456': { status: 'Active', condition: 'Good', healthScore: 81, lastAssessmentDate: '2026-04-22T10:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-10-22' },
+  'GEN-00052': { status: 'Active', condition: 'Good', healthScore: 92, lastAssessmentDate: '2026-10-12T09:45:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-04-12' },
+  'HVAC-00118': { status: 'Under Maintenance', condition: 'Fair', healthScore: 62, lastAssessmentDate: '2026-10-09T11:15:00', lastAssessmentSource: 'IoT', nextAssessmentDue: '2027-04-09' },
+  'IT-00204': { status: 'Active', condition: 'Excellent', healthScore: 80, lastAssessmentDate: '2026-07-15T13:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2027-01-15' },
+  'CCTV-00241': { status: 'Active', condition: 'Good', healthScore: 84, lastAssessmentDate: '2026-09-18T09:30:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-03-18' },
+  'FLT-00033': { status: 'In Repair', condition: 'Poor', healthScore: 49, lastAssessmentDate: '2026-10-07T10:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2027-04-07' },
   'FP-00061': { status: 'Active', condition: 'Good', healthScore: 87, lastAssessmentDate: '2026-05-25T09:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-11-25' },
-  'UPS-00081': { status: 'Active', condition: 'Good', healthScore: 88, lastAssessmentDate: '2026-10-10T10:30:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-04-10' },
-  'TRF-00072': { status: 'Active', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-06-30T08:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-12-30' },
-  'AC-00318': { status: 'In Storage', condition: 'Good', healthScore: 85, lastAssessmentDate: '2026-05-08T12:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2026-11-08' },
+  'UPS-00081': { status: 'Active', condition: 'Good', healthScore: 80, lastAssessmentDate: '2026-10-10T10:30:00', lastAssessmentSource: 'Maintenance', nextAssessmentDue: '2027-04-10' },
+  'TRF-00072': { status: 'Active', condition: 'Good', healthScore: 87, lastAssessmentDate: '2026-06-30T08:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: '2026-12-30' },
+  'AC-00318': { status: 'Standby', condition: 'Good', healthScore: 83, lastAssessmentDate: '2026-05-08T12:00:00', lastAssessmentSource: 'Manual', nextAssessmentDue: '2026-11-08' },
   // Disposed is a lifecycle state: the panel is Out of Service and its lifecycle is Disposed
-  'SOL-00462': { status: 'Out of Service', condition: 'Poor', healthScore: 67, lastAssessmentDate: '2026-05-08T10:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: null },
+  'SOL-00462': { status: 'Out of Service', condition: 'Poor', healthScore: 35, lastAssessmentDate: '2026-05-08T10:00:00', lastAssessmentSource: 'Inspection', nextAssessmentDue: null },
 };
 
 /** Business id of a register record, e.g. AR000001. */
@@ -68,7 +68,7 @@ function toAsset(record: AssetRecord): StatusConditionAsset {
     pendingChangeId: null,
     pendingChangeNumber: null,
     lifecycleState: record.status === 'Disposed' ? 'Disposed' : 'In Service',
-    lastUpdatedBy: seed?.lastAssessmentSource === 'IoT Alert' ? 'System (IoT)' : record.custodian,
+    lastUpdatedBy: seed?.lastAssessmentSource === 'IoT' ? 'System (IoT)' : record.custodian,
     openIssues: openIssuesOf(record, seed),
   };
 }
@@ -102,7 +102,7 @@ export const STATUS_CONDITION_CHANGES: StatusConditionChange[] = [
     assetTag: 'TRF-00067', assetName: 'Transformer 1 MVA', siteName: 'Main Substation',
     previousStatus: 'Active', newStatus: 'Out of Service', statusEffectiveFrom: '2026-09-18T08:00:00',
     previousCondition: 'Good', newCondition: 'Poor', conditionAssessmentDate: '2026-09-19T08:30:00',
-    reasonCode: 'Overheating', assessmentMethod: 'Sensor Reading', assessmentSource: 'IoT Alert', assessedBy: 'Hamad Lateef',
+    reasonCode: 'Overheating', assessmentMethod: 'Sensor Reading', assessmentSource: 'IoT', assessedBy: 'Hamad Lateef',
     nextAssessmentDue: '2027-03-19', remarks: 'Tripped on winding over-temperature; HV winding insulation repair by the OEM.',
     operationalImpact: 'Full Shutdown', relatedWorkOrder: 'WO-2026-091', relatedInspection: null, downtimeEstimate: 21, downtimeUnit: 'Days',
     evidence: [{ name: 'Winding temperature trend.pdf', url: null, kind: 'File', sizeBytes: 245760, addedBy: 'Hamad Lateef', addedAt: '2026-09-19T08:40:00' }],
@@ -134,7 +134,7 @@ export const STATUS_CONDITION_CHANGES: StatusConditionChange[] = [
     assetTag: 'HVAC-00118', assetName: 'Air Handling Unit', siteName: 'Head Office',
     previousStatus: 'Active', newStatus: 'Under Maintenance', statusEffectiveFrom: '2026-10-08T07:30:00',
     previousCondition: 'Good', newCondition: 'Fair', conditionAssessmentDate: '2026-10-09T11:15:00',
-    reasonCode: 'Abnormal Vibration', assessmentMethod: 'Vibration Analysis', assessmentSource: 'IoT Alert', assessedBy: 'Sara Ahmed',
+    reasonCode: 'Abnormal Vibration', assessmentMethod: 'Vibration Analysis', assessmentSource: 'IoT', assessedBy: 'Sara Ahmed',
     nextAssessmentDue: '2027-04-09', remarks: 'Supply fan belt and bearing replacement after high vibration.',
     operationalImpact: 'Reduced Capacity', relatedWorkOrder: 'WO-2026-089', relatedInspection: null, downtimeEstimate: 8, downtimeUnit: 'Hours',
     evidence: [],
@@ -166,7 +166,7 @@ export const STATUS_CONDITION_CHANGES: StatusConditionChange[] = [
     assetTag: 'GEN-00052', assetName: 'Gas Generator 500 kVA', siteName: 'Main Substation',
     previousStatus: 'Active', newStatus: 'Out of Service', statusEffectiveFrom: '2026-11-20T10:00:00',
     previousCondition: 'Good', newCondition: 'Poor', conditionAssessmentDate: '2026-11-20T09:00:00',
-    reasonCode: 'Mechanical Failure', assessmentMethod: 'Visual Inspection', assessmentSource: 'Operator Report', assessedBy: 'Hamad Lateef',
+    reasonCode: 'Mechanical Failure', assessmentMethod: 'Visual Inspection', assessmentSource: 'Manual', assessedBy: 'Hamad Lateef',
     nextAssessmentDue: '2026-12-20', remarks: 'Suspected crankcase leak reported by the operator.',
     operationalImpact: 'Full Shutdown', relatedWorkOrder: null, relatedInspection: null, downtimeEstimate: 2, downtimeUnit: 'Days',
     evidence: [],
@@ -180,7 +180,7 @@ export const STATUS_CONDITION_CHANGES: StatusConditionChange[] = [
   {
     id: 'scc-0006', changeNumber: 'SCC-2026-0006', assetRegistrationId: asset('FLT-00033').assetRegistrationId,
     assetTag: 'FLT-00033', assetName: 'Pallet Jack - Electric', siteName: 'Warehouse',
-    previousStatus: 'Out of Service', newStatus: 'Active', statusEffectiveFrom: null,
+    previousStatus: 'In Repair', newStatus: 'Active', statusEffectiveFrom: null,
     previousCondition: 'Poor', newCondition: 'Good', conditionAssessmentDate: null,
     reasonCode: 'Repair Completed', assessmentMethod: 'Functional Test', assessmentSource: 'Maintenance', assessedBy: 'Rashid Ali',
     nextAssessmentDue: null, remarks: 'Replacement controller expected next week; return to service after the functional test.',

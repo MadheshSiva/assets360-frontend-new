@@ -31,6 +31,7 @@ import {
   Paperclip,
   Plus,
   Puzzle,
+  Replace,
   Search,
   Settings,
   Snowflake,
@@ -44,7 +45,10 @@ import {
   Zap,
 } from 'lucide-angular';
 import { ComponentMaintenance, type MaintenanceData } from './component-maintenance/component-maintenance';
-import { ComponentServiceHistory, type ServiceRecord } from './component-service-history/component-service-history';
+import { ComponentServiceHistory, buildMockServiceHistory, type ServiceRecord } from './component-service-history/component-service-history';
+import {
+  ComponentReplacement, DATA_SOURCES, ENTITY_TYPES, EntityKind, REPLACEMENT_REASONS, SPARE_PARTS, SparePart, WORK_ORDERS, WorkOrderRef,
+} from './component-replace.data';
 import { ComponentDocuments, type ComponentDocument } from './component-documents/component-documents';
 import { ComponentAttachments, type ComponentAttachment } from './component-attachments/component-attachments';
 import { ComponentOverview } from './component-overview/component-overview';
@@ -80,6 +84,14 @@ export interface AssetComponent {
   children: AssetComponent[];
   /** Structure node (a grouping added with "Add Structure"), not a physical part. */
   structure?: boolean;
+  /** Entity classification (review 4.6); default Installed Component. */
+  entity?: EntityKind;
+  /** ISO date the previous unit was removed (last replacement); empty when never removed. */
+  removalDate?: string;
+  /** Component warranty expiry (from Warranty & Contracts); defaults to installed date + 2 years. */
+  warrantyExpiry?: string;
+  /** Replacement / installation history, newest first. */
+  replacements?: ComponentReplacement[];
   /** Maintenance plan and history, created on first visit to the Maintenance tab. */
   maintenance?: MaintenanceData;
   /** Service log, created on first visit to the Service History tab. */
@@ -131,16 +143,20 @@ function part(
     status: details.status ?? 'Active',
     description: details.description ?? '',
     children: details.children ?? [],
+    ...(details.entity ? { entity: details.entity } : {}),
+    ...(details.removalDate ? { removalDate: details.removalDate } : {}),
+    ...(details.warrantyExpiry ? { warrantyExpiry: details.warrantyExpiry } : {}),
+    ...(details.replacements ? { replacements: details.replacements } : {}),
   };
 }
 
 function buildMockAssets(): AssetRecord[] {
   return [
     {
-      name: 'Generator 250 kVA',
+      name: 'Diesel Generator 250 kVA',
       tag: 'GEN-00045',
       type: 'Generator',
-      model: 'G250',
+      model: 'C250D6E',
       manufacturer: 'Caterpillar',
       location: 'Head Office - Building A',
       area: 'Plant Room',
@@ -150,8 +166,8 @@ function buildMockAssets(): AssetRecord[] {
       components: [
         part('Engine Assembly', 'ENG-001', 'engine', {
           model: 'C9.3B', manufacturer: 'Caterpillar', partNumber: '490-1022', serialNumber: 'SN-ENG-2026-001',
-          installedDate: '2026-01-15', lifeUsed: 4000, lifeTotal: 30000,
-          description: 'Diesel engine assembly including the intake and lubrication filters.',
+          installedDate: '2026-01-15', lifeUsed: 4000, lifeTotal: 30000, entity: 'Sub-asset',
+          description: 'Diesel engine assembly including the intake and lubrication filters. Independently managed sub-asset.',
           children: [
             part('Air Filter', 'AF-001', 'filter', {
               model: 'CAT-AF250', manufacturer: 'Caterpillar', partNumber: '1R-1808', serialNumber: 'SN-AF-2026-001',
@@ -167,6 +183,19 @@ function buildMockAssets(): AssetRecord[] {
               model: 'CAT-OF250', manufacturer: 'Caterpillar', partNumber: '1R-0739', serialNumber: 'SN-OF-2026-001',
               installedDate: '2026-01-15', expectedReplacement: '2026-09-30', lifeUsed: 4000, lifeTotal: 4000,
               status: 'Under Maintenance', description: 'Full-flow engine oil filter.',
+              removalDate: '2026-01-15', warrantyExpiry: '2027-01-15',
+              replacements: [
+                {
+                  date: '2026-01-15', action: 'Replaced', removedSerial: 'SN-OF-2025-014', newSerial: 'SN-OF-2026-001',
+                  reason: 'Preventive replacement', sparePart: 'SP-OF-1R0739 Engine Oil Filter', workOrder: 'WO-2026-0102',
+                  partCost: 38, labourCost: 45, warrantyExpiry: '2027-01-15', by: 'Ahmed Basim',
+                },
+                {
+                  date: '2025-07-02', action: 'Installed', removedSerial: '–', newSerial: 'SN-OF-2025-014',
+                  reason: 'Commissioning', sparePart: '–', workOrder: 'WO-2025-0688', partCost: 0, labourCost: 0,
+                  warrantyExpiry: '2026-07-02', by: 'Caterpillar Service',
+                },
+              ],
             }),
             part('Turbo Charger', 'TC-001', 'turbo', {
               model: 'CAT-TC250', manufacturer: 'Caterpillar', partNumber: '358-1471', serialNumber: 'SN-TC-2026-001',
@@ -336,13 +365,26 @@ const TODAY_ISO = `${NOW.getFullYear()}-${String(NOW.getMonth() + 1).padStart(2,
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, ComponentMaintenance, ComponentServiceHistory, ComponentDocuments, ComponentAttachments, ComponentOverview],
   templateUrl: './asset-components.html',
-  styleUrl: './asset-components.css',
+  styleUrls: ['./asset-components.css', './asset-components-ext.css'],
 })
 export class AssetComponents {
   readonly icons = {
     ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, CirclePlus, EllipsisVertical, Eye, FileText, History, Inbox, Paperclip,
-    Plus, Puzzle, Search, SquarePen, Trash2, Wrench, X, ComponentIcon,
+    Plus, Puzzle, Replace, Search, SquarePen, Trash2, Wrench, X, ComponentIcon,
   };
+
+  // ===== Entity classification + data sources (review 4.6) =====
+  readonly entityTypes = ENTITY_TYPES;
+  readonly dataSources = DATA_SOURCES;
+  entityLegendOpen = true;
+
+  // ===== Replace Component workflow (Maintenance + Inventory) =====
+  readonly spareParts: SparePart[] = SPARE_PARTS;
+  readonly workOrders: WorkOrderRef[] = WORK_ORDERS;
+  readonly replaceReasons = REPLACEMENT_REASONS;
+  replaceTarget: AssetComponent | null = null;
+  replaceForm = { reason: REPLACEMENT_REASONS[0], removalDate: '', newSerial: '', sparePartCode: '', workOrderId: '', labourCost: 0, resetWarranty: true, warrantyMonths: 12 };
+  replaceSubmitted = false;
 
   readonly componentIcons = COMPONENT_ICONS;
 
@@ -695,6 +737,172 @@ export class AssetComponents {
     this.formOpen = false;
     this.structureOpen = false;
     this.deleteTarget = null;
+    this.replaceTarget = null;
+  }
+
+  // ===== 4.6 fields =====
+
+  entityOf(c: AssetComponent): EntityKind | 'Structure' {
+    return c.structure ? 'Structure' : c.entity ?? 'Installed Component';
+  }
+
+  warrantyOf(c: AssetComponent): string {
+    if (c.warrantyExpiry) return c.warrantyExpiry;
+    if (!c.installedDate) return '';
+    const d = new Date(c.installedDate + 'T00:00:00');
+    d.setFullYear(d.getFullYear() + 2);
+    return this.iso(d);
+  }
+
+  isWarrantyExpired(c: AssetComponent): boolean {
+    const w = this.warrantyOf(c);
+    return !!w && w < TODAY_ISO;
+  }
+
+  /** Physical condition from life used (Good / Fair / Poor). */
+  conditionOf(c: AssetComponent): 'Good' | 'Fair' | 'Poor' | '–' {
+    if (!c.lifeTotal) return '–';
+    const p = this.lifePercent(c);
+    return p >= 90 ? 'Poor' : p >= 70 ? 'Fair' : 'Good';
+  }
+
+  serviceCount(c: AssetComponent): number {
+    return c.serviceHistory?.length ?? 0;
+  }
+
+  private iso(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // ===== Replace Component =====
+
+  openReplace(c: AssetComponent | null = this.detail): void {
+    this.openMenu = null;
+    if (!c || c.structure) return;
+    this.replaceTarget = c;
+    const match = this.spareParts.find((s) => s.partNumber === c.partNumber && s.stock > 0);
+    const wo = this.workOrdersFor[0];
+    this.replaceForm = {
+      reason: this.isReplacementDue(c) || this.lifePercent(c) >= 90 ? REPLACEMENT_REASONS[0] : REPLACEMENT_REASONS[2],
+      removalDate: TODAY_ISO,
+      newSerial: '',
+      sparePartCode: match?.code ?? '',
+      workOrderId: wo?.id ?? '',
+      labourCost: 45,
+      resetWarranty: true,
+      warrantyMonths: 12,
+    };
+    this.replaceSubmitted = false;
+  }
+
+  /** Spare parts for the component: matching part number first. */
+  get replaceParts(): SparePart[] {
+    const pn = this.replaceTarget?.partNumber ?? '';
+    return [...this.spareParts].sort((a, b) => Number(b.partNumber === pn) - Number(a.partNumber === pn));
+  }
+
+  get workOrdersFor(): WorkOrderRef[] {
+    return this.workOrders.filter((w) => w.assetTag === this.asset.tag);
+  }
+
+  get replacePart(): SparePart | null {
+    return this.spareParts.find((s) => s.code === this.replaceForm.sparePartCode) ?? null;
+  }
+
+  get replaceTotalCost(): number {
+    return (this.replacePart?.unitCost ?? 0) + (Number(this.replaceForm.labourCost) || 0);
+  }
+
+  get replaceWarrantyExpiry(): string {
+    const f = this.replaceForm;
+    if (!f.resetWarranty || !f.removalDate) return this.replaceTarget ? this.warrantyOf(this.replaceTarget) : '';
+    const d = new Date(f.removalDate + 'T00:00:00');
+    d.setMonth(d.getMonth() + (Number(f.warrantyMonths) || 0));
+    return this.iso(d);
+  }
+
+  isSerialTaken(serial: string): boolean {
+    const s = serial.trim().toUpperCase();
+    if (!s) return false;
+    let taken = false;
+    this.walk(this.asset.components, (n) => {
+      if (n.serialNumber.toUpperCase() === s) taken = true;
+    });
+    return taken;
+  }
+
+  get replaceValid(): boolean {
+    const f = this.replaceForm;
+    const part = this.replacePart;
+    return !!f.newSerial.trim() && !this.isSerialTaken(f.newSerial) && !!part && part.stock > 0 && !!f.workOrderId && !!f.removalDate;
+  }
+
+  confirmReplace(): void {
+    this.replaceSubmitted = true;
+    const c = this.replaceTarget;
+    const part = this.replacePart;
+    if (!c || !part || !this.replaceValid) return;
+    const f = this.replaceForm;
+    const newSerial = f.newSerial.trim().toUpperCase();
+    const warranty = this.replaceWarrantyExpiry;
+    const labour = Number(f.labourCost) || 0;
+    const entry: ComponentReplacement = {
+      date: f.removalDate,
+      action: 'Replaced',
+      removedSerial: c.serialNumber || '–',
+      newSerial,
+      reason: f.reason,
+      sparePart: `${part.code} ${part.name}`,
+      workOrder: f.workOrderId,
+      partCost: part.unitCost,
+      labourCost: labour,
+      warrantyExpiry: warranty,
+      by: 'You',
+    };
+    c.replacements = [entry, ...(c.replacements ?? [])];
+    // Inventory: one unit issued against the work order
+    part.stock -= 1;
+    // Maintenance: corrective record (cost on the work order) in the component's service history
+    c.serviceHistory ??= buildMockServiceHistory(c);
+    c.serviceHistory.unshift({
+      id: Date.now(),
+      reference: f.workOrderId,
+      date: f.removalDate,
+      nextDue: '',
+      type: 'Corrective',
+      description: `Component replaced (${f.reason.toLowerCase()}): ${entry.removedSerial} → ${newSerial}`,
+      performedBy: 'In-house Maintenance',
+      technician: 'You',
+      location: '',
+      startTime: '',
+      endTime: '',
+      runningHours: null,
+      status: 'Completed',
+      remarks: `Spare part ${part.code} issued from Inventory (${part.store}).`,
+      workPerformed: [`Removed ${c.name} serial ${entry.removedSerial}`, `Installed new unit serial ${newSerial}`],
+      parts: [{ id: Date.now() + 1, name: part.name, partNumber: part.partNumber, quantity: 1, unitCost: part.unitCost }],
+      labourCost: labour,
+      otherCost: 0,
+      documents: [],
+      health: 'Good',
+      healthScore: 100,
+      reminder: '',
+    });
+    // The component itself: new unit, life and warranty reset
+    c.removalDate = f.removalDate;
+    c.serialNumber = newSerial;
+    c.installedDate = f.removalDate;
+    c.lifeUsed = 0;
+    c.status = 'Active';
+    if (f.resetWarranty) c.warrantyExpiry = warranty;
+    if (c.expectedReplacement && c.expectedReplacement <= f.removalDate) c.expectedReplacement = '';
+    this.detailId = c.id;
+    this.replaceTarget = null;
+    this.showToast(`${c.name} replaced. ${part.code} stock now ${part.stock}; cost ${this.money(part.unitCost + labour)} booked to ${f.workOrderId}.`);
+  }
+
+  money(v: number): string {
+    return '$' + v.toLocaleString('en-US');
   }
 
   // ===== Add / edit =====

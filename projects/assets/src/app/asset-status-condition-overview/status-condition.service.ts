@@ -16,11 +16,10 @@ export interface StatusMasterRow {
 
 export const STATUS_MASTER: StatusMasterRow[] = [
   { code: 'ACT', name: 'Active', meaning: 'Available for intended operation', color: '#16a34a', sortOrder: 1, operational: true },
-  { code: 'IDL', name: 'Idle', meaning: 'Available but not currently being used', color: '#0891b2', sortOrder: 2, operational: true },
-  { code: 'UMT', name: 'Under Maintenance', meaning: 'Temporarily unavailable due to maintenance', color: '#d97706', sortOrder: 3, operational: false },
-  { code: 'OOS', name: 'Out of Service', meaning: 'Unavailable for operation', color: '#dc2626', sortOrder: 4, operational: false },
-  { code: 'STR', name: 'In Storage', meaning: 'Not deployed for active use', color: '#6b7280', sortOrder: 5, operational: false },
-  { code: 'PCM', name: 'Pending Commissioning', meaning: 'Installed or acquired but not released for operation', color: '#7c3aed', sortOrder: 6, operational: false },
+  { code: 'STB', name: 'Standby', meaning: 'Available and ready, but not currently running (e.g. standby duty)', color: '#0891b2', sortOrder: 2, operational: true },
+  { code: 'UMT', name: 'Under Maintenance', meaning: 'Temporarily unavailable due to planned / preventive maintenance', color: '#d97706', sortOrder: 3, operational: false },
+  { code: 'REP', name: 'In Repair', meaning: 'Unavailable while a fault is being repaired (corrective work order)', color: '#ea580c', sortOrder: 4, operational: false },
+  { code: 'OOS', name: 'Out of Service', meaning: 'Unavailable for operation', color: '#dc2626', sortOrder: 5, operational: false },
 ];
 
 /** Condition Master: score ranges are illustrative and configurable; they are not Health Score ranges. */
@@ -32,19 +31,59 @@ export const CONDITION_MASTER: { name: string; min: number; max: number; meaning
   { name: 'Critical', min: 0, max: 24, meaning: 'Severe deterioration or immediate attention required', color: '#dc2626' },
 ];
 
-/** Statuses an asset can be given on the Asset Status & Condition pages (Retired / Disposed are lifecycle states). */
+/** Statuses an asset can be given on the Asset Status & Condition pages. Procured / Installed / Retired / Disposed are
+ * Lifecycle Stages (owned by Asset Lifecycle) and are never operational statuses. */
 export const OPERATIONAL_STATUSES = STATUS_MASTER.map((s) => s.name);
 export const PHYSICAL_CONDITIONS = ['Excellent', 'Good', 'Fair', 'Poor', 'Critical'] as const;
 
 /** Status Transition Rules: the statuses each status may change to. */
 export const STATUS_TRANSITIONS: Record<string, string[]> = {
-  Active: ['Idle', 'Under Maintenance', 'Out of Service', 'In Storage'],
-  Idle: ['Active', 'Under Maintenance', 'Out of Service', 'In Storage'],
-  'Under Maintenance': ['Active', 'Idle', 'Out of Service'],
-  'Out of Service': ['Under Maintenance', 'Active', 'In Storage'],
-  'In Storage': ['Active', 'Idle', 'Under Maintenance', 'Out of Service'],
-  'Pending Commissioning': ['Active', 'Idle', 'In Storage'],
+  Active: ['Standby', 'Under Maintenance', 'In Repair', 'Out of Service'],
+  Standby: ['Active', 'Under Maintenance', 'In Repair', 'Out of Service'],
+  'Under Maintenance': ['Active', 'Standby', 'In Repair', 'Out of Service'],
+  'In Repair': ['Active', 'Standby', 'Under Maintenance', 'Out of Service'],
+  'Out of Service': ['Under Maintenance', 'In Repair', 'Active', 'Standby'],
 };
+
+/** One row of the Status Transition Rules table (P0): from → to, allowed, approval and what triggers it. */
+export interface StatusTransitionRule {
+  from: string;
+  to: string;
+  allowed: boolean;
+  requiresApproval: boolean;
+  trigger: string;
+}
+
+/** Status Transition Rules (P0) shown on the overview and enforced by changeRules(). */
+export const STATUS_TRANSITION_RULES: StatusTransitionRule[] = [
+  { from: 'Active', to: 'Standby', allowed: true, requiresApproval: false, trigger: 'Manual (operator / shift change)' },
+  { from: 'Active', to: 'Under Maintenance', allowed: true, requiresApproval: false, trigger: 'Maintenance work order started (PM)' },
+  { from: 'Active', to: 'In Repair', allowed: true, requiresApproval: false, trigger: 'Corrective work order started' },
+  { from: 'Active', to: 'Out of Service', allowed: true, requiresApproval: true, trigger: 'Manual / approved sensor-alarm rule (Critical & High assets need approval)' },
+  { from: 'Standby', to: 'Active', allowed: true, requiresApproval: false, trigger: 'Manual / auto-start (e.g. generator on mains failure)' },
+  { from: 'Under Maintenance', to: 'Active', allowed: true, requiresApproval: false, trigger: 'Work order completed + functional test' },
+  { from: 'Under Maintenance', to: 'In Repair', allowed: true, requiresApproval: false, trigger: 'Fault found during maintenance' },
+  { from: 'In Repair', to: 'Active', allowed: true, requiresApproval: false, trigger: 'Corrective work order closed' },
+  { from: 'In Repair', to: 'Out of Service', allowed: true, requiresApproval: true, trigger: 'Repair not possible / awaiting OEM' },
+  { from: 'Out of Service', to: 'Active', allowed: true, requiresApproval: true, trigger: 'Return to service after verification' },
+  { from: 'Out of Service', to: 'In Repair', allowed: true, requiresApproval: false, trigger: 'Corrective work order raised' },
+  { from: 'Any', to: 'Disposed', allowed: false, requiresApproval: false, trigger: 'Not an operational status: Disposed is a Lifecycle Stage (Asset Disposal workflow)' },
+  { from: 'Any', to: 'Retired', allowed: false, requiresApproval: false, trigger: 'Not an operational status: Retired is a Lifecycle Stage (Asset Lifecycle)' },
+  { from: 'Tracking Status', to: 'Operational Status', allowed: false, requiresApproval: false, trigger: 'Tracker offline / stale updates Tracking Status only' },
+  { from: 'Sensor alarm', to: 'Out of Service', allowed: true, requiresApproval: true, trigger: 'Only when an approved rule allows it; otherwise raises an alert only' },
+];
+
+/** The 8 separate state dimensions of an asset and their value sets (review 4.13). */
+export const STATE_DIMENSIONS: { name: string; owner: string; source: string; values: string[]; note: string }[] = [
+  { name: 'Lifecycle Stage', owner: 'Asset Lifecycle', source: 'BE', values: ['Procured', 'Installed', 'In Service', 'Retired', 'Disposed'], note: 'Disposed / Retired live here, never in Operational Status' },
+  { name: 'Operational Status', owner: 'Status & Condition', source: 'FE', values: ['Active', 'Standby', 'Under Maintenance', 'In Repair', 'Out of Service'], note: 'Changed via Status Transition Rules' },
+  { name: 'Physical Condition', owner: 'Condition Service', source: 'FE', values: ['Excellent', 'Good', 'Fair', 'Poor', 'Critical'], note: 'From Inspection / Maintenance assessments' },
+  { name: 'Health Score', owner: 'Health Calculation Engine', source: 'BE', values: ['0–100', 'Not Assessed'], note: 'Calculated; missing inputs never count as healthy' },
+  { name: 'Criticality', owner: 'Asset Criticality', source: 'BE', values: ['Critical', 'High', 'Medium', 'Low'], note: 'Weighted assessment; separate from health' },
+  { name: 'Custody Status', owner: 'Assignment / Movement & Custody', source: 'LM', values: ['Available', 'Assigned', 'Checked Out', 'In Transit'], note: 'Read-only here' },
+  { name: 'Tracking Status', owner: 'Tracking & IoT', source: 'FD', values: ['Online', 'Offline', 'Stale', 'Not Tracked'], note: 'Tracker offline changes this only' },
+  { name: 'Verification Status', owner: 'Audit & Verification', source: 'BE', values: ['Verified', 'Unverified', 'Missing', 'Discrepancy'], note: 'From the last physical verification' },
+];
 
 /** Asset lifecycle state, kept apart from the operational status (Asset Lifecycle owns retirement and disposal). */
 export type LifecycleState = 'In Service' | 'Retired' | 'Disposed';
@@ -83,16 +122,16 @@ export function changeRules(asset: StatusConditionAsset, c: ChangeRuleInput): { 
   if (conditionGiven) {
     if (!c.assessmentMethod) errors.push('Choose the assessment method for the condition assessment.');
     if (!c.assessmentSource) errors.push('Choose the assessment source.');
-    if (!c.assessedBy && c.assessmentSource !== 'IoT Alert') errors.push('Enter who assessed the condition (needed for manual assessments).');
+    if (!c.assessedBy && c.assessmentSource !== 'IoT') errors.push('Enter who assessed the condition (needed for manual assessments).');
     // An older IoT reading must not replace a newer assessment
-    if (c.assessmentSource === 'IoT Alert' && c.conditionAssessmentDate && asset.lastAssessmentDate && c.conditionAssessmentDate < asset.lastAssessmentDate) {
+    if (c.assessmentSource === 'IoT' && c.conditionAssessmentDate && asset.lastAssessmentDate && c.conditionAssessmentDate < asset.lastAssessmentDate) {
       errors.push(`This IoT reading (${c.conditionAssessmentDate.replace('T', ' ').slice(0, 16)}) is older than the current assessment (${asset.lastAssessmentDate.replace('T', ' ').slice(0, 16)}).`);
     }
   }
   const critical = asset.criticality === 'Critical' || asset.criticality === 'High';
   if (statusChange && c.newStatus === 'Out of Service' && critical) approvalReasons.push(`${asset.criticality} asset taken out of service`);
   if (statusChange && asset.status === 'Out of Service' && c.newStatus === 'Active') approvalReasons.push('Return to service needs verification');
-  if (statusChange && asset.status === 'Pending Commissioning' && c.newStatus === 'Active') approvalReasons.push('Release for operation after commissioning');
+  if (statusChange && asset.status === 'In Repair' && c.newStatus === 'Out of Service') approvalReasons.push('Repair not possible: asset taken out of service');
   if (c.newCondition === 'Critical' && asset.condition !== 'Critical') approvalReasons.push('Condition downgraded to Critical');
   if (approvalReasons.length) {
     if (!c.evidenceCount) errors.push('Add evidence (photo, document or inspection report) for this high-impact change.');
@@ -311,7 +350,7 @@ const OPTIONS: StatusConditionOptions = {
     'Visual Inspection', 'Functional Test', 'Performance Test', 'Vibration Analysis', 'Thermography', 'Oil Analysis',
     'Ultrasonic Test', 'Sensor Reading', 'Other',
   ],
-  assessmentSources: ['Inspection', 'Maintenance', 'Manual', 'IoT Alert', 'Audit', 'Operator Report'],
+  assessmentSources: ['Maintenance', 'Inspection', 'Manual', 'IoT'],
   operationalImpacts: ['No Impact', 'Reduced Capacity', 'Partial Shutdown', 'Full Shutdown', 'Safety Risk'],
   downtimeUnits: ['Hours', 'Days'],
   approvalLevels: APPROVAL_LEVELS,
@@ -319,25 +358,21 @@ const OPTIONS: StatusConditionOptions = {
     Active: ['Repair Completed', 'Overhaul Completed', 'Preventive Maintenance', 'Routine Assessment', 'Inspection Finding', 'Calibration Due', 'Wear and Tear', 'Performance Degradation', 'Other'],
     'Under Maintenance': ['Scheduled Maintenance', 'Preventive Maintenance', 'Performance Degradation', 'Abnormal Vibration', 'Overheating', 'Leakage', 'Wear and Tear', 'Calibration Due', 'Inspection Finding', 'Mechanical Failure', 'Electrical Fault', 'Other'],
     'Out of Service': ['Mechanical Failure', 'Electrical Fault', 'Damage / Accident', 'Safety Concern', 'Leakage', 'Overheating', 'Abnormal Vibration', 'Inspection Finding', 'Other'],
-    Idle: ['No Current Demand', 'Standby Duty', 'Shift Pattern', 'Other'],
-    'In Storage': ['Surplus', 'Seasonal Use', 'Awaiting Redeployment', 'Replaced by Upgrade', 'Other'],
-    'Pending Commissioning': ['Awaiting Installation', 'Awaiting Acceptance Test', 'Other'],
+    Standby: ['No Current Demand', 'Standby Duty', 'Shift Pattern', 'Other'],
+    'In Repair': ['Mechanical Failure', 'Electrical Fault', 'Leakage', 'Overheating', 'Abnormal Vibration', 'Damage / Accident', 'Inspection Finding', 'Other'],
   },
   impactsByStatus: {
     Active: ['No Impact', 'Reduced Capacity'],
     'Under Maintenance': ['Reduced Capacity', 'Partial Shutdown', 'Full Shutdown', 'Safety Risk'],
     'Out of Service': ['Full Shutdown', 'Partial Shutdown', 'Safety Risk'],
-    Idle: ['No Impact', 'Reduced Capacity'],
-    'In Storage': ['No Impact', 'Reduced Capacity'],
-    'Pending Commissioning': ['No Impact'],
+    Standby: ['No Impact', 'Reduced Capacity'],
+    'In Repair': ['Reduced Capacity', 'Partial Shutdown', 'Full Shutdown', 'Safety Risk'],
   },
   methodsBySource: {
     Inspection: ['Visual Inspection', 'Functional Test', 'Thermography', 'Ultrasonic Test', 'Vibration Analysis', 'Oil Analysis', 'Other'],
     Maintenance: ['Functional Test', 'Performance Test', 'Vibration Analysis', 'Oil Analysis', 'Thermography', 'Visual Inspection', 'Other'],
     Manual: ['Visual Inspection', 'Functional Test', 'Other'],
-    'IoT Alert': ['Sensor Reading', 'Vibration Analysis', 'Performance Test', 'Other'],
-    Audit: ['Visual Inspection', 'Functional Test', 'Other'],
-    'Operator Report': ['Visual Inspection', 'Functional Test', 'Performance Test', 'Other'],
+    IoT: ['Sensor Reading', 'Vibration Analysis', 'Performance Test', 'Other'],
   },
 };
 
@@ -687,10 +722,9 @@ export class StatusConditionService {
 
 /** Pill colour class (from the Status & Condition stylesheet) of a status. */
 export function statusTone(status: string | null | undefined): string {
-  if (status === 'Active' || status === 'Idle') return 'pill--good';
-  if (status === 'In Storage' || status === 'Pending Commissioning') return '';
-  if (status === 'Under Maintenance') return 'pill--warn';
-  if (status === 'Out of Service' || status === 'Disposed') return 'pill--critical';
+  if (status === 'Active' || status === 'Standby') return 'pill--good';
+  if (status === 'Under Maintenance' || status === 'In Repair') return 'pill--warn';
+  if (status === 'Out of Service') return 'pill--critical';
   return 'pill--serious';
 }
 

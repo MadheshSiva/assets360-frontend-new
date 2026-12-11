@@ -30,6 +30,11 @@ import {
   Trash2,
   Upload,
   X,
+  BellRing,
+  Database,
+  Lock,
+  ShieldCheck,
+  Signature,
 } from 'lucide-angular';
 import {
   ASSET_RECORDS,
@@ -49,6 +54,53 @@ import { AssetDetail, AssetDocument, DocVersion, cloneDetail, loadAssetDetail } 
 type DocStatus = 'Active' | 'Expired' | 'Draft';
 type ViewMode = 'list' | 'grid';
 
+/** Module that owns a document in the common document repository (review 4.11); Assets only displays the association. */
+type OwnerModule = 'Assets' | 'Procurement' | 'ERP' | 'Maintenance' | 'Inspection' | 'Compliance' | 'Warranty' | 'Lifecycle' | 'Disposal';
+type ApprovalStatus = 'Approved' | 'Pending Approval' | 'Rejected' | 'Not Required';
+type SignatureStatus = 'Signed' | 'Awaiting Signature' | 'Not Required';
+type AccessLevel = 'Public' | 'Internal' | 'Restricted' | 'Confidential';
+type DataSource = 'FE' | 'LM' | 'BE' | 'FD' | 'EXT';
+
+/** Repository metadata kept alongside each document (DEMO MODE, in memory). */
+interface DocMeta {
+  approval: ApprovalStatus;
+  approvedBy: string;
+  signature: SignatureStatus;
+  signedBy: string;
+  signedAt: string;
+  access: AccessLevel;
+  /** Send expiry reminders to the document owner. */
+  notify: boolean;
+}
+
+const OWNER_BY_TYPE: Record<string, OwnerModule> = {
+  'Purchase Order': 'Procurement',
+  Quotation: 'Procurement',
+  'Delivery Note': 'Procurement',
+  Invoice: 'ERP',
+  'Goods Receipt': 'ERP',
+  'Work Order': 'Maintenance',
+  'Overhaul Report': 'Maintenance',
+  'Fault Report': 'Maintenance',
+  'Inspection Report': 'Inspection',
+  Compliance: 'Compliance',
+  Licence: 'Compliance',
+  Warranty: 'Warranty',
+  'Service Contract': 'Warranty',
+  'Installation Report': 'Lifecycle',
+  Commissioning: 'Lifecycle',
+  Handover: 'Lifecycle',
+  'Checkout Form': 'Lifecycle',
+  Decommissioning: 'Disposal',
+  Disposal: 'Disposal',
+};
+const OWNER_MODULES: OwnerModule[] = ['Assets', 'Procurement', 'ERP', 'Maintenance', 'Inspection', 'Compliance', 'Warranty', 'Lifecycle', 'Disposal'];
+/** Types that need approval and a digital signature before they count as valid. */
+const SIGNED_TYPES = ['Purchase Order', 'Invoice', 'Warranty', 'Service Contract', 'Compliance', 'Licence', 'Commissioning', 'Handover', 'Inspection Report', 'Disposal', 'Decommissioning'];
+const ACCESS_LEVELS: AccessLevel[] = ['Public', 'Internal', 'Restricted', 'Confidential'];
+const EXPIRY_WINDOW_DAYS = 30;
+const DOC_META = new Map<number, DocMeta>();
+
 interface UploadForm {
   mode: 'new' | 'version';
   /** Assets that receive a new document (each gets its own copy). */
@@ -65,6 +117,8 @@ interface UploadForm {
   description: string;
   tags: string;
   note: string;
+  access: AccessLevel;
+  needsApproval: boolean;
 }
 
 interface EditForm {
@@ -76,6 +130,8 @@ interface EditForm {
   draft: boolean;
   description: string;
   tags: string;
+  access: AccessLevel;
+  notify: boolean;
 }
 
 const CURRENT_USER = 'Rex Kumar';
@@ -142,8 +198,23 @@ export class AssetDocuments implements OnDestroy {
   readonly icons = {
     ChevronDown, ChevronLeft, ChevronRight, CloudUpload, Download, EllipsisVertical, ExternalLink, Eye, FileImage,
     FileStack, FileText, History, LayoutGrid, List, Maximize2, Minus, Pencil, Plus, Printer, RotateCw, Search, Trash2,
-    Upload, X,
+    Upload, X, BellRing, Database, Lock, ShieldCheck, Signature,
   };
+
+  readonly ownerModules = OWNER_MODULES;
+  readonly accessLevels = ACCESS_LEVELS;
+  readonly expiryWindow = EXPIRY_WINDOW_DAYS;
+  readonly sourceLegend: { code: DataSource; label: string }[] = [
+    { code: 'FE', label: 'Frontend Input' },
+    { code: 'LM', label: 'Linked Master / other module' },
+    { code: 'BE', label: 'Backend Processing' },
+    { code: 'FD', label: 'Field Device' },
+    { code: 'EXT', label: 'External Integration' },
+  ];
+  ownerFilter = '';
+  approvalFilter = '';
+  /** Expiring-soon KPI clicked: list only documents expiring within the window. */
+  expiringOnly = false;
 
   /** The asset named by ?tag=; when it is missing or unknown the page shows a "not found" message. */
   asset: AssetHeader = assetHeader(ASSET_RECORDS[0]);
@@ -327,6 +398,122 @@ export class AssetDocuments implements OnDestroy {
     return STAGE_TONES[stage] ?? 'violet';
   }
 
+  // ===== Repository ownership, approval, signature, access (review 4.11) =====
+
+  ownerOf(doc: AssetDocument): OwnerModule {
+    return OWNER_BY_TYPE[doc.type] ?? 'Assets';
+  }
+
+  /** Documents owned by another module are shown here read-only. */
+  isReadOnly(doc: AssetDocument): boolean {
+    return this.ownerOf(doc) !== 'Assets';
+  }
+
+  sourceOf(doc: AssetDocument): DataSource {
+    const owner = this.ownerOf(doc);
+    return owner === 'Assets' ? 'FE' : owner === 'ERP' ? 'EXT' : 'LM';
+  }
+
+  /** Repository metadata, seeded from the document type the first time it is asked for. */
+  meta(doc: AssetDocument): DocMeta {
+    let m = DOC_META.get(doc.id);
+    if (!m) {
+      const signed = SIGNED_TYPES.includes(doc.type);
+      const v = this.current(doc);
+      // Most sample documents are approved; every fifth signed one is still in the approval workflow
+      const pending = doc.draft || (signed && doc.id % 5 === 0);
+      m = {
+        approval: !signed && !doc.draft ? 'Not Required' : pending ? 'Pending Approval' : 'Approved',
+        approvedBy: pending || !signed ? '' : 'Aisha Rahman',
+        signature: !signed ? 'Not Required' : pending ? 'Awaiting Signature' : 'Signed',
+        signedBy: pending || !signed ? '' : v?.uploadedBy || 'Aisha Rahman',
+        signedAt: pending || !signed ? '' : v?.uploadedAt ?? '',
+        access: ['Invoice', 'Purchase Order', 'Quotation', 'Goods Receipt'].includes(doc.type)
+          ? 'Restricted'
+          : ['Service Contract', 'Licence'].includes(doc.type)
+            ? 'Confidential'
+            : 'Internal',
+        notify: !!doc.expiryDate,
+      };
+      DOC_META.set(doc.id, m);
+    }
+    return m;
+  }
+
+  approvalTone(a: ApprovalStatus): string {
+    return a === 'Approved' ? 'ok' : a === 'Pending Approval' ? 'warn' : a === 'Rejected' ? 'bad' : 'muted';
+  }
+
+  signatureTone(s: SignatureStatus): string {
+    return s === 'Signed' ? 'ok' : s === 'Awaiting Signature' ? 'warn' : 'muted';
+  }
+
+  /** Days until expiry (negative once expired); null when the document does not expire. */
+  daysToExpiry(doc: AssetDocument): number | null {
+    if (!doc.expiryDate) return null;
+    const ms = new Date(doc.expiryDate + 'T00:00:00').getTime() - new Date(this.today + 'T00:00:00').getTime();
+    return Math.round(ms / 86400000);
+  }
+
+  isExpiringSoon(doc: AssetDocument): boolean {
+    const d = this.daysToExpiry(doc);
+    return !doc.draft && d !== null && d >= 0 && d <= EXPIRY_WINDOW_DAYS;
+  }
+
+  /** KPI counts; Active + Expired + Draft = Total, Expiring Soon is a subset of Active. */
+  get kpis(): { total: number; active: number; expired: number; draft: number; expiring: number; pending: number; external: number } {
+    const docs = this.siteDocuments.filter((d) => !this.assetFilter || d.assetTag === this.assetFilter);
+    const count = (s: DocStatus) => docs.filter((d) => this.statusOf(d) === s).length;
+    return {
+      total: docs.length,
+      active: count('Active'),
+      expired: count('Expired'),
+      draft: count('Draft'),
+      expiring: docs.filter((d) => this.statusOf(d) === 'Active' && this.isExpiringSoon(d)).length,
+      pending: docs.filter((d) => this.meta(d).approval === 'Pending Approval').length,
+      external: docs.filter((d) => this.isReadOnly(d)).length,
+    };
+  }
+
+  showExpiring(): void {
+    this.expiringOnly = !this.expiringOnly;
+    this.page = 1;
+  }
+
+  approve(doc: AssetDocument, approved: boolean): void {
+    if (this.isReadOnly(doc)) return;
+    const m = this.meta(doc);
+    m.approval = approved ? 'Approved' : 'Rejected';
+    m.approvedBy = CURRENT_USER;
+    this.showToast(`${doc.name} ${approved ? 'approved' : 'rejected'}.`);
+  }
+
+  sign(doc: AssetDocument): void {
+    if (this.isReadOnly(doc)) return;
+    const m = this.meta(doc);
+    m.signature = 'Signed';
+    m.signedBy = CURRENT_USER;
+    m.signedAt = toIsoDateTime(new Date());
+    this.showToast(`${doc.name} digitally signed by ${CURRENT_USER}.`);
+  }
+
+  requestSignature(doc: AssetDocument): void {
+    if (this.isReadOnly(doc)) return;
+    this.meta(doc).signature = 'Awaiting Signature';
+    this.showToast(`Signature requested for ${doc.name}.`);
+  }
+
+  /** Event history for the drawer: versions plus approval and signature events, newest first. */
+  historyEvents(doc: AssetDocument): { at: string; by: string; text: string; kind: string }[] {
+    const m = this.meta(doc);
+    const events = doc.versions.map((v) => ({ at: v.uploadedAt, by: v.uploadedBy, text: `Version ${v.version} uploaded — ${v.note}`, kind: 'version' }));
+    if (m.signedAt) events.push({ at: m.signedAt, by: m.signedBy, text: 'Digitally signed', kind: 'sign' });
+    if (m.approval === 'Approved' || m.approval === 'Rejected') {
+      events.push({ at: m.signedAt || this.current(doc)?.uploadedAt || '', by: m.approvedBy, text: m.approval, kind: m.approval === 'Approved' ? 'sign' : 'reject' });
+    }
+    return events.filter((e) => e.at).sort((a, b) => b.at.localeCompare(a.at));
+  }
+
   isImage(doc: AssetDocument): boolean {
     return /\.(jpe?g|png)$/i.test(doc.name);
   }
@@ -343,8 +530,11 @@ export class AssetDocuments implements OnDestroy {
         (!this.typeFilter || d.type === this.typeFilter) &&
         (!this.stageFilter || d.stage === this.stageFilter) &&
         (!this.statusFilter || this.statusOf(d) === this.statusFilter) &&
+        (!this.ownerFilter || this.ownerOf(d) === this.ownerFilter) &&
+        (!this.approvalFilter || this.meta(d).approval === this.approvalFilter) &&
+        (!this.expiringOnly || this.isExpiringSoon(d)) &&
         (!q ||
-          [d.name, d.type, d.stage, this.current(d)?.uploadedBy ?? '', d.assetTag ?? '', this.allAssets ? this.assetName(d) : '', ...d.tags]
+          [d.name, d.type, d.stage, this.ownerOf(d), this.current(d)?.uploadedBy ?? '', d.assetTag ?? '', this.allAssets ? this.assetName(d) : '', ...d.tags]
             .some((v) => v.toLowerCase().includes(q))),
     );
   }
@@ -388,11 +578,13 @@ export class AssetDocuments implements OnDestroy {
   }
 
   get hasFilters(): boolean {
-    return !!(this.search || this.assetFilter || this.typeFilter || this.stageFilter || this.statusFilter);
+    return !!(this.search || this.assetFilter || this.typeFilter || this.stageFilter || this.statusFilter || this.ownerFilter || this.approvalFilter || this.expiringOnly);
   }
 
   clearFilters(): void {
     this.search = this.assetFilter = this.typeFilter = this.stageFilter = this.statusFilter = '';
+    this.ownerFilter = this.approvalFilter = '';
+    this.expiringOnly = false;
     this.page = 1;
   }
 
@@ -601,11 +793,12 @@ export class AssetDocuments implements OnDestroy {
 
   exportCsv(): void {
     this.closeMenus();
-    const head = ['#', 'Document Name', ...(this.allAssets ? ['Asset Name', 'Asset ID'] : []), 'Document Type', 'Lifecycle Stage', 'Version', 'Upload Date', 'Uploaded By', 'Expiry Date', 'Status', 'Description', 'Tags'];
+    const head = ['#', 'Document Name', ...(this.allAssets ? ['Asset Name', 'Asset ID'] : []), 'Document Type', 'Lifecycle Stage', 'Version', 'Upload Date', 'Uploaded By', 'Expiry Date', 'Status', 'Approval Status', 'Signature', 'Access Level', 'Owner Module', 'Description', 'Tags'];
     const rows = this.filtered.map((d, i) => {
       const v = this.current(d);
+      const m = this.meta(d);
       return [i + 1, d.name, ...(this.allAssets ? [this.assetName(d), d.assetTag ?? ''] : []), d.type, d.stage, v?.version ?? '-', v?.uploadedAt.slice(0, 10) ?? '-', v?.uploadedBy ?? '-',
-        d.expiryDate || '-', this.statusOf(d), d.description, d.tags.join('; ')];
+        d.expiryDate || '-', this.statusOf(d), m.approval, m.signature, m.access, this.ownerOf(d), d.description, d.tags.join('; ')];
     });
     const csv = [head, ...rows].map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
     saveBlob(new Blob([csv], { type: 'text/csv' }), this.allAssets ? 'asset-documents.csv' : `${this.asset.tag}-documents.csv`);
@@ -620,17 +813,26 @@ export class AssetDocuments implements OnDestroy {
 
   openUpload(doc?: AssetDocument): void {
     this.closeMenus();
+    if (doc && this.isReadOnly(doc)) {
+      this.showToast(`${doc.name} is owned by ${this.ownerOf(doc)}; upload new versions there.`);
+      return;
+    }
     this.uploadError = '';
     this.upload = doc
       ? {
           mode: 'version', assets: [], docId: doc.id, file: null, name: doc.name, type: doc.type, stage: doc.stage,
           version: nextVersion(this.current(doc)?.version), expiryDate: doc.expiryDate, draft: false,
-          description: doc.description, tags: doc.tags.join(', '), note: '',
+          description: doc.description, tags: doc.tags.join(', '), note: '', access: this.meta(doc).access, needsApproval: false,
         }
       : {
           mode: 'new', assets: this.allAssets ? [] : [this.asset.tag], docId: null, file: null, name: '', type: '', stage: '', version: '1.0', expiryDate: '',
-          draft: false, description: '', tags: '', note: '',
+          draft: false, description: '', tags: '', note: '', access: 'Internal', needsApproval: true,
         };
+  }
+
+  /** Types picked in the upload / edit dialogs must belong to Assets; other modules upload their own documents. */
+  get assetOwnedTypes(): string[] {
+    return this.documentTypes.filter((t) => !OWNER_BY_TYPE[t]);
   }
 
   // Asset dropdown (all-assets page): pick one or more assets by name or ID
@@ -734,6 +936,9 @@ export class AssetDocuments implements OnDestroy {
       if (!doc) return;
       doc.versions = [...doc.versions, version];
       doc.draft = false;
+      // A new version needs approval and a fresh signature if the type is controlled
+      const m = this.meta(doc);
+      if (m.signature !== 'Not Required') Object.assign(m, { approval: 'Pending Approval', signature: 'Awaiting Signature', signedBy: '', signedAt: '' });
       this.showToast(`${doc.name} updated to version ${version.version}.`);
       this.upload = null;
       if (this.previewId === doc.id) this.refreshFileUrl();
@@ -759,6 +964,17 @@ export class AssetDocuments implements OnDestroy {
       coverSubtitle: '',
       showAssetImage: false,
     }));
+    for (const d of created) {
+      DOC_META.set(d.id, {
+        approval: u.needsApproval ? 'Pending Approval' : 'Not Required',
+        approvedBy: '',
+        signature: SIGNED_TYPES.includes(d.type) ? 'Awaiting Signature' : 'Not Required',
+        signedBy: '',
+        signedAt: '',
+        access: u.access,
+        notify: !!d.expiryDate,
+      });
+    }
     this.documents = [...this.documents, ...created];
     this.persist();
     this.upload = null;
@@ -772,10 +988,15 @@ export class AssetDocuments implements OnDestroy {
 
   openEdit(doc: AssetDocument): void {
     this.closeMenus();
+    if (this.isReadOnly(doc)) {
+      this.showToast(`${doc.name} is owned by ${this.ownerOf(doc)} and is read-only in Assets.`);
+      return;
+    }
     this.editError = '';
+    const m = this.meta(doc);
     this.edit = {
       id: doc.id, name: doc.name, type: doc.type, stage: doc.stage, expiryDate: doc.expiryDate,
-      draft: doc.draft, description: doc.description, tags: doc.tags.join(', '),
+      draft: doc.draft, description: doc.description, tags: doc.tags.join(', '), access: m.access, notify: m.notify,
     };
   }
 
@@ -796,6 +1017,7 @@ export class AssetDocuments implements OnDestroy {
       name: e.name.trim(), type: e.type, stage: e.stage, expiryDate: e.expiryDate, draft: e.draft,
       description: e.description.trim(), tags: splitTags(e.tags),
     });
+    Object.assign(this.meta(doc), { access: e.access, notify: e.notify });
     this.edit = null;
     this.showToast('Document details saved.');
   }
@@ -824,7 +1046,17 @@ export class AssetDocuments implements OnDestroy {
       this.showToast('Select documents first.');
       return;
     }
-    this.deleteIds = ids;
+    // Documents owned by other modules can't be removed from Assets
+    const own = ids.filter((id) => {
+      const d = this.documents.find((x) => x.id === id);
+      return !!d && !this.isReadOnly(d);
+    });
+    if (!own.length) {
+      this.showToast('These documents are owned by other modules and are read-only here.');
+      return;
+    }
+    if (own.length < ids.length) this.showToast(`${ids.length - own.length} document(s) owned by other modules were skipped.`);
+    this.deleteIds = own;
   }
 
   get selectedIds(): number[] {

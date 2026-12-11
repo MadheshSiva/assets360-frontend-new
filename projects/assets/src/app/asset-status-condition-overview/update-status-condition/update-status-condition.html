@@ -223,7 +223,7 @@
                 <small *ngIf="errors.assessmentSource" class="form-error">{{ errors.assessmentSource }}</small>
               </div>
               <div class="field">
-                <label class="field-label" for="usc-by">Assessed By <em *ngIf="form.newCondition && form.assessmentSource !== 'IoT Alert'">*</em></label>
+                <label class="field-label" for="usc-by">Assessed By <em *ngIf="form.newCondition && form.assessmentSource !== 'IoT'">*</em></label>
                 <div class="usc-input-icon">
                   <lucide-icon [img]="icons.User" [size]="16"></lucide-icon>
                   <input id="usc-by" class="control" maxlength="200" [class.is-invalid]="errors.assessedBy" [(ngModel)]="form.assessedBy" (ngModelChange)="clearError('assessedBy')" placeholder="Name of assessor" />
@@ -298,6 +298,11 @@
                 <small *ngIf="errors.downtimeEstimate" class="form-error">{{ errors.downtimeEstimate }}</small>
               </div>
             </div>
+          </section>
+
+          <!-- Status Transition Rules (P0) and the 8 state dimensions of this asset -->
+          <section class="card usc-card">
+            <app-status-model-panel [tag]="asset ? asset.assetTag : null" [tab]="'rules'"></app-status-model-panel>
           </section>
         </ng-container>
 

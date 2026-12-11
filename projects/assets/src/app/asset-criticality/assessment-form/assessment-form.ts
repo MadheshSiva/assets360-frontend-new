@@ -50,6 +50,7 @@ import {
   defaultApprover,
   statusText,
 } from '../criticality-api.service';
+import { CriticalityReviewPanel } from '../criticality-review-panel/criticality-review-panel';
 
 /** Sample risk assessments the criticality can reference (Audit & Compliance → Risk Register). */
 export const RISK_REFERENCES = [
@@ -68,7 +69,7 @@ export const RISK_REFERENCES = [
 @Component({
   selector: 'app-criticality-assessment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, CriticalityReviewPanel],
   templateUrl: './assessment-form.html',
   styleUrls: [
     '../../asset-status-condition/asset-status-condition.css',

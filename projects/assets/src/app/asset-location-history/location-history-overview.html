@@ -26,7 +26,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-purple"><lucide-icon [img]="icons.Boxes" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label" title="Assets with History">Assets with History</span>
+        <span class="kpi-label" title="Assets with History: distinct assets with at least one accepted location change in the selected period">Assets with History</span>
         <div class="kpi-row">
           <strong>{{ assetsWithHistory | number }}</strong>
           <ng-container *ngTemplateOutlet="deltaTpl; context: { d: assetsDelta, note: periodLabel }"></ng-container>
@@ -36,7 +36,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-blue"><lucide-icon [img]="icons.MapPin" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label" title="Location Changes">Location Changes</span>
+        <span class="kpi-label" title="Location Changes: accepted location-change events in the period (not raw BLE / GPS pings)">Location Changes</span>
         <div class="kpi-row">
           <strong>{{ events.length | number }}</strong>
           <ng-container *ngTemplateOutlet="deltaTpl; context: { d: changesDelta, note: periodLabel }"></ng-container>
@@ -46,7 +46,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-green"><lucide-icon [img]="icons.ArrowLeftRight" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label" title="Moved Today">Moved Today</span>
+        <span class="kpi-label" title="Moved Today: accepted location changes recorded today">Moved Today</span>
         <div class="kpi-row">
           <strong>{{ movedToday | number }}</strong>
           <ng-container *ngTemplateOutlet="deltaTpl; context: { d: movedTodayDelta, note: 'vs. yesterday', always: true }"></ng-container>
@@ -56,7 +56,7 @@
     <div class="card kpi">
       <span class="kpi-ic ic-amber"><lucide-icon [img]="icons.Clock" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label" title="Avg. Dwell Time">Avg. Dwell Time</span>
+        <span class="kpi-label" title="Avg. Dwell Time: average time an asset stayed at a location before its next accepted change">Avg. Dwell Time</span>
         <strong>{{ avgDwell }}</strong>
         <small class="kpi-note">(per location)</small>
       </div>
@@ -64,11 +64,18 @@
     <div class="card kpi">
       <span class="kpi-ic ic-red"><lucide-icon [img]="icons.MapPin" [size]="26"></lucide-icon></span>
       <div class="kpi-body">
-        <span class="kpi-label" title="Unverified Locations">Unverified Locations</span>
+        <span class="kpi-label" [title]="'Unverified Locations: current locations that are not Verified under the rules — ' + verificationRules.join('; ')">Unverified Locations</span>
         <strong class="c-red">{{ unverified }}</strong>
-        <small class="kpi-note">Current location entered manually</small>
+        <small class="kpi-note">{{ pendingReview }} pending review · {{ unverified - pendingReview }} low confidence</small>
       </div>
     </div>
+  </div>
+
+  <!-- Data-source legend (review: common rules) -->
+  <div class="ds-legend" aria-label="Data source legend">
+    <strong>Data source:</strong>
+    <span *ngFor="let d of dataSources"><span class="ds" [ngClass]="'ds-' + d.code.toLowerCase()">{{ d.code }}</span>{{ d.label }}</span>
+    <span class="ds-note"><lucide-icon [img]="icons.Info" [size]="14"></lucide-icon>Offline trackers ({{ offlineCount }}) show a <em>Last Known Location</em> instead of the current one.</span>
   </div>
 
   <ng-template #deltaTpl let-d="d" let-note="note" let-always="always">
@@ -103,6 +110,66 @@
     </label>
     <button *ngIf="filtersActive" type="button" class="link-btn" (click)="resetFilters()"><lucide-icon [img]="icons.X" [size]="15"></lucide-icon>Reset</button>
   </div>
+
+  <!-- ===== Location Reconciliation (P0): assigned vs observed ===== -->
+  <section class="card panel recon" aria-labelledby="lo-recon">
+    <div class="panel-head">
+      <span class="recon-ic"><lucide-icon [img]="icons.GitCompareArrows" [size]="20"></lucide-icon></span>
+      <div class="grow">
+        <h2 id="lo-recon">Location Reconciliation</h2>
+        <p>Assigned location (where the asset should normally be, from Assignment) compared with the observed location (Location Engine). Decide each discrepancy.</p>
+      </div>
+      <div class="recon-stats">
+        <span class="rs rs-ok" title="Observed location equals the assigned location"><strong>{{ reconCount('match') }}</strong>Matching</span>
+        <span class="rs rs-exp" title="Away from the assigned location for maintenance (explained by an open work order)"><strong>{{ reconCount('expected') }}</strong>Expected (maintenance)</span>
+        <span class="rs rs-bad" title="Observed location differs from the assigned one with no explanation"><strong>{{ reconCount('discrepancy') }}</strong>Discrepancies</span>
+        <span class="rs" title="Decisions taken in this session"><strong>{{ reconResolved }}</strong>Resolved</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="lo-table recon-table">
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Assigned Location <span class="ds ds-lm" title="Linked Master: Assignment">LM</span></th>
+            <th>Observed Location <span class="ds ds-fd" title="Field Device / Location Engine">FD</span></th>
+            <th>Source &amp; Confidence</th>
+            <th>Observed Since</th>
+            <th>Verification <span class="ds ds-be" title="Backend: verification rules">BE</span></th>
+            <th class="c-recon-act">Resolve</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of reconShown" [class.is-done]="r.resolution">
+            <td><strong>{{ r.row.asset.tag }}</strong><small class="block">{{ r.row.asset.name }}</small></td>
+            <td><span class="loc"><lucide-icon class="pin" [img]="icons.MapPin" [size]="15"></lucide-icon><span>{{ r.assigned.name }}<small>{{ r.assigned.site }}</small></span></span></td>
+            <td>
+              <span class="loc"><lucide-icon class="pin pin--now" [img]="icons.MapPin" [size]="15"></lucide-icon><span>{{ r.row.current.place.name }}<small>{{ r.row.current.place.site }}</small></span></span>
+              <span *ngIf="!r.row.online" class="lk-badge" [title]="'Tracker offline: no detection for ' + offlineHours + ' h'">Last known</span>
+            </td>
+            <td><span class="src" [ngClass]="sourceClass(r.row.current.m.source)">{{ sourceShort(r.row.current.m.source) }}</span><small class="block">{{ confidenceOf(r.row.current.m) === null ? 'User-declared' : confidenceOf(r.row.current.m) + '% · ' + accuracyOf(r.row.current.m) }}</small></td>
+            <td class="nowrap">{{ fmtDate(r.row.current.m.at) }}<small class="block">{{ r.row.current.m.at.slice(11) }}</small></td>
+            <td><span class="ver" [ngClass]="verifyClass(r.row.verify.status)" [title]="r.row.verify.rule">{{ r.row.verify.status }}</span></td>
+            <td class="c-recon-act">
+              <span *ngIf="r.resolution; else acts" class="recon-done"><lucide-icon [img]="icons.Check" [size]="14"></lucide-icon>{{ r.resolution }}</span>
+              <ng-template #acts>
+                <span class="recon-acts">
+                  <button type="button" class="mini-btn mini-btn--primary" (click)="acceptObserved(r)" title="Make the observed location the new assigned location (updates Assignment)">Accept observed</button>
+                  <button type="button" class="mini-btn" (click)="keepAssigned(r)" title="Keep the assigned location and ask the custodian to return the asset">Keep assigned</button>
+                  <button type="button" class="mini-btn" (click)="raiseMovement(r)" title="Raise a movement request in Movement &amp; Custody">Raise movement</button>
+                </span>
+              </ng-template>
+            </td>
+          </tr>
+          <tr *ngIf="!reconShown.length"><td colspan="7" class="empty">No discrepancies: every asset is at its assigned location or away for maintenance.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recon-foot">
+      <span class="muted">{{ reconIssues.length }} discrepanc{{ reconIssues.length === 1 ? 'y' : 'ies' }} · counted per asset (one row per asset, matching the asset filters above, all dates)</span>
+      <button *ngIf="reconIssues.length > 5" type="button" class="link-btn" (click)="reconAll = !reconAll">{{ reconAll ? 'Show first 5' : 'Show all ' + reconIssues.length }}</button>
+    </div>
+  </section>
 
   <!-- ===== Tabs ===== -->
   <div class="tabs" role="tablist">
@@ -139,10 +206,12 @@
               <th>Asset Name</th>
               <th>Asset Type</th>
               <th>Site</th>
-              <th>Current Location</th>
-              <th>Previous Location</th>
+              <th>Current Location <span class="ds ds-fd" title="Field Device / Location Engine">FD</span></th>
+              <th>Previous Location <span class="ds ds-be" title="Backend: from accepted history">BE</span></th>
               <th><button type="button" class="sort" (click)="sortBy('last')">Last Movement<lucide-icon [img]="icons.ArrowUpDown" [size]="13"></lucide-icon></button></th>
               <th>Source</th>
+              <th>Last Detected <span class="ds ds-fd" title="Field Device: last tag read or scan">FD</span></th>
+              <th>Verification <span class="ds ds-be" title="Backend: explicit verification rules">BE</span></th>
               <th>Status</th>
               <th class="c-act">Actions</th>
             </tr>
@@ -160,15 +229,21 @@
               <td class="c-name">{{ r.asset.name }}</td>
               <td>{{ r.asset.type }}</td>
               <td>{{ r.current.place.site }}</td>
-              <td><span class="loc"><lucide-icon class="pin pin--now" [img]="icons.MapPin" [size]="15"></lucide-icon><span>{{ r.current.place.name }}<small>{{ r.current.place.zone }}</small></span></span></td>
+              <td>
+                <span class="loc"><lucide-icon class="pin pin--now" [img]="icons.MapPin" [size]="15"></lucide-icon><span>{{ r.current.place.name }}<small>{{ r.current.place.zone }}</small></span></span>
+                <span *ngIf="!r.online" class="lk-badge" [title]="'Tracker offline: no detection for over ' + offlineHours + ' h. This is the Last Known Location.'">Last Known Location</span>
+              </td>
               <td><span class="loc"><lucide-icon class="pin" [img]="icons.MapPin" [size]="15"></lucide-icon><span>{{ r.previous || '—' }}</span></span></td>
               <td class="nowrap">{{ fmtDate(r.current.m.at) }}<small class="block">{{ r.current.m.at.slice(11) }}</small></td>
               <td><span class="src" [ngClass]="sourceClass(r.current.m.source)">{{ sourceShort(r.current.m.source) }}</span></td>
+              <td class="nowrap"><span class="trk" [class.trk-off]="!r.online"><i></i>{{ r.online ? 'Online' : 'Offline' }}</span><small class="block">{{ fmtStamp(r.lastDetected) }}</small></td>
+              <td><span class="ver" [ngClass]="verifyClass(r.verify.status)" [title]="r.verify.rule">{{ r.verify.status }}</span><small class="block">{{ confidenceOf(r.current.m) === null ? 'User-declared' : confidenceOf(r.current.m) + '% conf.' }}</small></td>
               <td><span class="status" [ngClass]="statusClass(r.asset.status)"><i></i>{{ r.asset.status }}</span></td>
               <td class="c-act" (click)="$event.stopPropagation()">
                 <span class="menu-wrap">
                   <button type="button" class="icon-btn" (click)="toggleMenu('row-' + r.asset.tag, $event)" aria-haspopup="menu" [attr.aria-expanded]="menuOpen === 'row-' + r.asset.tag" [attr.aria-label]="'Actions for ' + r.asset.tag"><lucide-icon [img]="icons.EllipsisVertical" [size]="18"></lucide-icon></button>
                   <span *ngIf="menuOpen === 'row-' + r.asset.tag" class="menu" role="menu" (click)="$event.stopPropagation()">
+                    <button type="button" role="menuitem" (click)="openDetail(r.asset.tag)">Location details</button>
                     <button type="button" role="menuitem" (click)="open(r.asset.tag)">View location history</button>
                     <button type="button" role="menuitem" (click)="openForm(r.asset.tag)">Record movement event</button>
                     <button type="button" role="menuitem" (click)="openDetails(r.asset.tag)">View asset details</button>
@@ -176,7 +251,7 @@
                 </span>
               </td>
             </tr>
-            <tr *ngIf="!pageSummary.length"><td colspan="11" class="empty">No assets match the filters.</td></tr>
+            <tr *ngIf="!pageSummary.length"><td colspan="13" class="empty">No assets match the filters.</td></tr>
           </tbody>
         </table>
       </div>
@@ -207,6 +282,7 @@
       </div>
 
       <!-- Location-change events -->
+      <p *ngIf="tab === 'events'" class="info-note"><lucide-icon [img]="icons.Info" [size]="16"></lucide-icon><span>Only <strong>accepted location-change events</strong> are recorded here: a new zone confirmed by the Location Engine (stable for the dwell threshold), a scan, an authorised manual entry or an ERP/MES transaction. Individual BLE / GPS transmissions stay in Tracking &amp; Telemetry.</span></p>
       <div *ngIf="tab === 'events'" class="table-wrap">
         <table class="lo-table">
           <thead>
@@ -219,6 +295,7 @@
               <th>Site</th>
               <th>Movement</th>
               <th>Source</th>
+              <th>Verification</th>
               <th>Dwell Time</th>
               <th>Recorded By</th>
             </tr>
@@ -233,10 +310,11 @@
               <td>{{ e.place.site }}</td>
               <td><span class="mv" [class.mv-out]="e.m.movement === 'Out'" [class.mv-move]="e.m.movement === 'Move'">{{ e.m.movement }}</span></td>
               <td><span class="src" [ngClass]="sourceClass(e.m.source)">{{ sourceShort(e.m.source) }}</span></td>
+              <td><ng-container *ngIf="eventVerify(e) as v"><span class="ver" [ngClass]="verifyClass(v.status)" [title]="v.rule">{{ v.status }}</span></ng-container></td>
               <td class="nowrap">{{ e.dwell === null ? 'Current' : fmtDwell(e.dwell) }}</td>
               <td>{{ e.m.by }}</td>
             </tr>
-            <tr *ngIf="!pageEvents.length"><td colspan="10" class="empty">No location changes match the filters.</td></tr>
+            <tr *ngIf="!pageEvents.length"><td colspan="11" class="empty">No location changes match the filters.</td></tr>
           </tbody>
         </table>
       </div>
@@ -310,9 +388,73 @@
           </ul>
         </div>
       </section>
+
+      <section class="card panel chart-card">
+        <h2>Who Answers What</h2>
+        <ul class="resp">
+          <li *ngFor="let r of responsibilities" [class.is-here]="!r.link">
+            <a *ngIf="r.link; else here" [routerLink]="r.link">{{ r.name }}</a>
+            <ng-template #here><strong>{{ r.name }}</strong><span class="here-tag">this page</span></ng-template>
+            <span>{{ r.q }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card panel chart-card">
+        <h2>Verification Rules</h2>
+        <ol class="rules">
+          <li *ngFor="let v of verificationRules">{{ v }}</li>
+        </ol>
+        <p class="muted">Authorised location users: {{ authorizedUsers.join(', ') }} and each asset's custodian. Manual entries are not automatically unverified.</p>
+      </section>
     </aside>
   </div>
 </section>
+
+<!-- ===== Location details drawer ===== -->
+<div *ngIf="detail as d" class="overlay overlay--side" (click)="detailTag = ''">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="lo-detail-title" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2 id="lo-detail-title">{{ d.row.asset.tag }} · Location Details</h2>
+      <button type="button" class="icon-btn" (click)="detailTag = ''" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18"></lucide-icon></button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-sub"><strong>{{ d.row.asset.name }}</strong> · {{ modelOf(d.row.asset) }} · {{ d.row.asset.type }}</p>
+      <div *ngIf="!d.row.online" class="lk-banner"><lucide-icon [img]="icons.TriangleAlert" [size]="16"></lucide-icon>Tracker offline since {{ fmtStamp(d.row.lastDetected) }}: showing the Last Known Location.</div>
+      <dl class="dkv">
+        <dt>Asset ID &amp; Name <span class="ds ds-lm">LM</span></dt><dd>{{ d.row.asset.tag }} · {{ d.row.asset.name }}</dd>
+        <dt>{{ d.row.online ? 'Current Location' : 'Last Known Location' }} <span class="ds ds-fd">FD</span></dt><dd>{{ d.row.current.place.name }}</dd>
+        <dt>Previous Location <span class="ds ds-be">BE</span></dt><dd>{{ d.row.previous || '—' }}</dd>
+        <dt>Site / Building / Floor / Zone <span class="ds ds-lm">LM</span></dt><dd>{{ d.row.current.place.site }} / {{ d.building }} / {{ d.floor }} / {{ d.row.current.place.zone }}</dd>
+        <dt>Location Source <span class="ds" [ngClass]="d.row.current.m.source === 'ERP/MES Sync' ? 'ds-ext' : d.row.current.m.source === 'Manual Update' ? 'ds-fe' : 'ds-fd'">{{ d.row.current.m.source === 'ERP/MES Sync' ? 'EXT' : d.row.current.m.source === 'Manual Update' ? 'FE' : 'FD' }}</span></dt>
+        <dd><span class="src" [ngClass]="sourceClass(d.row.current.m.source)">{{ sourceShort(d.row.current.m.source) }}</span> · recorded by {{ d.row.current.m.by }}</dd>
+        <dt>Last Movement <span class="ds ds-be">BE</span></dt><dd>{{ fmtStamp(d.row.current.m.at) }} · {{ d.row.current.m.remarks }}</dd>
+        <dt>Last Detected Time <span class="ds ds-fd">FD</span></dt><dd>{{ fmtStamp(d.row.lastDetected) }} <span class="trk" [class.trk-off]="!d.row.online"><i></i>{{ d.row.online ? 'Online' : 'Offline' }}</span></dd>
+        <dt>Coordinates <span class="ds ds-fd">FD</span></dt><dd>{{ d.row.current.place.lat | number: '1.5-5' }}, {{ d.row.current.place.lng | number: '1.5-5' }}</dd>
+        <dt>Verification Status <span class="ds ds-be">BE</span></dt><dd><span class="ver" [ngClass]="verifyClass(d.row.verify.status)">{{ d.row.verify.status }}</span><small class="block">{{ d.row.verify.rule }}</small></dd>
+        <dt>Accuracy &amp; Confidence <span class="ds ds-be">BE</span></dt><dd>{{ d.accuracy }} · {{ d.confidence === null ? 'User-declared (no device confidence)' : d.confidence + '% confidence' }}</dd>
+        <dt>Dwell Time (here) <span class="ds ds-be">BE</span></dt><dd>{{ fmtDwell(d.dwellNow) }}</dd>
+        <dt>Assigned Location <span class="ds ds-lm">LM</span></dt><dd>{{ d.assigned.name }} <small class="block">from Assignment · {{ d.assigned.name === d.row.current.place.name ? 'matches observed' : 'differs from observed (see Location Reconciliation)' }}</small></dd>
+        <dt>Location History <span class="ds ds-be">BE</span></dt><dd>{{ d.row.changes }} accepted changes · <button type="button" class="link-btn" (click)="detailTag = ''; open(d.row.asset.tag)">Open history</button></dd>
+      </dl>
+
+      <h3 class="drawer-h"><lucide-icon [img]="icons.Tags" [size]="16"></lucide-icon>Tag Association History <span class="ds ds-fd">FD</span><small>from Tracking &amp; IoT (read-only)</small></h3>
+      <table class="lo-table tag-table">
+        <thead><tr><th>Tag / Device</th><th>Technology</th><th>Linked</th><th>Unlinked</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let l of d.links" [class.is-done]="l.to">
+            <td><strong>{{ l.tagId }}</strong></td>
+            <td>{{ sourceShort(l.tech) }}</td>
+            <td class="nowrap">{{ fmtDate(l.from) }}</td>
+            <td class="nowrap">{{ l.to ? fmtDate(l.to) : 'Active' }}</td>
+            <td>{{ l.note }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">Tags are linked and unlinked in <a routerLink="/tracking-iot/tag-management">Tag Management</a>; this page only reads the association log.</p>
+    </div>
+  </aside>
+</div>
 
 <!-- ===== Movement event ===== -->
 <div *ngIf="form as f" class="overlay" (click)="form = null">
@@ -328,7 +470,8 @@
         <label class="field"><span class="field-label">Movement Type</span><select class="control" [(ngModel)]="f.movement" name="mv"><option value="In">In</option><option value="Out">Out</option><option value="Move">Move</option></select></label>
         <label class="field"><span class="field-label">Date &amp; Time <em>*</em></span><input class="control" type="datetime-local" [(ngModel)]="f.at" name="at" /></label>
       </div>
-      <label class="field"><span class="field-label">Source</span><select class="control" [(ngModel)]="f.source" name="src"><option *ngFor="let s of sources" [value]="s.value">{{ s.value }}</option></select></label>
+      <label class="field"><span class="field-label">Source</span><select class="control" [(ngModel)]="f.source" name="src"><option *ngFor="let s of sources" [value]="s.value">{{ s.short }}</option></select></label>
+      <p *ngIf="f.source === 'Manual Update'" class="hint">Manual Entry by you ({{ authorizedUsers[0] }}, authorised location user) is recorded as <strong>Verified</strong>; entries by other users go to Pending Review.</p>
       <label class="field"><span class="field-label">Remarks</span><input class="control" [(ngModel)]="f.remarks" name="rem" placeholder="Reason for the move" /></label>
       <p *ngIf="formError" class="form-error" role="alert">{{ formError }}</p>
     </div>

@@ -38,12 +38,24 @@ import {
   Trash2,
   Upload,
   X,
+  Ban,
+  CircleCheck,
+  Clock,
+  Gavel,
+  ListChecks,
+  Lock,
 } from 'lucide-angular';
 import {
   CATEGORIES,
   DISPOSALS,
   DISPOSAL_IMAGES,
   DISPOSAL_METHODS,
+  DISPOSAL_STAGES,
+  METHOD_EVIDENCE,
+  PRE_CHECKS,
+  PreCheck,
+  PreCheckKey,
+  defaultCost,
   DisposalItem,
   DisposalMethod,
   DisposalRequest,
@@ -62,6 +74,7 @@ import {
   lifeUsed,
   netBookValue,
   plannedReplacement,
+  preDisposalChecklist,
   stageName,
   stageOf,
   syncWithDisposal,
@@ -180,18 +193,20 @@ interface Vendor {
 const VENDORS: Vendor[] = [
   { name: 'Green Recycle LLC', methods: ['Recycle'], address: 'P.O. Box 12345, Dubai, UAE', license: 'TRN-123456789', contact: 'Mohammed Al Hassan', phone: '+971 50 123 4567' },
   { name: 'EcoTech Disposal', methods: ['Recycle', 'Scrap'], address: 'Industrial Area 4, Sharjah, UAE', license: 'TRN-234567891', contact: 'Priya Nair', phone: '+971 55 234 5678' },
-  { name: 'Gulf Scrap Traders', methods: ['Scrap', 'Sell', 'Auction'], address: 'Al Quoz Industrial 3, Dubai, UAE', license: 'TRN-345678912', contact: 'Imran Qureshi', phone: '+971 52 345 6789' },
+  { name: 'Gulf Scrap Traders', methods: ['Scrap', 'Sale', 'Auction'], address: 'Al Quoz Industrial 3, Dubai, UAE', license: 'TRN-345678912', contact: 'Imran Qureshi', phone: '+971 52 345 6789' },
   { name: 'Dell Asset Recovery', methods: ['Return to Vendor'], address: 'Dubai Internet City, Dubai, UAE', license: 'TRN-456789123', contact: 'Sarah Thompson', phone: '+971 4 456 7890' },
-  { name: 'Emirates Charity Foundation', methods: ['Donate'], address: 'Al Barsha 1, Dubai, UAE', license: 'TRN-567891234', contact: 'Fatima Al Mansoori', phone: '+971 56 567 8901' },
-  { name: 'Emirates Auction House', methods: ['Sell', 'Auction'], address: 'Al Aweer, Dubai, UAE', license: 'TRN-678912345', contact: 'Khalid Rahman', phone: '+971 50 678 9012' },
+  { name: 'Emirates Charity Foundation', methods: ['Donation'], address: 'Al Barsha 1, Dubai, UAE', license: 'TRN-567891234', contact: 'Fatima Al Mansoori', phone: '+971 56 567 8901' },
+  { name: 'Emirates Auction House', methods: ['Sale', 'Auction'], address: 'Al Aweer, Dubai, UAE', license: 'TRN-678912345', contact: 'Khalid Rahman', phone: '+971 50 678 9012' },
 ];
 
-/** Method cards on the Disposal Method step; Sell and Auction stay in the dropdown. */
+/** Method cards on the Disposal Method step (Sale, Auction, Recycle, Scrap, Donation, Return to Vendor). */
 const METHOD_CARDS: { method: DisposalMethod; text: string; tone: string }[] = [
   { method: 'Recycle', text: 'Send to certified recycler for environmentally responsible disposal.', tone: 'green' },
   { method: 'Scrap', text: 'Dispose as scrap (material recovery).', tone: 'red' },
   { method: 'Return to Vendor', text: 'Return to original vendor or supplier.', tone: 'blue' },
-  { method: 'Donate', text: 'Donate to approved organization.', tone: 'pink' },
+  { method: 'Donation', text: 'Donate to an approved organization.', tone: 'pink' },
+  { method: 'Sale', text: 'Sell to a buyer at or above the valuation.', tone: 'violet' },
+  { method: 'Auction', text: 'List with an auction house; highest bid wins.', tone: 'violet' },
 ];
 
 /** Supporting information shown beside the Disposal Method step. */
@@ -199,8 +214,8 @@ const METHOD_NOTES: Record<DisposalMethod, string> = {
   Recycle: 'Assets will be processed as per company e-waste policy. A certificate of recycling will be obtained from the vendor.',
   Scrap: 'Assets will be stripped of reusable parts and data before scrapping. A scrap receipt will be obtained from the vendor.',
   'Return to Vendor': 'Assets will be returned under the purchase or lease agreement. A return acknowledgement will be obtained from the vendor.',
-  Donate: 'Assets will be wiped and handed over to the approved organization. A donation receipt will be obtained.',
-  Sell: 'Assets will be sold at or above the estimated value. A sale invoice will be obtained from the buyer.',
+  Donation: 'Assets will be wiped and handed over to the approved organization. A donation receipt will be obtained.',
+  Sale: 'Assets will be sold at or above the estimated value. A sale invoice will be obtained from the buyer.',
   Auction: 'Assets will be listed with the auction house. The final bid and settlement will be recorded against this request.',
 };
 
@@ -263,12 +278,14 @@ interface PendingFile {
     '../../asset-assignment/asset-assignment-table.css',
     '../../asset-assignment/assign-asset/assign-asset.css',
     './new-disposal.css',
+    '../disposal-ext.css',
   ],
 })
 export class NewDisposal implements OnDestroy {
   readonly icons = {
     ArrowLeft, ArrowRight, ArrowUpDown, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, CloudUpload, EllipsisVertical, FileSpreadsheet,
     FileText, Funnel, GripVertical, HandHeart, Hexagon, Image, Info, MapPin, Package, Paperclip, Pencil, Plus, Recycle, RefreshCw, Save, Search, Send, ShieldCheck, Tag, Trash2, Upload, X,
+    Ban, CircleCheck, Clock, Gavel, ListChecks, Lock,
   };
   readonly steps = STEPS;
   readonly reasons = REASONS;
@@ -281,7 +298,7 @@ export class NewDisposal implements OnDestroy {
   readonly methods = DISPOSAL_METHODS;
   readonly methodCards = METHOD_CARDS;
   readonly methodIcons: Record<DisposalMethod, typeof Recycle> = {
-    Recycle, Scrap: Trash2, 'Return to Vendor': RefreshCw, Donate: HandHeart, Sell: Tag, Auction: Tag,
+    Recycle, Scrap: Trash2, 'Return to Vendor': RefreshCw, Donation: HandHeart, Sale: Tag, Auction: Gavel,
   };
   readonly approverChoices = APPROVERS;
   readonly approvalTypes: ApprovalType[] = ['Mandatory', 'Optional'];
@@ -345,6 +362,8 @@ export class NewDisposal implements OnDestroy {
   contactNumber = VENDORS[0].phone;
   expectedDate = '';
   instructions = '';
+  /** Disposal cost (INR); null = the method's typical cost. */
+  disposalCost: number | null = null;
 
   // 4. Approval & attachments
   approvals: ApprovalStep[] = DEFAULT_CHAIN.map((a) => ({ ...a }));
@@ -382,6 +401,7 @@ export class NewDisposal implements OnDestroy {
         if (!this.vendor) return 'Choose the vendor.';
         if (!this.expectedDate) return 'Choose the expected disposal date.';
         if (this.expectedDate && this.expectedDate < this.requestDate) return 'Expected disposal date can\'t be before the request date.';
+        if (this.disposalCost != null && this.disposalCost < 0) return 'Disposal cost can\'t be negative.';
         return '';
       case 4:
         if (!this.approvals.length) return 'Add at least one approver.';
@@ -771,6 +791,84 @@ export class NewDisposal implements OnDestroy {
     return Image;
   }
 
+  // ===== Valuation, pre-disposal checks and post-disposal actions (review 4.17) =====
+
+  /** Current book value of an asset (Financial / ERP): net book value for registered assets, otherwise the register's figure. */
+  bookValueOf(a: CandidateAsset): number {
+    return this.lifecycle.get(a.tag)?.bookValue ?? Math.round(a.value * 1.25);
+  }
+
+  get totalBookValue(): number {
+    return this.chosen.reduce((n, a) => n + this.bookValueOf(a), 0);
+  }
+
+  /** Disposal cost: entered, or the method's typical cost. */
+  get effectiveCost(): number {
+    return this.disposalCost ?? defaultCost(this.method, this.totalValue);
+  }
+
+  /** Disposal value − disposal cost − book value (positive = gain). */
+  get gainLoss(): number {
+    return this.totalValue - this.effectiveCost - this.totalBookValue;
+  }
+
+  /** Final approver of the chain (the request's Approver). */
+  get finalApprover(): string {
+    return this.approvals[this.approvals.length - 1]?.approver ?? '';
+  }
+
+  get evidenceDoc(): string {
+    return METHOD_EVIDENCE[this.method].replace(/_/g, ' ');
+  }
+
+  /** The 7 pre-disposal checks of one selected asset (registered assets read their owner modules; demo assets use the register). */
+  checksFor(a: CandidateAsset): PreCheck[] {
+    const registered = findAsset(a.tag);
+    if (registered && this.lifecycle.has(a.tag)) return preDisposalChecklist(registered);
+    const it = a.category === 'IT Equipment' || a.category === 'Networking';
+    const blocked: Partial<Record<PreCheckKey, string>> = {};
+    if (/under repair/i.test(a.condition)) blocked.wo = 'Open repair work order in Maintenance';
+    if (a.status === 'Active') blocked.custody = `In use at ${a.locationDetail}; return to store (Movement & Custody)`;
+    if (/^(SR|SW)-/.test(a.tag)) blocked.deps = 'Critical dependency: downstream assets connected (Relationships)';
+    if (/^(SR|PC)-/.test(a.tag)) blocked.components = 'Installed drives / memory to detach or dispose with the parent';
+    if (it) blocked.compliance = 'Data wipe certificate (NIST 800-88) required before execution';
+    const pass: Record<PreCheckKey, string> = {
+      wo: 'No open work orders', custody: 'In store; no assignment or custody', deps: 'No critical dependencies', components: 'No installed components',
+      compliance: 'No regulatory hold', financial: `Book value INR ${this.bookValueOf(a).toLocaleString('en-IN')} confirmed in ERP`, tags: 'RFID tag to be released at closure',
+    };
+    return PRE_CHECKS.map((c) => (blocked[c.key] ? { ...c, state: 'blocked' as const, detail: blocked[c.key]! } : { ...c, state: 'pass' as const, detail: pass[c.key] }));
+  }
+
+  /** Checks of every selected asset, grouped per asset. */
+  get checkGroups(): { asset: CandidateAsset; checks: PreCheck[]; blocked: number }[] {
+    return this.chosen.map((asset) => {
+      const checks = this.checksFor(asset);
+      return { asset, checks, blocked: checks.filter((c) => c.state === 'blocked').length };
+    });
+  }
+
+  get blockedChecks(): number {
+    return this.checkGroups.reduce((n, g) => n + g.blocked, 0);
+  }
+
+  /** What closure triggers in other modules. */
+  readonly postDisposal = [
+    { label: 'Lifecycle marked Disposed', owner: 'Asset Lifecycle', text: 'Pending Disposal → Disposed; the asset record is locked and kept in history' },
+    { label: 'Financial write-off posted', owner: 'Financial / ERP', text: 'Book value written off; disposal value and cost posted (gain / loss)' },
+    { label: 'Trackers & tags released', owner: 'Tracking & IoT', text: 'RFID / BLE / GPS allocations released for reuse' },
+    { label: 'Evidence preserved', owner: 'Audit & Compliance', text: 'Certificates & evidence archived read-only' },
+  ];
+
+  readonly dataSources = [
+    { code: 'FE', label: 'Frontend Input' },
+    { code: 'LM', label: 'Linked Master' },
+    { code: 'BE', label: 'Backend Processing' },
+    { code: 'FD', label: 'Field Device' },
+    { code: 'EXT', label: 'External Integration' },
+  ];
+
+  readonly workflowStages = DISPOSAL_STAGES;
+
   // ===== Summary =====
 
   /** Asset shown in the side card: the first one included. */
@@ -821,6 +919,15 @@ export class NewDisposal implements OnDestroy {
     this.save('Pending');
   }
 
+  /** Blocked checks across the selected assets, carried to the request's Dependency Check step. */
+  private blockedMap(): Partial<Record<PreCheckKey, string>> {
+    const out: Partial<Record<PreCheckKey, string>> = {};
+    for (const g of this.checkGroups) {
+      for (const c of g.checks) if (c.state === 'blocked') out[c.key] = (out[c.key] ? out[c.key] + '; ' : '') + `${g.asset.tag}: ${c.detail}`;
+    }
+    return out;
+  }
+
   private save(status: DisposalStatus): void {
     const first = this.chosen[0];
     const items: DisposalItem[] = this.chosen.map(({ assetName, tag, category, model, serial, location, condition, value }) => ({
@@ -836,6 +943,7 @@ export class NewDisposal implements OnDestroy {
       locationDetail: first?.locationDetail ?? '-',
       method: this.method,
       status,
+      stage: status === 'Draft' ? 'Disposal Request' : 'Technical Assessment',
       requested: `${this.requestDate}T${nowStamp().slice(11)}`,
       requestedBy: this.requestedBy,
       reason: this.reason,
@@ -843,6 +951,12 @@ export class NewDisposal implements OnDestroy {
       model: first?.model ?? '',
       manufacturer: first?.manufacturer ?? '',
       value: this.totalValue,
+      cost: this.effectiveCost,
+      bookValue: this.totalBookValue,
+      approver: this.finalApprover,
+      vendor: this.vendor,
+      disposalDate: this.expectedDate,
+      blocked: this.blockedMap(),
       attachments: this.files.map(({ name, size, added }) => ({ name, size, added })),
       notes: [this.justification, this.instructions, this.remarks]
         .map((t) => t.trim())

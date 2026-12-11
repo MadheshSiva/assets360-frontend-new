@@ -35,17 +35,125 @@ export interface AssetHistory {
   movements: Movement[];
 }
 
-/** How a location change was captured, with its short name for tables and charts. */
+/** How a location change was captured (review 4.7: the full source list), with its short name for tables and charts. */
 export const LOCATION_SOURCES: { value: string; short: string }[] = [
-  { value: 'BLE Tag', short: 'BLE' },
   { value: 'GPS Tag', short: 'GPS' },
-  { value: 'Manual Update', short: 'Manual' },
-  { value: 'QR Scan', short: 'QR Scan' },
+  { value: 'BLE Tag', short: 'BLE' },
+  { value: 'BLE AoA', short: 'BLE AoA' },
+  { value: 'UWB Tag', short: 'UWB' },
   { value: 'RFID Gate', short: 'RFID' },
+  { value: 'Wi-Fi Positioning', short: 'Wi-Fi' },
+  { value: 'QR Scan', short: 'Barcode/QR' },
+  { value: 'Manual Update', short: 'Manual Entry' },
+  { value: 'ERP/MES Sync', short: 'ERP/MES' },
 ];
 
 export function sourceShort(source: string): string {
   return LOCATION_SOURCES.find((s) => s.value === source)?.short ?? source;
+}
+
+export type SourceKind = 'device' | 'scan' | 'manual' | 'system';
+
+/** Typical accuracy and base confidence per source (DEMO MODE: the Location Engine returns these per reading). */
+export const SOURCE_META: Record<string, { kind: SourceKind; accuracy: string; confidence: number }> = {
+  'GPS Tag': { kind: 'device', accuracy: '±5 m', confidence: 88 },
+  'BLE Tag': { kind: 'device', accuracy: '±3 m', confidence: 82 },
+  'BLE AoA': { kind: 'device', accuracy: '±0.5 m', confidence: 93 },
+  'UWB Tag': { kind: 'device', accuracy: '±0.3 m', confidence: 96 },
+  'RFID Gate': { kind: 'device', accuracy: 'Gate / zone (±2 m)', confidence: 90 },
+  'Wi-Fi Positioning': { kind: 'device', accuracy: '±8 m', confidence: 70 },
+  'QR Scan': { kind: 'scan', accuracy: 'Scan point (±1 m)', confidence: 98 },
+  'Manual Update': { kind: 'manual', accuracy: 'Zone level (user-declared)', confidence: 0 },
+  'ERP/MES Sync': { kind: 'system', accuracy: 'Site / work-centre level', confidence: 80 },
+};
+
+/** Device readings below this confidence are not trusted until a second read or a scan confirms them. */
+export const MIN_CONFIDENCE = 75;
+/** A tracker that has not reported for this long is offline: its asset shows a Last Known Location. */
+export const OFFLINE_AFTER_HOURS = 24;
+/** People allowed to set a location by hand (custodians are allowed for their own assets). DEMO MODE. */
+export const AUTHORIZED_LOCATION_USERS = ['Rex Kumar', 'Stores Team', 'Facility Supervisor', 'Location Manager'];
+
+export type Verification = 'Verified' | 'Pending Review' | 'Unverified';
+
+/** Confidence (%) of one accepted location change; null for manual entries (user-declared). */
+export function confidenceOf(m: Movement): number | null {
+  const meta = SOURCE_META[m.source];
+  if (!meta || meta.kind === 'manual') return null;
+  if (meta.kind !== 'device') return meta.confidence;
+  return Math.min(99, meta.confidence + ((m.id * 7 + m.at.charCodeAt(m.at.length - 1)) % 11) - 5);
+}
+
+/**
+ * Explicit verification rules (review 4.7 / §11: manual entries are NOT automatically unverified):
+ * 1. Barcode/QR scan at the location → Verified.  2. ERP/MES transaction → Verified (system of record).
+ * 3. Manual entry by the asset's custodian or an authorised location user → Verified; by anyone else → Pending Review (supervisor approval).
+ * 4. Device reading (GPS, BLE, BLE AoA, UWB, RFID, Wi-Fi) with confidence ≥ 75% → Verified; below → Unverified until confirmed.
+ */
+export function verificationOf(m: Movement, custodian: string): { status: Verification; rule: string } {
+  const meta = SOURCE_META[m.source];
+  if (!meta) return { status: 'Unverified', rule: 'Unknown source' };
+  if (meta.kind === 'scan') return { status: 'Verified', rule: 'Physical scan at the location' };
+  if (meta.kind === 'system') return { status: 'Verified', rule: 'ERP/MES transaction (system of record)' };
+  if (meta.kind === 'manual') {
+    return m.by === custodian || AUTHORIZED_LOCATION_USERS.includes(m.by)
+      ? { status: 'Verified', rule: `Manual entry by authorised user (${m.by})` }
+      : { status: 'Pending Review', rule: `Manual entry by ${m.by}: awaiting supervisor approval` };
+  }
+  const c = confidenceOf(m) ?? 0;
+  return c >= MIN_CONFIDENCE
+    ? { status: 'Verified', rule: `Device reading, confidence ${c}% (≥ ${MIN_CONFIDENCE}%)` }
+    : { status: 'Unverified', rule: `Low confidence ${c}% (< ${MIN_CONFIDENCE}%): awaiting a confirming read or scan` };
+}
+
+/** Building and floor of a place (the zone text carries them for office sites, e.g. "Building A - Level 2"). */
+export function placeParts(p: Place): { building: string; floor: string } {
+  const m = /^(Building \w+)\s*-\s*(.+)$/.exec(p.zone);
+  if (m) return { building: m[1], floor: m[2] };
+  if (p.site === '—') return { building: '—', floor: '—' };
+  if (p.type === 'Deployment' || /yard|outdoor/i.test(`${p.zone} ${p.name}`)) return { building: 'Outdoor', floor: 'Ground' };
+  const building = p.name.startsWith('Building') ? p.name : p.site.startsWith('Building') ? p.site : p.name;
+  return { building, floor: /roof/i.test(p.zone) ? 'Roof' : /floor/i.test(p.zone) ? p.zone : 'Ground' };
+}
+
+/** A tag or tracker linked to the asset (owned by Tracking & IoT / Tag Management). */
+export interface TagLink {
+  tagId: string;
+  tech: string;
+  /** "YYYY-MM-DD" */
+  from: string;
+  /** "YYYY-MM-DD"; empty while still linked. */
+  to: string;
+  note: string;
+}
+
+export function tagHash(tag: string): number {
+  let h = 0;
+  for (const ch of tag) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+/** Tag association history (DEMO MODE: read-only copy of Tracking & IoT's device-association log). */
+export function tagLinksOf(asset: AssetRecord): TagLink[] {
+  if (asset.tag === 'GEN-00045') {
+    return [
+      { tagId: 'GPS-TRK-0451', tech: 'GPS Tag', from: '2025-03-12', to: '', note: 'Replacement tracker on the Caterpillar C250D6E enclosure' },
+      { tagId: 'RFID-E200-0045', tech: 'RFID Gate', from: '2024-06-01', to: '', note: 'Fixed-asset UHF tag, read at plant gates' },
+      { tagId: 'QR-GEN-00045', tech: 'QR Scan', from: '2024-06-01', to: '', note: 'Asset label (Tag Management)' },
+      { tagId: 'GPS-TRK-0219', tech: 'GPS Tag', from: '2024-06-01', to: '2025-03-12', note: 'Unlinked: battery failure, replaced' },
+    ];
+  }
+  const h = tagHash(asset.tag);
+  const counts = new Map<string, number>();
+  for (const m of historyOf(asset).movements) if (SOURCE_META[m.source]?.kind === 'device') counts.set(m.source, (counts.get(m.source) ?? 0) + 1);
+  const tech = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'BLE Tag';
+  const code = sourceShort(tech).replace(/\W/g, '').toUpperCase();
+  const links: TagLink[] = [
+    { tagId: `${code}-${String(h % 10_000).padStart(4, '0')}`, tech, from: `2025-0${1 + (h % 9)}-15`, to: '', note: 'Active tracker' },
+    { tagId: `QR-${asset.tag}`, tech: 'QR Scan', from: '2024-05-20', to: '', note: 'Asset label (Tag Management)' },
+  ];
+  if (h % 3 === 0) links.push({ tagId: `${code}-${String((h >>> 4) % 10_000).padStart(4, '0')}`, tech, from: '2024-05-20', to: links[0].from, note: 'Unlinked: tag replaced' });
+  return links;
 }
 
 const SOURCE = DATA as unknown as { locations: Place[]; geofence: [number, number][]; assets: Record<string, AssetHistory> };
@@ -83,8 +191,8 @@ function buildHistory(asset: AssetRecord): AssetHistory {
   const remarks: Record<string, string> = {
     Operational: 'Moved to operating area', Maintenance: 'Sent for preventive maintenance', Storage: 'Moved to storage', Deployment: 'Deployed to client site',
   };
-  // Weighted like a site that is mostly tag-tracked: BLE, then manual updates, QR scans, GPS and RFID gates
-  const sources = ['BLE Tag', 'BLE Tag', 'BLE Tag', 'BLE Tag', 'Manual Update', 'Manual Update', 'Manual Update', 'QR Scan', 'GPS Tag', 'RFID Gate'];
+  // Weighted like a site that is mostly tag-tracked: BLE, then manual entries, scans, GPS, RFID gates, AoA / UWB anchors, Wi-Fi and ERP/MES
+  const sources = ['BLE Tag', 'BLE Tag', 'BLE Tag', 'BLE AoA', 'Manual Update', 'Manual Update', 'QR Scan', 'GPS Tag', 'RFID Gate', 'UWB Tag', 'Wi-Fi Positioning', 'Wi-Fi Positioning', 'ERP/MES Sync'];
   const movements: Movement[] = [];
   // Latest movement within the four days before the demo's base day (then shifted to end today)
   let t = parseLocal('2026-10-15T08:00').getTime() - Math.floor(rnd() * 4 * 24 * 4) * 15 * 60_000;
@@ -97,7 +205,7 @@ function buildHistory(asset: AssetRecord): AssetHistory {
     const source = sources[Math.floor(rnd() * sources.length)];
     movements.push({
       id: count - i, at: stamp(new Date(t)), location: place.name, movement: i === count - 1 ? 'Move' : 'In', source,
-      remarks: remarks[place.type] ?? 'Internal movement', by: source === 'Manual Update' ? asset.custodian : 'System',
+      remarks: remarks[place.type] ?? 'Internal movement', by: source === 'Manual Update' ? (i % 3 === 1 ? 'Shift Operator' : asset.custodian) : source === 'ERP/MES Sync' ? 'ERP Interface' : 'System',
     });
     t -= (24 + Math.floor(rnd() * 140)) * 3_600_000 + Math.floor(rnd() * 4) * 15 * 60_000;
   }

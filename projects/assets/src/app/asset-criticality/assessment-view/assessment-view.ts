@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule, ArrowRight, Ban, CircleCheck, CircleX, Clock, Pencil, RefreshCw, ShieldAlert, TriangleAlert } from 'lucide-angular';
 import { AuthService, CRITICALITY_LEVEL_COLORS, CriticalityLevelName, bandRange } from 'shared-ui';
 import { CriticalityActor, CriticalityApiService, CriticalityAssessment, statusText } from '../criticality-api.service';
+import { CriticalityReviewPanel } from '../criticality-review-panel/criticality-review-panel';
 
 /**
  * Assets › Asset Criticality › Assessment (read-only record with its approval workflow).
@@ -14,7 +15,7 @@ import { CriticalityActor, CriticalityApiService, CriticalityAssessment, statusT
 @Component({
   selector: 'app-criticality-assessment-view',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, RouterModule, LucideAngularModule, CriticalityReviewPanel],
   templateUrl: './assessment-view.html',
   styleUrls: [
     '../../asset-status-condition/asset-status-condition.css',

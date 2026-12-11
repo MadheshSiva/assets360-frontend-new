@@ -17,7 +17,7 @@ export interface CatalogAsset {
 
 /** The demo asset register (same tags, names and locations as the Assets module). */
 const REGISTER: CatalogAsset[] = [
-  { tag: 'GEN-00045', name: 'Diesel Generator 250 kVA', type: 'Generator', site: 'Head Office', building: 'Building A', area: 'ER-101', department: 'Facilities', manufacturer: 'Caterpillar', model: 'C9.3', serial: 'CAT-C93-2023-00045' },
+  { tag: 'GEN-00045', name: 'Diesel Generator 250 kVA', type: 'Generator', site: 'Head Office', building: 'Building A', area: 'ER-101', department: 'Facilities', manufacturer: 'Caterpillar', model: 'C250D6E', serial: 'CAT-C93-2023-00045' },
   { tag: 'HVAC-00112', name: 'HVAC Chiller', type: 'Chiller', site: 'Head Office', building: 'Building B', area: 'Roof', department: 'Facilities', manufacturer: 'Carrier', model: '30XA 400', serial: 'CAR-30XA-2022-00112' },
   { tag: 'UPS-00078', name: 'UPS 100 kVA', type: 'UPS', site: 'Data Center', building: 'Building A', area: 'DC Room', department: 'IT', manufacturer: 'Schneider Electric', model: 'Galaxy VS 100', serial: 'SE-GVS-2023-00078' },
   { tag: 'FLT-00021', name: 'Forklift - Electric', type: 'Forklift', site: 'Warehouse', building: 'Main Warehouse', area: 'Loading Bay 2', department: 'Logistics', manufacturer: 'Toyota', model: '8FBE20', serial: 'TOY-8FBE-2021-00021' },

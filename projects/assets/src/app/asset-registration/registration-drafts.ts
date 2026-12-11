@@ -58,6 +58,30 @@ export function saveDraft<T>(id: string, name: string, tag: string, step: number
   return draft.assetRegistrationId;
 }
 
+/** One sample draft so Save Draft & Resume has something to show (started from the Transformer registration template). */
+DRAFTS.push({
+  assetRegistrationId: nextRegistrationId(),
+  basicInformation: { assetName: 'Transformer 1000 kVA', assetTag: 'TRF-00013' },
+  createdAt: '2026-12-09T10:20:00.000Z',
+  updatedAt: '2026-12-10T08:05:00.000Z',
+  step: 1,
+  form: {
+    form: {
+      internalAssetId: 'b1e0c2d4-5a6f-4c3e-8d7b-9f2a1c0e6b13',
+      assetName: 'Transformer 1000 kVA', assetTag: 'TRF-00013', barcode: 'TRF-1000-2026-00013', qrCode: 'QR-TRF-00013',
+      rfidTag: '', model: '', manufacturer: 'siemens', serialNumber: 'SIE-TR-2026-0013', category: 'machinery',
+      subCategory: 'power-generation', assetType: 'transformer', assetSubType: 'step-down', criticality: 'high',
+      functionPurpose: 'primary-power', taggingMethod: 'rfid', assetClass: 'ppe-plant', componentTemplate: '',
+      maintenanceTemplate: 'PM-TRF-Y', inspectionTemplate: 'INSP-TRF-Q',
+      description: '1000 kVA step-down transformer for Building A substation.',
+    },
+    identifiers: [],
+    mappedDevices: [],
+    meters: [],
+    templateCode: 'RT-TRF',
+  },
+});
+
 export function deleteDraft(id: string): void {
   const index = DRAFTS.findIndex((d) => d.assetRegistrationId === id);
   if (index !== -1) DRAFTS.splice(index, 1);

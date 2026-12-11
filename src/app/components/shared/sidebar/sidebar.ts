@@ -41,6 +41,8 @@ export interface NavItem {
   landing?: string;
   // Expand inline under the item even though the submenu has a second level
   inline?: boolean;
+  // Section heading shown above this item inside an inline submenu (e.g. 'Asset Information')
+  heading?: string;
   // Small pill shown after the label (e.g. 'New')
   badge?: string;
   // Not part of the licence: shown with a lock icon, its pages show "Module not activated" (see licence.config.ts)
@@ -215,7 +217,7 @@ export class Sidebar {
       // Expands in place; Asset Lifecycle and Asset Disposal are single pages with their views as tabs
       inline: true,
       children: [
-        { label: 'Asset Registration', path: '/assets/registration' },
+        { label: 'Asset Registration', path: '/assets/registration', heading: 'Asset Master & Classification' },
         { label: 'Asset List', path: '/assets/list' },
         { label: 'Asset Categories', path: '/assets/categories' },
         { label: 'Asset Types & Models', path: '/assets/types-models' },
@@ -225,16 +227,16 @@ export class Sidebar {
         // { label: 'Location History', path: '/assets/location-history' },
         // { label: 'Assignment', path: '/assets/assignment' },
         // { label: 'Maintenance', path: '/assets/maintenance' },
-        { label: 'Asset Relationship', path: '/assets/asset-relationships' },
-        { label: 'Custom Fields', path: '/assets/custom-fields' },
+        { label: 'Asset Relationships', path: '/assets/asset-relationships' },
+        { label: 'Custom Fields', path: '/assets/custom-fields', heading: 'Asset Information' },
         { label: 'Asset Documents', path: '/assets/all-documents' },
         { label: 'Asset Images', path: '/assets/all-images' },
-        { label: 'Asset Status & Condition', path: '/assets/asset-status-condition' },
+        { label: 'Asset Status & Condition', path: '/assets/asset-status-condition', heading: 'Asset Condition & Performance' },
         { label: 'Asset Criticality', path: '/assets/criticality' },
         { label: 'Asset Health Score', path: '/assets/all-health-score' },
-        { label: 'Asset Lifecycle', path: '/assets/lifecycle' },
+        { label: 'Asset Lifecycle', path: '/assets/lifecycle', heading: 'Asset Lifecycle Management' },
         { label: 'Asset Disposal', path: '/assets/disposal' },
-        { label: 'Bulk Import / Export', path: '/assets/bulk-import-export' },
+        { label: 'Bulk Import / Export', path: '/assets/bulk-import-export', heading: 'Data Management' },
         { label: 'Asset Merge / Dedup', path: '/assets/merge-dedup' },
         // { label: 'Service Requests', path: '/assets/service-requests' },
         // { label: 'Asset Audit', path: '/assets/audit' },
@@ -592,7 +594,9 @@ export class Sidebar {
     }
 
     const sidebar = document.querySelector('.sidebar');
-    const width = sidebar?.getBoundingClientRect().width || 280;
+    // getBoundingClientRect is in screen px; the fixed flyout's left is in CSS px scaled by the app zoom (--app-zoom)
+    const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-zoom')) || 1;
+    const width = sidebar ? sidebar.getBoundingClientRect().width / zoom : 280;
 
     this.flyoutPosition = {
       top: 0,
