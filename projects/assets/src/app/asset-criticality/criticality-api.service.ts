@@ -778,7 +778,7 @@ function registrationId(asset: AssetRecord): string {
 
 function emptyRisk(nextReview = ''): CriticalityRiskInfo {
   return {
-    failureConsequences: '', alternativeAvailable: '', downtimeHours: null, financialLoss: null, currency: 'AED',
+    failureConsequences: '', alternativeAvailable: '', downtimeHours: null, financialLoss: null, currency: 'INR',
     safetyEnvConsequences: '', documents: [], riskReference: '', nextReviewDate: nextReview, remarks: '',
   };
 }
@@ -824,7 +824,7 @@ function seed(): void {
       r.assessmentType = prev ? 'Reassessment' : 'Initial';
       prev = r;
     }
-    const current = seedLegacy(asset, s.approvedBy, s.assessmentDate, s.score, asset.criticality, 'Rex Kumar', s.nextReview);
+    const current = seedLegacy(asset, s.approvedBy, s.assessmentDate, s.score, asset.criticality, 'Demo Admin', s.nextReview);
     current.previousLevel = prev?.proposedLevel ?? null;
     current.previousScore = prev?.score ?? null;
     current.baseAssessmentId = prev?.id ?? null;

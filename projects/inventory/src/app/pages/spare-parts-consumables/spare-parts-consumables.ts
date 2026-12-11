@@ -4,7 +4,7 @@ import {
   Bell, CalendarDays, ChartLine, ChevronLeft, ChevronRight, CircleCheck, Clock, Copy, Database, EllipsisVertical, FileText, Funnel, Info,
   LucideAngularModule, Pencil, Plus, Search, Settings, ShoppingCart, Trash2, TriangleAlert, Upload, X
 } from 'lucide-angular';
-import { CartesianChart, MkPageHead, MkToast, RA_COLORS, Toast, aed, dateLabel, downloadCsv, nextId, num } from '../../kit';
+import { CartesianChart, MkPageHead, MkToast, RA_COLORS, Toast, inr, dateLabel, downloadCsv, nextId, num } from '../../kit';
 import { csvRecords, pageNumbers, readFileInput } from '../item-master/table-utils';
 import {
   CONSUMABLE_CATEGORIES, LOCATIONS, MONTHS, PAGE_TEXT, Part, PartType, PurchaseRequest, SEED_PRS, SPARE_CATEGORIES, SUPPLIERS, UOMS,
@@ -36,7 +36,7 @@ export class SparePartsConsumablesPage {
     Pencil, Plus, Search, Settings, ShoppingCart, Trash2, TriangleAlert, Upload, X
   };
   protected readonly num = num;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly partIcon = partIcon;
   protected readonly months = MONTHS;
   protected readonly uoms = UOMS;

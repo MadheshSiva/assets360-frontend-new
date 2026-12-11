@@ -48,7 +48,7 @@ import {
   ASSIGNMENTS, ASSIGNMENT_ROLES, AcceptanceStatus, Assignment, AssignmentRole, AssignmentStatus, AssignmentType, AssetKind, CURRENT_ROLE, CURRENT_USER, DEPARTMENTS, HRMS_EXITS, HrmsExit,
   LOCATIONS, TARGET_LABELS, assigneeChoices, assigneeDetails, isoDate, roleOf, stamp,
 } from './asset-assignment-data';
-import { ASSET_RECORDS, DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
+import { ASSET_RECORDS, DateScopeService, SiteScopeService, siteIdOf, SAMPLE_ASSETS } from 'shared-ui';
 
 type ColumnKey = 'tag' | 'role' | 'type' | 'assignee' | 'from' | 'to' | 'status' | 'acceptance';
 type DetailTab = 'assignment' | 'history' | 'related';
@@ -124,7 +124,7 @@ export class AssetAssignment implements OnDestroy {
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
 
-  /** Assignments at the header site; a location the site list doesn't know falls back to its site ("Meeting Room 1" -> Head Office). */
+  /** Assignments at the header site; a location the site list doesn't know falls back to its site ("Riverside Plant - Zone A" -> Riverside Plant). */
   private get siteAssignments(): Assignment[] {
     return this.siteScope.filter(this.assignments, (a) => (siteIdOf(a.location) ? a.location : a.assigneeSub)).filter((a) => this.dateScope.matches(a.from));
   }
@@ -150,8 +150,8 @@ export class AssetAssignment implements OnDestroy {
 
   hidden = new Set<ColumnKey>();
   checked = new Set<number>();
-  /** Opens on GEN-00045's custodianship, the sample asset that holds several roles at once. */
-  selectedId: number | null = (ASSIGNMENTS.find((a) => a.tag === 'GEN-00045' && a.role === 'Custodianship') ?? ASSIGNMENTS[0])?.id ?? null;
+  /** Opens on the first sample generator's custodianship, the sample asset that holds several roles at once. */
+  selectedId: number | null = (ASSIGNMENTS.find((a) => a.tag === SAMPLE_ASSETS.find((x) => x.typeKey === 'gen')?.tag && a.role === 'Custodianship') ?? ASSIGNMENTS[0])?.id ?? null;
   tab: DetailTab = 'assignment';
   menuOpen = '';
   /** Row actions menu, fixed to the viewport so the scrolling table doesn't clip it. */

@@ -8,7 +8,7 @@ export type TagType = 'Label' | 'Hard Tag' | 'Beacon';
 export type TagStatus = 'Assigned' | 'Available' | 'Inactive';
 
 export interface LinkedAsset {
-  /** Asset code, e.g. GEN-00045 or FL-008. */
+  /** Asset code, e.g. AST-0012. */
   tag: string;
   /** Asset name (or "Asset" when the API has none), shown before the code. */
   kind: string;

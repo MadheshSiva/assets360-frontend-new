@@ -44,6 +44,7 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SAMPLE_ASSETS, mockOnly } from 'shared-ui';
 import { ComponentMaintenance, type MaintenanceData } from './component-maintenance/component-maintenance';
 import { ComponentServiceHistory, buildMockServiceHistory, type ServiceRecord } from './component-service-history/component-service-history';
 import {
@@ -150,38 +151,46 @@ function part(
   };
 }
 
-function buildMockAssets(): AssetRecord[] {
+const REL_ANCHOR = Date.UTC(2026, 9, 15);
+/** Shifts a template date so the demo data is relative to today (the template was written on REL_ANCHOR). */
+function rel(iso: string): string {
+  const t = new Date();
+  const shift = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - REL_ANCHOR) / 86_400_000);
+  return new Date(Date.parse(iso) + shift * 86_400_000).toISOString().slice(0, 10);
+}
+
+function buildRawAssets(): AssetRecord[] {
   return [
     {
-      name: 'Diesel Generator 250 kVA',
-      tag: 'GEN-00045',
+      name: 'Generator 250 kVA',
+      tag: 'AST-0001',
       type: 'Generator',
-      model: 'C250D6E',
-      manufacturer: 'Caterpillar',
-      location: 'Head Office - Building A',
+      model: 'G250',
+      manufacturer: 'Meridian Power',
+      location: 'Riverside Plant - Production Block 1',
       area: 'Plant Room',
       custodian: 'Ahmed Basim',
       status: 'Active',
       icon: 'generator',
       components: [
         part('Engine Assembly', 'ENG-001', 'engine', {
-          model: 'C9.3B', manufacturer: 'Caterpillar', partNumber: '490-1022', serialNumber: 'SN-ENG-2026-001',
-          installedDate: '2026-01-15', lifeUsed: 4000, lifeTotal: 30000, entity: 'Sub-asset',
+          model: 'MP-250D-E', manufacturer: 'Meridian Power', partNumber: '490-1022', serialNumber: 'SN-ENG-2026-001',
+          installedDate: rel('2026-01-15'), lifeUsed: 4000, lifeTotal: 30000, entity: 'Sub-asset',
           description: 'Diesel engine assembly including the intake and lubrication filters. Independently managed sub-asset.',
           children: [
             part('Air Filter', 'AF-001', 'filter', {
-              model: 'CAT-AF250', manufacturer: 'Caterpillar', partNumber: '1R-1808', serialNumber: 'SN-AF-2026-001',
-              installedDate: '2026-01-15', expectedReplacement: '2027-01-15', lifeUsed: 4000, lifeTotal: 10000,
+              model: 'MP-AF250', manufacturer: 'Meridian Power', partNumber: '1R-1808', serialNumber: 'SN-AF-2026-001',
+              installedDate: rel('2026-01-15'), expectedReplacement: rel('2027-01-15'), lifeUsed: 4000, lifeTotal: 10000,
               description: 'Primary air filter for engine air intake system.',
             }),
             part('Fuel Filter', 'FF-001', 'fuel', {
-              model: 'CAT-FF250', manufacturer: 'Caterpillar', partNumber: '1R-0751', serialNumber: 'SN-FF-2026-001',
-              installedDate: '2026-01-15', expectedReplacement: '2026-11-15', lifeUsed: 4000, lifeTotal: 5000,
+              model: 'MP-FF250', manufacturer: 'Meridian Power', partNumber: '1R-0751', serialNumber: 'SN-FF-2026-001',
+              installedDate: rel('2026-01-15'), expectedReplacement: rel('2026-11-15'), lifeUsed: 4000, lifeTotal: 5000,
               description: 'Secondary fuel filter protecting the injection system.',
             }),
             part('Oil Filter', 'OF-001', 'oil', {
-              model: 'CAT-OF250', manufacturer: 'Caterpillar', partNumber: '1R-0739', serialNumber: 'SN-OF-2026-001',
-              installedDate: '2026-01-15', expectedReplacement: '2026-09-30', lifeUsed: 4000, lifeTotal: 4000,
+              model: 'MP-OF250', manufacturer: 'Meridian Power', partNumber: '1R-0739', serialNumber: 'SN-OF-2026-001',
+              installedDate: rel('2026-01-15'), expectedReplacement: rel('2026-09-30'), lifeUsed: 4000, lifeTotal: 4000,
               status: 'Under Maintenance', description: 'Full-flow engine oil filter.',
               removalDate: '2026-01-15', warrantyExpiry: '2027-01-15',
               replacements: [
@@ -193,60 +202,60 @@ function buildMockAssets(): AssetRecord[] {
                 {
                   date: '2025-07-02', action: 'Installed', removedSerial: '–', newSerial: 'SN-OF-2025-014',
                   reason: 'Commissioning', sparePart: '–', workOrder: 'WO-2025-0688', partCost: 0, labourCost: 0,
-                  warrantyExpiry: '2026-07-02', by: 'Caterpillar Service',
+                  warrantyExpiry: '2026-07-02', by: 'Meridian Power Service',
                 },
               ],
             }),
             part('Turbo Charger', 'TC-001', 'turbo', {
-              model: 'CAT-TC250', manufacturer: 'Caterpillar', partNumber: '358-1471', serialNumber: 'SN-TC-2026-001',
-              installedDate: '2026-01-15', expectedReplacement: '2030-01-15', lifeUsed: 4000, lifeTotal: 25000,
+              model: 'MP-TC250', manufacturer: 'Meridian Power', partNumber: '358-1471', serialNumber: 'SN-TC-2026-001',
+              installedDate: rel('2026-01-15'), expectedReplacement: rel('2030-01-15'), lifeUsed: 4000, lifeTotal: 25000,
               description: 'Exhaust-driven turbocharger for the engine air supply.',
             }),
           ],
         }),
         part('Alternator', 'ALT-001', 'alternator', {
           model: 'LC6114', manufacturer: 'Leroy-Somer', partNumber: 'LS-6114-250', serialNumber: 'SN-ALT-2026-001',
-          installedDate: '2026-01-15', lifeUsed: 4000, lifeTotal: 40000, description: 'Brushless synchronous alternator.',
+          installedDate: rel('2026-01-15'), lifeUsed: 4000, lifeTotal: 40000, description: 'Brushless synchronous alternator.',
           children: [
             part('AVR', 'AVR-001', 'board', {
               model: 'R450', manufacturer: 'Leroy-Somer', partNumber: 'R450-A', serialNumber: 'SN-AVR-2026-001',
-              installedDate: '2026-01-15', description: 'Automatic voltage regulator.',
+              installedDate: rel('2026-01-15'), description: 'Automatic voltage regulator.',
             }),
           ],
         }),
         part('Cooling System', 'CLS-001', 'cooling', {
-          manufacturer: 'Caterpillar', installedDate: '2026-01-15', description: 'Engine cooling circuit.',
+          manufacturer: 'Meridian Power', installedDate: rel('2026-01-15'), description: 'Engine cooling circuit.',
           children: [
             part('Radiator', 'RAD-001', 'radiator', {
-              model: 'CAT-RD250', manufacturer: 'Caterpillar', partNumber: '245-7590', serialNumber: 'SN-RAD-2026-001',
-              installedDate: '2026-01-15', lifeUsed: 4000, lifeTotal: 20000, description: 'Engine-mounted radiator core.',
+              model: 'MP-RD250', manufacturer: 'Meridian Power', partNumber: '245-7590', serialNumber: 'SN-RAD-2026-001',
+              installedDate: rel('2026-01-15'), lifeUsed: 4000, lifeTotal: 20000, description: 'Engine-mounted radiator core.',
             }),
             part('Cooling Fan', 'FAN-001', 'fan', {
-              model: 'CAT-FN250', manufacturer: 'Caterpillar', partNumber: '361-4511', serialNumber: 'SN-FAN-2026-001',
-              installedDate: '2026-01-15', lifeUsed: 4000, lifeTotal: 15000, description: 'Pusher fan for the radiator.',
+              model: 'MP-FN250', manufacturer: 'Meridian Power', partNumber: '361-4511', serialNumber: 'SN-FAN-2026-001',
+              installedDate: rel('2026-01-15'), lifeUsed: 4000, lifeTotal: 15000, description: 'Pusher fan for the radiator.',
             }),
           ],
         }),
         part('Control System', 'CTL-001', 'control', {
-          installedDate: '2026-01-15', description: 'Generator control and protection.',
+          installedDate: rel('2026-01-15'), description: 'Generator control and protection.',
           children: [
             part('Control Panel', 'CP-001', 'panel', {
-              model: 'EMCP 4.2B', manufacturer: 'Caterpillar', partNumber: '533-0371', serialNumber: 'SN-CP-2026-001',
-              installedDate: '2026-01-15', description: 'Operator control panel.',
+              model: 'EMCP 4.2B', manufacturer: 'Meridian Power', partNumber: '533-0371', serialNumber: 'SN-CP-2026-001',
+              installedDate: rel('2026-01-15'), description: 'Operator control panel.',
             }),
             part('Controller Module', 'CM-001', 'cpu', {
-              model: 'ECM-A4', manufacturer: 'Caterpillar', partNumber: '548-4207', serialNumber: 'SN-CM-2026-001',
-              installedDate: '2026-01-15', description: 'Engine control module.',
+              model: 'ECM-A4', manufacturer: 'Meridian Power', partNumber: '548-4207', serialNumber: 'SN-CM-2026-001',
+              installedDate: rel('2026-01-15'), description: 'Engine control module.',
             }),
             part('Battery', 'BAT-001', 'battery', {
               model: '12V 100Ah', manufacturer: 'Varta', partNumber: '600-123', serialNumber: 'SN-BAT-2026-001',
-              installedDate: '2026-01-15', expectedReplacement: '2028-01-15', lifeUsed: 9, lifeTotal: 24, lifeUnit: 'months',
+              installedDate: rel('2026-01-15'), expectedReplacement: rel('2028-01-15'), lifeUsed: 9, lifeTotal: 24, lifeUnit: 'months',
               status: 'Needs Replacement', description: 'Lead-acid starter battery.',
             }),
           ],
         }),
         part('Enclosure', 'ENC-001', 'enclosure', {
-          model: 'SA-250', manufacturer: 'Caterpillar', installedDate: '2026-01-15', description: 'Sound-attenuated weatherproof enclosure.',
+          model: 'SA-250', manufacturer: 'Meridian Power', installedDate: rel('2026-01-15'), description: 'Sound-attenuated weatherproof enclosure.',
         }),
       ],
     },
@@ -255,23 +264,23 @@ function buildMockAssets(): AssetRecord[] {
       tag: 'HVAC-00112',
       type: 'Chiller',
       model: 'TR-350',
-      manufacturer: 'Trane',
-      location: 'Head Office - Building B',
+      manufacturer: 'Vertex Climate',
+      location: 'Riverside Plant - Production Block 1',
       area: 'Roof',
       custodian: 'Sara Ahmed',
       status: 'Active',
       icon: 'cooling',
       components: [
         part('Compressor', 'CMP-112', 'engine', {
-          model: 'CVHF-350', manufacturer: 'Trane', partNumber: 'CMP-350', serialNumber: 'SN-CMP-2025-112',
-          installedDate: '2025-06-01', lifeUsed: 9800, lifeTotal: 60000, description: 'Centrifugal compressor.',
+          model: 'CVHF-350', manufacturer: 'Vertex Climate', partNumber: 'CMP-350', serialNumber: 'SN-CMP-2025-112',
+          installedDate: rel('2025-06-01'), lifeUsed: 9800, lifeTotal: 60000, description: 'Centrifugal compressor.',
         }),
         part('Condenser Fan', 'CFN-112', 'fan', {
-          model: 'CF-900', manufacturer: 'Ziehl-Abegg', installedDate: '2025-06-01', lifeUsed: 9800, lifeTotal: 30000,
+          model: 'CF-900', manufacturer: 'Ziehl-Abegg', installedDate: rel('2025-06-01'), lifeUsed: 9800, lifeTotal: 30000,
           description: 'Air-cooled condenser fan.',
         }),
         part('Chilled Water Pump', 'CWP-112', 'oil', {
-          model: 'NBG-125', manufacturer: 'Grundfos', installedDate: '2025-06-01', status: 'Under Maintenance',
+          model: 'NBG-125', manufacturer: 'Grundfos', installedDate: rel('2025-06-01'), status: 'Under Maintenance',
           description: 'Primary chilled water circulation pump.',
         }),
       ],
@@ -281,7 +290,7 @@ function buildMockAssets(): AssetRecord[] {
       tag: 'UPS-00078',
       type: 'UPS',
       model: 'Galaxy VS',
-      manufacturer: 'Schneider Electric',
+      manufacturer: 'Altair Controls',
       location: 'Data Center - Building A',
       area: 'DC Room',
       custodian: 'Mohan Kumar',
@@ -289,15 +298,27 @@ function buildMockAssets(): AssetRecord[] {
       icon: 'battery',
       components: [
         part('Battery String A', 'BSA-078', 'battery', {
-          model: 'VRLA 12V 9Ah', manufacturer: 'CSB', installedDate: '2024-03-10', expectedReplacement: '2028-03-10',
+          model: 'VRLA 12V 9Ah', manufacturer: 'CSB', installedDate: rel('2024-03-10'), expectedReplacement: rel('2028-03-10'),
           lifeUsed: 31, lifeTotal: 48, lifeUnit: 'months', description: '40-block VRLA battery string.',
         }),
         part('Power Module', 'PM-078', 'board', {
-          model: 'GVSPM50KB', manufacturer: 'Schneider Electric', installedDate: '2024-03-10', description: '50 kW power module.',
+          model: 'GVSPM50KB', manufacturer: 'Altair Controls', installedDate: rel('2024-03-10'), description: '50 kW power module.',
         }),
       ],
     },
   ];
+}
+
+/** The three sample assets that have recorded components: the first generator, chiller and UPS of the shared register. */
+function buildMockAssets(): AssetRecord[] {
+  return mockOnly(
+    () =>
+      buildRawAssets().flatMap((raw, i) => {
+        const a = SAMPLE_ASSETS.find((x) => x.typeKey === ['gen', 'chl', 'ups'][i] && x.status === 'Active');
+        return a ? [{ ...raw, name: a.name, tag: a.tag, model: a.model, manufacturer: a.manufacturer, location: `${a.siteName} - ${a.building}`, area: a.zone, custodian: a.custodian }] : [];
+      }),
+    [] as AssetRecord[],
+  );
 }
 
 /**

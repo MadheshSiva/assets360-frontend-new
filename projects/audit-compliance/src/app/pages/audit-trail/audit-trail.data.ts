@@ -33,7 +33,7 @@ export const KPI_FIGURES = { user: 22108, system: 5132, security: 1244, today: 3
 
 export const MODULES = ['Asset', 'Maintenance', 'Compliance', 'Inspection', 'Permit', 'User & Access', 'Configuration', 'Inventory', 'System'];
 export const ACTIONS = ['Create', 'Update', 'Delete', 'Approve', 'Complete', 'View', 'Export', 'Login', 'Logout', 'Failed Login', 'Auto'];
-export const USERS = ['Rex Kumar', 'Syed Ali', 'Vijith K.', 'Mudassar', 'Gaurang', 'Karima K.', 'Prasad', 'Ahmed Ali', 'System'];
+export const USERS = ['Demo Admin', 'Syed Ali', 'Ananya R.', 'Mudassar', 'Gaurang', 'Sanjay P.', 'Prasad', 'Rohan Desai', 'System'];
 
 export const MODULE_TONES: Record<string, string> = {
   Asset: 'purple', Maintenance: 'blue', Compliance: 'purple', Inspection: 'purple', Permit: 'amber', 'User & Access': 'pink',
@@ -44,8 +44,8 @@ export const ACTION_TONES: Record<string, string> = {
   Login: 'teal', Logout: 'grey', 'Failed Login': 'red', Auto: 'purple'
 };
 export const USER_COLORS: Record<string, string> = {
-  'Rex Kumar': '#4318ff', 'Syed Ali': '#4338ca', 'Vijith K.': '#7c3aed', Mudassar: '#3730a3', Gaurang: '#f59e0b', 'Karima K.': '#9333ea',
-  Prasad: '#6b7280', 'Ahmed Ali': '#0f766e', System: '#6b7280'
+  'Demo Admin': '#4318ff', 'Syed Ali': '#4338ca', 'Ananya R.': '#7c3aed', Mudassar: '#3730a3', Gaurang: '#f59e0b', 'Sanjay P.': '#9333ea',
+  Prasad: '#6b7280', 'Rohan Desai': '#0f766e', System: '#6b7280'
 };
 
 const BROWSER = 'Web Browser (Chrome, Windows)';
@@ -55,17 +55,17 @@ function at(y: number, mo: number, d: number, h: number, mi: number): number {
 }
 
 const SEED: AuditEvent[] = [
-  { id: 'AUD-2026-845921', ts: at(2026, 11, 25, 10, 24), user: 'Rex Kumar', module: 'Asset', action: 'Update', record: 'A-000572', details: 'Changed status from In Service → Under Maintenance', ip: '10.20.30.45', device: BROWSER, kind: 'user', group: 'change',
+  { id: 'AUD-2026-845921', ts: at(2026, 11, 25, 10, 24), user: 'Demo Admin', module: 'Asset', action: 'Update', record: 'A-000572', details: 'Changed status from In Service → Under Maintenance', ip: '10.20.30.45', device: BROWSER, kind: 'user', group: 'change',
     changes: [{ field: 'Asset Status', prev: 'In Service', next: 'Under Maintenance' }, { field: 'Assigned To', prev: 'Operations Team', next: 'Maintenance Team' }, { field: 'Next Service Date', prev: '', next: '30 Nov 2026' }] },
   { id: 'AUD-2026-845920', ts: at(2026, 11, 25, 9, 47), user: 'Syed Ali', module: 'Maintenance', action: 'Create', record: 'WO-026481', details: 'Created work order for A-000572', ip: '10.20.30.47', device: BROWSER, kind: 'user', group: 'change',
     changes: [{ field: 'Work Order', prev: '', next: 'WO-026481' }, { field: 'Asset', prev: '', next: 'A-000572' }, { field: 'Priority', prev: '', next: 'High' }] },
-  { id: 'AUD-2026-845919', ts: at(2026, 11, 24, 17, 18), user: 'Vijith K.', module: 'Compliance', action: 'Update', record: 'CERT-01345', details: 'Updated expiry date to 30 Nov 2027', ip: '10.20.31.12', device: 'Web Browser (Edge, Windows)', kind: 'user', group: 'change',
+  { id: 'AUD-2026-845919', ts: at(2026, 11, 24, 17, 18), user: 'Ananya R.', module: 'Compliance', action: 'Update', record: 'CERT-01345', details: 'Updated expiry date to 30 Nov 2027', ip: '10.20.31.12', device: 'Web Browser (Edge, Windows)', kind: 'user', group: 'change',
     changes: [{ field: 'Expiry Date', prev: '30 Nov 2026', next: '30 Nov 2027' }] },
   { id: 'AUD-2026-845918', ts: at(2026, 11, 24, 15, 2), user: 'Mudassar', module: 'Inspection', action: 'Complete', record: 'INS-2026-0458', details: 'Marked inspection as Compliant', ip: '10.20.31.20', device: 'Mobile App (Android)', kind: 'user', group: 'change',
     changes: [{ field: 'Inspection Status', prev: 'In Progress', next: 'Completed' }, { field: 'Result', prev: '', next: 'Compliant' }] },
   { id: 'AUD-2026-845917', ts: at(2026, 11, 24, 11, 36), user: 'Gaurang', module: 'Permit', action: 'Approve', record: 'PER-00987', details: 'Approved work permit (Hot Work)', ip: '10.20.30.88', device: BROWSER, kind: 'user', group: 'change',
     changes: [{ field: 'Permit Status', prev: 'Pending Approval', next: 'Approved' }] },
-  { id: 'AUD-2026-845916', ts: at(2026, 11, 23, 16, 11), user: 'Karima K.', module: 'User & Access', action: 'Update', record: 'USR-01234', details: 'Updated user role: Technician → Supervisor', ip: '10.20.30.66', device: BROWSER, kind: 'security', group: 'change',
+  { id: 'AUD-2026-845916', ts: at(2026, 11, 23, 16, 11), user: 'Sanjay P.', module: 'User & Access', action: 'Update', record: 'USR-01234', details: 'Updated user role: Technician → Supervisor', ip: '10.20.30.66', device: BROWSER, kind: 'security', group: 'change',
     changes: [{ field: 'User Role', prev: 'Technician', next: 'Supervisor' }] },
   { id: 'AUD-2026-845915', ts: at(2026, 11, 23, 10, 5), user: 'Prasad', module: 'Configuration', action: 'Update', record: 'CFG-00056', details: 'Changed alert threshold (Temperature: 40°C → 45°C)', ip: '10.20.31.09', device: 'Web Browser (Firefox, Windows)', kind: 'user', group: 'change',
     changes: [{ field: 'Temperature Threshold', prev: '40°C', next: '45°C' }] },

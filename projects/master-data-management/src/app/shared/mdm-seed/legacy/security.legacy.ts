@@ -16,7 +16,7 @@ export const USER_DEPARTMENTS = ['Management', 'Operations', 'Maintenance', 'Log
 export const LANGUAGES = ['English', 'Arabic', 'Hindi'];
 export const TIME_ZONES = ['(GMT+04:00) Dubai', '(GMT+03:00) Riyadh', '(GMT+05:30) Kolkata', '(GMT+00:00) London'];
 export const DATE_FORMATS = ['DD-MMM-YYYY', 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'];
-export const ACCESS_SITES = ['Dubai Factory', 'Abu Dhabi Office', 'Sharjah Warehouse', 'Riyadh Plant', 'Doha Office'];
+export const ACCESS_SITES = ['Riverside Plant', 'Tech Park Office', 'Central Warehouse', 'Riverside Plant', 'Tech Park Office'];
 
 const stamp = (day: number) => new Date(Date.UTC(2024, 0, 3) + day * 86400000).toISOString().slice(0, 16);
 
@@ -182,19 +182,19 @@ export function initialRoles(): RoleRecord[] {
 
 // [name, username, email, department, primary role, inactive?]; the first eight are the design rows
 const USERS: [string, string, string, string, string, boolean?][] = [
-  ['Rex Kumar', 'rex.kumar', 'rex.kumar@dcs.ae', 'Management', 'System Administrator'],
-  ['Sarah Ahmed', 'sarah.ahmed', 'sarah.ahmed@dcs.ae', 'Operations', 'Asset Manager'],
-  ['Mohammed Ali', 'mohammed.ali', 'm.ali@dcs.ae', 'Maintenance', 'Maintenance Manager'],
-  ['Priya Nair', 'priya.nair', 'priya.nair@dcs.ae', 'Operations', 'Inspector'],
-  ['John Smith', 'john.smith', 'john.smith@dcs.ae', 'Logistics', 'Inventory Manager'],
-  ['Fatima Khan', 'fatima.khan', 'fatima.khan@dcs.ae', 'Compliance', 'Compliance Officer'],
-  ['Rajesh Kumar', 'rajesh.kumar', 'rajesh.kumar@dcs.ae', 'Maintenance', 'Technician'],
-  ['Lisa Wong', 'lisa.wong', 'lisa.wong@dcs.ae', 'Management', 'Report Viewer', true]
+  ['Demo Admin', 'rex.kumar', 'rex.kumar@example.com', 'Management', 'System Administrator'],
+  ['Sarah Ahmed', 'sarah.ahmed', 'sarah.ahmed@example.com', 'Operations', 'Asset Manager'],
+  ['Vikram Joshi', 'mohammed.ali', 'm.ali@example.com', 'Maintenance', 'Maintenance Manager'],
+  ['Isha Verma', 'priya.nair', 'priya.nair@example.com', 'Operations', 'Inspector'],
+  ['John Smith', 'john.smith', 'john.smith@example.com', 'Logistics', 'Inventory Manager'],
+  ['Fatima Khan', 'fatima.khan', 'fatima.khan@example.com', 'Compliance', 'Compliance Officer'],
+  ['Rajesh Kumar', 'rajesh.kumar', 'rajesh.kumar@example.com', 'Maintenance', 'Technician'],
+  ['Lisa Wong', 'lisa.wong', 'lisa.wong@example.com', 'Management', 'Report Viewer', true]
 ];
 const MORE_NAMES = [
-  'Arun Pillai', 'Noura Saeed', 'David Chen', 'Meena Iyer', 'Omar Farouk', 'Grace Thomas', 'Vikram Rao', 'Huda Karim', 'Peter Novak', 'Anil Menon',
-  'Sana Qureshi', 'Mark Evans', 'Divya Shetty', 'Khalid Saleh', 'Emily Clark', 'Ravi Shankar', 'Layla Haddad', 'Tom Becker', 'Nisha Gupta', 'Yusuf Hamdan',
-  'Carla Ruiz', 'Imran Sheikh', 'Joseph Mathew', 'Aisha Noor', 'Kevin Brown', 'Reem Al Amiri', 'Suresh Babu', 'Hana Lee'
+  'Arun Pillai', 'Meera Iyer', 'David Chen', 'Meena Iyer', 'Omar Farouk', 'Grace Thomas', 'Vikram Rao', 'Huda Karim', 'Peter Novak', 'Anil Menon',
+  'Sana Qureshi', 'Mark Evans', 'Divya Shetty', 'Vikram Joshi', 'Emily Clark', 'Rohan Desai', 'Layla Haddad', 'Tom Becker', 'Nisha Gupta', 'Yusuf Hamdan',
+  'Carla Ruiz', 'Imran Sheikh', 'Joseph Mathew', 'Aisha Noor', 'Kevin Brown', 'Reem Al Amiri', 'Rohan Desai', 'Hana Lee'
 ];
 const TOTAL_USERS = 36;
 
@@ -206,7 +206,7 @@ export function initialUsers(): UserRecord[] {
     const username = name.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, '.');
     // Spread the remaining primary roles over the busiest ones
     const primary = ['Technician', 'Inspector', 'Report Viewer', 'Asset Manager', 'Maintenance Manager', 'Supervisor', 'Storekeeper', 'Planner'][k % 8];
-    seeds.push([name, username, `${username}@dcs.ae`, USER_DEPARTMENTS[k % USER_DEPARTMENTS.length], primary, k % 13 === 6]);
+    seeds.push([name, username, `${username}@dcs.example.com`, USER_DEPARTMENTS[k % USER_DEPARTMENTS.length], primary, k % 13 === 6]);
   });
 
   const users: UserRecord[] = seeds.map(([name, username, email, department, primary, inactive], i) => ({
@@ -217,7 +217,7 @@ export function initialUsers(): UserRecord[] {
     department,
     primaryRole: roleCode(primary),
     additionalRoles: [],
-    phone: `+971 50 ${String(200 + i * 13).slice(-3)} ${String(4000 + i * 157).slice(-4)}`,
+    phone: `+91 50 ${String(200 + i * 13).slice(-3)} ${String(4000 + i * 157).slice(-4)}`,
     photo: null,
     status: inactive ? 'Inactive' : 'Active',
     employeeId: '',

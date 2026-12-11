@@ -152,7 +152,7 @@ export class EventManagementPage implements OnDestroy {
   readonly rules = signal<EventRule[]>(RULES.map((r) => ({ ...r })));
   channels: Channel[] = CHANNELS.map((c) => ({ ...c }));
   private savedChannels: Channel[] = CHANNELS.map((c) => ({ ...c }));
-  recipients = 'ops-control@asset360.ae';
+  recipients = 'ops-control@asset360.example.com';
   private savedRecipients = this.recipients;
   escalation: EscalationLevel[] = ESCALATION.map((e) => ({ ...e }));
   private savedEscalation: EscalationLevel[] = ESCALATION.map((e) => ({ ...e }));

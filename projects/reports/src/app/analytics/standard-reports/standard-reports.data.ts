@@ -16,7 +16,7 @@ export function defaultReportPeriod(): ReportPeriod {
     end: localIsoDay(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
     startTime: null,
     endTime: null,
-    timeZone: 'Asia/Dubai'
+    timeZone: 'Asia/Kolkata'
   };
 }
 
@@ -36,7 +36,7 @@ export const SR_SCHEDULE_FREQUENCIES: ReportFrequency[] = ['Daily', 'Weekly', 'M
 export const SR_FORMATS: ReportFormat[] = ['PDF', 'Excel', 'CSV'];
 
 export const SR_TIME_ZONES = [
-  { value: 'Asia/Dubai', label: 'Asia/Dubai (GST)' },
+  { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST)' },
   { value: 'Asia/Riyadh', label: 'Asia/Riyadh (AST)' },
   { value: 'Asia/Qatar', label: 'Asia/Qatar (AST)' },
   { value: 'Europe/London', label: 'Europe/London (GMT)' },

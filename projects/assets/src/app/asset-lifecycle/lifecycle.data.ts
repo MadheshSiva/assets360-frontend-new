@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ASSET_RECORDS, AssetRecord, LifecycleStage, TODAY, assetCondition, lifecycleStage as configStage, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, LifecycleStage, SAMPLE_ASSETS, SAMPLE_DISPOSALS, SAMPLE_PEOPLE, TODAY, assetCondition, lifecycleStage as configStage, mockOnly, sampleDay, toIsoDate } from 'shared-ui';
 import { DISPOSALS, DisposalRequest, DisposalStatus, PRE_CHECKS, PreCheck } from '../asset-disposal/asset-disposal/asset-disposal';
 import { RELATIONSHIPS, isEffective } from '../asset-relationships/relationships.data';
 
@@ -17,7 +17,7 @@ import { RELATIONSHIPS, isEffective } from '../asset-relationships/relationships
  *   asset Disposed.
  */
 
-export const CURRENT_USER = 'Rex Kumar';
+export const CURRENT_USER = 'Demo Admin';
 /** Life Used at or above this share of the planned service life counts as "nearing end of life". */
 export const NEARING_EOL = 0.8;
 const DAY = 86_400_000;
@@ -189,7 +189,7 @@ export interface LifeExtension {
 }
 
 export interface ReplacementPlan {
-  /** Replacement budget allocated (AED; 0 = not budgeted). */
+  /** Replacement budget allocated (INR; 0 = not budgeted). */
   budget: number;
   budgetYear: number;
   budgetStatus: 'Approved' | 'Requested' | 'Not Budgeted';
@@ -210,7 +210,7 @@ export interface LifecycleRecord {
   refurbishments: Refurbishment[];
   lifeExtensions: LifeExtension[];
   replacementPlan: ReplacementPlan;
-  /** Acquisition cost and residual value (AED). */
+  /** Acquisition cost and residual value (INR). */
   cost: number;
   salvage: number;
   supplier: string;
@@ -250,28 +250,30 @@ export type DisposalProgress = 'Not Started' | 'Draft' | 'Pending' | 'Approved' 
 
 type Seed = [tag: string, acq: string, comm: string | null, life: number, cost: number, supplier: string, warrantyYears: number, stage: string, stageDate?: string];
 
-const SEED: Seed[] = [
-  ['GEN-00045', '2021-03-15', '2021-06-15', 10, 185000, 'Caterpillar Gulf', 3, 'IN_SERVICE'],
-  ['HVAC-00112', '2018-09-10', '2018-11-20', 9, 420000, 'Carrier Middle East', 5, 'IN_SERVICE'],
-  ['UPS-00078', '2017-04-02', '2017-05-15', 10, 96000, 'Schneider Electric', 3, 'IN_SERVICE'],
-  ['FLT-00021', '2018-01-20', '2018-02-10', 8, 78000, 'Toyota Material Handling', 2, 'IN_SERVICE'],
-  ['FP-00056', '2016-05-11', '2016-07-01', 15, 64000, 'Grundfos', 3, 'IN_SERVICE'],
-  ['AC-00311', '2022-02-14', '2022-03-01', 10, 18500, 'Daikin', 2, 'IN_SERVICE'],
-  ['IT-00189', '2023-06-01', '2023-06-05', 4, 6200, 'Dell Technologies', 3, 'IN_SERVICE'],
-  ['CCTV-00234', '2020-01-15', '2020-02-01', 7, 2400, 'Hikvision', 2, 'IN_SERVICE'],
-  ['TRF-00067', '2012-08-01', '2012-10-15', 25, 310000, 'ABB', 2, 'IN_SERVICE'],
-  ['SOL-00456', '2023-02-20', '2023-04-01', 25, 950, 'Jinko Solar', 10, 'IN_SERVICE'],
-  ['GEN-00052', '2026-10-05', null, 15, 265000, 'Cummins Arabia', 3, 'COMMISSIONING', '2026-11-12'],
-  ['HVAC-00118', '2014-03-01', '2014-05-01', 12, 135000, 'Trane', 3, 'IN_SERVICE'],
-  ['IT-00204', '2024-09-01', '2024-09-03', 4, 7400, 'HP Inc.', 3, 'IN_SERVICE'],
-  ['CCTV-00241', '2021-04-12', '2021-05-01', 7, 2900, 'Axis Communications', 2, 'IN_SERVICE'],
-  ['FLT-00033', '2017-03-01', '2017-03-15', 8, 21000, 'Jungheinrich', 2, 'DISPOSAL_PENDING', '2026-11-24'],
-  ['FP-00061', '2018-06-15', '2018-08-01', 15, 48000, 'Honeywell', 3, 'IN_SERVICE'],
-  ['UPS-00081', '2014-02-10', '2014-03-20', 10, 52000, 'Eaton', 3, 'RETIRED', '2026-10-28'],
-  ['TRF-00072', '2020-03-01', '2020-05-10', 25, 168000, 'Siemens', 2, 'IN_SERVICE'],
-  ['AC-00318', '2016-01-10', '2016-02-01', 10, 9800, 'Daikin', 2, 'IN_SERVICE'],
-  ['SOL-00462', '2019-05-01', '2019-06-01', 6, 950, 'Jinko Solar', 10, 'DISPOSED', '2026-11-18'],
-];
+/** Planned service life (years) per sample asset type. */
+const LIFE_YEARS: Record<string, number> = { gen: 15, chl: 15, ahu: 12, ac: 10, ups: 10, trf: 25, sol: 25, flt: 8, pjk: 8, trl: 8, fpm: 15, fap: 15, cdm: 7, cbl: 7, lap: 4 };
+
+/**
+ * One seed per sample asset: Disposed assets are DISPOSED, assets with an Approved disposal request DISPOSAL_PENDING
+ * (dated from the request), everything else IN_SERVICE.
+ */
+function buildSeed(): Seed[] {
+  return mockOnly<Seed[]>(
+    () =>
+      SAMPLE_ASSETS.map((a): Seed => {
+        const req = SAMPLE_DISPOSALS.find((d) => d.assetTag === a.tag && (d.status === 'Completed' || d.status === 'Approved'));
+        const stage = a.status === 'Disposed' ? 'DISPOSED' : req?.status === 'Approved' ? 'DISPOSAL_PENDING' : 'IN_SERVICE';
+        const comm = sampleDay(-Math.round((Date.now() - new Date(a.purchaseDate).getTime()) / 86_400_000) + 14);
+        return [a.tag, a.purchaseDate, comm, LIFE_YEARS[a.typeKey] ?? 10, a.cost, a.vendor, 3, stage, req ? sampleDay(-req.daysAgo) : undefined];
+      }),
+    [] as Seed[],
+  );
+}
+
+const SEED: Seed[] = buildSeed();
+
+/** Tag of the n-th sample asset of a type (gen, chl, ahu, ups, trf, flt, fpm, cdm, sol …); '' in api mode. */
+const tagAt = (typeKey: string, n = 0): string => SAMPLE_ASSETS.filter((a) => a.typeKey === typeKey)[n]?.tag ?? '';
 
 const addYears = (iso: string, years: number) => {
   const d = new Date(`${iso}T00:00:00`);
@@ -283,26 +285,26 @@ const addDays = (iso: string, days: number) => toIsoDate(new Date(new Date(`${is
 
 /** Refurbishments, useful-life extensions and replacement outcomes recorded for some assets. */
 const HISTORY: Record<string, { refurb?: Refurbishment[]; ext?: LifeExtension[]; actual?: [string, string] }> = {
-  'GEN-00045': {
-    refurb: [{ date: '2024-09-18', ref: 'WO-2024-0871', scope: 'Top-end overhaul, injector and turbocharger replacement', vendor: 'Caterpillar Gulf', cost: 14800, lifeAddedYears: 0 }],
+  [tagAt('gen', 0)]: {
+    refurb: [{ date: '2024-09-18', ref: 'WO-2024-0871', scope: 'Top-end overhaul, injector and turbocharger replacement', vendor: 'Meridian Power Service', cost: 14800, lifeAddedYears: 0 }],
   },
-  'HVAC-00112': {
-    refurb: [{ date: '2026-07-22', ref: 'PRJ-2026-016', scope: 'Compressor replacement and coil refurbishment', vendor: 'Carrier Middle East', cost: 38000, lifeAddedYears: 3 }],
-    ext: [{ ref: 'LEX-2026-004', date: '2026-08-10', years: 3, reason: 'Refurbishment PRJ-2026-016 completed; condition assessed Good', approvedBy: 'Hamad Lateef', status: 'Approved' }],
+  [tagAt('chl', 0)]: {
+    refurb: [{ date: '2026-07-22', ref: 'PRJ-2026-016', scope: 'Compressor replacement and coil refurbishment', vendor: 'Vertex Climate Service', cost: 38000, lifeAddedYears: 3 }],
+    ext: [{ ref: 'LEX-2026-004', date: '2026-08-10', years: 3, reason: 'Refurbishment PRJ-2026-016 completed; condition assessed Good', approvedBy: SAMPLE_PEOPLE[1].name, status: 'Approved' }],
   },
-  'UPS-00078': {
-    refurb: [{ date: '2025-05-14', ref: 'WO-2025-0412', scope: 'Battery string replacement (40 × 12 V)', vendor: 'Schneider Electric', cost: 18500, lifeAddedYears: 2 }],
+  [tagAt('ups', 0)]: {
+    refurb: [{ date: '2025-05-14', ref: 'WO-2025-0412', scope: 'Battery string replacement (40 × 12 V)', vendor: 'Altair Controls', cost: 18500, lifeAddedYears: 2 }],
     ext: [{ ref: 'LEX-2026-007', date: '2026-11-30', years: 2, reason: 'New battery string; inverter tested within specification', approvedBy: '', status: 'Pending' }],
   },
-  'TRF-00067': {
-    refurb: [{ date: '2022-03-09', ref: 'PRJ-2022-004', scope: 'Oil regeneration and HV bushing replacement', vendor: 'ABB', cost: 26000, lifeAddedYears: 0 }],
+  [tagAt('trf', 0)]: {
+    refurb: [{ date: '2022-03-09', ref: 'PRJ-2022-004', scope: 'Oil regeneration and HV bushing replacement', vendor: 'Meridian Power', cost: 26000, lifeAddedYears: 0 }],
   },
-  'FP-00056': {
-    ext: [{ ref: 'LEX-2025-002', date: '2025-06-02', years: 2, reason: 'Pump set rebuilt; vibration within limits', approvedBy: 'Hamad Lateef', status: 'Rejected' }],
+  [tagAt('fpm', 0)]: {
+    ext: [{ ref: 'LEX-2025-002', date: '2025-06-02', years: 2, reason: 'Pump set rebuilt; vibration within limits', approvedBy: SAMPLE_PEOPLE[1].name, status: 'Rejected' }],
   },
-  'UPS-00081': { actual: ['2026-11-05', 'UPS-00090 (PO-2026-0388)'] },
-  'FLT-00033': { actual: ['2026-11-20', 'FLT-00040 (PO-2026-0412)'] },
-  'SOL-00462': { actual: ['2026-11-02', 'SOL-00470 (PO-2026-0355)'] },
+  [tagAt('ups', 1)]: { actual: ['2026-11-05', 'New UPS (PO-2026-0388)'] },
+  [tagAt('flt', 1)]: { actual: ['2026-11-20', 'New forklift (PO-2026-0412)'] },
+  [tagAt('sol', 1)]: { actual: ['2026-11-02', 'New solar array (PO-2026-0355)'] },
 };
 
 function seedRecord([tag, acq, comm, life, cost, supplier, wy, , stageDate]: Seed): LifecycleRecord {
@@ -339,7 +341,7 @@ function seedRecord([tag, acq, comm, life, cost, supplier, wy, , stageDate]: See
     contract: life >= 8 ? { name: `${a.type} AMC`, vendor: supplier, end: addYears(toIsoDate(TODAY), 1).slice(0, 8) + '30' } : null,
     replacementEstimate: estimate,
     replacementJustification: `${a.name} reaches its planned ${life}-year service life; replacement keeps ${a.department.toLowerCase()} operations within availability targets.`,
-    linkedTags: ['CCTV', 'Laptop', 'Solar Panel'].includes(a.type) ? [] : [`BLE-${String(2000 + a.id).padStart(6, '0')}`],
+    linkedTags: SAMPLE_ASSETS.find((x) => x.tag === tag)?.device ? [SAMPLE_ASSETS.find((x) => x.tag === tag)!.device!.tagId] : [],
     documents: [
       { name: `Purchase Order ${'PO-' + acq.slice(0, 4)}.pdf`, kind: 'Purchase', date: acq, by: 'Procurement' },
       { name: 'Delivery Note.pdf', kind: 'Purchase', date: acq, by: 'Stores' },
@@ -387,7 +389,7 @@ function seedEvents(): LifecycleEvent[] {
     }
     if (stage === 'RETIRED' || stage === 'DISPOSAL_PENDING' || stage === 'DISPOSED') {
       const retiredOn = stage === 'RETIRED' ? stageDate! : toIsoDate(new Date(new Date(`${stageDate}T00:00:00`).getTime() - 30 * DAY));
-      list.push(ev(tag, 'transition', 'IN_SERVICE', 'RETIRED', 'Retired', retiredOn, `Retirement reason: End of Useful Life (${life} years); retirement assessment approved`, 'Hamad Lateef', `RET-${retiredOn.slice(0, 4)}-${String(a.id).padStart(3, '0')}`));
+      list.push(ev(tag, 'transition', 'IN_SERVICE', 'RETIRED', 'Retired', retiredOn, `Retirement reason: End of Useful Life (${life} years); retirement assessment approved`, SAMPLE_PEOPLE[1].name, `RET-${retiredOn.slice(0, 4)}-${String(a.id).padStart(3, '0')}`));
     }
     if (stage === 'DISPOSAL_PENDING' || stage === 'DISPOSED') {
       const ref = disposalRequestsOf(tag).find((r) => r.status === 'Approved' || r.status === 'Completed')?.reference ?? '';
@@ -659,17 +661,17 @@ const appr = (id: string, tag: string, from: string, to: string, date: string, r
 
 /** Stage changes that need approval (Lifecycle Transition Rules); approved ones are recorded with the approval id as reference. */
 export const TRANSITION_APPROVALS: TransitionApproval[] = [
-  appr('LTA-2026-014', 'HVAC-00118', 'IN_SERVICE', 'RETIRED', '2026-12-02', 'Compressor failure; repair estimate exceeds 60% of replacement cost',
-    { 'Retirement Reason': 'Beyond Economical Repair', 'Retirement Justification': 'Repair quote AED 84,000 vs replacement AED 159,000', 'Condition Assessment': 'Poor (CA-2026-118)' }, 'Hamad Lateef'),
-  appr('LTA-2026-013', 'GEN-00052', 'COMMISSIONING', 'IN_SERVICE', '2026-12-08', '4-hour load-bank test passed at 100% rated load', { 'Commissioning Report': 'CR-2026-052 (load-bank test)' }, 'Ahmed Basim'),
-  appr('LTA-2026-012', 'FLT-00021', 'IN_SERVICE', 'RETIRED', '2026-11-26', 'Mast and hydraulic wear; planned replacement date passed',
-    { 'Retirement Reason': 'End of Useful Life', 'Retirement Justification': '8-year life exceeded; replacement FLT-00040 on order', 'Condition Assessment': 'Fair (CA-2026-102)' }, 'Rex Kumar'),
-  appr('LTA-2026-009', 'CCTV-00234', 'IN_SERVICE', 'RETIRED', '2026-10-14', 'Analogue camera no longer supported by the VMS',
-    { 'Retirement Reason': 'Obsolete Technology', 'Retirement Justification': 'VMS upgrade drops analogue encoders', 'Condition Assessment': 'Good' }, 'Rex Kumar',
+  appr('LTA-2026-014', tagAt('ahu', 0), 'IN_SERVICE', 'RETIRED', '2026-12-02', 'Compressor failure; repair estimate exceeds 60% of replacement cost',
+    { 'Retirement Reason': 'Beyond Economical Repair', 'Retirement Justification': 'Repair quote INR 84,000 vs replacement INR 159,000', 'Condition Assessment': 'Poor (CA-2026-118)' }, SAMPLE_PEOPLE[1].name),
+  appr('LTA-2026-013', tagAt('gen', 1), 'COMMISSIONING', 'IN_SERVICE', '2026-12-08', '4-hour load-bank test passed at 100% rated load', { 'Commissioning Report': 'CR-2026-052 (load-bank test)' }, SAMPLE_PEOPLE[2].name),
+  appr('LTA-2026-012', tagAt('flt', 0), 'IN_SERVICE', 'RETIRED', '2026-11-26', 'Mast and hydraulic wear; planned replacement date passed',
+    { 'Retirement Reason': 'End of Useful Life', 'Retirement Justification': '8-year life exceeded; replacement forklift on order', 'Condition Assessment': 'Fair (CA-2026-102)' }, SAMPLE_PEOPLE[7].name),
+  appr('LTA-2026-009', tagAt('cdm', 0), 'IN_SERVICE', 'RETIRED', '2026-10-14', 'Analogue camera no longer supported by the VMS',
+    { 'Retirement Reason': 'Obsolete Technology', 'Retirement Justification': 'VMS upgrade drops analogue encoders', 'Condition Assessment': 'Good' }, SAMPLE_PEOPLE[7].name,
     'Rejected', 'Finance Controller', '2026-10-20', 'Keep in service until the FY2027 CCTV refresh is budgeted.'),
-  appr('LTA-2026-007', 'UPS-00081', 'IN_SERVICE', 'RETIRED', '2026-10-21', 'Battery and inverter end of life',
-    { 'Retirement Reason': 'End of Useful Life', 'Retirement Justification': '10-year life exceeded', 'Condition Assessment': 'Poor (CA-2026-081)' }, 'Hamad Lateef',
-    'Approved', 'Finance Controller', '2026-10-28', 'Approved; replacement UPS-00090 budgeted.'),
+  appr('LTA-2026-007', tagAt('ups', 1), 'IN_SERVICE', 'RETIRED', '2026-10-21', 'Battery and inverter end of life',
+    { 'Retirement Reason': 'End of Useful Life', 'Retirement Justification': '10-year life exceeded', 'Condition Assessment': 'Poor (CA-2026-081)' }, SAMPLE_PEOPLE[1].name,
+    'Approved', 'Finance Controller', '2026-10-28', 'Approved; replacement UPS budgeted.'),
 ];
 
 export function pendingApprovalOf(tag: string): TransitionApproval | undefined {
@@ -742,10 +744,10 @@ export function disposalChecks(asset: AssetRecord): DisposalCheck {
 
 /** Installed components (from Asset Components) that must be detached or disposed with the parent. */
 const INSTALLED_COMPONENTS: Record<string, string[]> = {
-  'GEN-00045': ['Alternator AL-00045-1', 'Radiator RD-00045-2', 'Control Panel CP-00045-3'],
-  'HVAC-00112': ['Compressor CMP-00112-1'],
-  'UPS-00078': ['Battery String BAT-00078-1'],
-  'TRF-00067': ['Tap Changer TC-00067-1'],
+  [tagAt('gen', 0)]: [`Alternator ${tagAt('gen', 0)}-C1`, `Engine Control Panel ${tagAt('gen', 0)}-C2`, `Fuel Day Tank ${tagAt('gen', 0)}-C3`],
+  [tagAt('chl', 0)]: [`Compressor A ${tagAt('chl', 0)}-C1`],
+  [tagAt('ups', 0)]: [`Battery Cabinet ${tagAt('ups', 0)}-C1`],
+  [tagAt('trf', 0)]: [`On-Load Tap Changer ${tagAt('trf', 0)}-C1`],
 };
 
 /** The 7 pre-disposal checks (review 4.17) for a registered asset, each with its owner module and pass / blocked state. */
@@ -763,7 +765,7 @@ export function preDisposalChecklist(asset: AssetRecord): PreCheck[] {
     deps: state(!!critical.length, `${critical.length} critical / hard dependenc${critical.length === 1 ? 'y' : 'ies'} (${critical.map((d) => (d.source === asset.tag ? d.target : d.source)).join(', ')})`, deps.length ? `${deps.length} soft relationship(s) only` : 'No active dependencies'),
     components: state(!!comps.length, `${comps.length} installed: ${comps.join(', ')}`, 'No installed components'),
     compliance: state(!!rec?.contract && rec.contract.end >= toIsoDate(TODAY), `Active contract ${rec?.contract?.name ?? ''} to terminate`, 'No regulatory or contract holds'),
-    financial: { state: 'pass', detail: `Book value AED ${nbv.toLocaleString('en-US')} confirmed in ERP` },
+    financial: { state: 'pass', detail: `Book value INR ${nbv.toLocaleString('en-IN')} confirmed in ERP` },
     tags: state(!!rec?.linkedTags.length, `Tracker ${rec?.linkedTags.join(', ') ?? ''} still allocated; release in Tracking & IoT`, 'No tracker or tag allocated'),
   };
   return PRE_CHECKS.map((c) => ({ ...c, ...r[c.key] }));

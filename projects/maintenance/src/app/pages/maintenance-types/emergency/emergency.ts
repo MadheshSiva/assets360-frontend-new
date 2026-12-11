@@ -121,7 +121,7 @@ export class EmergencyPage {
   }
 
   private log(text: string): void {
-    this.history.update((h) => [{ at: this.nowLabel, by: 'Rex Kumar', text }, ...h]);
+    this.history.update((h) => [{ at: this.nowLabel, by: 'Demo Admin', text }, ...h]);
   }
 
   // ===== Header actions =====
@@ -208,7 +208,7 @@ export class EmergencyPage {
   send(): void {
     if (!this.msg.text.trim()) { this.msgError.set(true); return; }
     this.msgError.set(false);
-    this.messages.update((m) => [{ ...this.msg, text: this.msg.text.trim(), at: hhmm(NOW), from: 'Rex Kumar' }, ...m]);
+    this.messages.update((m) => [{ ...this.msg, text: this.msg.text.trim(), at: hhmm(NOW), from: 'Demo Admin' }, ...m]);
     this.toast.show(`Message sent to ${this.msg.to} via ${this.msg.channel}.`);
     this.msg = { ...this.msg, text: '' };
   }

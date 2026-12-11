@@ -29,7 +29,7 @@ import { JobTemplate, JobType, Priority, Recurrence, TemplateStatus } from './jo
 
 type FormTab = 'general' | 'tasks' | 'resources' | 'materials' | 'sla' | 'permits' | 'instructions' | 'approvals';
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 
 function seed(
   code: string, name: string, category: string, operationType: string, linkedAssetType: string,

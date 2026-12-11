@@ -64,7 +64,7 @@ export const RECORDS: BizRecord[] = [
   { id: 'WO-10234', name: 'Generator PM Service', module: 'Maintenance – Work Orders', category: 'Preventive', location: 'Main Plant – Block A', icon: 'wrench' },
   { id: 'WO-10310', name: 'Chiller Compressor Repair', module: 'Maintenance – Work Orders', category: 'Corrective', location: 'Main Plant – Roof', icon: 'wrench' },
   { id: 'INS-00981', name: 'Fire Panel Inspection', module: 'Inspection – Inspections', category: 'Safety', location: 'Utility Building', icon: 'search' },
-  { id: 'EMP-00218', name: 'Ananth Kumar', module: 'People360 – Employees', category: 'Engineering', location: 'Head Office', icon: 'user' },
+  { id: 'EMP-00218', name: 'Ananth Kumar', module: 'People360 – Employees', category: 'Engineering', location: 'Tech Park Office', icon: 'user' },
   { id: 'VIS-04512', name: 'Daniel Smith', module: 'People360 – Visitors', category: 'Contractor Visit', location: 'Main Gate', icon: 'badge' }
 ];
 

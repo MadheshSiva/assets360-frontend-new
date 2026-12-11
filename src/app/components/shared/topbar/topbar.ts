@@ -268,7 +268,7 @@ export class Topbar {
   flyoutPosition: { top: number; right: number } | null = null;
 
   readonly icons = { Check, ChevronRight, CircleQuestionMark, ExternalLink, Eye, EyeOff, FileText, Globe, Landmark, Lock, LogOut, Settings, Sparkles, User, Users, X };
-  readonly sites = ['All Sites', 'Head Office', 'Dubai Plant', 'Abu Dhabi', 'Sharjah Warehouse', 'Al Ain Depot', 'Central Store'];
+  readonly sites = ['All Sites', 'Riverside Plant', 'Central Warehouse', 'Tech Park Office'];
   readonly languages = LANGUAGES;
   langForm: Lang = currentLang();
   get currentLanguage() {

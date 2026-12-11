@@ -91,7 +91,7 @@ export interface Asset360Page {
   warranty: KeyRow[];
   documents: DocRow[];
   lifecycle: LifecycleStep[];
-  /** Raw figures behind the financial summary (AED) */
+  /** Raw figures behind the financial summary (INR) */
   /** Warranty / AMC dates behind the warranty summary */
   contract: { warrantyEnd: Date; amcStart: Date; amcEnd: Date; vendor: string };
   money: { cost: number; depreciated: number; book: number; maintYtd: number; tco: number; usefulLife: number; purchase: Date; ageYears: number };
@@ -1077,7 +1077,7 @@ export function buildAsset360Financial(asset: AssetRecord, page: Asset360Page): 
       { label: 'Useful Life', value: `${m.usefulLife} Years` },
       { label: 'Salvage Value', value: aed(salvage) },
       { label: 'Insured Value', value: aed(Math.round(m.cost * 0.9)) },
-      { label: 'Currency', value: 'AED' }
+      { label: 'Currency', value: 'INR' }
     ],
     expenses,
     budget: [
@@ -1596,7 +1596,7 @@ export function buildAsset360Movement(asset: AssetRecord, page: Asset360Page): A
   const people = ['Rahul Menon', 'Aisha Khan', 'John Mathew', 'Fatima Noor', 'Omar Haddad', 'Priya Nair'];
   const who = () => people[r(0, people.length - 1)];
   const managers = ['Facility Manager', 'Asset Manager', 'Operations Head'];
-  const sites = ['Head Office', 'Warehouse', 'Building B', 'Building C', 'Main Substation', 'Data Center'].filter((x) => x !== asset.site);
+  const sites = ['Riverside Plant', 'Central Warehouse', 'Tech Park Office'].filter((x) => x !== asset.site);
   const depts = ['Operations', 'Facilities', 'IT', 'Maintenance', 'Logistics'].filter((x) => x !== asset.department);
   const here = `${asset.site} · ${asset.department}`;
 

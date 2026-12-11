@@ -1,12 +1,13 @@
 import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ArrowDown, ArrowRight, ArrowUp, Building2, CalendarDays, ChevronRight, House, LucideAngularModule, MapPin, RefreshCw, UserRound } from 'lucide-angular';
+import { SAMPLE_COMPANY, SAMPLE_SITES, isMockMode } from 'shared-ui';
 import { Filters, OvKpi, OvPage, Panel, TONE_COLOR, Tone } from './board.model';
 import { OvWidget } from './ov-widget';
 
 const PERIODS = ['Today', 'This Week', 'Last 7 Days', 'Last 30 Days', 'Last 90 Days', 'Last 12 Months', 'Year to Date'];
-const SITES = ['All Sites', 'Dubai HQ', 'Abu Dhabi', 'Sharjah', 'Al Ain', 'Fujairah'];
-const ORGS = ['All Organizations', 'Purple IQ Group', 'Purple IQ Facilities', 'Purple IQ Manufacturing'];
+const SITES = ['All Sites', ...SAMPLE_SITES.map((s) => s.name)];
+const ORGS = ['All Organizations', SAMPLE_COMPANY.name];
 
 /** KPI strip and the 12-column grid of panels */
 @Component({
@@ -16,6 +17,9 @@ const ORGS = ['All Organizations', 'Purple IQ Group', 'Purple IQ Facilities', 'P
   styleUrls: ['./ov-board.css'],
   styles: [':host { display: flex; flex-direction: column; gap: 12px; }'],
   template: `
+    @if (!mock) {
+      <p class="empty-state">No data to show yet. This dashboard fills from the connected systems.</p>
+    } @else {
     <section class="kpis" [style.--n]="kpis.length" aria-label="Key figures">
       @for (k of kpis; track k.label) {
         <div class="kpi">
@@ -54,9 +58,12 @@ const ORGS = ['All Organizations', 'Purple IQ Group', 'Purple IQ Facilities', 'P
         </section>
       }
     </div>
+    }
   `,
 })
 export class OvContent {
+  /** false in dataMode 'api': the boards hold sample figures only, so they show an empty state instead. */
+  protected readonly mock = isMockMode();
   @Input({ required: true }) kpis: OvKpi[] = [];
   @Input({ required: true }) panels: Panel[] = [];
 

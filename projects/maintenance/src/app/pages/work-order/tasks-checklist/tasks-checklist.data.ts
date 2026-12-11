@@ -43,7 +43,7 @@ export const MAINT_TYPES: MaintType[] = ['Preventive', 'Predictive', 'Routine', 
 export const ASSET_TYPES: AssetType[] = ['Chiller', 'AHU', 'Pump', 'Generator', 'Compressor', 'Belt Drive', 'HVAC'];
 export const PRIORITIES: Priority[] = ['High', 'Medium', 'Low'];
 export const FREQUENCIES = ['Weekly', 'Monthly', 'Quarterly', 'Semi-Annual', 'Annual', 'One-time'];
-export const TECHNICIANS = ['Ahmed Faisal', 'Ramesh Iyer', 'Sajid Khan', 'Omar Haddad', 'Priya Nair', 'Daniel Mathew'];
+export const TECHNICIANS = ['Rohan Desai', 'Kabir Shah', 'Aarav Mehta', 'Neha Kulkarni', 'Isha Verma', 'Vikram Joshi'];
 
 export const ASSETS_BY_TYPE: Record<AssetType, string[]> = {
   Chiller: ['CH-00123 – Chiller (500 TR)', 'CH-00124 – Chiller (350 TR)'],
@@ -165,7 +165,7 @@ export function buildTaskLibrary(): MaintTask[] {
       status,
       frequency: i === 0 ? 'Monthly' : FREQUENCIES[Math.floor(rand() * 5)],
       nextDue: dateLabel(due),
-      assignee: i === 0 ? 'Ahmed Faisal' : TECHNICIANS[Math.floor(rand() * TECHNICIANS.length)],
+      assignee: i === 0 ? 'Rohan Desai' : TECHNICIANS[Math.floor(rand() * TECHNICIANS.length)],
       priority: i === 0 ? 'High' : PRIORITIES[Math.floor(rand() * 3)],
       workOrder: i === 0 ? 'WO-2026-01874' : `WO-2026-${String(1700 + Math.floor(rand() * 300)).padStart(5, '0')}`,
       checklist: checklistFor(t.type, stepCount, status, status === 'In Progress' ? 2 : 0),
@@ -202,14 +202,14 @@ export const CHECKLIST_TEMPLATES: { name: string; items: { title: string; instru
 ];
 
 export const WO_COMMENTS: { who: string; text: string; time: string }[] = [
-  { who: 'Ahmed Faisal', text: 'Started PM; LOTO applied and area made safe.', time: '26 Nov 2026, 09:35' },
-  { who: 'Rex Kumar', text: 'Please record refrigerant pressures with photos.', time: '26 Nov 2026, 10:05' },
-  { who: 'Ahmed Faisal', text: 'Pump bearings being lubricated, operational test next.', time: '26 Nov 2026, 11:40' }
+  { who: 'Rohan Desai', text: 'Started PM; LOTO applied and area made safe.', time: '26 Nov 2026, 09:35' },
+  { who: 'Demo Admin', text: 'Please record refrigerant pressures with photos.', time: '26 Nov 2026, 10:05' },
+  { who: 'Rohan Desai', text: 'Pump bearings being lubricated, operational test next.', time: '26 Nov 2026, 11:40' }
 ];
 
 export const WO_HISTORY: TaskEvent[] = [
   { label: 'Work order created from PM schedule', time: '20 Nov 2026, 08:00' },
-  { label: 'Assigned to HVAC Maintenance – Ahmed Faisal', time: '20 Nov 2026, 08:15' },
+  { label: 'Assigned to HVAC Maintenance – Rohan Desai', time: '20 Nov 2026, 08:15' },
   { label: 'Status changed to In Progress', time: '26 Nov 2026, 09:30' },
   { label: 'Checklist item 7 completed', time: '26 Nov 2026, 11:30' }
 ];

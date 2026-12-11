@@ -37,11 +37,10 @@ import {
   ArrowRight,
   Lock,
 } from 'lucide-angular';
-import { DateScopeService, SiteScopeService } from 'shared-ui';
+import { DateScopeService, SAMPLE_ASSETS, SAMPLE_DISPOSALS, SAMPLE_PEOPLE, SAMPLE_SITES, SiteScopeService, mockOnly, sampleAssetByTag, sampleDateTime } from 'shared-ui';
 
 /**
- * DEMO MODE: asset disposal sample data until the Asset Disposal API returns requests, workflow steps, attachments and notes.
- * The first ten rows match the design; the rest fill out the list so filters and paging have something to work with.
+ * DEMO MODE: asset disposal sample data (from the shared sample dataset) until the Asset Disposal API returns requests, workflow steps, attachments and notes.
  *
  * Every request runs through the 8-step disposal workflow (review 4.17): Disposal Request → Technical Assessment →
  * Financial Valuation → Dependency Check → Approval → Execution → Evidence Verification → Closure. Disposed assets stay in
@@ -206,19 +205,20 @@ interface DisposalForm {
 
 export const DISPOSAL_METHODS: DisposalMethod[] = ['Sale', 'Auction', 'Recycle', 'Scrap', 'Donation', 'Return to Vendor'];
 const DISPOSAL_STATUSES: DisposalStatus[] = ['Draft', 'Pending', 'Approved', 'Completed', 'Rejected', 'Cancelled'];
-export const CATEGORIES = ['Machinery & Equipment', 'Material Handling', 'Electronics', 'IT Equipment', 'Networking', 'Electrical', 'Renewable Energy', 'Tools'];
-const LOCATIONS = ['Chennai Plant', 'Head Office', 'Warehouse', 'Building B'];
+export const CATEGORIES: string[] = mockOnly(() => [...new Set(SAMPLE_ASSETS.map((a) => a.category))], [] as string[]);
+const LOCATIONS: string[] = mockOnly(() => SAMPLE_SITES.map((x) => x.name), [] as string[]);
 export const REASONS = ['End of Life', 'Damaged Beyond Repair', 'Obsolete', 'Replaced by Upgrade', 'Lost / Stolen', 'Surplus'];
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
+const APPROVER = SAMPLE_PEOPLE[1].name;
 
 /** Default disposal vendor / buyer per method. */
 export const METHOD_VENDOR: Record<DisposalMethod, string> = {
-  Sale: 'Emirates Auction House',
-  Auction: 'Emirates Auction House',
-  Recycle: 'Green Recycle LLC',
-  Scrap: 'Gulf Scrap Traders',
-  Donation: 'Emirates Charity Foundation',
-  'Return to Vendor': 'Dell Asset Recovery',
+  Sale: 'City Auction House',
+  Auction: 'City Auction House',
+  Recycle: 'GreenCycle Recyclers',
+  Scrap: 'Metro Scrap Traders',
+  Donation: 'Hope Charity Foundation',
+  'Return to Vendor': 'Apex Industrial Supplies',
 };
 
 /** Certificate / evidence document each method produces. */
@@ -243,85 +243,45 @@ export function defaultCost(method: DisposalMethod, value: number): number {
   }
 }
 
-type Row = [string, string, string, string, string, DisposalMethod, DisposalStatus, string, string, string, string, string, number, string];
+/** Shared dataset method names → the names this screen uses (Sell → Sale, Donate → Donation). */
+function toMethod(m: string): DisposalMethod {
+  return m === 'Sell' ? 'Sale' : m === 'Donate' ? 'Donation' : (m as DisposalMethod);
+}
 
 /** Local 'YYYY-MM-DDTHH:MM', `days` days before today (the demo always looks current). */
 function ago(days: number, time: string): string {
-  const d = new Date(Date.now() - days * 86_400_000);
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${time}`;
+  return sampleDateTime(-days, time);
 }
 
-const CHN = 'Chennai Plant';
-const MH = 'Material Handling';
-const EL = 'Electronics';
-const GMH = 'Godrej Material Handling';
+const TIMES = ['10:30', '15:10', '09:05', '11:45', '14:20', '16:00', '10:15', '09:30', '13:25', '11:10', '10:00', '15:40'];
+const REQUESTERS = SAMPLE_PEOPLE.filter((x) => ['Production', 'Maintenance', 'Logistics', 'IT', 'Facilities'].includes(x.department)).map((x) => x.name);
 
-// Demo context: Chennai Plant, trolleys (Trolley_01..10 are the live tracked ones; TRL-00nn are retired ones) and motherboards, zones ZONE_1..ZONE_4,
-// plus registered assets GEN-00045 (blocked at Dependency Check), FLT-00033 (Pending Disposal) and SOL-00462 (Disposed).
-// Newest first. Counts: 1 Draft, 6 Pending, 4 Approved, 10 Completed, 2 Rejected, 1 Cancelled = 24 requests
-// -> tabs Requests 24 = Draft 1 + Approvals 6 (Pending) + Execution 4 (Approved) + History 13 (Completed + Rejected + Cancelled).
-// name, tag, category, location, location detail, method, status, requested, requested by, reason, serial, model, value (INR), manufacturer
-const ROWS: Row[] = [
-  ['Platform Trolley 01', 'Trolley_01', MH, CHN, `${CHN} - ZONE_1`, 'Scrap', 'Pending', ago(1, '10:30'), 'Arun Kumar', 'End of Life', 'GMH-MT300-31017', 'MT-300', 4200, GMH],
-  ['Diesel Generator 250 kVA', 'GEN-00045', 'Machinery & Equipment', 'Head Office', 'Head Office - Building A - ER-101', 'Sale', 'Pending', ago(2, '11:20'), 'Hamad Lateef', 'Replaced by Upgrade', 'CAT-C250-45871', 'C250D6E', 92000, 'Caterpillar'],
-  ['Motherboard H610-Embedded', 'MB-00106', EL, CHN, `${CHN} - ZONE_3 / Line 3`, 'Recycle', 'Pending', ago(2, '15:10'), 'Divya Raman', 'Damaged Beyond Repair', 'SN-H610EM-52786', 'H610-Embedded', 1800, 'Gigabyte'],
-  ['Tugger Trolley 09', 'Trolley_09', MH, CHN, `${CHN} - ZONE_4`, 'Scrap', 'Draft', ago(3, '09:05'), 'Suresh Babu', 'Damaged Beyond Repair', 'GMH-MT450-31153', 'MT-450', 3500, GMH],
-  ['Motherboard B760M-Industrial', 'MB-00104', EL, CHN, `${CHN} - ZONE_2 / Line 2`, 'Return to Vendor', 'Pending', ago(4, '11:45'), 'Divya Raman', 'Replaced by Upgrade', 'SN-B760MI-52524', 'B760M-Industrial', 9500, 'ASUS'],
-  ['Motherboard X13-ProBoard Rev A', 'MB-00092', EL, CHN, `${CHN} - ZONE_1 / Line 1`, 'Return to Vendor', 'Pending', ago(5, '14:20'), 'Divya Raman', 'Obsolete', 'SN-X13PRO-51892', 'X13-ProBoard Rev A', 11000, 'Supermicro'],
-  ['Cage Trolley', 'TRL-0031', MH, CHN, `${CHN} - ZONE_3`, 'Sale', 'Pending', ago(6, '16:00'), 'Lakshmi Priya', 'Surplus', 'GMH-MT450-30871', 'MT-450', 6500, GMH],
-  ['Motherboard Z390-Legacy', 'MB-00110', EL, CHN, `${CHN} - ZONE_4 / Line 4`, 'Recycle', 'Completed', ago(8, '10:15'), 'Divya Raman', 'End of Life', 'SN-Z390LE-53310', 'Z390-Legacy', 800, 'ASUS'],
-  ['Platform Trolley', 'TRL-0027', MH, CHN, `${CHN} - ZONE_2`, 'Scrap', 'Approved', ago(10, '09:30'), 'Karthik Rajan', 'Obsolete', 'GMH-MT300-30644', 'MT-300', 3800, GMH],
-  ['Motherboard X299-Legacy', 'MB-00087', EL, CHN, `${CHN} - ZONE_1 / Stores`, 'Recycle', 'Approved', ago(12, '13:25'), 'Divya Raman', 'Obsolete', 'SN-X299LE-51470', 'X299-Legacy', 700, 'ASUS'],
-  ['Cage Trolley', 'TRL-0033', MH, CHN, `${CHN} - ZONE_3`, 'Auction', 'Approved', ago(14, '11:10'), 'Lakshmi Priya', 'End of Life', 'GMH-MT450-30912', 'MT-450', 5400, GMH],
-  ['Tugger Trolley', 'TRL-0019', MH, CHN, `${CHN} - ZONE_4`, 'Auction', 'Completed', ago(18, '10:00'), 'Suresh Babu', 'End of Life', 'GMH-MT450-30288', 'MT-450', 5200, GMH],
-  ['Motherboard LGA1151-Legacy', 'MB-00071', EL, CHN, `${CHN} - ZONE_2 / Stores`, 'Recycle', 'Completed', ago(22, '15:40'), 'Divya Raman', 'Obsolete', 'SN-LGA115-50871', 'LGA1151-Legacy', 600, 'Gigabyte'],
-  ['Pallet Jack - Electric', 'FLT-00033', MH, 'Warehouse', 'Warehouse - Main Warehouse', 'Sale', 'Approved', ago(24, '10:40'), 'Rashid Ali', 'End of Life', 'JH-EJE120-17033', 'EJE 120', 3600, 'Jungheinrich'],
-  ['Cage Trolley', 'TRL-0022', MH, CHN, `${CHN} - ZONE_3`, 'Scrap', 'Completed', ago(26, '09:50'), 'Arun Kumar', 'Damaged Beyond Repair', 'GMH-MT450-30401', 'MT-450', 2800, GMH],
-  ['Motherboard B365-Embedded', 'MB-00064', EL, CHN, `${CHN} - ZONE_1 / Line 1`, 'Return to Vendor', 'Completed', ago(31, '12:15'), 'Divya Raman', 'Replaced by Upgrade', 'SN-B365EM-50264', 'B365-Embedded', 3200, 'MSI'],
-  ['Solar Panel - 550W', 'SOL-00462', 'Renewable Energy', 'Building B', 'Building B - Roof', 'Recycle', 'Completed', ago(34, '09:15'), 'Ramesh Kumar', 'Damaged Beyond Repair', 'JKS-TN550-19462', 'Tiger Neo 550', 150, 'Jinko Solar'],
-  ['Platform Trolley', 'TRL-0015', MH, CHN, `${CHN} - ZONE_1`, 'Sale', 'Completed', ago(36, '14:05'), 'Meena Sundar', 'Surplus', 'GMH-MT300-29977', 'MT-300', 7400, GMH],
-  ['Motherboard H310-Industrial', 'MB-00052', EL, CHN, `${CHN} - ZONE_4 / Line 4`, 'Recycle', 'Completed', ago(41, '10:35'), 'Divya Raman', 'End of Life', 'SN-H310IN-49652', 'H310-Industrial', 500, 'ASUS'],
-  ['Tugger Trolley', 'TRL-0011', MH, CHN, `${CHN} - ZONE_2`, 'Donation', 'Completed', ago(47, '11:20'), 'Karthik Rajan', 'Surplus', 'GMH-MT450-29712', 'MT-450', 0, GMH],
-  ['Cage Trolley', 'TRL-0008', MH, CHN, `${CHN} - ZONE_3`, 'Scrap', 'Completed', ago(55, '16:30'), 'Lakshmi Priya', 'Damaged Beyond Repair', 'GMH-MT450-29340', 'MT-450', 2400, GMH],
-  ['Motherboard Z370-Legacy', 'MB-00039', EL, CHN, `${CHN} - ZONE_2 / Line 2`, 'Scrap', 'Rejected', ago(60, '09:40'), 'Ganesh Iyer', 'Damaged Beyond Repair', 'SN-Z370LE-48839', 'Z370-Legacy', 400, 'ASUS'],
-  ['Platform Trolley', 'TRL-0030', MH, CHN, `${CHN} - ZONE_1`, 'Auction', 'Rejected', ago(66, '13:00'), 'Suresh Babu', 'End of Life', 'GMH-MT300-30755', 'MT-300', 5000, GMH],
-  ['Motherboard B450-Embedded', 'MB-00044', EL, CHN, `${CHN} - ZONE_3 / Line 3`, 'Sale', 'Cancelled', ago(72, '10:10'), 'Divya Raman', 'Surplus', 'SN-B450EM-49044', 'B450-Embedded', 2600, 'MSI'],
-];
-
-/** Workflow step of the seeded in-progress requests (others follow their status). */
-const SEED_STAGE: Record<string, DisposalStage> = {
-  Trolley_01: 'Technical Assessment',
-  'GEN-00045': 'Dependency Check',
-  'MB-00106': 'Financial Valuation',
-  'MB-00104': 'Dependency Check',
-  'MB-00092': 'Approval',
-  'TRL-0031': 'Approval',
-  'TRL-0027': 'Execution',
-  'MB-00087': 'Evidence Verification',
-  'TRL-0033': 'Execution',
-  'FLT-00033': 'Execution',
-  'MB-00039': 'Approval',
-  'TRL-0030': 'Approval',
-  'MB-00044': 'Technical Assessment',
+/** Workflow step of the in-progress requests, by position in the shared list (others follow their status). */
+const SEED_STAGE: Record<number, DisposalStage> = {
+  0: 'Technical Assessment',
+  2: 'Dependency Check',
+  3: 'Approval',
+  5: 'Execution',
+  6: 'Evidence Verification',
+  9: 'Approval',
+  10: 'Technical Assessment',
 };
 
-/** Pre-disposal checks found blocked on the seeded requests. */
-const SEED_BLOCKED: Record<string, Partial<Record<PreCheckKey, string>>> = {
-  'GEN-00045': {
-    wo: 'WO-2026-1187 (250-hour service) open in Maintenance',
-    custody: 'In service with custodian Ahmed Basim (Facilities); not returned to store',
-    deps: 'Hard dependency: supplies power to UPS-00078 and UPS-00081; backup GEN-00052 not yet in service',
-    components: '3 installed: Alternator AL-00045-1, Radiator RD-00045-2, Control Panel CP-00045-3',
-    tags: 'BLE tracker BLE-002001 and RFID tag still allocated in Tracking & IoT',
-  },
-  'MB-00104': { components: 'Board installed in Line 2 PLC rack; detach in Asset Components' },
-};
-
-function seedStage(tag: string, status: DisposalStatus): DisposalStage {
+function seedStage(i: number, status: DisposalStatus): DisposalStage {
   if (status === 'Draft') return 'Disposal Request';
   if (status === 'Completed') return 'Closure';
-  return SEED_STAGE[tag] ?? (status === 'Approved' ? 'Execution' : status === 'Pending' ? 'Technical Assessment' : 'Approval');
+  return SEED_STAGE[i] ?? (status === 'Approved' ? 'Execution' : status === 'Pending' ? 'Technical Assessment' : 'Approval');
+}
+
+/** Pre-disposal checks found blocked on the request stopped at the Dependency Check. */
+function seedBlocked(stage: DisposalStage, a: { tag: string; custodian: string; department: string }): Partial<Record<PreCheckKey, string>> | undefined {
+  if (stage !== 'Dependency Check') return undefined;
+  return {
+    wo: 'Preventive service work order still open in Maintenance',
+    custody: a.custodian ? `In service with custodian ${a.custodian} (${a.department}); not returned to store` : 'Temporary custody not closed',
+    components: `Installed components still linked to ${a.tag}; detach in Asset Components`,
+    tags: 'BLE tracker and RFID tag still allocated in Tracking & IoT',
+  };
 }
 
 const addDaysIso = (stamp: string, days: number) => {
@@ -330,37 +290,48 @@ const addDaysIso = (stamp: string, days: number) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
-function toRequest(
-  [assetName, tag, category, location, locationDetail, method, status, requested, requestedBy, reason, serial, model, value, manufacturer]: Row,
-  i: number,
-): DisposalRequest {
-  const id = ROWS.length - i; // oldest request = DISP-yyyy-001
-  const stage = seedStage(tag, status);
-  const files: DisposalAttachment[] = status === 'Draft' ? [] : [{ name: `${tag}_Condition_Report.pdf`, size: 248_000 + i * 7_000, added: requested }];
-  if (status === 'Completed' || stage === 'Evidence Verification') {
-    files.push({ name: `${tag}_${METHOD_EVIDENCE[method]}.pdf`, size: 186_000 + i * 5_000, added: requested });
-    files.push({ name: `${tag}_Handover_Photos.zip`, size: 2_400_000 + i * 9_000, added: requested });
-  }
-  const notes: DisposalNote[] = status === 'Rejected' ? [{ text: 'Rejected: the asset can still be repaired and reused; raise a repair work order first.', by: 'Meenakshi Sundaram', at: requested }]
-    : status === 'Cancelled' ? [{ text: 'Cancelled by the requester: the boards are being kept as service spares.', by: requestedBy, at: requested }] : [];
-  const executed = status === 'Completed' || stage === 'Evidence Verification';
-  return {
-    id,
-    reference: `DISP-${requested.slice(0, 4)}-${String(id).padStart(3, '0')}`,
-    assetName, tag, category, location, locationDetail, method, status, stage, requested, requestedBy, reason, serial, model, value, manufacturer,
-    cost: defaultCost(method, value),
-    bookValue: tag === 'GEN-00045' ? 64500 : Math.round((value * 1.25 + 400) / 100) * 100,
-    approver: location === CHN ? 'Meenakshi Sundaram' : 'Mohammed Al Hassan',
-    vendor: METHOD_VENDOR[method],
-    disposalDate: executed ? addDaysIso(requested, 6) : status === 'Approved' || status === 'Pending' ? addDaysIso(requested, 21) : '',
-    blocked: SEED_BLOCKED[tag],
-    attachments: files,
-    notes,
-  };
+/**
+ * Built from the shared sample dataset (12 requests, newest first): 1 Draft, 3 Pending, 2 Approved, 4 Completed, 1 Rejected,
+ * 1 Cancelled -> tiles 12 / 3 / 4 / 1 and tabs Requests 12 / Approvals 3 (Pending) / Execution 2 (Approved) /
+ * History 6 (Completed + Rejected + Cancelled). The 4 Completed requests are the 4 assets with status Disposed.
+ */
+function buildDisposals(): DisposalRequest[] {
+  return SAMPLE_DISPOSALS.map((d, i): DisposalRequest => {
+    const a = sampleAssetByTag(d.assetTag)!;
+    const method = toMethod(d.method);
+    const status = d.status;
+    const stage = seedStage(i, status);
+    const requested = ago(d.daysAgo, TIMES[i % TIMES.length]);
+    const requestedBy = a.custodian || REQUESTERS[i % REQUESTERS.length];
+    const id = SAMPLE_DISPOSALS.length - i; // oldest request = DISP-yyyy-001
+    const executed = status === 'Completed' || stage === 'Evidence Verification';
+    const files: DisposalAttachment[] = status === 'Draft' ? [] : [{ name: `${a.tag}_Condition_Report.pdf`, size: 248_000 + i * 7_000, added: requested }];
+    if (executed) {
+      files.push({ name: `${a.tag}_${METHOD_EVIDENCE[method]}.pdf`, size: 186_000 + i * 5_000, added: requested });
+      files.push({ name: `${a.tag}_Handover_Photos.zip`, size: 2_400_000 + i * 9_000, added: requested });
+    }
+    const notes: DisposalNote[] = status === 'Rejected' ? [{ text: 'Rejected: the asset can still be repaired and reused; raise a repair work order first.', by: APPROVER, at: requested }]
+      : status === 'Cancelled' ? [{ text: 'Cancelled by the requester: the asset is being kept as a service spare.', by: requestedBy, at: requested }] : [];
+    return {
+      id,
+      reference: `DISP-${requested.slice(0, 4)}-${String(id).padStart(3, '0')}`,
+      assetName: a.name, tag: a.tag, category: a.category, location: a.siteName, locationDetail: `${a.siteName} - ${a.area}`,
+      method, status, stage, requested, requestedBy, reason: d.reason, serial: a.serial, model: a.model, value: d.value,
+      manufacturer: a.manufacturer,
+      cost: defaultCost(method, d.value),
+      bookValue: Math.round((d.value * 1.25 + 400) / 100) * 100,
+      approver: APPROVER,
+      vendor: method === 'Return to Vendor' && a.vendor ? a.vendor : METHOD_VENDOR[method],
+      disposalDate: executed ? addDaysIso(requested, 6) : status === 'Approved' || status === 'Pending' ? addDaysIso(requested, 21) : '',
+      blocked: seedBlocked(stage, a),
+      attachments: files,
+      notes,
+    };
+  });
 }
 
-// Newest first, as listed above
-export const DISPOSALS: DisposalRequest[] = ROWS.map(toRequest);
+// Newest first
+export const DISPOSALS: DisposalRequest[] = mockOnly(buildDisposals, [] as DisposalRequest[]);
 
 /** Pre-disposal checks of a request: pending before the Dependency Check step, then pass / blocked. */
 export function requestChecks(r: DisposalRequest): PreCheck[] {
@@ -490,7 +461,7 @@ export class AssetDisposal implements OnDestroy {
     return v.statuses.length ? this.siteRequests.filter((r) => v.statuses.includes(r.status)).length : this.siteRequests.length;
   }
 
-  /** The area inside the site ("ZONE_1 / Line 1"), for the table's Area column. */
+  /** The area inside the site ("Production Block 1 - Zone A"), for the table's Area column. */
   areaOf(r: DisposalRequest): string {
     const i = r.locationDetail.indexOf(' - ');
     return i < 0 ? r.locationDetail : r.locationDetail.slice(i + 3);

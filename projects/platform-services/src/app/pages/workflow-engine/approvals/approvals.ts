@@ -332,7 +332,7 @@ export class ApprovalsPage {
     const stage = 'Manager Approval';
     const req: ApprovalRequest = {
       id, title: f.title.trim(), module: f.module, workflow: f.workflow, requester: CURRENT_USER, submitted, priority: f.priority, stage, agingHrs: 0,
-      status: 'Pending', refLabel: 'Request No.', refNo: `REQ-${id.slice(3)}`, asset: '—', requestType: f.workflow, location: 'Head Office',
+      status: 'Pending', refLabel: 'Request No.', refNo: `REQ-${id.slice(3)}`, asset: '—', requestType: f.workflow, location: 'Tech Park Office',
       requiredBy: required, cost: f.cost ?? 0, description: f.description.trim(), slaHrs: f.priority === 'High' ? 24 : f.priority === 'Medium' ? 48 : 72,
       attachments: [],
       trail: [

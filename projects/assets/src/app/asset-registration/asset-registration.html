@@ -134,7 +134,7 @@
 
           <label class="field">
             <span class="field-label">Asset Tag / Asset ID <em>*</em><i aria-hidden="true" class="ds ds-fe">FE</i></span>
-            <input class="control" [class.is-invalid]="isInvalid('assetTag')" [(ngModel)]="form.assetTag" placeholder="e.g. GEN-00045" />
+            <input class="control" [class.is-invalid]="isInvalid('assetTag')" [(ngModel)]="form.assetTag" placeholder="e.g. AST-0001" />
           </label>
 
           <div class="field">
@@ -947,11 +947,11 @@
           </label>
 
           <div class="field">
-            <span class="field-label">Book Value (AED)<i aria-hidden="true" class="ds ds-ext">EXT</i><i aria-hidden="true" class="ds ds-be">BE</i></span>
+            <span class="field-label">Book Value (INR)<i aria-hidden="true" class="ds ds-ext">EXT</i><i aria-hidden="true" class="ds ds-be">BE</i></span>
             <span class="control-group">
               <input class="control control--readonly" readonly tabindex="-1" [value]="formatAmount(financial.bookValue)"
                 aria-label="Book value from Financial" />
-              <span class="control-suffix">AED</span>
+              <span class="control-suffix">INR</span>
             </span>
             <small class="field-hint">
               <lucide-icon [img]="icons.Lock" [size]="11"></lucide-icon>

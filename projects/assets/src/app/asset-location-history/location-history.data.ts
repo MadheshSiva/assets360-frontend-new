@@ -1,5 +1,4 @@
-import { AssetRecord, TODAY } from 'shared-ui';
-import DATA from './location-history.json';
+import { AssetRecord, SAMPLE_ASSETS, SAMPLE_SITES, TODAY, mockOnly } from 'shared-ui';
 
 /**
  * Static demo data shared by the Location History overview (every asset) and the single-asset history page.
@@ -72,7 +71,7 @@ export const MIN_CONFIDENCE = 75;
 /** A tracker that has not reported for this long is offline: its asset shows a Last Known Location. */
 export const OFFLINE_AFTER_HOURS = 24;
 /** People allowed to set a location by hand (custodians are allowed for their own assets). DEMO MODE. */
-export const AUTHORIZED_LOCATION_USERS = ['Rex Kumar', 'Stores Team', 'Facility Supervisor', 'Location Manager'];
+export const AUTHORIZED_LOCATION_USERS = ['Demo Admin', 'Stores Team', 'Facility Supervisor', 'Location Manager'];
 
 export type Verification = 'Verified' | 'Pending Review' | 'Unverified';
 
@@ -135,11 +134,11 @@ export function tagHash(tag: string): number {
 
 /** Tag association history (DEMO MODE: read-only copy of Tracking & IoT's device-association log). */
 export function tagLinksOf(asset: AssetRecord): TagLink[] {
-  if (asset.tag === 'GEN-00045') {
+  if (asset.tag === SAMPLE_ASSETS.find((a) => a.typeKey === 'gen')?.tag) {
     return [
-      { tagId: 'GPS-TRK-0451', tech: 'GPS Tag', from: '2025-03-12', to: '', note: 'Replacement tracker on the Caterpillar C250D6E enclosure' },
-      { tagId: 'RFID-E200-0045', tech: 'RFID Gate', from: '2024-06-01', to: '', note: 'Fixed-asset UHF tag, read at plant gates' },
-      { tagId: 'QR-GEN-00045', tech: 'QR Scan', from: '2024-06-01', to: '', note: 'Asset label (Tag Management)' },
+      { tagId: 'GPS-TRK-0451', tech: 'GPS Tag', from: '2025-03-12', to: '', note: `Replacement tracker on the ${asset.manufacturer} ${asset.model} enclosure` },
+      { tagId: 'RFID-E200-0001', tech: 'RFID Gate', from: '2024-06-01', to: '', note: 'Fixed-asset UHF tag, read at plant gates' },
+      { tagId: `QR-${asset.tag}`, tech: 'QR Scan', from: '2024-06-01', to: '', note: 'Asset label (Tag Management)' },
       { tagId: 'GPS-TRK-0219', tech: 'GPS Tag', from: '2024-06-01', to: '2025-03-12', note: 'Unlinked: battery failure, replaced' },
     ];
   }
@@ -156,9 +155,30 @@ export function tagLinksOf(asset: AssetRecord): TagLink[] {
   return links;
 }
 
-const SOURCE = DATA as unknown as { locations: Place[]; geofence: [number, number][]; assets: Record<string, AssetHistory> };
-export const PLACES: Place[] = SOURCE.locations;
-export const GEOFENCE: [number, number][] = SOURCE.geofence;
+/** Places of the shared sample sites: one per zone, plus a workshop and a store at each site and one external deployment site. */
+function buildPlaces(): Place[] {
+  const out: Place[] = [];
+  SAMPLE_SITES.forEach((site) => {
+    site.zones.forEach((zone, i) => {
+      out.push({ name: `${site.name} - ${zone}`, site: site.name, zone: `${site.building} - ${zone}`, type: 'Operational', lat: site.lat + 0.0009 * (i % 2) - 0.0004, lng: site.lng + 0.0011 * Math.floor(i / 2) - 0.0005 });
+    });
+    out.push({ name: `${site.name} Workshop`, site: site.name, zone: 'Maintenance Area', type: 'Maintenance', lat: site.lat - 0.0012, lng: site.lng - 0.0010 });
+    out.push({ name: `${site.name} Store`, site: site.name, zone: 'Central Store', type: 'Storage', lat: site.lat - 0.0010, lng: site.lng + 0.0012 });
+  });
+  const s0 = SAMPLE_SITES[0];
+  if (s0) out.push({ name: 'Client Site - Project A', site: 'External Site', zone: 'Site Area', type: 'Deployment', lat: s0.lat + 0.0220, lng: s0.lng + 0.0350 });
+  return out;
+}
+
+export const PLACES: Place[] = mockOnly(buildPlaces, [] as Place[]);
+/** A rectangle around the first sample site. */
+export const GEOFENCE: [number, number][] = mockOnly(
+  () => {
+    const s = SAMPLE_SITES[0];
+    return [[s.lat + 0.0015, s.lng - 0.0030], [s.lat + 0.0015, s.lng + 0.0030], [s.lat - 0.0015, s.lng + 0.0030], [s.lat - 0.0015, s.lng - 0.0030]] as [number, number][];
+  },
+  [] as [number, number][],
+);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const stamp = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -176,7 +196,7 @@ export function findPlace(name: string): Place {
 
 /**
  * Assets without recorded history get a plausible one built from their tag, so every asset in the register
- * has a history. Movements are within the asset's own site and the main plant.
+ * has a history. Movements are within the asset's own site and the first site.
  */
 function buildHistory(asset: AssetRecord): AssetHistory {
   let seed = 0;
@@ -186,7 +206,7 @@ function buildHistory(asset: AssetRecord): AssetHistory {
     return seed / 0x100000000;
   };
   const own = PLACES.filter((p) => p.site === asset.site);
-  const plant = PLACES.filter((p) => p.site === 'Main Plant');
+  const plant = PLACES.filter((p) => p.site === SAMPLE_SITES[0]?.name);
   const inside = own.length ? [...own, ...own, ...plant] : plant;
   const remarks: Record<string, string> = {
     Operational: 'Moved to operating area', Maintenance: 'Sent for preventive maintenance', Storage: 'Moved to storage', Deployment: 'Deployed to client site',
@@ -233,7 +253,7 @@ const HISTORIES = new Map<string, AssetHistory>();
 export function historyOf(asset: AssetRecord): AssetHistory {
   let h = HISTORIES.get(asset.tag);
   if (!h) {
-    h = SOURCE.assets[asset.tag] ? structuredClone(SOURCE.assets[asset.tag]) : buildHistory(asset);
+    h = buildHistory(asset);
     h.movements = h.movements.map((m) => ({ ...m, at: shiftAt(m.at) }));
     HISTORIES.set(asset.tag, h);
   }

@@ -3,7 +3,8 @@ import {
   TriangleAlert, Users, Wrench,
 } from 'lucide-angular';
 import { RoleBoard } from '../../../ov/board/board.model';
-import { ALL_SITES, DAYS, bannerFilters } from './shared';
+import { SAMPLE_PEOPLE, SAMPLE_SITES } from 'shared-ui';
+import { ALL_SITES, DAYS, FIG, bannerFilters, inr, n, p, siteStats } from './shared';
 
 export const OPERATIONS_MANAGER: RoleBoard = {
   key: 'operations-manager',
@@ -15,70 +16,56 @@ export const OPERATIONS_MANAGER: RoleBoard = {
   boardSubtitle: 'Asset operations, utilization, service readiness and site performance.',
   filters: bannerFilters('user', ALL_SITES),
   kpis: [
-    { label: 'Total Assets', value: '24,560', icon: Box, tone: 'blue', delta: '+4.8%' },
-    { label: 'Open Work Orders', value: '680', icon: ClipboardList, tone: 'purple', delta: '+12.1%', good: false },
-    { label: 'Completed Work Orders', value: '4,620', icon: CircleCheck, tone: 'green', delta: '+8.9%' },
-    { label: 'Asset Utilization', value: '78.6%', icon: Gauge, tone: 'purple', delta: '+6.3%' },
-    { label: 'Operational Issues', value: '52', icon: TriangleAlert, tone: 'red', delta: '-10.3%', good: false },
-    { label: 'Operational Cost', value: 'AED 1.24M', icon: Database, tone: 'blue', delta: '-5.7%' },
+    { label: 'Total Assets', value: n(FIG.total), icon: Box, tone: 'blue', delta: '+4.8%' },
+    { label: 'Open Work Orders', value: n(FIG.woOpen), icon: ClipboardList, tone: 'purple', delta: '+12.1%', good: false },
+    { label: 'Completed Work Orders', value: n(FIG.wo.completed), icon: CircleCheck, tone: 'green', delta: '+8.9%' },
+    { label: 'Asset Utilization', value: `${FIG.utilization}%`, icon: Gauge, tone: 'purple', delta: '+6.3%' },
+    { label: 'Operational Issues', value: n(FIG.withIssues), icon: TriangleAlert, tone: 'red', delta: '-10.3%', good: false },
+    { label: 'Operational Cost', value: inr(FIG.woCost()), icon: Database, tone: 'blue', delta: '-5.7%' },
   ],
   panels: [
     {
       title: 'Site Operations Performance', icon: MapPin, span: 4,
-      widgets: [{ kind: 'table', columns: [{ label: 'Site' }, { label: 'Assets', align: 'center' }, { label: 'Open WOs', align: 'center' }, { label: 'PM Due', align: 'center' }, { label: 'Utilization', align: 'center' }], rows: [
-        ['Dubai (HQ)', '6,820', '162', '58', { text: '82.4%', status: 'green' }],
-        ['Abu Dhabi', '5,460', '148', '46', { text: '79.1%', status: 'green' }],
-        ['Sharjah', '3,280', '96', '28', { text: '76.8%', status: 'green' }],
-        ['Al Ain', '2,140', '64', '20', { text: '74.1%', status: 'green' }],
-        ['Fujairah', '1,620', '40', '12', { text: '72.3%', status: 'green' }],
-      ] }],
+      widgets: [{ kind: 'table', columns: [{ label: 'Site' }, { label: 'Assets', align: 'center' }, { label: 'Open WOs', align: 'center' }, { label: 'PM Due', align: 'center' }, { label: 'Utilization', align: 'center' }], rows: SAMPLE_SITES.map((s) => { const x = siteStats(s.id); return [s.name, n(x.assets), n(x.open), n(x.pmDue), { text: `${x.util}%`, status: (x.util >= 70 ? 'green' : 'amber') as 'green' | 'amber' }]; }) }],
     },
     {
       title: 'Work Order Status', icon: Target, span: 4,
       widgets: [{
-        kind: 'donut', center: '680', centerLabel: 'Work Orders',
+        kind: 'donut', center: n(FIG.wo.total), centerLabel: 'Work Orders',
         slices: [
-          { name: 'Completed', value: 4620, tone: 'green', pct: '(67.9%)' },
-          { name: 'In Progress', value: 680, tone: 'blue', pct: '(10.0%)' },
-          { name: 'On Hold', value: 220, tone: 'amber', pct: '(3.2%)' },
-          { name: 'Overdue', value: 180, tone: 'red', pct: '(2.6%)' },
-          { name: 'Cancelled', value: 120, tone: 'grey', pct: '(1.8%)' },
+          { name: 'Completed', value: FIG.wo.completed, tone: 'green', pct: `(${p(FIG.wo.completed, FIG.wo.total)})` },
+          { name: 'In Progress', value: FIG.wo.inProgress, tone: 'blue', pct: `(${p(FIG.wo.inProgress, FIG.wo.total)})` },
+          { name: 'On Hold', value: FIG.wo.onHold, tone: 'amber', pct: `(${p(FIG.wo.onHold, FIG.wo.total)})` },
+          { name: 'Open', value: FIG.wo.open, tone: 'violet', pct: `(${p(FIG.wo.open, FIG.wo.total)})` },
         ],
       }],
     },
     {
       title: 'Asset Utilization Trend', icon: ChartColumn, span: 4, delta: '+6.3%', deltaNote: 'vs. previous 30 days',
       widgets: [{
-        kind: 'chart', mark: 'line', labels: DAYS, min: 60, max: 90, format: 'pct', badge: '78.6%', legend: false, height: 190,
-        series: [{ name: 'Utilization', values: [71.5, 71, 72.8, 73.4, 74.5, 74.2, 76, 76.8, 77.6, 78.6], area: true, tone: 'purple' }],
+        kind: 'chart', mark: 'line', labels: DAYS, min: 50, max: 100, format: 'pct', badge: `${FIG.utilization}%`, legend: false, height: 190,
+        series: [{ name: 'Utilization', values: [...[71.5, 71, 72.8, 73.4, 74.5, 74.2, 76, 76.8, 77.6].map((v) => Math.round((v - 78.6 + FIG.utilization) * 10) / 10), FIG.utilization], area: true, tone: 'purple' }],
       }],
     },
     {
       title: 'Operations by Category', icon: Target, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Transport / Fleet', value: '6,240 (25.4%)', pct: 100 },
-        { label: 'Production Equipment', value: '5,380 (21.9%)', pct: 86 },
-        { label: 'IT & Network', value: '4,120 (16.8%)', pct: 66 },
-        { label: 'Tools & Instruments', value: '3,760 (15.3%)', pct: 60 },
-        { label: 'Facility & Infrastructure', value: '3,240 (13.2%)', pct: 52 },
-        { label: 'Other Assets', value: '1,820 (7.4%)', pct: 29 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: FIG.byCategory.map((c) => ({ label: c.name, value: `${n(c.count)} (${p(c.count, FIG.total)})`, pct: Math.round((c.count / (FIG.byCategory[0]?.count || 1)) * 100) })) }],
     },
     {
       title: 'Resource & Workforce Utilization', icon: Users, span: 4,
       widgets: [{ kind: 'tiles', items: [
-        { icon: Users, label: 'Team Members', value: '68', delta: '94.4%', note: 'Utilization' },
-        { icon: Wrench, label: 'Workload', value: '680 WOs', delta: '+12.1%', note: 'vs. previous period' },
+        { icon: Users, label: 'Team Members', value: String(SAMPLE_PEOPLE.length), delta: '94.4%', note: 'Utilization' },
+        { icon: Wrench, label: 'Workload', value: `${FIG.woOpen} WOs`, delta: '+12.1%', note: 'vs. previous period' },
         { icon: CalendarCheck, label: 'Avg. Completion Time', value: '6.4 hrs', delta: '-18.5%' },
       ] }],
     },
     {
       title: 'Alerts & Action Items', icon: Bell, span: 4, viewAll: true,
       widgets: [{ kind: 'alerts', items: [
-        { icon: TriangleAlert, tone: 'red', strong: '52', text: 'operational issues require attention', chevron: true },
-        { icon: CircleAlert, tone: 'amber', strong: '12', text: 'assets under extended downtime', chevron: true },
-        { icon: Info, tone: 'blue', strong: '8', text: 'high-priority work orders pending', chevron: true },
-        { icon: Wrench, tone: 'purple', strong: '20', text: 'PM tasks due in next 7 days', chevron: true },
+        { icon: TriangleAlert, tone: 'red', strong: n(FIG.withIssues), text: 'operational issues require attention', chevron: true },
+        { icon: CircleAlert, tone: 'amber', strong: n(FIG.inRepair), text: 'assets under extended downtime', chevron: true },
+        { icon: Info, tone: 'blue', strong: n(FIG.wo.overdue), text: 'work orders overdue', chevron: true },
+        { icon: Wrench, tone: 'purple', strong: n(FIG.pmTotal - FIG.pmCompleted), text: 'PM tasks not yet completed', chevron: true },
       ] }],
     },
   ],

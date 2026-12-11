@@ -27,9 +27,9 @@ export function audit(
   return {
     id: idFor(resource, key),
     status: r.status ?? 'Active',
-    createdBy: r.createdBy || 'Rex Kumar',
+    createdBy: r.createdBy || 'Demo Admin',
     createdAt: isoOf(r.createdOn) ?? isoOf(DEFAULT_CREATED),
-    updatedBy: r.updatedOn ? r.createdBy || 'Rex Kumar' : null,
+    updatedBy: r.updatedOn ? r.createdBy || 'Demo Admin' : null,
     updatedAt: isoOf(r.updatedOn),
     clientId: CLIENT_ID,
     tenantId: TENANT_ID

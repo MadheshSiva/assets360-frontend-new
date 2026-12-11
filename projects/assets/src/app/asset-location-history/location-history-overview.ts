@@ -30,7 +30,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-angular';
-import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, DateScopeService, SiteScopeService, TODAY, findAsset } from 'shared-ui';
+import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, AssetStatus, DateScopeService, SAMPLE_ASSETS, SiteScopeService, TODAY, findAsset } from 'shared-ui';
 import { LocationHistory } from './location-history';
 import {
   AUTHORIZED_LOCATION_USERS, GEOFENCE, LOCATION_SOURCES, MIN_CONFIDENCE, Movement, MovementType, OFFLINE_AFTER_HOURS, PLACES, Place, SOURCE_META, TagLink, Verification,
@@ -121,7 +121,7 @@ interface MovementForm {
 type SortKey = 'tag' | 'last';
 type Tab = 'summary' | 'events';
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const DAY = 86_400_000;
 const isoDay = (d: Date) => stamp(d).slice(0, 10);
 /** Colour per source, in LOCATION_SOURCES order (GPS, BLE, BLE AoA, UWB, RFID, Wi-Fi, Barcode/QR, Manual Entry, ERP/MES). */
@@ -133,7 +133,7 @@ const PLAN = { w: 760, h: 380, pad: 40 };
 
 /**
  * Location History. Without ?tag= it lists every asset's latest location and every location change, with trend and
- * source charts. Opening a row (?tag=GEN-00045) shows that asset's own history page.
+ * source charts. Opening a row (?tag=AST-0001) shows that asset's own history page.
  */
 @Component({
   selector: 'app-location-history-overview',
@@ -344,7 +344,7 @@ export class LocationHistoryOverview {
     const now = new Date();
     const hoursSince = (now.getTime() - parseLocal(current.m.at).getTime()) / 3_600_000;
     // DEMO MODE: a few trackers have stopped reporting; Tracking & IoT owns this state
-    const online = asset.tag === 'GEN-00045' || h % 5 > 1 || hoursSince < OFFLINE_AFTER_HOURS;
+    const online = asset.tag === SAMPLE_ASSETS.find((x) => x.typeKey === 'gen')?.tag || h % 5 > 1 || hoursSince < OFFLINE_AFTER_HOURS;
     const seen = stamp(new Date(now.getTime() - ((h % 14) + 1) * 60_000));
     return {
       asset, current, previous: current.from, changes: own.length, verify: verificationOf(current.m, historyOf(asset).custodian), online,
@@ -483,9 +483,9 @@ export class LocationHistoryOverview {
     };
   }
 
-  /** Model shown for an asset (GEN-00045 follows the Model Master: Caterpillar C250D6E). */
+  /** Model shown for an asset (manufacturer + model from the Model Master). */
   modelOf(a: AssetRecord): string {
-    return a.tag === 'GEN-00045' ? 'Caterpillar C250D6E' : `${a.manufacturer} ${a.model}`;
+    return `${a.manufacturer} ${a.model}`;
   }
 
   eventVerify(e: LocationEvent): { status: Verification; rule: string } {

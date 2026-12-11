@@ -168,7 +168,7 @@ export class ExportApiPage {
 
     const id = nextId(this.history().map((h) => h.id), 'EXP-', 4);
     this.history.update((list) => [
-      { id, report: f.report, format: this.formatLabel(f.format), range: f.range, by: 'Rex Kumar', at: dateTimeLabel(), size: f.detailed ? '2.4 MB' : '310 KB' },
+      { id, report: f.report, format: this.formatLabel(f.format), range: f.range, by: 'Demo Admin', at: dateTimeLabel(), size: f.detailed ? '2.4 MB' : '310 KB' },
       ...list
     ]);
     this.exportsThisMonth.update((n) => n + 1);

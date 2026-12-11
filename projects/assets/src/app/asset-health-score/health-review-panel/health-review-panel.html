@@ -17,7 +17,7 @@
 
   <!-- Health fields of the shown asset (review 4.15) -->
   <div *ngIf="result as r" class="rv-card">
-    <h3>{{ sampleTag }}<ng-container *ngIf="sampleTag === 'GEN-00045'"> · Diesel Generator 250 kVA (Caterpillar C250D6E)</ng-container></h3>
+    <h3>{{ sampleTag }}<ng-container *ngIf="sampleTag === defaultTag"> · {{ defaultLabel }}</ng-container></h3>
     <dl class="rv-dl">
       <dt>Health Score<app-src [code]="'BE'"></app-src></dt><dd>{{ r.score !== null ? r.score + ' / 100' : 'Not Assessed' }}<span *ngIf="r.recalculated !== null" class="muted"> (from fresh inputs only: {{ r.recalculated }})</span></dd>
       <dt>Health Status<app-src [code]="'BE'"></app-src></dt><dd><span class="pill pill--xs" [ngClass]="r.statusTone ? 'pill--' + r.statusTone : ''">{{ r.status }}</span> <span class="muted">{{ r.statusAction }}</span></dd>

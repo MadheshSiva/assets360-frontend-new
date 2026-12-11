@@ -59,7 +59,7 @@ const ROUTING_EXCEPTIONS = [
 ];
 
 /** Last tracker heartbeat per carrier (IoT & Tracking). */
-const LAST_SEEN: Record<string, string> = { 'TRL-0045': '08:41', 'TRL-0046': '08:40', 'TRL-0047': '08:39', 'TOT-0112': '08:33', 'PLT-0310': '08:20' };
+const LAST_SEEN: Record<string, string> = { 'AST-0017': '08:41', 'AST-0018': '08:40', 'AST-0019': '08:39', 'TOT-0112': '08:33', 'PLT-0310': '08:20' };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const clock = () => {

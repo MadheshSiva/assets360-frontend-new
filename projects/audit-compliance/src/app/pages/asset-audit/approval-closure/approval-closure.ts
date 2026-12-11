@@ -245,7 +245,7 @@ export class ApprovalClosurePage {
     const today = new Date();
     const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     this.closed.update((list) => [
-      { id: CAMPAIGN.id, name: CAMPAIGN.name, period: CAMPAIGN.period, assets: CAMPAIGN.totalAssets, matched: CAMPAIGN.matched, variances: CAMPAIGN.variance + CAMPAIGN.notFound, closedOn: iso, closedBy: 'Rex Kumar' },
+      { id: CAMPAIGN.id, name: CAMPAIGN.name, period: CAMPAIGN.period, assets: CAMPAIGN.totalAssets, matched: CAMPAIGN.matched, variances: CAMPAIGN.variance + CAMPAIGN.notFound, closedOn: iso, closedBy: 'Demo Admin' },
       ...list
     ]);
     this.checked.set(new Set());

@@ -2,9 +2,15 @@ import {
   Award, Bell, CalendarCheck, CalendarDays, ChartLine, CircleAlert, CircleCheck, ClipboardCheck, Clock, FileClock, Info, Layers,
   Leaf, MapPin, Scale, ShieldCheck, Target, TriangleAlert,
 } from 'lucide-angular';
+import { SAMPLE_ASSETS, SAMPLE_SITES } from 'shared-ui';
 import { OvPage } from '../../ov/board/board.model';
+import { assetLabel, lastDays } from '../figures';
 
-const DAYS = ['29 Oct', '1 Nov', '4 Nov', '7 Nov', '10 Nov', '13 Nov', '16 Nov', '19 Nov', '22 Nov', '25 Nov'];
+/** First asset of a type, as "name (tag)". */
+const ofType = (type: string): string => assetLabel(SAMPLE_ASSETS.find((a) => a.type === type)?.tag ?? '');
+const SITE_SCORES = [98.7, 97.6, 96.9];
+
+const DAYS = lastDays(10, 3);
 
 export const COMPLIANCE_OVERVIEW: OvPage = {
   crumb: 'Compliance Overview',
@@ -44,14 +50,7 @@ export const COMPLIANCE_OVERVIEW: OvPage = {
     },
     {
       title: 'Compliance by Site', icon: MapPin, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Dubai (HQ)', value: '98.7%', pct: 98.7 },
-        { label: 'Abu Dhabi', value: '97.6%', pct: 97.6 },
-        { label: 'Sharjah', value: '96.9%', pct: 96.9 },
-        { label: 'Al Ain', value: '96.1%', pct: 96.1 },
-        { label: 'Fujairah', value: '95.8%', pct: 95.8 },
-        { label: 'Other Sites', value: '94.9%', pct: 94.9 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: SAMPLE_SITES.map((x, i) => ({ label: `${x.name} (${x.city})`, value: `${SITE_SCORES[i]}%`, pct: SITE_SCORES[i] })) }],
     },
     {
       title: 'Regulatory / Standards Compliance', icon: Scale, span: 4,
@@ -62,8 +61,8 @@ export const COMPLIANCE_OVERVIEW: OvPage = {
           ['ISO 9001 (Quality)', { text: 'Compliant', status: 'green', icon: CircleCheck }, '97.6%'],
           ['ISO 14001 (Environment)', { text: 'Compliant', status: 'green', icon: CircleCheck }, '95.9%'],
           ['ISO 45001 (HSE)', { text: 'Compliant', status: 'green', icon: CircleCheck }, '98.3%'],
-          ['UAE Civil Defence', { text: 'Compliant', status: 'green', icon: CircleCheck }, '97.8%'],
-          ['Local Authority / Municipality', { text: 'Compliant', status: 'green', icon: CircleCheck }, '96.5%'],
+          ['Fire Safety Authority', { text: 'Compliant', status: 'green', icon: CircleCheck }, '97.8%'],
+          ['Local Authority / Municipal Corporation', { text: 'Compliant', status: 'green', icon: CircleCheck }, '96.5%'],
         ],
       }],
     },
@@ -94,11 +93,11 @@ export const COMPLIANCE_OVERVIEW: OvPage = {
         kind: 'table',
         columns: [{ label: 'Ref. No.' }, { label: 'Asset / Location' }, { label: 'Requirement' }, { label: 'Severity', align: 'center' }, { label: 'Status', align: 'center' }],
         rows: [
-          ['NC-02658', 'Air Compressor (COMP-02)', 'Pressure Vessel Inspection', { text: 'Major', pill: 'red' }, { text: 'Open', pill: 'red' }],
-          ['NC-02659', 'Fire Pump (FPP-01)', 'Civil Defence Compliance', { text: 'Major', pill: 'red' }, { text: 'In Progress', pill: 'blue' }],
-          ['NC-02660', 'Electrical Panel (EP-01)', 'Periodic Safety Test', { text: 'Minor', pill: 'amber' }, { text: 'Open', pill: 'red' }],
-          ['NC-02661', 'Chiller (CH-01)', 'F-Gas / Environmental Check', { text: 'Minor', pill: 'amber' }, { text: 'In Progress', pill: 'blue' }],
-          ['NC-02662', 'AHU – Block A (AHU-03)', 'Filter & Air Quality Compliance', { text: 'Minor', pill: 'amber' }, { text: 'Pending', pill: 'grey' }],
+          ['NC-02658', ofType('Transformer'), 'Statutory Electrical Safety Test', { text: 'Major', pill: 'red' }, { text: 'Open', pill: 'red' }],
+          ['NC-02659', ofType('Fire Pump'), 'Civil Defence Compliance', { text: 'Major', pill: 'red' }, { text: 'In Progress', pill: 'blue' }],
+          ['NC-02660', ofType('UPS'), 'Periodic Safety Test', { text: 'Minor', pill: 'amber' }, { text: 'Open', pill: 'red' }],
+          ['NC-02661', ofType('Chiller'), 'Refrigerant / Environmental Check', { text: 'Minor', pill: 'amber' }, { text: 'In Progress', pill: 'blue' }],
+          ['NC-02662', ofType('AHU'), 'Filter & Air Quality Compliance', { text: 'Minor', pill: 'amber' }, { text: 'Pending', pill: 'grey' }],
         ],
       }],
     },

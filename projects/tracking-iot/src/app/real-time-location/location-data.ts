@@ -1,5 +1,5 @@
 /**
- * DEMO MODE: indoor real-time location for Dubai Plant, Level 1. The floor plan, zones, gateways, featured assets
+ * DEMO MODE: indoor real-time location for Riverside Plant, Level 1. The floor plan, zones, gateways, featured assets
  * and the forklift's route come from facility-level1.geo.json (geo-referenced, WGS84). The rest of the 238 assets in
  * view are generated once from a fixed seed inside those zones. Zone membership is always computed with
  * point-in-polygon against the GeoJSON, so zone names, events and boundary distances agree with the map.
@@ -58,7 +58,7 @@ export interface LocEvent {
 }
 
 export const FACILITY_GEO = FACILITY as unknown as { type: 'FeatureCollection'; name: string; features: FacilityFeature[] };
-export const SITE = 'Dubai Plant';
+export const SITE = 'Riverside Plant';
 export const LEVELS = [
   { id: 'L1', name: 'Level 1 – Production & Warehouse', mapped: true },
   { id: 'L2', name: 'Level 2 – Offices & Mezzanine', mapped: false },
@@ -194,13 +194,13 @@ function build(): TrackedAsset[] {
   const list: TrackedAsset[] = [];
 
   // featured assets come straight from the GeoJSON
-  const SEEN: Record<string, number> = { 'FL-008': 8, 'PMP-118': 12, 'GEN-042': 18, 'TC-021': 25, 'BL-20963': 10 };
+  const SEEN: Record<string, number> = { 'AST-0012': 8, 'AST-0025': 12, 'AST-0001': 18, 'TC-021': 25, 'BL-20963': 10 };
   for (const f of FACILITY_GEO.features.filter((x) => x.properties.kind === 'asset')) {
     const [lng, lat] = f.geometry.coordinates as LngLat;
     const p = f.properties;
     list.push({
       id: p.id, name: String(p.name), type: String(p['type']), state: p['state'] as AssetState, lng, lat, device: String(p['device']), source: String(p['source']),
-      accuracy: Number(p['accuracy']), seenSec: SEEN[p.id] ?? 10, speed: p.id === 'FL-008' ? 1.4 : 0, featured: true, path: null,
+      accuracy: Number(p['accuracy']), seenSec: SEEN[p.id] ?? 10, speed: p.id === 'AST-0012' ? 1.4 : 0, featured: true, path: null,
     });
   }
 
@@ -265,8 +265,8 @@ export function buildEvents(now: number): LocEvent[] {
   const tc = ASSETS.find((a) => a.id === 'TC-021')!;
   const dTc = distToRingM(tc.lng, tc.lat, RESTRICTED.ring);
   const ev: LocEvent[] = [
-    { at: now - 66_000, assetId: 'FL-008', assetName: 'Forklift', event: 'Entered Zone', zone: 'Warehouse A', details: 'Entered Warehouse A from Main Corridor' },
-    { at: now - 255_000, assetId: 'FL-008', assetName: 'Forklift', event: 'Departed Zone', zone: 'Charging Zone', details: 'Departed Charging Zone (dwell time 18 min)' },
+    { at: now - 66_000, assetId: 'AST-0012', assetName: 'Forklift', event: 'Entered Zone', zone: 'Warehouse A', details: 'Entered Warehouse A from Main Corridor' },
+    { at: now - 255_000, assetId: 'AST-0012', assetName: 'Forklift', event: 'Departed Zone', zone: 'Charging Zone', details: 'Departed Charging Zone (dwell time 18 min)' },
     { at: now - 457_000, assetId: 'TC-021', assetName: 'Tool Cart', event: 'Geofence Alert', zone: 'Restricted Zone', details: `Asset within ${Math.max(1, Math.round(dTc))} m of Restricted Zone boundary` },
   ];
   let t = now - 520_000;
@@ -281,7 +281,7 @@ export function buildEvents(now: number): LocEvent[] {
   return ev.sort((a, b) => b.at - a.at);
 }
 
-/** FL-008 positions over the last 30 minutes (5 min apart), from its recorded run (charging → corridor → Aisle 04). */
+/** AST-0012 positions over the last 30 minutes (5 min apart), from its recorded run (charging → corridor → Aisle 04). */
 export function trailFL008(now: number): { at: number; lng: number; lat: number; place: string }[] {
   const total = pathLength(HISTORY_FL008);
   // charged until 4 min 15 s ago, then drove the recorded path at 1.4 m/s

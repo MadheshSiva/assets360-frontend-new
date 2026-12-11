@@ -67,7 +67,7 @@ export class CostAssetTable implements OnChanges {
   private readonly host = inject(ElementRef<HTMLElement>);
 
   @Input({ required: true }) rows: CostAsset[] = [];
-  @Input() currency: Currency = 'AED';
+  @Input() currency: Currency = 'INR';
   @Input() limit = 5;
   @Output() view = new EventEmitter<CostAsset>();
   @Output() plan = new EventEmitter<CostAsset>();
@@ -167,7 +167,7 @@ export class CostAssetTable implements OnChanges {
 })
 export class CostCenterTable implements OnChanges {
   @Input({ required: true }) rows: CostCenterRow[] = [];
-  @Input() currency: Currency = 'AED';
+  @Input() currency: Currency = 'INR';
   @Output() view = new EventEmitter<CostCenterRow>();
 
   readonly icons = { ArrowUpDown };

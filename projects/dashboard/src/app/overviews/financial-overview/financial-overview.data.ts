@@ -2,9 +2,25 @@ import {
   BadgeDollarSign, Bell, Building2, CalendarDays, ChartColumn, ChartColumnIncreasing, ChartLine, CircleAlert, CircleCheck, Coins,
   Database, Info, Layers, Leaf, MapPin, Monitor, Settings, Target, Timer, TriangleAlert, Trophy, Truck, Wrench,
 } from 'lucide-angular';
+import { SAMPLE_ASSETS, SAMPLE_SITES } from 'shared-ui';
 import { OvPage } from '../../ov/board/board.model';
+import { FIG, assetLabel, inr, lastMonths, n, p } from '../figures';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = lastMonths(12);
+
+// Maintenance cost is the sum of the sample work orders; the other cost lines are illustrative, sized from it with fixed shares.
+const maint = FIG.woCost();
+const total = Math.round(maint / 0.39);
+const share = (v: number) => Math.round(total * v);
+const budget = Math.round(total / 0.928);
+const M = (v: number) => Math.round((v / 1e6) * 100) / 100;
+const live = SAMPLE_ASSETS.filter((a) => a.status !== 'Disposed');
+const valueBySite = SAMPLE_SITES.map((s) => ({ name: `${s.name} (${s.city})`, value: live.filter((a) => a.siteId === s.id).reduce((t, a) => t + a.cost, 0) })).sort((a, b) => b.value - a.value);
+const valueByCat = FIG.byCategory.map((c) => ({ name: c.name, value: live.filter((a) => a.category === c.name).reduce((t, a) => t + a.cost, 0) })).sort((a, b) => b.value - a.value);
+const eol = live.filter((a) => Date.now() - Date.parse(a.purchaseDate) > 7 * 365.25 * 86_400_000).length;
+const topCost = FIG.topCostAssets[0]?.cost || 1;
+const dep = Math.round(FIG.assetValue / 8);
+const scale = (arr: number[]) => arr.map((v) => M((v / 31.8) * total));
 
 export const FINANCIAL_OVERVIEW: OvPage = {
   crumb: 'Financial Overview',
@@ -13,35 +29,35 @@ export const FINANCIAL_OVERVIEW: OvPage = {
   icon: Database,
   filters: { organization: true, site: true, period: 'Last 12 Months' },
   kpis: [
-    { label: 'Total Asset Value', value: 'AED 125.6M', icon: Layers, tone: 'purple' },
-    { label: 'Net Book Value', value: 'AED 82.4M', icon: ChartColumnIncreasing, tone: 'purple' },
-    { label: 'Depreciation (YTD)', value: 'AED 8.7M', icon: ChartColumn, tone: 'purple' },
-    { label: 'Maintenance Cost (YTD)', value: 'AED 12.4M', icon: Wrench, tone: 'purple', delta: '-5.7%', good: true },
-    { label: 'Opex (YTD)', value: 'AED 15.9M', icon: Database, tone: 'purple', delta: '-4.9%', good: true },
+    { label: 'Total Asset Value', value: inr(FIG.assetValue), icon: Layers, tone: 'purple' },
+    { label: 'Net Book Value', value: inr(FIG.bookValue), icon: ChartColumnIncreasing, tone: 'purple' },
+    { label: 'Depreciation (YTD)', value: inr(dep), icon: ChartColumn, tone: 'purple' },
+    { label: 'Maintenance Cost (YTD)', value: inr(maint), icon: Wrench, tone: 'purple', delta: '-5.7%', good: true },
+    { label: 'Opex (YTD)', value: inr(share(0.5)), icon: Database, tone: 'purple', delta: '-4.9%', good: true },
     { label: 'Budget Utilization', value: '92.8%', icon: Target, tone: 'purple' },
   ],
   panels: [
     {
       title: 'Cost by Category (YTD)', icon: Database, span: 4,
       widgets: [{
-        kind: 'donut', center: 'AED 31.8M', centerLabel: 'Total Cost',
+        kind: 'donut', center: inr(total), centerLabel: 'Total Cost',
         slices: [
-          { name: 'Maintenance', value: 12.4, tone: 'purple', text: 'AED 12.4M', pct: '(39.0%)' },
-          { name: 'Operations', value: 7.6, tone: 'blue', text: 'AED 7.6M', pct: '(23.9%)' },
-          { name: 'Inventory / Spares', value: 4.2, tone: 'green', text: 'AED 4.2M', pct: '(13.2%)' },
-          { name: 'Compliance & Inspection', value: 3.1, tone: 'amber', text: 'AED 3.1M', pct: '(9.7%)' },
-          { name: 'Contracts / AMC', value: 2.8, tone: 'orange', text: 'AED 2.8M', pct: '(8.8%)' },
-          { name: 'Other', value: 1.7, tone: 'grey', text: 'AED 1.7M', pct: '(5.4%)' },
+          { name: 'Maintenance', value: M(maint), tone: 'purple', text: inr(maint), pct: '(39.0%)' },
+          { name: 'Operations', value: M(share(0.239)), tone: 'blue', text: inr(share(0.239)), pct: '(23.9%)' },
+          { name: 'Inventory / Spares', value: M(share(0.132)), tone: 'green', text: inr(share(0.132)), pct: '(13.2%)' },
+          { name: 'Compliance & Inspection', value: M(share(0.097)), tone: 'amber', text: inr(share(0.097)), pct: '(9.7%)' },
+          { name: 'Contracts / AMC', value: M(share(0.088)), tone: 'orange', text: inr(share(0.088)), pct: '(8.8%)' },
+          { name: 'Other', value: M(share(0.054)), tone: 'grey', text: inr(share(0.054)), pct: '(5.4%)' },
         ],
       }],
     },
     {
       title: 'Monthly Cost Trend', icon: ChartLine, span: 4,
       widgets: [{
-        kind: 'chart', mark: 'bar', labels: MONTHS, min: 0, max: 4, format: 'aedM', yTitle: 'AED (Millions)', badge: 'AED 3.2M', legend: true, height: 200,
+        kind: 'chart', mark: 'bar', labels: MONTHS, min: 0, max: Math.ceil((M(total) / 12) * 1.5 * 10) / 10, format: 'inrM', yTitle: 'INR (Millions)', badge: inr(Math.round((total / 12) * 1.25)), legend: true, height: 200,
         series: [
-          { name: 'Total Cost', values: [2.4, 2.5, 2.5, 2.5, 2.6, 2.6, 2.6, 2.7, 2.8, 2.9, 3.0, 3.2], tone: 'violet' },
-          { name: 'Maintenance Cost', values: [0.9, 0.9, 0.9, 0.9, 1.0, 0.9, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0], type: 'line', tone: 'blue' },
+          { name: 'Total Cost', values: scale([2.4, 2.5, 2.5, 2.5, 2.6, 2.6, 2.6, 2.7, 2.8, 2.9, 3.0, 3.2]), tone: 'violet' },
+          { name: 'Maintenance Cost', values: scale([0.9, 0.9, 0.9, 0.9, 1.0, 0.9, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0]), type: 'line', tone: 'blue' },
         ],
       }],
     },
@@ -49,8 +65,8 @@ export const FINANCIAL_OVERVIEW: OvPage = {
       title: 'Budget vs Actual (YTD)', icon: BadgeDollarSign, span: 4, ratio: [2, 1],
       widgets: [
         { kind: 'hbars', big: true, rows: [
-          { label: 'Budget', value: 'AED 34.3M', pct: 100, tone: 'violet' },
-          { label: 'Actual', value: 'AED 31.8M', pct: 93, tone: 'purple' },
+          { label: 'Budget', value: inr(budget), pct: 100, tone: 'violet' },
+          { label: 'Actual', value: inr(total), pct: 93, tone: 'purple' },
         ] },
         { kind: 'badge', value: '92.8%', label: 'Utilization', icon: CircleCheck, tone: 'green' },
       ],
@@ -58,65 +74,45 @@ export const FINANCIAL_OVERVIEW: OvPage = {
     {
       title: 'Asset Value & Depreciation', icon: ChartColumnIncreasing, span: 4,
       widgets: [{
-        kind: 'chart', mark: 'bar', labels: ['2022', '2023', '2024', '2025', '2026'], min: 0, max: 100, yTitle: 'AED (Millions)', showValues: true, legend: true, height: 200,
+        kind: 'chart', mark: 'bar', labels: Array.from({ length: 5 }, (_, i) => String(new Date().getFullYear() - 4 + i)), min: 0, max: Math.ceil(M(FIG.assetValue) / 10) * 10, yTitle: 'INR (Millions)', showValues: true, legend: true, height: 200,
         series: [
-          { name: 'Asset Value (NBV)', values: [58.4, 64.9, 71.7, 77.9, 82.4], tone: 'purple' },
-          { name: 'Depreciation', values: [6.5, 7.0, 7.6, 8.2, 8.7], tone: 'violet' },
+          { name: 'Asset Value (NBV)', values: [0.71, 0.79, 0.87, 0.945, 1].map((f) => M(FIG.bookValue * f)), tone: 'purple' },
+          { name: 'Depreciation', values: [0.75, 0.8, 0.87, 0.94, 1].map((f) => M(dep * f)), tone: 'violet' },
         ],
       }],
     },
     {
       title: 'Cost by Site', icon: MapPin, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Dubai (HQ)', value: 'AED 8.9M (28.0%)', pct: 100 },
-        { label: 'Abu Dhabi', value: 'AED 6.7M (21.1%)', pct: 75 },
-        { label: 'Sharjah', value: 'AED 4.8M (15.1%)', pct: 54 },
-        { label: 'Al Ain', value: 'AED 3.6M (11.3%)', pct: 40 },
-        { label: 'Fujairah', value: 'AED 2.4M (7.5%)', pct: 27 },
-        { label: 'Other Sites', value: 'AED 5.4M (17.0%)', pct: 61 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: valueBySite.map((x) => ({ label: x.name, value: `${inr(Math.round(total * (x.value / (FIG.assetValue || 1))))} (${p(x.value, FIG.assetValue)})`, pct: Math.round((x.value / (valueBySite[0].value || 1)) * 100) })) }],
     },
     {
       title: 'Cost by Asset Category', icon: Coins, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Production Equipment', value: 'AED 11.2M (35.2%)', pct: 100, icon: Settings },
-        { label: 'IT & Network', value: 'AED 6.8M (21.4%)', pct: 61, icon: Monitor },
-        { label: 'Facility & Infra', value: 'AED 5.7M (17.9%)', pct: 51, icon: Building2 },
-        { label: 'Transport & Fleet', value: 'AED 4.1M (12.9%)', pct: 37, icon: Truck },
-        { label: 'Tools & Instruments', value: 'AED 2.3M (7.2%)', pct: 21, icon: Wrench },
-        { label: 'Other Assets', value: 'AED 1.7M (5.3%)', pct: 15, icon: Layers },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: valueByCat.slice(0, 6).map((x, i) => ({ label: x.name, value: `${inr(Math.round(total * (x.value / (FIG.assetValue || 1))))} (${p(x.value, FIG.assetValue)})`, pct: Math.round((x.value / (valueByCat[0].value || 1)) * 100), icon: [Settings, Monitor, Building2, Truck, Wrench, Layers][i] })) }],
     },
     {
       title: 'ROI & Performance', icon: Target, span: 4,
       widgets: [{ kind: 'tiles', items: [
         { icon: ChartColumnIncreasing, label: 'Asset ROI', value: '18.6%', delta: '+2.9 pp', tone: 'purple' },
-        { icon: Settings, label: 'Asset Utilization', value: '76.8%', delta: '+4.1 pp', tone: 'purple' },
-        { icon: Timer, label: 'Cost per Asset', value: 'AED 1,295', delta: '-6.3%', good: true, tone: 'purple' },
+        { icon: Settings, label: 'Asset Utilization', value: `${FIG.utilization}%`, delta: '+4.1 pp', tone: 'purple' },
+        { icon: Timer, label: 'Cost per Asset', value: inr(Math.round(total / FIG.total)), delta: '-6.3%', good: true, tone: 'purple' },
       ] }],
     },
     {
       title: 'Top Cost Drivers', icon: Trophy, span: 4,
       widgets: [{
         kind: 'table',
-        columns: [{ label: 'Rank', align: 'center' }, { label: 'Asset / Category' }, { label: 'Total Cost (YTD)', align: 'right' }, { label: '% of Total', align: 'right' }],
-        rows: [
-          [{ text: '', rank: 1 }, 'Air Compressor (COMP-02)', 'AED 1.48M', '4.7%'],
-          [{ text: '', rank: 2 }, 'Chiller (CH-01)', 'AED 1.32M', '4.2%'],
-          [{ text: '', rank: 3 }, 'Generator (GEN-01)', 'AED 1.18M', '3.7%'],
-          [{ text: '', rank: 4 }, 'CNC Machine (CNC-001)', 'AED 0.96M', '3.0%'],
-          [{ text: '', rank: 5 }, 'HVAC System (HVAC-01)', 'AED 0.82M', '2.6%'],
-        ],
+        columns: [{ label: 'Rank', align: 'center' }, { label: 'Asset / Category' }, { label: 'Maintenance Cost (YTD)', align: 'right' }, { label: '% of Total', align: 'right' }],
+        rows: FIG.topCostAssets.map((a, i) => [{ text: '', rank: i + 1 }, assetLabel(a.tag), inr(a.cost), p(a.cost, maint)]),
       }],
     },
     {
       title: 'Financial Alerts & Actions', icon: Bell, span: 4, viewAll: true,
       widgets: [{ kind: 'alerts', items: [
-        { icon: TriangleAlert, tone: 'red', strong: '3', text: 'high-cost assets are above budget by > 10%' },
-        { icon: CircleAlert, tone: 'amber', strong: '8', text: 'assets approaching end of useful life (next 6 months)' },
-        { icon: Info, tone: 'blue', strong: '5', text: 'contracts (AMC/Warranty) expiring in next 60 days' },
-        { icon: CalendarDays, tone: 'purple', strong: 'AED 1.2M', text: 'of budget pending approval' },
-        { icon: Leaf, tone: 'green', text: 'Opportunities to reduce cost by ~AED 1.8M (6.2%)' },
+        { icon: TriangleAlert, tone: 'red', strong: n(FIG.topCostAssets.filter((a) => a.cost / topCost > 0.5).length), text: 'high-cost assets are above budget by > 10%' },
+        { icon: CircleAlert, tone: 'amber', strong: n(eol), text: 'assets approaching end of useful life (older than 7 years)' },
+        { icon: Info, tone: 'blue', strong: n(FIG.disp.pending + FIG.disp.approved), text: 'disposal requests awaiting approval or execution' },
+        { icon: CalendarDays, tone: 'purple', strong: inr(Math.round(budget * 0.035)), text: 'of budget pending approval' },
+        { icon: Leaf, tone: 'green', text: `Opportunities to reduce cost by ~${inr(Math.round(total * 0.062))} (6.2%)` },
       ] }],
     },
   ],

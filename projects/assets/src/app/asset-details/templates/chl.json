@@ -1,12 +1,12 @@
 {
-  "tag": "AC-00311",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2024-0311 issued to CoolAir Trading for the split AC.",
+      "description": "Purchase order PO-2022-0112 issued to Gulf Cooling Systems LLC for the chiller.",
       "tags": [
         "Procurement",
         "PO"
@@ -16,16 +16,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-01-29T10:15",
-          "uploadedBy": "Rex Kumar",
-          "size": 1363149,
+          "uploadedAt": "2022-05-02T10:15",
+          "uploadedBy": "Demo Admin",
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -33,7 +33,7 @@
       "name": "Invoice.pdf",
       "type": "Invoice",
       "stage": "Procurement",
-      "description": "Supplier invoice INV-2024-348 for the split AC, delivery and installation.",
+      "description": "Supplier invoice INV-2022-666 for the chiller, delivery and installation.",
       "tags": [
         "Finance"
       ],
@@ -42,16 +42,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-01-31T11:40",
-          "uploadedBy": "Rex Kumar",
-          "size": 524288,
+          "uploadedAt": "2022-05-04T11:40",
+          "uploadedBy": "Demo Admin",
+          "size": 734003,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "CoolAir Trading",
+      "issuer": "Gulf Cooling Systems LLC",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -59,7 +59,7 @@
       "name": "Delivery Note.pdf",
       "type": "Delivery Note",
       "stage": "Procurement",
-      "description": "Signed delivery note for the split AC.",
+      "description": "Signed delivery note for the chiller.",
       "tags": [
         "Logistics"
       ],
@@ -68,16 +68,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-03T09:05",
+          "uploadedAt": "2022-05-07T09:05",
           "uploadedBy": "Store Team",
-          "size": 1258291,
+          "size": 838861,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "CoolAir Trading",
+      "issuer": "Gulf Cooling Systems LLC",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -85,7 +85,7 @@
       "name": "GRN.pdf",
       "type": "Goods Receipt",
       "stage": "Procurement",
-      "description": "Goods received note confirming the split AC was received in good condition.",
+      "description": "Goods received note confirming the chiller was received in good condition.",
       "tags": [
         "Stores"
       ],
@@ -94,16 +94,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-06T16:20",
+          "uploadedAt": "2022-05-10T16:20",
           "uploadedBy": "Store Team",
-          "size": 943718,
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the split AC at Building C - 2nd Floor.",
+      "description": "Installation report for the chiller at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -120,7 +120,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-13T15:00",
+          "uploadedAt": "2022-05-17T15:00",
           "uploadedBy": "Installation Team",
           "size": 1677722,
           "note": "Initial upload"
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -137,7 +137,7 @@
       "name": "Commissioning Certificate.pdf",
       "type": "Commissioning",
       "stage": "Commissioning",
-      "description": "Commissioning certificate with functional test results for the split AC.",
+      "description": "Commissioning certificate with functional test results for the chiller.",
       "tags": [
         "Certificate"
       ],
@@ -146,16 +146,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T12:10",
+          "uploadedAt": "2022-05-18T12:10",
           "uploadedBy": "Commissioning Team",
-          "size": 524288,
+          "size": 209715,
           "note": "Initial upload"
         }
       ],
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,25 +163,25 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Daikin FTKF140.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Daikin"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2022-05-18T14:30",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
       ],
-      "pages": 36,
-      "issuer": "DAIKIN",
-      "coverTitle": "SPLIT AC - 5 TON",
+      "pages": 45,
+      "issuer": "CARRIER",
+      "coverTitle": "HVAC CHILLER",
       "coverSubtitle": "Operation & Maintenance Manual",
       "showAssetImage": true
     },
@@ -190,34 +190,34 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the FTKF140.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Daikin"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T14:35",
-          "uploadedBy": "Rex Kumar",
-          "size": 943718,
+          "uploadedAt": "2022-05-18T14:35",
+          "uploadedBy": "Demo Admin",
+          "size": 838861,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
-      "issuer": "DAIKIN",
-      "coverTitle": "FTKF140",
+      "issuer": "CARRIER",
+      "coverTitle": "{{model}}",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
     {
       "id": 9,
-      "name": "HVAC Layout.pdf",
+      "name": "HVAC Schematic.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "Indoor and outdoor unit positions with refrigerant pipe route.",
+      "description": "Chilled water and condenser piping schematic.",
       "tags": [
         "Drawing"
       ],
@@ -226,8 +226,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2022-05-18T14:40",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -253,15 +253,15 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2022-05-18T14:45",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
       ],
-      "pages": 31,
-      "issuer": "DAIKIN",
-      "coverTitle": "SPLIT AC - 5 TON",
+      "pages": 23,
+      "issuer": "CARRIER",
+      "coverTitle": "HVAC CHILLER",
       "coverSubtitle": "Maintenance Manual",
       "showAssetImage": true
     },
@@ -274,21 +274,21 @@
       "tags": [
         "Warranty"
       ],
-      "expiryDate": "2026-02-14",
+      "expiryDate": "2024-05-18",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T15:00",
+          "uploadedAt": "2022-05-18T15:00",
           "uploadedBy": "Vendor",
-          "size": 419430,
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "DAIKIN",
+      "issuer": "CARRIER",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -296,26 +296,26 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with CoolAir Trading.",
+      "description": "Annual maintenance contract with Gulf Cooling Systems LLC.",
       "tags": [
         "AMC",
         "Contract"
       ],
-      "expiryDate": "2027-02-14",
+      "expiryDate": "2027-05-18",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-02-14T15:10",
-          "uploadedBy": "Rex Kumar",
-          "size": 838861,
+          "uploadedAt": "2026-05-18T15:10",
+          "uploadedBy": "Demo Admin",
+          "size": 1258291,
           "note": "Initial upload"
         }
       ],
       "pages": 10,
-      "issuer": "CoolAir Trading",
+      "issuer": "Gulf Cooling Systems LLC",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -323,7 +323,7 @@
       "name": "Inspection Report 2025.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the split AC with findings and corrective actions.",
+      "description": "Annual inspection of the chiller with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -332,16 +332,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-02-14T10:30",
+          "uploadedAt": "2025-05-18T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 1258291,
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -349,7 +349,7 @@
       "name": "Inspection Report 2026.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the split AC with findings and corrective actions.",
+      "description": "Annual inspection of the chiller with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -358,24 +358,51 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-02-14T10:30",
+          "uploadedAt": "2026-05-18T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 838861,
+          "size": 314573,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 15,
+      "name": "Compliance Certificate.pdf",
+      "type": "Compliance",
+      "stage": "Compliance",
+      "description": "Refrigerant handling and F-gas compliance certificate.",
+      "tags": [
+        "Compliance",
+        "HSE"
+      ],
+      "expiryDate": "2027-05-23",
+      "draft": false,
+      "versions": [
+        {
+          "version": "1.0",
+          "uploadedAt": "2026-05-23T09:20",
+          "uploadedBy": "HSE Team",
+          "size": 419430,
+          "note": "Initial upload"
+        }
+      ],
+      "pages": 2,
+      "issuer": "Municipal Authority",
+      "coverTitle": "COMPLIANCE",
+      "coverSubtitle": "{{tag}} · {{name}}",
+      "showAssetImage": false
+    },
+    {
+      "id": 16,
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the split AC at Building C - 2nd Floor.",
+      "description": "Photo of the chiller at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -384,8 +411,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-02-14T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2022-05-18T16:00",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -393,11 +420,11 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
-      "id": 16,
+      "id": 17,
       "name": "Decommissioning Report.pdf",
       "type": "Decommissioning",
       "stage": "Decommissioning",
@@ -411,11 +438,11 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
-      "id": 17,
+      "id": 18,
       "name": "Disposal Certificate.pdf",
       "type": "Disposal",
       "stage": "Disposal",
@@ -429,7 +456,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "AC-00311 · Split AC - 5 Ton",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -438,77 +465,77 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the split AC at Building C - 2nd Floor.",
+      "description": "Full view of the chiller at {{location}}.",
       "type": "Asset Overview",
       "tags": [
-        "Air Conditioner",
+        "Chiller",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2024-02-14T09:00",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_FullView.jpg",
-      "size": 2080982,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2022-05-18T09:00",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
+      "size": 2009374,
       "width": 4032,
       "height": 3024,
       "remarks": "Taken at commissioning.",
-      "src": "asset-images/ac-overview.svg",
+      "src": "asset-images/chiller-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2024-02-14T09:00"
+          "by": "Demo Admin",
+          "at": "2022-05-18T09:00"
         }
       ]
     },
     {
       "id": 2,
-      "title": "Outdoor Unit",
-      "description": "Outdoor condensing unit.",
+      "title": "Compressor",
+      "description": "Screw compressor of circuit A.",
       "type": "Component",
       "tags": [
-        "Outdoor Unit",
-        "Condenser"
+        "Compressor",
+        "Refrigeration"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2024-02-14T10:07",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_OutdoorUnit.jpg",
-      "size": 2592746,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2022-05-18T10:07",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Compressor.jpg",
+      "size": 2831721,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ac-outdoor.svg",
+      "src": "asset-images/chiller-compressor.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2024-02-14T10:07"
+          "by": "Demo Admin",
+          "at": "2022-05-18T10:07"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Air Filters",
-      "description": "Indoor unit air filters.",
+      "title": "Control Panel",
+      "description": "Chiller controller showing leaving and entering water temperatures.",
       "type": "Component",
       "tags": [
-        "Filters"
+        "Control Panel"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2024-02-14T11:14",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_AirFilters.jpg",
-      "size": 2545319,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2022-05-18T11:14",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_ControlPanel.jpg",
+      "size": 2778009,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ac-filter.svg",
+      "src": "asset-images/chiller-control.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2024-02-14T11:14"
+          "by": "Demo Admin",
+          "at": "2022-05-18T11:14"
         }
       ]
     },
@@ -519,152 +546,152 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Daikin"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2024-02-14T12:21",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_NamePlate.jpg",
-      "size": 3142045,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2022-05-18T12:21",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
+      "size": 2475592,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-AC-00311.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2024-02-14T12:21"
+          "by": "Demo Admin",
+          "at": "2022-05-18T12:21"
         }
       ]
     },
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "Split AC - 5 Ton in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
-        "Air Conditioner",
+        "Chiller",
         "Installation"
       ],
       "uploadedBy": "Installation Team",
-      "uploadedAt": "2024-02-13T13:28",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_Installed.jpg",
-      "size": 3051333,
+      "uploadedAt": "2022-05-17T13:28",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
+      "size": 2203211,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ac-overview.svg",
+      "src": "asset-images/chiller-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Installation Team",
-          "at": "2024-02-13T13:28"
+          "at": "2022-05-17T13:28"
         }
       ]
     },
     {
       "id": 6,
-      "title": "Outdoor Unit",
-      "description": "Outdoor Unit at the 2025 annual inspection.",
+      "title": "Compressor",
+      "description": "Compressor at the 2025 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Outdoor Unit",
-        "Condenser",
+        "Compressor",
+        "Refrigeration",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2025-02-14T14:35",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_Inspection2025.jpg",
-      "size": 2822619,
+      "uploadedAt": "2025-05-18T14:35",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
+      "size": 2310164,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/ac-outdoor.svg",
+      "src": "asset-images/chiller-compressor.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2025-02-14T14:35"
+          "at": "2025-05-18T14:35"
         }
       ]
     },
     {
       "id": 7,
-      "title": "Air Filters",
-      "description": "Air Filters at the 2026 annual inspection.",
+      "title": "Control Panel",
+      "description": "Control Panel at the 2026 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Filters",
+        "Control Panel",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-02-14T15:42",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_Inspection2026.jpg",
-      "size": 1904701,
+      "uploadedAt": "2026-05-18T15:42",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
+      "size": 1468728,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/ac-filter.svg",
+      "src": "asset-images/chiller-control.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-02-14T15:42"
+          "at": "2026-05-18T15:42"
         }
       ]
     },
     {
       "id": 8,
-      "title": "Filter Cleaning",
-      "description": "Filters washed during PM.",
+      "title": "Condenser Fans",
+      "description": "Condenser fans and coils after cleaning.",
       "type": "Maintenance",
       "tags": [
-        "Filters",
-        "Maintenance"
+        "Condenser",
+        "Fans"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-08-14T09:49",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_FilterCleaning.jpg",
-      "size": 2893982,
+      "uploadedAt": "2026-05-18T09:49",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_CondenserFans.jpg",
+      "size": 1696205,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ac-filter.svg",
+      "src": "asset-images/chiller-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-08-14T09:49"
+          "at": "2026-05-18T09:49"
         }
       ]
     },
     {
       "id": 9,
       "title": "Latest View",
-      "description": "Latest photo of the split AC for the asset register.",
+      "description": "Latest photo of the chiller for the asset register.",
       "type": "Asset Overview",
       "tags": [
-        "Air Conditioner",
+        "Chiller",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T10:56",
-      "location": "Building C - 2nd Floor",
-      "fileName": "AC-00311_LatestView.jpg",
-      "size": 1660285,
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
+      "size": 2812686,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ac-overview.svg",
+      "src": "asset-images/chiller-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T10:56"
         }
       ]
@@ -674,76 +701,101 @@
   "status": {
     "hasData": true,
     "availability": 97,
-    "utilization": 41,
-    "lastMaintenance": "2026-08-14",
+    "utilization": 72,
+    "lastMaintenance": "2026-05-18",
     "operational": {
       "status": "Active",
-      "statusSince": "2024-02-14",
-      "operatingMode": "Cool",
-      "loadLabel": "Cooling Output",
-      "currentLoad": 10.6,
-      "loadUnit": "kW",
-      "capacityLabel": "Rated Cooling",
-      "ratedCapacity": 14,
-      "ratedUnit": "kW",
+      "statusSince": "2022-05-18",
+      "operatingMode": "Automatic",
+      "loadLabel": "Cooling Load",
+      "currentLoad": 280,
+      "loadUnit": "TR",
+      "capacityLabel": "Rated Capacity",
+      "ratedCapacity": 400,
+      "ratedUnit": "TR",
       "capacityFactor": 1,
-      "runningHours": 9602,
+      "runningHours": 27539,
       "lastStart": "2026-10-11T07:45",
       "lastStop": "",
-      "location": "Building C - 2nd Floor",
-      "controlledBy": "Wall Thermostat",
+      "location": "{{location}}",
+      "controlledBy": "BMS",
       "remarks": "Running normally."
     },
     "operatingModes": [
-      "Cool",
-      "Fan",
-      "Auto"
+      "Automatic",
+      "Manual",
+      "Standby"
     ],
     "lifecycle": {
       "stage": "In Operation",
-      "commissionedOn": "2024-02-14",
-      "expectedLifeYears": 10,
-      "nextAssessment": "2027-02-14",
-      "nextMaintenance": "2027-01-18"
+      "commissionedOn": "2022-05-18",
+      "expectedLifeYears": 20,
+      "nextAssessment": "2026-11-18",
+      "nextMaintenance": "2026-11-15"
     },
     "readingsUpdatedAt": "2026-10-13T14:30",
     "readings": [
       {
-        "label": "Room Temperature",
-        "value": 24.4,
+        "label": "Leaving Chilled Water",
+        "value": 6.7,
         "unit": "°C",
-        "min": 21,
-        "max": 25,
-        "scaleMax": 35,
+        "min": 5.5,
+        "max": 8,
+        "scaleMax": 15,
         "decimals": 1
       },
       {
-        "label": "Set Point",
-        "value": 23,
-        "unit": "°C",
-        "decimals": 0
-      },
-      {
-        "label": "Supply Air Temperature",
-        "value": 13.5,
+        "label": "Entering Chilled Water",
+        "value": 12.5,
         "unit": "°C",
         "min": 10,
-        "max": 16,
-        "scaleMax": 30,
+        "max": 14,
+        "scaleMax": 20,
         "decimals": 1
       },
       {
-        "label": "Power Draw",
-        "value": 4.6,
-        "unit": "kW",
-        "max": 5.6000000000000005,
-        "decimals": 1
+        "label": "Cooling Load",
+        "value": 273,
+        "unit": "TR",
+        "max": 400
       },
       {
         "label": "Compressor Current",
-        "value": 13,
+        "value": 323,
         "unit": "A",
+        "max": 420
+      },
+      {
+        "label": "Suction Pressure",
+        "value": 3.5,
+        "unit": "bar",
+        "min": 2.8,
+        "max": 4.2,
+        "scaleMax": 6,
+        "decimals": 1
+      },
+      {
+        "label": "Discharge Pressure",
+        "value": 14.6,
+        "unit": "bar",
         "max": 18,
+        "scaleMax": 22,
+        "decimals": 1
+      },
+      {
+        "label": "Oil Pressure",
+        "value": 2.8,
+        "unit": "bar",
+        "min": 2,
+        "max": 4,
+        "scaleMax": 5,
+        "decimals": 1
+      },
+      {
+        "label": "COP",
+        "value": 5.7,
+        "unit": "",
+        "min": 4.5,
         "decimals": 1
       }
     ],
@@ -751,100 +803,123 @@
       {
         "id": 1,
         "severity": "Warning",
-        "message": "Filter cleaning reminder",
-        "raisedAt": "2026-02-14T07:55",
+        "message": "High condenser pressure on circuit B",
+        "raisedAt": "2026-05-18T07:55",
         "status": "Monitoring"
       },
       {
         "id": 2,
         "severity": "Warning",
-        "message": "Room temperature above set point for 2 hours",
-        "raisedAt": "2025-10-14T07:55",
+        "message": "Chilled water flow below setpoint",
+        "raisedAt": "2026-01-18T07:55",
+        "status": "Resolved"
+      },
+      {
+        "id": 3,
+        "severity": "Critical",
+        "message": "Compressor A tripped on high discharge temperature",
+        "raisedAt": "2023-01-18T21:05",
         "status": "Resolved"
       }
     ],
     "environment": [
       {
-        "parameter": "Room Humidity",
-        "value": 48,
-        "unit": "%",
-        "limit": 65,
-        "limitType": "max",
-        "measuredOn": "2026-10-13"
-      },
-      {
-        "parameter": "Outdoor Ambient",
-        "value": 40,
+        "parameter": "Ambient Temperature",
+        "value": 41,
         "unit": "°C",
         "limit": 52,
         "limitType": "max",
-        "measuredOn": "2026-10-08"
+        "measuredOn": "2026-09-27"
+      },
+      {
+        "parameter": "Noise Level (at 10 m)",
+        "value": 70,
+        "unit": "dB(A)",
+        "limit": 80,
+        "limitType": "max",
+        "measuredOn": "2026-10-02"
+      },
+      {
+        "parameter": "Refrigerant Leak (R-134a)",
+        "value": 0,
+        "unit": "ppm",
+        "limit": 50,
+        "limitType": "max",
+        "measuredOn": "2026-09-25"
+      },
+      {
+        "parameter": "Relative Humidity",
+        "value": 57,
+        "unit": "%",
+        "limit": 90,
+        "limitType": "max",
+        "measuredOn": "2026-09-30"
       }
     ],
     "consumptionLabel": "Energy Used (kWh)",
     "performance": [
       {
         "month": "Apr 2026",
-        "availability": 95,
-        "utilization": 41,
-        "runningHours": 293,
-        "consumption": 1110,
-        "downtime": 36,
-        "failures": 1
+        "availability": 100,
+        "utilization": 78,
+        "runningHours": 559,
+        "consumption": 139199,
+        "downtime": 0,
+        "failures": 0
       },
       {
         "month": "May 2026",
-        "availability": 99,
-        "utilization": 42,
-        "runningHours": 301,
-        "consumption": 1385,
-        "downtime": 7,
+        "availability": 97,
+        "utilization": 73,
+        "runningHours": 528,
+        "consumption": 138494,
+        "downtime": 22,
         "failures": 0
       },
       {
         "month": "Jun 2026",
-        "availability": 98,
-        "utilization": 37,
-        "runningHours": 264,
-        "consumption": 1061,
-        "downtime": 14,
-        "failures": 0
+        "availability": 96,
+        "utilization": 74,
+        "runningHours": 534,
+        "consumption": 127407,
+        "downtime": 29,
+        "failures": 1
       },
       {
         "month": "Jul 2026",
-        "availability": 96,
-        "utilization": 45,
-        "runningHours": 325,
-        "consumption": 1475,
-        "downtime": 29,
+        "availability": 98,
+        "utilization": 63,
+        "runningHours": 456,
+        "consumption": 119959,
+        "downtime": 14,
         "failures": 0
       },
       {
         "month": "Aug 2026",
-        "availability": 98,
-        "utilization": 45,
-        "runningHours": 327,
-        "consumption": 1408,
-        "downtime": 14,
-        "failures": 0
+        "availability": 94,
+        "utilization": 71,
+        "runningHours": 511,
+        "consumption": 134699,
+        "downtime": 43,
+        "failures": 1
       },
       {
         "month": "Sep 2026",
-        "availability": 97,
-        "utilization": 36,
-        "runningHours": 259,
-        "consumption": 1074,
-        "downtime": 22,
+        "availability": 99,
+        "utilization": 72,
+        "runningHours": 519,
+        "consumption": 131706,
+        "downtime": 7,
         "failures": 0
       }
     ],
     "assessments": [
       {
         "id": 1,
-        "date": "2024-02-14",
+        "date": "2022-05-18",
         "assessedBy": "Commissioning Team",
         "overall": "Excellent",
-        "healthScore": 98,
+        "healthScore": 96,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -852,21 +927,21 @@
       },
       {
         "id": 2,
-        "date": "2024-08-14",
+        "date": "2023-11-18",
         "assessedBy": "Maintenance Team",
-        "overall": "Excellent",
-        "healthScore": 95,
-        "physical": "Excellent",
-        "performance": "Excellent",
+        "overall": "Good",
+        "healthScore": 93,
+        "physical": "Good",
+        "performance": "Good",
         "safety": "Good",
         "remarks": "Operating within normal parameters."
       },
       {
         "id": 3,
-        "date": "2025-02-14",
+        "date": "2024-05-18",
         "assessedBy": "HSE Team",
         "overall": "Good",
-        "healthScore": 92,
+        "healthScore": 90,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -874,10 +949,10 @@
       },
       {
         "id": 4,
-        "date": "2025-08-14",
+        "date": "2024-11-18",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 90,
+        "healthScore": 88,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -885,10 +960,10 @@
       },
       {
         "id": 5,
-        "date": "2026-02-14",
+        "date": "2025-05-18",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 88,
+        "healthScore": 85,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -896,50 +971,73 @@
       },
       {
         "id": 6,
-        "date": "2026-08-14",
+        "date": "2025-11-18",
         "assessedBy": "HSE Team",
+        "overall": "Fair",
+        "healthScore": 83,
+        "physical": "Fair",
+        "performance": "Fair",
+        "safety": "Fair",
+        "remarks": "Operating within normal parameters."
+      },
+      {
+        "id": 7,
+        "date": "2026-05-18",
+        "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 87,
+        "healthScore": 85,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
-        "remarks": "Operating within normal parameters."
+        "remarks": "Minor wear noted; monitor at next PM."
       }
     ],
     "timeline": [
       {
-        "date": "2024-01-29",
+        "date": "2022-05-02",
         "title": "Asset purchased",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-02-14",
+        "date": "2022-05-18",
         "title": "Commissioned and handed over",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-02-14",
+        "date": "2023-05-18",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-02-14",
+        "date": "2024-05-18",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-08-14",
-        "title": "Quarterly PM (filters, coil, drain) completed",
+        "date": "2025-05-18",
+        "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-08-14",
-        "title": "Quarterly PM (filters, coil, drain) completed",
+        "date": "2026-05-18",
+        "title": "Annual inspection passed",
+        "status": "Active",
+        "condition": "Good"
+      },
+      {
+        "date": "2024-11-18",
+        "title": "Quarterly PM (coil cleaning, oil and refrigerant checks) completed",
+        "status": "Active",
+        "condition": "Good"
+      },
+      {
+        "date": "2025-11-18",
+        "title": "Quarterly PM (coil cleaning, oil and refrigerant checks) completed",
         "status": "Active",
         "condition": "Good"
       }
@@ -948,234 +1046,264 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-BUILDINGC2ND",
-        "name": "Building C - 2nd Floor",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Building C - 2nd Floor",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "THM-00311",
-        "name": "Wall Thermostat",
+        "tag": "CT-{{num}}",
+        "name": "Cooling Tower",
         "category": "HVAC",
-        "location": "Building C - 2nd Floor",
-        "condition": "Good",
-        "icon": "Cpu"
-      },
-      {
-        "tag": "ODU-00311-01",
-        "name": "Outdoor Condensing Unit",
-        "category": "HVAC Component",
-        "location": "Building C - 2nd Floor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Fan"
       },
       {
-        "tag": "CMP-00311-02",
-        "name": "Compressor",
-        "category": "HVAC Component",
-        "location": "Building C - 2nd Floor",
+        "tag": "CHWP-{{num}}",
+        "name": "Chilled Water Pump",
+        "category": "Mechanical Equipment",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cog"
       },
       {
-        "tag": "FLT-00311-03",
-        "name": "Air Filter Set",
+        "tag": "CMP-{{num}}-01",
+        "name": "Compressor",
         "category": "HVAC Component",
-        "location": "Building C - 2nd Floor",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "AirVent"
+        "icon": "Cog"
+      },
+      {
+        "tag": "CND-{{num}}-02",
+        "name": "Condenser Coil",
+        "category": "HVAC Component",
+        "location": "{{location}}",
+        "condition": "Good",
+        "icon": "Fan"
+      },
+      {
+        "tag": "EVP-{{num}}-03",
+        "name": "Evaporator",
+        "category": "HVAC Component",
+        "location": "{{location}}",
+        "condition": "Good",
+        "icon": "Fan"
       }
     ],
     "links": [
       {
         "id": 1,
-        "tag": "LOC-BUILDINGC2ND",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
-        "since": "2024-02-13",
+        "since": "2022-05-17",
         "to": "",
         "status": "Active",
-        "description": "Split AC - 5 Ton is installed at Building C - 2nd Floor.",
-        "reference": "Site Layout - Building C",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "THM-00311",
-        "type": "Supporting Asset",
+        "tag": "CT-{{num}}",
+        "type": "Connected Asset",
         "direction": "Child",
-        "since": "2024-02-13",
+        "since": "2022-05-17",
         "to": "",
         "status": "Active",
-        "description": "Room thermostat controlling the unit.",
-        "reference": "HVAC Layout",
+        "description": "Rejects condenser heat for the chiller.",
+        "reference": "HVAC Schematic - HV-201",
         "remarks": ""
       },
       {
         "id": 3,
-        "tag": "ODU-00311-01",
-        "type": "Component",
+        "tag": "CHWP-{{num}}",
+        "type": "Supporting Asset",
         "direction": "Child",
-        "since": "2024-02-13",
+        "since": "2022-05-17",
         "to": "",
         "status": "Active",
-        "description": "Outdoor unit of the split system.",
-        "reference": "OEM Manual",
+        "description": "Circulates chilled water to the AHUs.",
+        "reference": "HVAC Schematic - HV-201",
         "remarks": ""
       },
       {
         "id": 4,
-        "tag": "CMP-00311-02",
+        "tag": "CMP-{{num}}-01",
         "type": "Component",
         "direction": "Child",
-        "since": "2024-02-13",
+        "since": "2022-05-17",
         "to": "",
         "status": "Active",
-        "description": "Inverter rotary compressor.",
+        "description": "Screw compressor of the refrigeration circuit.",
         "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 5,
-        "tag": "TRF-00072",
-        "type": "Supporting Asset",
-        "direction": "Parent",
-        "since": "2024-02-14",
+        "tag": "CND-{{num}}-02",
+        "type": "Component",
+        "direction": "Child",
+        "since": "2022-05-17",
         "to": "",
         "status": "Active",
-        "description": "Fed from the Building C transformer.",
+        "description": "Condenser heat exchanger.",
+        "reference": "OEM Manual",
+        "remarks": ""
+      },
+      {
+        "id": 6,
+        "tag": "{{rel:ahu:tag}}",
+        "type": "Connected Asset",
+        "direction": "Sibling",
+        "since": "2022-05-25",
+        "to": "",
+        "status": "Active",
+        "description": "Supplies chilled water to the {{building}} AHU.",
         "reference": "",
         "remarks": ""
       }
     ]
   },
   "criticality": {
-    "level": "Medium",
-    "score": 46,
-    "assessmentDate": "2026-08-13",
-    "validUntil": "2027-08-13",
-    "nextReview": "2027-02-13",
-    "assessedBy": "Rex Kumar",
+    "level": "High",
+    "score": 74,
+    "assessmentDate": "2026-05-20",
+    "validUntil": "2027-05-20",
+    "nextReview": "2026-11-20",
+    "assessedBy": "Demo Admin",
     "approvedBy": "Facilities Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
     "department": "Facilities",
-    "assetGroup": "Comfort Cooling",
-    "remarks": "Local comfort cooling.",
-    "likelihood": 3,
-    "consequence": 3,
+    "assetGroup": "Central Cooling",
+    "remarks": "Serves chilled water to all {{building}} air handling units.",
+    "likelihood": 2,
+    "consequence": 4,
     "criteria": [
       {
         "key": "operational",
         "name": "Operational Impact",
         "weight": 25,
-        "score": 3,
-        "justification": "Room is uncomfortable but usable."
+        "score": 4,
+        "justification": "Loss of cooling across {{building}} within an hour."
       },
       {
         "key": "safety",
         "name": "Safety Impact",
         "weight": 20,
-        "score": 1.5,
-        "justification": "Heat stress only in extreme conditions."
+        "score": 2.5,
+        "justification": "Heat stress risk for occupants in summer."
       },
       {
         "key": "financial",
         "name": "Financial Impact",
         "weight": 20,
-        "score": 2.5,
-        "justification": "Low repair cost."
+        "score": 5,
+        "justification": "Compressor rebuilds are costly; long lead time."
       },
       {
         "key": "compliance",
         "name": "Compliance / Regulatory",
         "weight": 15,
-        "score": 2,
-        "justification": "Refrigerant handling rules apply."
+        "score": 3,
+        "justification": "F-gas handling and leak reporting obligations."
       },
       {
         "key": "environmental",
         "name": "Environmental Impact",
         "weight": 10,
-        "score": 2,
-        "justification": "Small refrigerant charge."
+        "score": 4.5,
+        "justification": "Refrigerant leak has high global warming potential."
       },
       {
         "key": "reputation",
         "name": "Reputation Impact",
         "weight": 10,
-        "score": 2.5,
-        "justification": "Occupant complaints."
+        "score": 3,
+        "justification": "Occupant complaints during outages."
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 200,
-      "currency": "AED",
-      "mttrHours": 6,
-      "redundancy": "Portable units available",
-      "spares": "Filters in stock",
-      "failureScenario": "Unit failure in summer.",
+      "downtimeCostPerHour": 130000,
+      "currency": "INR",
+      "mttrHours": 24,
+      "redundancy": "Partial (one circuit can run)",
+      "spares": "Contactors and sensors in stock; compressor 6 weeks",
+      "failureScenario": "Chiller trip in peak summer: space temperatures exceed 28°C in under two hours.",
       "affectedServices": [
-        "Room comfort"
+        "{{building}} comfort cooling",
+        "AHU {{rel:ahu:tag}}",
+        "Meeting rooms"
       ]
     },
     "mitigations": [
       {
         "id": 1,
-        "action": "Quarterly filter cleaning",
+        "action": "Quarterly coil cleaning and refrigerant leak check",
         "owner": "Maintenance Team",
-        "dueDate": "2026-09-13",
+        "dueDate": "2026-06-20",
         "status": "Completed",
-        "reducesTo": "Low"
+        "reducesTo": "Medium"
       },
       {
         "id": 2,
-        "action": "Annual refrigerant check",
-        "owner": "Maintenance Team",
-        "dueDate": "2026-11-13",
+        "action": "Install vibration monitoring on compressors",
+        "owner": "Engineering",
+        "dueDate": "2026-08-20",
         "status": "In Progress",
-        "reducesTo": "Low"
+        "reducesTo": "Medium"
+      },
+      {
+        "id": 3,
+        "action": "Agree emergency rental chiller with vendor",
+        "owner": "Facilities",
+        "dueDate": "2026-10-20",
+        "status": "Open",
+        "reducesTo": "Medium"
       }
     ],
     "history": [
       {
-        "date": "2026-02-13",
-        "score": 45,
-        "level": "Medium",
-        "likelihood": 2,
-        "consequence": 3,
-        "assessedBy": "Rex Kumar",
+        "date": "2025-11-20",
+        "score": 74.2,
+        "level": "High",
+        "likelihood": 1,
+        "consequence": 4,
+        "assessedBy": "Demo Admin",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2025-08-13",
-        "score": 43.7,
-        "level": "Medium",
-        "likelihood": 2,
-        "consequence": 3,
+        "date": "2025-05-20",
+        "score": 73.6,
+        "level": "High",
+        "likelihood": 1,
+        "consequence": 4,
         "assessedBy": "Maintenance Team",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2025-02-13",
-        "score": 42,
-        "level": "Medium",
+        "date": "2024-11-20",
+        "score": 71.3,
+        "level": "High",
         "likelihood": 2,
-        "consequence": 3,
-        "assessedBy": "Rex Kumar",
+        "consequence": 4,
+        "assessedBy": "Demo Admin",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-08-13",
-        "score": 45,
-        "level": "Medium",
-        "likelihood": 2,
-        "consequence": 3,
+        "date": "2024-05-20",
+        "score": 68.8,
+        "level": "High",
+        "likelihood": 1,
+        "consequence": 4,
         "assessedBy": "Maintenance Team",
         "approvedBy": "Facilities Manager",
         "remarks": "Initial criticality assessment."
@@ -1183,54 +1311,54 @@
     ]
   },
   "health": {
-    "score": 82,
-    "status": "Good",
+    "score": 85,
+    "status": "Healthy",
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
-    "remarks": "Asset in fair working order; minor wear noted.",
+    "remarks": "Asset in good health; no action needed.",
     "breakdown": [
       {
         "key": "performance",
         "name": "Performance",
         "weight": 25,
-        "score": 83
+        "score": 86
       },
       {
         "key": "reliability",
         "name": "Reliability",
         "weight": 25,
-        "score": 83
+        "score": 86
       },
       {
         "key": "condition",
         "name": "Condition",
         "weight": 20,
-        "score": 78
+        "score": 81
       },
       {
         "key": "safety",
         "name": "Risk & Safety",
         "weight": 15,
-        "score": 87
+        "score": 86
       },
       {
         "key": "compliance",
         "name": "Compliance",
         "weight": 15,
-        "score": 82
+        "score": 83
       }
     ],
     "history": [
       {
         "date": "2026-10-01",
-        "score": 82,
-        "status": "Good",
-        "trigger": "Event",
-        "comments": "Room temperature above set point for 2 hours",
-        "assessedBy": "System"
+        "score": 85,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-09-01",
@@ -1238,101 +1366,101 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
-        "score": 83,
-        "status": "Good",
+        "score": 85,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
-        "score": 81,
+        "score": 84,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
-        "score": 80,
+        "score": 83,
         "status": "Good",
         "trigger": "Scheduled",
-        "comments": "Performance improved",
-        "assessedBy": "Rex Kumar"
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
-        "score": 77,
+        "score": 84,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
-        "score": 75,
+        "score": 82,
         "status": "Good",
         "trigger": "Scheduled",
-        "comments": "Performance improved",
-        "assessedBy": "Rex Kumar"
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-03-01",
-        "score": 72,
+        "score": 81,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-02-01",
-        "score": 70,
+        "score": 79,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
-        "score": 70,
+        "score": 79,
         "status": "Good",
         "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "comments": "After maintenance",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-12-01",
-        "score": 69,
-        "status": "Fair",
+        "score": 76,
+        "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-11-01",
-        "score": 68,
-        "status": "Fair",
+        "score": 76,
+        "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [
       {
         "type": "warning",
-        "text": "1 open alarm: Filter cleaning reminder."
+        "text": "1 open alarm: High condenser pressure on circuit B."
       },
       {
         "type": "warning",
-        "text": "Condition is the weakest area (78%). Consider an inspection."
+        "text": "Condition is the weakest area (81%). Consider an inspection."
       },
       {
-        "type": "warning",
-        "text": "Health score dropped by 2 points compared to last month."
+        "type": "info",
+        "text": "Health score improved by 1 points compared to last month."
       },
       {
         "type": "success",
@@ -1341,24 +1469,31 @@
     ],
     "maintenancePlan": [
       {
-        "task": "Filter cleaning",
+        "task": "Condenser coil cleaning",
         "frequency": "Every 3 months",
-        "lastDone": "2026-08-14",
-        "nextDue": "2026-11-14",
+        "lastDone": "2026-08-18",
+        "nextDue": "2026-11-18",
         "owner": "Maintenance Team"
       },
       {
-        "task": "Coil and drain cleaning",
+        "task": "Refrigerant leak check",
+        "frequency": "Every 3 months",
+        "lastDone": "2026-08-15",
+        "nextDue": "2026-11-15",
+        "owner": "Maintenance Team"
+      },
+      {
+        "task": "Compressor oil analysis",
         "frequency": "Every 6 months",
-        "lastDone": "2026-07-18",
-        "nextDue": "2027-01-18",
-        "owner": "Maintenance Team"
+        "lastDone": "2026-05-18",
+        "nextDue": "2026-11-18",
+        "owner": "Vendor"
       },
       {
-        "task": "Refrigerant check",
+        "task": "Annual inspection",
         "frequency": "Yearly",
-        "lastDone": "2026-08-14",
-        "nextDue": "2027-08-14",
+        "lastDone": "2026-05-18",
+        "nextDue": "2027-05-18",
         "owner": "Vendor"
       }
     ]

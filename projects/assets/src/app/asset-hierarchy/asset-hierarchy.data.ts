@@ -1,10 +1,10 @@
 /**
  * Asset Hierarchy (static demo): sites > buildings / areas > floors > systems > assets, where an asset can parent
  * other assets (its sub assets / components). The registered assets use the same tags as the asset register
- * (ASSET_RECORDS in shared-ui), so Asset List can show each asset's sub assets.
+ * (ASSET_RECORDS in shared-ui, built from the shared sample dataset), so Asset List can show each asset's sub assets.
  * The tree is kept in memory for the browser session: the Asset Hierarchy page edits it, Asset List reads it.
  */
-import { ASSET_RECORDS, AssetRecord } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SAMPLE_ASSETS, SAMPLE_SITES, mockOnly } from 'shared-ui';
 
 /** Grouping levels plus the assets themselves. Assets can also parent other assets (sub-components). */
 export type NodeKind = 'root' | 'site' | 'building' | 'area' | 'floor' | 'system' | 'asset';
@@ -74,113 +74,44 @@ export function hierarchyStatus(record: AssetRecord): HierarchyStatus {
   return 'Active';
 }
 
-/** Model Master overrides (review 11: one model reference per asset, e.g. GEN-00045 = Caterpillar C250D6E). */
-const MODEL_MASTER: Record<string, string> = { 'GEN-00045': 'C250D6E' };
-
 /** Hierarchy node for a registered asset (same name, tag, type, model and manufacturer as the register). */
 export function registeredAsset(record: AssetRecord, children: HierarchyNode[] = []): HierarchyNode {
-  const icon = record.type === 'AHU' ? 'ahu' : record.type === 'Pallet Jack' ? 'pallet' : record.tag === 'FP-00061' ? 'alarm' : RECORD_ICONS[record.icon];
-  return asset(record.name, record.tag, record.type, MODEL_MASTER[record.tag] ?? record.model, record.manufacturer, icon, hierarchyStatus(record), children);
+  const icon = record.type === 'AHU' ? 'ahu' : record.type === 'Pallet Jack' ? 'pallet' : record.type === 'Fire Alarm Panel' ? 'alarm' : RECORD_ICONS[record.icon];
+  return asset(record.name, record.tag, record.type, record.model, record.manufacturer, icon, hierarchyStatus(record), children);
 }
 
-function reg(tag: string, children: HierarchyNode[] = []): HierarchyNode[] {
-  const record = ASSET_RECORDS.find((a) => a.tag === tag);
-  return record ? [registeredAsset(record, children)] : [];
+/** Sub assets (components) per sample asset type: name, type, icon. Tags are the parent tag + "-C<n>". */
+const PARTS: Record<string, [string, string, HierarchyIcon][]> = {
+  gen: [['Alternator', 'Alternator', 'generator'], ['Engine Control Panel', 'Control Panel', 'panel'], ['Fuel Day Tank', 'Fuel Tank', 'generic']],
+  chl: [['Compressor A', 'Compressor', 'compressor'], ['Compressor B', 'Compressor', 'compressor'], ['Chilled Water Pump', 'Pump', 'pump']],
+  ahu: [['Supply Fan', 'Fan', 'ahu'], ['Filter Bank', 'Filter', 'generic']],
+  ups: [['Battery Cabinet', 'Battery Cabinet', 'ups'], ['Static Bypass Switch', 'Switch', 'switchgear']],
+  trf: [['On-Load Tap Changer', 'Tap Changer', 'switchgear'], ['Cooling Fans', 'Fan', 'ahu']],
+  flt: [['Traction Battery', 'Battery', 'ups']],
+  fpm: [['Jockey Pump', 'Pump', 'pump'], ['Fire Pump Controller', 'Control Panel', 'panel']],
+};
+
+function reg(record: AssetRecord): HierarchyNode {
+  const typeKey = SAMPLE_ASSETS.find((x) => x.tag === record.tag)?.typeKey ?? '';
+  const parts = (PARTS[typeKey] ?? []).map(([name, type, icon], i) => asset(name, `${record.tag}-C${i + 1}`, type, '', record.manufacturer, icon));
+  return registeredAsset(record, parts);
 }
 
+/** All Assets > site > building > zone > assets, built from the shared register. */
 function buildTree(): HierarchyNode {
-  return group('root', 'All Assets', 'ALL', [
-    group('site', 'Head Office', 'HO', [
-      group('building', 'Building A', 'HO-BA', [
-        group('floor', 'Ground Floor', 'HO-BA-GF', [
-          group('system', 'Electrical Room ER-101', 'HO-BA-ER101', [
-            ...reg('GEN-00045', [
-              asset('Alternator', 'ALT-00045', 'Alternator', 'LC6114D', 'Leroy-Somer', 'generator'),
-              asset('Engine Control Panel', 'ECP-00045', 'Control Panel', 'EMCP 4.2B', 'Caterpillar', 'panel'),
-              asset('Fuel Day Tank', 'FDT-00045', 'Fuel Tank', 'DT-1000', 'Caterpillar', 'generic'),
-              asset('Battery Charger', 'BCH-00045', 'Battery Charger', 'BCA-24', 'Caterpillar', 'ups'),
-            ]),
-          ]),
-          group('system', 'Security Room', 'HO-BA-SEC', [
-            ...reg('FP-00061', [
-              asset('Smoke Detector Loop 1', 'SDL-00061', 'Detector Loop', 'FSP-951', 'Honeywell', 'alarm'),
-            ]),
-          ]),
-        ]),
-        group('floor', 'Basement', 'HO-BA-B1', [
-          group('system', 'Fire System', 'HO-BA-FIRE', [
-            ...reg('FP-00056', [
-              asset('Jockey Pump', 'JKP-00056', 'Pump', 'CR 5-16', 'Grundfos', 'pump'),
-              asset('Fire Pump Controller', 'FPC-00056', 'Control Panel', 'GPD', 'Eaton', 'panel'),
-            ]),
-          ]),
-        ]),
+  return group('root', 'All Assets', 'ALL',
+    mockOnly(() => SAMPLE_SITES, [] as typeof SAMPLE_SITES).map((site) =>
+      group('site', site.name, site.code, [
+        group('building', site.building, `${site.code}-B1`,
+          site.zones.map((zone, zi) =>
+            group('area', zone, `${site.code}-Z${zi + 1}`,
+              ASSET_RECORDS.filter((r) => r.site === site.name && r.area === `${site.building} - ${zone}`).map((r) => reg(r)),
+            ),
+          ),
+        ),
       ]),
-      group('building', 'Building B', 'HO-BB', [
-        group('floor', 'Roof', 'HO-BB-RF', [
-          group('system', 'HVAC System', 'HO-BB-HVAC', [
-            ...reg('HVAC-00112', [
-              asset('Compressor A', 'CMP-00112-A', 'Compressor', '06T', 'Carrier', 'compressor'),
-              asset('Compressor B', 'CMP-00112-B', 'Compressor', '06T', 'Carrier', 'compressor'),
-              asset('Chilled Water Pump', 'CHWP-00112', 'Pump', 'NBG 125', 'Grundfos', 'pump'),
-              asset('Chiller Control Panel', 'CCP-00112', 'Control Panel', 'Touch Pilot', 'Carrier', 'panel'),
-            ]),
-          ]),
-        ]),
-        group('floor', 'Plant Room', 'HO-BB-PR', [
-          ...reg('HVAC-00118', [
-            asset('Supply Fan', 'SFN-00118', 'Fan', 'FC-450', 'Trane', 'ahu', 'Under Maintenance'),
-            asset('Filter Bank', 'FLB-00118', 'Filter', 'F7', 'Camfil', 'generic'),
-          ]),
-        ]),
-      ]),
-      group('area', 'IT Wing', 'HO-IT', [
-        ...reg('IT-00189'),
-        group('system', 'Server Room', 'HO-IT-SR', [
-          ...reg('UPS-00081', [asset('Battery Cabinet', 'BAT-00081', 'Battery Cabinet', '93PM-BAT', 'Eaton', 'ups')]),
-        ]),
-      ]),
-      group('area', 'Finance Office', 'HO-FIN', [...reg('IT-00204')]),
-      group('area', 'Store Room', 'HO-STR', [...reg('AC-00318')]),
-    ]),
-    group('site', 'Data Center', 'DC', [
-      group('area', 'DC Room', 'DC-RM', [
-        ...reg('UPS-00078', [
-          asset('Battery String 1', 'BAT-00078-1', 'Battery String', 'VRLA 12V', 'Schneider Electric', 'ups'),
-          asset('Static Bypass Switch', 'SBS-00078', 'Switch', 'GVSBYP', 'Schneider Electric', 'switchgear'),
-        ]),
-      ]),
-    ]),
-    group('site', 'Building A', 'BA', [
-      group('floor', 'Ground Floor', 'BA-GF', [...reg('CCTV-00234')]),
-    ]),
-    group('site', 'Building B', 'BB', [
-      group('area', 'Roof', 'BB-RF', [...reg('SOL-00456'), ...reg('SOL-00462')]),
-    ]),
-    group('site', 'Building C', 'BC', [
-      group('floor', '2nd Floor', 'BC-F2', [...reg('AC-00311')]),
-      group('area', 'Electrical Room', 'BC-ER', [...reg('TRF-00072')]),
-    ]),
-    group('site', 'Warehouse', 'WH', [
-      group('area', 'Main Warehouse', 'WH-MW', [
-        ...reg('FLT-00021', [asset('Traction Battery', 'TRB-00021', 'Battery', '48V 625Ah', 'Toyota', 'ups')]),
-        ...reg('FLT-00033'),
-      ]),
-      group('area', 'Loading Bay', 'WH-LB', [...reg('CCTV-00241')]),
-    ]),
-    group('site', 'Main Substation', 'MS', [
-      group('area', 'Outdoor', 'MS-OUT', [
-        ...reg('TRF-00067', [
-          asset('On-Load Tap Changer', 'OLTC-00067', 'Tap Changer', 'VACUTAP', 'MR', 'switchgear', 'In Repair'),
-          asset('Cooling Fans', 'CLF-00067', 'Fan', 'ONAF', 'ABB', 'ahu'),
-        ]),
-        ...reg('GEN-00052', [
-          asset('Gas Engine', 'GEN-00052-E', 'Engine', 'QSK60G', 'Cummins', 'generator'),
-          asset('Generator Control Panel', 'GCP-00052', 'Control Panel', 'PCC 3.3', 'Cummins', 'panel'),
-        ]),
-      ]),
-    ]),
-  ]);
+    ),
+  );
 }
 
 /** The hierarchy, shared by Asset Hierarchy (edits it) and Asset List (shows sub assets). */

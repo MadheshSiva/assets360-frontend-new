@@ -192,7 +192,7 @@ export class ReportPreview implements DoCheck, OnDestroy {
 }
 
 function moneyShort(v: number): string {
-  return `AED ${compactNumber(v)}`;
+  return `INR ${compactNumber(v)}`;
 }
 
 function pct(v: number): string {

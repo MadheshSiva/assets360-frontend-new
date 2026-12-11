@@ -140,11 +140,11 @@
               <tr>
                 <th><input type="checkbox" [checked]="allChecked()" (change)="toggleAll()" aria-label="Select all" /></th>
                 <th>#</th><th>Item Number</th><th>Description</th><th>Category</th><th>Stock Availability</th>
-                <th class="center">Qty Planned</th><th class="center">Qty Issued</th><th class="num">Unit Cost (AED)</th>
+                <th class="center">Qty Planned</th><th class="center">Qty Issued</th><th class="num">Unit Cost (INR)</th>
                 @if (cols().warehouse) { <th>Warehouse</th> }
                 @if (cols().reservation) { <th>Reservation Status</th> }
                 @if (cols().returnStatus) { <th class="center">Return Status</th> }
-                <th class="num">Total Cost (AED)</th><th></th>
+                <th class="num">Total Cost (INR)</th><th></th>
               </tr>
             </thead>
             <tbody>
@@ -218,7 +218,7 @@
           <span class="sep-l">Total Planned: {{ counts().planned }}</span>
           <span class="sep-l">Total Issued: {{ counts().issued }}</span>
           @if (selected().size) { <span class="sep-l t-accent strong">{{ selected().size }} selected</span> }
-          <span class="total"><span>Total Cost (AED)</span><strong>{{ num(counts().cost, 2) }}</strong></span>
+          <span class="total"><span>Total Cost (INR)</span><strong>{{ num(counts().cost, 2) }}</strong></span>
         </div>
       </section>
 
@@ -333,7 +333,7 @@
             <tbody>
               <tr><td>Spare Parts</td><td class="num">{{ aed(partsCost(), 2) }}</td></tr>
               <tr><td>Tools</td><td class="num">{{ aed(toolsCost(), 2) }}</td></tr>
-              <tr><td>Labor ({{ wo.laborHours }} h × AED {{ wo.laborRate }})</td><td class="num">{{ aed(laborCost, 2) }}</td></tr>
+              <tr><td>Labor ({{ wo.laborHours }} h × INR {{ wo.laborRate }})</td><td class="num">{{ aed(laborCost, 2) }}</td></tr>
               <tr><td>Other</td><td class="num">{{ aed(wo.otherCost, 2) }}</td></tr>
             </tbody>
             <tfoot><tr><td>Total Work Order Cost</td><td class="num">{{ aed(woCost(), 2) }}</td></tr></tfoot>
@@ -343,7 +343,7 @@
           <h2 class="card-title mb"><lucide-icon [img]="Calculator" [size]="20" />Consumption</h2>
           <div class="table-scroll">
             <table class="tbl">
-              <thead><tr><th>Item Number</th><th>Description</th><th class="num">Planned</th><th class="num">Issued</th><th class="num">Variance</th><th class="num">Issued Cost (AED)</th></tr></thead>
+              <thead><tr><th>Item Number</th><th>Description</th><th class="num">Planned</th><th class="num">Issued</th><th class="num">Variance</th><th class="num">Issued Cost (INR)</th></tr></thead>
               <tbody>
                 @for (r of items(); track r.code) {
                   <tr>
@@ -425,7 +425,7 @@
           @if (fe('qtyPlanned')) { <span class="field-error">{{ fe('qtyPlanned') }}</span> }
         </label>
         <label class="field">
-          <span class="field-label">Unit Cost (AED) <span class="req">*</span></span>
+          <span class="field-label">Unit Cost (INR) <span class="req">*</span></span>
           <input class="control" type="number" min="0" step="0.01" [class.invalid]="fe('unitCost')" [ngModel]="form().unitCost" (ngModelChange)="patchForm({ unitCost: $event })" />
           @if (fe('unitCost')) { <span class="field-error">{{ fe('unitCost') }}</span> }
         </label>

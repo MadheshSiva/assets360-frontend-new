@@ -334,7 +334,7 @@ export class WipProductionAnalyticsPage extends RaDashboardPage implements OnIni
   }
 
   exportOrders(): void {
-    downloadCsv('active-production-orders.csv', ['Order No', 'Product', 'Line', 'Plant', 'Work Center', 'Planned Qty', 'Completed Qty', 'WIP Qty', 'WIP Value (AED)', 'Due Date', 'Status'],
+    downloadCsv('active-production-orders.csv', ['Order No', 'Product', 'Line', 'Plant', 'Work Center', 'Planned Qty', 'Completed Qty', 'WIP Qty', 'WIP Value (INR)', 'Due Date', 'Status'],
       this.view.orders.map((o) => [o.code, o.product, o.line, o.site, o.workCenter, o.planned, o.completed, o.wip, Math.round(o.wipValue), o.due, o.status]));
   }
 

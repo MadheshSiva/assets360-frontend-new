@@ -24,7 +24,7 @@ interface ItemForm {
 }
 
 const EMPTY_FORM: ItemForm = { code: '', description: '', category: '', qtyPlanned: 1, unitCost: 0, warehouse: '' };
-const CSV_HEADERS = ['Item Number', 'Description', 'Category', 'Stock Availability', 'Qty Planned', 'Qty Issued', 'Unit Cost (AED)', 'Warehouse', 'Reservation Status', 'Return Status', 'Total Cost (AED)'];
+const CSV_HEADERS = ['Item Number', 'Description', 'Category', 'Stock Availability', 'Qty Planned', 'Qty Issued', 'Unit Cost (INR)', 'Warehouse', 'Reservation Status', 'Return Status', 'Total Cost (INR)'];
 
 /** Splits one CSV line, honouring double-quoted cells */
 function csvCells(line: string): string[] {
@@ -416,7 +416,7 @@ export class SparePartsToolsPage {
     input.value = '';
     if (!f) return;
     const size = f.size > 1_048_576 ? `${(f.size / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`;
-    this.docs.update((d) => [{ name: f.name, type: f.name.split('.').pop()?.toUpperCase() ?? 'File', size, by: 'Rex Kumar', at: dateTimeLabel() }, ...d]);
+    this.docs.update((d) => [{ name: f.name, type: f.name.split('.').pop()?.toUpperCase() ?? 'File', size, by: 'Demo Admin', at: dateTimeLabel() }, ...d]);
     this.log(`Document ${f.name} uploaded.`);
     this.toast.show(`${f.name} uploaded`);
   }
@@ -427,11 +427,11 @@ export class SparePartsToolsPage {
   addComment(): void {
     const text = this.comment().trim();
     if (!text) { this.toast.show('Write a comment first'); return; }
-    this.history.update((h) => [{ at: dateTimeLabel(), by: 'Rex Kumar', text: `Comment: ${text}` }, ...h]);
+    this.history.update((h) => [{ at: dateTimeLabel(), by: 'Demo Admin', text: `Comment: ${text}` }, ...h]);
     this.comment.set('');
   }
   private log(text: string): void {
-    this.history.update((h) => [{ at: dateTimeLabel(), by: 'Rex Kumar', text }, ...h]);
+    this.history.update((h) => [{ at: dateTimeLabel(), by: 'Demo Admin', text }, ...h]);
   }
 
   // Icons

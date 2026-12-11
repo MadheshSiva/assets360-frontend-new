@@ -12,7 +12,7 @@ function model(
   return {
     id: `65e0b7a1c4d2f3${String(id).padStart(10, '0')}`, modelNumber, manufacturer, deviceType, connectivity, supportedMeasurements, powerSource, protocol,
     frequencyBands, ipRating, batteryLife, operatingTemperature, firmwareFrom, firmwareTo, configurableAttributes, status,
-    createdBy: 'priya.raman', createdAt: isoDaysAgo(ageDays), updatedBy: ageDays > 120 ? 'arjun.mehta' : null, updatedAt: ageDays > 120 ? isoDaysAgo(ageDays - 90) : null,
+    createdBy: 'priya.raman', createdAt: isoDaysAgo(ageDays), updatedBy: ageDays > 120 ? 'isha.verma' : null, updatedAt: ageDays > 120 ? isoDaysAgo(ageDays - 90) : null,
     clientId: 'demo-client', tenantId: 'demo-tenant',
   };
 }

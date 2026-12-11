@@ -3,20 +3,20 @@ import { EmployeeRecord, EmployeeStatus } from '../../../people/employee/employe
 
 /* DEMO MODE: 320 employees; the first ten match the approved design. */
 
-export const NATIONALITIES = ['UAE', 'India', 'Pakistan', 'Philippines', 'Egypt', 'Jordan', 'United Kingdom', 'Spain', 'Brazil', 'Sri Lanka'];
-const SITES = ['Dubai Factory', 'Abu Dhabi Office', 'Sharjah Warehouse', 'Riyadh Plant', 'Doha Office'];
+export const NATIONALITIES = ['India', 'India', 'Pakistan', 'Philippines', 'Egypt', 'Jordan', 'United Kingdom', 'Spain', 'Brazil', 'Sri Lanka'];
+const SITES = ['Riverside Plant', 'Tech Park Office', 'Central Warehouse', 'Riverside Plant', 'Tech Park Office'];
 
 // [id, name, department, designation, status, skills]
 type Seed = [string, string, string, string, EmployeeStatus, string[]];
 const SEEDS: Seed[] = [
-  ['EMP001', 'Ahmed Al Mansoori', 'Operations', 'Technician', 'Active', ['Mechanical', 'Asset Inspection']],
+  ['EMP001', 'Aarav Mehta', 'Operations', 'Technician', 'Active', ['Mechanical', 'Asset Inspection']],
   ['EMP002', 'Priya Sharma', 'Maintenance', 'Engineer', 'Active', ['Electrical', 'Reliability Engineering', 'CMMS Usage']],
-  ['EMP003', 'John Mathew', 'IT Support', 'Technician', 'Active', ['IT/Network', 'CMMS Usage']],
-  ['EMP004', 'Sara Khan', 'Facilities', 'Supervisor', 'Active', ['Safety Management', 'Team Leadership']],
-  ['EMP005', 'Ramesh Kumar', 'Maintenance', 'Technician', 'On Leave', ['Civil', 'Plumbing']],
-  ['EMP006', 'Aisha Rahman', 'Operations', 'Supervisor', 'Active', ['Team Leadership', 'Permit to Work']],
+  ['EMP003', 'Rohan Desai', 'IT Support', 'Technician', 'Active', ['IT/Network', 'CMMS Usage']],
+  ['EMP004', 'Ananya Rao', 'Facilities', 'Supervisor', 'Active', ['Safety Management', 'Team Leadership']],
+  ['EMP005', 'Kabir Shah', 'Maintenance', 'Technician', 'On Leave', ['Civil', 'Plumbing']],
+  ['EMP006', 'Isha Verma', 'Operations', 'Supervisor', 'Active', ['Team Leadership', 'Permit to Work']],
   ['EMP007', 'Daniel Silva', 'Projects', 'Engineer', 'Active', ['Mechanical', 'Report Writing']],
-  ['EMP008', 'Fatima Ali', 'Administration', 'Coordinator', 'Active', ['Communication', 'CMMS Usage']],
+  ['EMP008', 'Neha Kulkarni', 'Administration', 'Coordinator', 'Active', ['Communication', 'CMMS Usage']],
   ['EMP009', 'Sunil Verma', 'Maintenance', 'Technician', 'Inactive', ['Welding', 'Mechanical']],
   ['EMP010', 'Maria Gomez', 'HSE', 'Officer', 'Active', ['Safety', 'First Aid', 'Fire Protection']]
 ];
@@ -47,7 +47,7 @@ function build(i: number, [id, name, department, designation, status, skills]: S
     alternatePhone: '',
     emergencyName: `${name.split(' ')[0]}'s family`,
     emergencyPhone: demoPhone(i + 501),
-    address: `Villa ${10 + (i % 80)}, ${['Al Barsha', 'Deira', 'Al Nahda', 'Karama', 'JLT'][i % 5]}, Dubai`,
+    address: `Villa ${10 + (i % 80)}, ${['Al Barsha', 'Deira', 'Al Nahda', 'Karama', 'JLT'][i % 5]}, Pune`,
     nationality: designMaria ? 'Spain' : NATIONALITIES[i % NATIONALITIES.length],
     skills,
     certifications: skills.includes('Safety') || skills.includes('Electrical') ? [{ name: `${skills[0]} Certificate`, expiry: '2027-06-30' }] : [],

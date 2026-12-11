@@ -1,4 +1,4 @@
-import { AssetRecord } from 'shared-ui';
+import { AssetRecord, SAMPLE_ASSETS, SAMPLE_INSPECTIONS, SAMPLE_WORK_ORDERS, mockOnly, sampleDay } from 'shared-ui';
 
 /*
  * Asset List view model (review §4.2 / §4.13 / §11).
@@ -73,29 +73,36 @@ type Extra = Pick<
   'condition' | 'healthScore' | 'tracking' | 'lastKnownLocation' | 'lastSeenMins' | 'nextInspection' | 'warrantyExpiry' | 'openWorkOrders' | 'verification'
 > & { lifecycle?: LifecycleStage; model?: string };
 
-/** Consolidated values per asset tag (sample data, consistent with the 360° view). */
-const EXTRAS: Record<string, Extra> = {
-  'GEN-00045': { model: 'C250D6E', condition: 'Good', healthScore: 86, tracking: 'Online', lastKnownLocation: 'Head Office › Building A › ER-101', lastSeenMins: 4, nextInspection: '2027-01-15', warrantyExpiry: '2027-06-30', openWorkOrders: 1, verification: 'Verified' },
-  'HVAC-00112': { condition: 'Good', healthScore: 78, tracking: 'Online', lastKnownLocation: 'Head Office › Building B › Roof', lastSeenMins: 2, nextInspection: '2026-12-28', warrantyExpiry: '2026-12-31', openWorkOrders: 0, verification: 'Verified' },
-  'UPS-00078': { condition: 'Excellent', healthScore: 92, tracking: 'Online', lastKnownLocation: 'Data Center › Building A › DC Room', lastSeenMins: 1, nextInspection: '2027-02-10', warrantyExpiry: '2028-03-31', openWorkOrders: 0, verification: 'Verified' },
-  'FLT-00021': { condition: 'Good', healthScore: 81, tracking: 'Offline', lastKnownLocation: 'Warehouse › Loading Dock 3', lastSeenMins: 190, nextInspection: '2026-12-18', warrantyExpiry: '2026-08-31', openWorkOrders: 1, verification: 'Verified' },
-  'FP-00056': { condition: 'Fair', healthScore: 58, tracking: 'Online', lastKnownLocation: 'Head Office › Building A › Basement', lastSeenMins: 6, nextInspection: '2026-12-15', warrantyExpiry: '2027-09-30', openWorkOrders: 2, verification: 'Verified' },
-  'AC-00311': { condition: 'Good', healthScore: 74, tracking: 'Not Tracked', lastKnownLocation: null, lastSeenMins: null, nextInspection: null, warrantyExpiry: '2027-05-31', openWorkOrders: 0, verification: 'Unverified' },
-  'IT-00189': { condition: 'Good', healthScore: 88, tracking: 'Stale', lastKnownLocation: 'Head Office › IT Department', lastSeenMins: 2900, nextInspection: null, warrantyExpiry: '2027-11-30', openWorkOrders: 0, verification: 'Verified' },
-  'CCTV-00234': { condition: 'Good', healthScore: 90, tracking: 'Online', lastKnownLocation: 'Building A › Ground Floor', lastSeenMins: 1, nextInspection: '2027-03-01', warrantyExpiry: '2028-01-31', openWorkOrders: 0, verification: 'Verified' },
-  'TRF-00067': { condition: 'Poor', healthScore: 34, tracking: 'Online', lastKnownLocation: 'Main Substation › Outdoor Yard', lastSeenMins: 12, nextInspection: '2026-12-12', warrantyExpiry: '2026-05-31', openWorkOrders: 3, verification: 'Discrepancy' },
-  'SOL-00456': { condition: 'Excellent', healthScore: 95, tracking: 'Not Tracked', lastKnownLocation: null, lastSeenMins: null, nextInspection: '2027-04-15', warrantyExpiry: '2036-12-31', openWorkOrders: 0, verification: 'Verified' },
-  'GEN-00052': { condition: 'Good', healthScore: 82, tracking: 'Online', lastKnownLocation: 'Main Substation › Outdoor Yard', lastSeenMins: 3, nextInspection: '2027-01-20', warrantyExpiry: '2027-10-31', openWorkOrders: 0, verification: 'Verified' },
-  'HVAC-00118': { condition: 'Fair', healthScore: 61, tracking: 'Online', lastKnownLocation: 'Head Office › Building B › Plant Room', lastSeenMins: 8, nextInspection: '2026-12-20', warrantyExpiry: '2027-02-28', openWorkOrders: 1, verification: 'Verified' },
-  'IT-00204': { condition: 'Good', healthScore: 85, tracking: 'Offline', lastKnownLocation: 'Head Office › Finance Department', lastSeenMins: 1560, nextInspection: null, warrantyExpiry: '2028-06-30', openWorkOrders: 0, verification: 'Unverified' },
-  'CCTV-00241': { condition: 'Good', healthScore: 87, tracking: 'Online', lastKnownLocation: 'Warehouse › Loading Bay', lastSeenMins: 2, nextInspection: '2027-03-01', warrantyExpiry: '2027-12-31', openWorkOrders: 0, verification: 'Verified' },
-  'FLT-00033': { condition: 'Poor', healthScore: 41, tracking: 'Stale', lastKnownLocation: 'Warehouse › Workshop Bay 2', lastSeenMins: 4400, nextInspection: '2026-12-22', warrantyExpiry: '2026-02-28', openWorkOrders: 2, verification: 'Unverified' },
-  'FP-00061': { condition: 'Good', healthScore: 89, tracking: 'Online', lastKnownLocation: 'Head Office › Building A › Security Room', lastSeenMins: 5, nextInspection: '2026-12-30', warrantyExpiry: '2027-07-31', openWorkOrders: 0, verification: 'Verified' },
-  'UPS-00081': { condition: 'Good', healthScore: 84, tracking: 'Online', lastKnownLocation: 'Head Office › IT Department › Server Room', lastSeenMins: 2, nextInspection: '2027-02-15', warrantyExpiry: '2027-08-31', openWorkOrders: 0, verification: 'Verified' },
-  'TRF-00072': { condition: 'Good', healthScore: 80, tracking: 'Online', lastKnownLocation: 'Building C › Electrical Room', lastSeenMins: 9, nextInspection: '2027-03-20', warrantyExpiry: '2028-09-30', openWorkOrders: 0, verification: 'Verified' },
-  'AC-00318': { lifecycle: 'Procured', condition: 'Excellent', healthScore: null, tracking: 'Not Tracked', lastKnownLocation: null, lastSeenMins: null, nextInspection: null, warrantyExpiry: '2028-04-30', openWorkOrders: 0, verification: 'Unverified' },
-  'SOL-00462': { lifecycle: 'Disposed', condition: 'Poor', healthScore: null, tracking: 'Not Tracked', lastKnownLocation: null, lastSeenMins: null, nextInspection: null, warrantyExpiry: '2031-12-31', openWorkOrders: 0, verification: 'Verified' },
-};
+/**
+ * Consolidated values per asset tag (sample data, consistent with the 360° view), built from the shared sample dataset:
+ * condition / health from the Health engine, tracking from the asset's IoT device, next inspection from Inspection,
+ * open work orders from Maintenance, warranty end from Warranty & Contracts.
+ */
+const EXTRAS: Record<string, Extra> = mockOnly(
+  () =>
+    Object.fromEntries(
+      SAMPLE_ASSETS.map((a): [string, Extra] => {
+        const disposed = a.status === 'Disposed';
+        const tracking: TrackingStatus = !a.device ? 'Not Tracked' : a.device.network === 'Online' ? 'Online' : a.device.network === 'Idle' ? 'Stale' : 'Offline';
+        const lastSeenMins = !a.device ? null : tracking === 'Online' ? 1 + (a.id % 9) : tracking === 'Stale' ? 1500 + a.id * 17 : 180 + a.id * 7;
+        const next = SAMPLE_INSPECTIONS.filter((x) => x.assetTag === a.tag && x.status !== 'Completed').sort((x, y) => x.dayOffset - y.dayOffset)[0];
+        const condition: PhysicalCondition = a.condition === 'Good' && a.health >= 90 ? 'Excellent' : a.condition === 'Poor' && a.health < 35 ? 'Critical' : a.condition;
+        return [a.tag, {
+          ...(disposed ? { lifecycle: 'Disposed' as LifecycleStage } : {}),
+          condition,
+          healthScore: disposed ? null : a.health,
+          tracking,
+          lastKnownLocation: a.device ? `${a.siteName} › ${a.building} › ${a.zone}` : null,
+          lastSeenMins,
+          nextInspection: next ? sampleDay(next.dayOffset) : null,
+          warrantyExpiry: a.warrantyEnd || null,
+          openWorkOrders: SAMPLE_WORK_ORDERS.filter((w) => w.assetTag === a.tag && w.status !== 'Completed').length,
+          verification: disposed ? 'Verified' : tracking === 'Offline' ? 'Unverified' : a.id % 11 === 0 ? 'Discrepancy' : 'Verified',
+        }];
+      }),
+    ),
+  {} as Record<string, Extra>,
+);
 
 const DEFAULT_EXTRA: Extra = {
   condition: 'Good', healthScore: null, tracking: 'Not Tracked', lastKnownLocation: null, lastSeenMins: null,
@@ -137,15 +144,15 @@ export function toListRow(record: AssetRecord, archivedTags: ReadonlyMap<string,
 }
 
 /** Archived asset tags (session). Archive never deletes: history stays and the asset can be restored. */
-export const ARCHIVED = new Map<string, string>([['IT-00102', 'Replaced under laptop refresh 2026; kept for audit trail']]);
+export const ARCHIVED = new Map<string, string>([['AST-0901', 'Replaced under laptop refresh 2026; kept for audit trail']]);
 
 /** Rows that exist only in the list for this session: the archived sample and clones. */
 export const LOCAL_ROWS: AssetListRow[] = [
   {
-    id: 9001, name: 'Laptop - Lenovo ThinkPad T480', tag: 'IT-00102', category: 'IT Equipment', type: 'Laptop',
-    site: 'Head Office', area: 'IT Department', custodian: 'Sarah James', department: 'IT', status: 'Active',
-    criticality: 'Low', manufacturer: 'Lenovo', model: 'ThinkPad T480', nextMaintenance: null, icon: 'laptop',
-    image: 'asset-images/laptop-overview.svg', serialNumber: 'PF-1RX8Z2',
+    id: 9001, name: 'Business Laptop 14" (previous model)', tag: 'AST-0901', category: 'IT Equipment', type: 'Laptop',
+    site: 'Tech Park Office', area: 'IT Department', custodian: 'Ananya Rao', department: 'IT', status: 'Active',
+    criticality: 'Low', manufacturer: 'Quanta Devices', model: 'QD-L5430', nextMaintenance: null, icon: 'laptop',
+    image: 'asset-images/laptop-overview.svg', serialNumber: 'QDV-L5430-102',
     categoryGroup: 'IT Equipment', subcategory: 'End-User Devices', opStatus: 'Out of Service', lifecycle: 'Retired',
     condition: 'Fair', healthScore: null, tracking: 'Not Tracked', lastKnownLocation: null, lastSeenMins: null,
     nextInspection: null, warrantyExpiry: '2023-04-30', openWorkOrders: 0, verification: 'Verified',
@@ -153,7 +160,7 @@ export const LOCAL_ROWS: AssetListRow[] = [
   },
 ];
 
-/** "GEN-00045" → { prefix: "GEN-", num: 45, width: 5 }. */
+/** "AST-0045" → { prefix: "AST-", num: 45, width: 4 }. */
 export function splitTag(tag: string): { prefix: string; num: number; width: number } {
   const m = /^(.*?)(\d+)$/.exec(tag);
   if (!m) return { prefix: tag + '-', num: 0, width: 5 };

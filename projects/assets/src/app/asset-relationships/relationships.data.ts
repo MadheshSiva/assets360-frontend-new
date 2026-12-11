@@ -1,4 +1,4 @@
-import { ASSET_RECORDS, AssetRecord, TODAY, findAsset, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SAMPLE_ASSETS, SAMPLE_PEOPLE, SAMPLE_SITES, TODAY, findAsset, mockOnly, sampleDay, toIsoDate } from 'shared-ui';
 
 /**
  * Asset Relationships: operational, functional and dependency connections between registered assets
@@ -59,8 +59,8 @@ export const STATUSES: RelStatus[] = ['Active', 'Inactive', 'Pending'];
 export const CRITICALITIES: Criticality[] = ['Critical', 'High', 'Medium', 'Low'];
 export const DEPENDENCY_TYPES: Exclude<DependencyType, ''>[] = ['Hard Dependency', 'Soft Dependency', 'Redundant / Backup Dependency'];
 export const DEPARTMENTS = ['Facilities', 'Engineering', 'IT', 'Operations', 'Safety', 'Security', 'Logistics', 'Maintenance'];
-export const OWNERS = ['Ahmed Basim', 'Sara Ahmed', 'Mohan Kumar', 'Hamad Lateef', 'Noura Saeed', 'Rashid Ali', 'Ibrahim Khan', 'Rex Kumar'];
-export const CURRENT_USER = 'Rex Kumar';
+export const OWNERS: string[] = mockOnly(() => SAMPLE_PEOPLE.map((p) => p.name), [] as string[]);
+export const CURRENT_USER = 'Demo Admin';
 
 export interface AuditEntry {
   /** yyyy-mm-ddTHH:mm */
@@ -99,32 +99,42 @@ export interface Relationship {
 
 type Seed = [string, string, string, RelStatus, Criticality, DependencyType, string, string, string, string];
 
+/** Tag of the n-th asset of a sample type at a sample site (0 = Riverside Plant, 1 = Central Warehouse, 2 = Tech Park Office). */
+const at = (key: string, site: number, n = 0): string =>
+  SAMPLE_ASSETS.filter((a) => a.typeKey === key && a.siteId === SAMPLE_SITES[site].id)[n]?.tag ?? '';
+const disposed = (n: number): string => SAMPLE_ASSETS.filter((a) => a.status === 'Disposed')[n]?.tag ?? '';
+const D = sampleDay;
+
 // source, type, target, status, criticality, dependency, effective from, effective to, department, description
-const SEED: Seed[] = [
-  ['GEN-00045', 'SUPPLIES_POWER', 'UPS-00078', 'Active', 'Critical', 'Hard Dependency', '2021-06-15', '', 'Facilities', 'Standby power to the data-centre UPS during mains failure.'],
-  ['GEN-00045', 'SUPPLIES_POWER', 'UPS-00081', 'Active', 'High', 'Hard Dependency', '2021-06-15', '', 'Facilities', 'Standby power to the server-room UPS.'],
-  ['GEN-00052', 'BACKUP_FOR', 'GEN-00045', 'Active', 'Critical', 'Redundant / Backup Dependency', '2026-11-01', '', 'Engineering', 'Takes over the Head Office load if GEN-00045 is unavailable.'],
-  ['TRF-00067', 'SUPPLIES_POWER', 'UPS-00078', 'Active', 'Critical', 'Hard Dependency', '2020-09-01', '', 'Engineering', 'Mains supply to the data-centre UPS.'],
-  ['TRF-00072', 'SUPPLIES_POWER', 'AC-00311', 'Active', 'Medium', 'Hard Dependency', '2022-03-01', '', 'Engineering', 'Supplies the Building C split units.'],
-  ['UPS-00078', 'SUPPLIES_POWER', 'CCTV-00234', 'Active', 'High', 'Hard Dependency', '2021-06-21', '', 'Security', 'Uninterrupted power to the dome cameras.'],
-  ['UPS-00081', 'SUPPLIES_POWER', 'CCTV-00241', 'Active', 'Medium', 'Hard Dependency', '2023-01-23', '', 'Security', 'Uninterrupted power to the loading-bay cameras.'],
-  ['UPS-00081', 'SUPPLIES_POWER', 'FP-00061', 'Active', 'Critical', 'Hard Dependency', '2021-06-15', '', 'Safety', 'Fire alarm panel battery-backed supply.'],
-  ['UPS-00081', 'BACKUP_FOR', 'UPS-00078', 'Active', 'High', 'Redundant / Backup Dependency', '2022-01-10', '', 'IT', 'N+1 redundancy for the data-centre load.'],
-  ['HVAC-00112', 'COOLS', 'UPS-00078', 'Active', 'High', 'Soft Dependency', '2020-09-01', '', 'Facilities', 'Keeps the UPS room below 25 °C.'],
-  ['HVAC-00112', 'SUPPLIES_MATERIAL', 'HVAC-00118', 'Active', 'Medium', 'Soft Dependency', '2015-03-10', '', 'Facilities', 'Chilled water supply to the AHU cooling coil.'],
-  ['HVAC-00112', 'DEPENDS_ON', 'TRF-00067', 'Active', 'High', 'Hard Dependency', '2015-03-10', '', 'Engineering', 'Chiller compressors run on the substation feed.'],
-  ['FP-00061', 'CONTROLS', 'FP-00056', 'Active', 'Critical', 'Hard Dependency', '2016-09-01', '', 'Safety', 'Alarm panel starts the fire pump on detection.'],
-  ['FP-00061', 'MONITORS', 'HVAC-00118', 'Active', 'Medium', '', '2016-09-01', '', 'Safety', 'Smoke detection in the AHU plant room; shuts the AHU down on alarm.'],
-  ['SOL-00456', 'SUPPLIES_POWER', 'TRF-00072', 'Active', 'Low', 'Soft Dependency', '2019-04-15', '', 'Engineering', 'Rooftop PV export to the Building C transformer.'],
-  ['SOL-00462', 'SUPPLIES_POWER', 'TRF-00072', 'Inactive', 'Low', 'Soft Dependency', '2019-04-15', '2026-09-02', 'Engineering', 'Panel disposed; relationship kept for history.'],
-  ['FLT-00021', 'CONNECTED_TO', 'FLT-00033', 'Active', 'Low', '', '2019-04-20', '', 'Logistics', 'Shared charging bay and attachment set.'],
-  ['CCTV-00234', 'COMMUNICATES_WITH', 'IT-00189', 'Active', 'Low', '', '2023-09-18', '', 'IT', 'Viewing station for the dome cameras.'],
-  ['CCTV-00241', 'CONNECTED_TO', 'IT-00204', 'Active', 'Low', '', '2023-01-23', '', 'IT', 'Recorder export client.'],
-  ['AC-00318', 'BACKUP_FOR', 'AC-00311', 'Inactive', 'Low', 'Redundant / Backup Dependency', '2016-05-16', '2026-06-30', 'Facilities', 'Spare unit moved to storage.'],
-  ['IT-00189', 'DEPENDS_ON', 'UPS-00078', 'Active', 'Medium', 'Soft Dependency', '2023-09-18', '', 'IT', 'Docking station on the protected circuit.'],
-  ['TRF-00067', 'CONNECTED_TO', 'TRF-00072', 'Active', 'Medium', '', '2017-05-15', '', 'Engineering', 'Shared 11 kV ring main unit.'],
-  ['GEN-00052', 'SUPPLIES_POWER', 'FP-00056', 'Pending', 'Critical', 'Hard Dependency', '2026-12-15', '', 'Safety', 'Dedicated supply to the fire pump after commissioning.'],
-];
+const SEED: Seed[] = mockOnly<Seed[]>(
+  () =>
+    (
+      [
+        [at('gen', 0, 0), 'SUPPLIES_POWER', at('ups', 0), 'Active', 'Critical', 'Hard Dependency', D(-1800), '', 'Facilities', 'Standby power to the plant UPS during mains failure.'],
+        [at('gen', 0, 1), 'BACKUP_FOR', at('gen', 0, 0), 'Active', 'Critical', 'Redundant / Backup Dependency', D(-60), '', 'Engineering', 'Takes over the plant load if the first generator is unavailable.'],
+        [at('trf', 0, 0), 'SUPPLIES_POWER', at('ups', 0), 'Active', 'Critical', 'Hard Dependency', D(-2000), '', 'Engineering', 'Mains supply to the plant UPS.'],
+        [at('trf', 0, 1), 'SUPPLIES_POWER', at('chl', 0, 0), 'Active', 'High', 'Hard Dependency', D(-1500), '', 'Engineering', 'Feeds the chiller compressors.'],
+        [at('ups', 0), 'SUPPLIES_POWER', at('cdm', 0, 0), 'Active', 'High', 'Hard Dependency', D(-900), '', 'Security', 'Uninterrupted power to the dome cameras.'],
+        [at('ups', 0), 'SUPPLIES_POWER', at('fap', 0), 'Active', 'Critical', 'Hard Dependency', D(-1200), '', 'Safety', 'Fire alarm panel battery-backed supply.'],
+        [at('ups', 2, 0), 'BACKUP_FOR', at('ups', 2, 1), 'Active', 'High', 'Redundant / Backup Dependency', D(-700), '', 'IT', 'N+1 redundancy for the office server load.'],
+        [at('chl', 0, 0), 'COOLS', at('ups', 0), 'Active', 'High', 'Soft Dependency', D(-1100), '', 'Facilities', 'Keeps the UPS room below 25 °C.'],
+        [at('chl', 0, 0), 'SUPPLIES_MATERIAL', at('ahu', 0, 0), 'Active', 'Medium', 'Soft Dependency', D(-1600), '', 'Facilities', 'Chilled water supply to the AHU cooling coil.'],
+        [at('chl', 0, 1), 'DEPENDS_ON', at('trf', 0, 0), 'Active', 'High', 'Hard Dependency', D(-1600), '', 'Engineering', 'Chiller compressors run on the main transformer feed.'],
+        [at('fap', 0), 'CONTROLS', at('fpm', 0, 0), 'Active', 'Critical', 'Hard Dependency', D(-1300), '', 'Safety', 'Alarm panel starts the fire pump on detection.'],
+        [at('fap', 0), 'MONITORS', at('ahu', 0, 0), 'Active', 'Medium', '', D(-1300), '', 'Safety', 'Smoke detection in the AHU plant room; shuts the AHU down on alarm.'],
+        [at('sol', 0), 'SUPPLIES_POWER', at('trf', 0, 1), 'Active', 'Low', 'Soft Dependency', D(-800), '', 'Engineering', 'Rooftop PV export to the plant transformer.'],
+        [at('flt', 0, 0), 'CONNECTED_TO', at('pjk', 0, 0), 'Active', 'Low', '', D(-500), '', 'Logistics', 'Shared charging bay and attachment set.'],
+        [at('flt', 1, 0), 'CONNECTED_TO', at('pjk', 1, 0), 'Active', 'Low', '', D(-450), '', 'Logistics', 'Shared charging bay in the warehouse hall.'],
+        [at('cdm', 2), 'COMMUNICATES_WITH', at('lap', 2, 0), 'Active', 'Low', '', D(-300), '', 'IT', 'Viewing station for the office cameras.'],
+        [at('lap', 2, 1), 'DEPENDS_ON', at('ups', 2, 0), 'Active', 'Medium', 'Soft Dependency', D(-300), '', 'IT', 'Docking station on the protected circuit.'],
+        [at('trf', 0, 0), 'CONNECTED_TO', at('trf', 0, 1), 'Active', 'Medium', '', D(-1900), '', 'Engineering', 'Shared 11 kV ring main unit.'],
+        [disposed(0), 'CONNECTED_TO', at('flt', 0, 1), 'Inactive', 'Low', '', D(-900), D(-40), 'Logistics', 'Asset disposed; relationship kept for history.'],
+        [at('gen', 0, 1), 'SUPPLIES_POWER', at('fpm', 0, 1), 'Pending', 'Critical', 'Hard Dependency', D(14), '', 'Safety', 'Dedicated supply to the second fire pump after commissioning.'],
+        [at('ac', 2, 1), 'BACKUP_FOR', at('ac', 2, 0), 'Inactive', 'Low', 'Redundant / Backup Dependency', D(-2000), D(-160), 'Facilities', 'Spare unit moved to storage.'],
+      ] as Seed[]
+    ).filter((x) => x[0] && x[2]),
+  [] as Seed[],
+);
 
 const stampOf = (date: string, time = '09:00') => `${date}T${time}`;
 const nowStamp = () => {
@@ -134,10 +144,10 @@ const nowStamp = () => {
 };
 
 export const RELATIONSHIPS: Relationship[] = SEED.map(([source, type, target, status, criticality, dependency, from, to, department, description], i) => {
-  const owner = OWNERS[i % OWNERS.length];
+  const owner = OWNERS[i % OWNERS.length] ?? CURRENT_USER;
   const created = stampOf(from);
   const history: AuditEntry[] = [{ at: created, by: owner, action: 'Created', details: `${source} ${relType(type).name} ${target}` }];
-  if (status === 'Inactive') history.push({ at: stampOf(to, '16:30'), by: 'Rex Kumar', action: 'Deactivated', details: description });
+  if (status === 'Inactive') history.push({ at: stampOf(to, '16:30'), by: CURRENT_USER, action: 'Deactivated', details: description });
   const last = history[history.length - 1];
   return {
     id: i + 1, code: `REL-${String(i + 1).padStart(6, '0')}`, source, type, target, description, status, criticality, dependency,
@@ -153,7 +163,7 @@ export function nextCode(): string {
 
 // ===== Reading =====
 
-/** "GEN-00045 Supplies Power To UPS-00078" and, from the target's side, "UPS-00078 Receives Power From GEN-00045". */
+/** "AST-0001 Supplies Power To AST-0011" and, from the target's side, "AST-0011 Receives Power From AST-0001". */
 export function sentence(r: Relationship, from: 'source' | 'target' = 'source'): string {
   const t = relType(r.type);
   return from === 'source' ? `${r.source} ${t.name} ${r.target}` : `${r.target} ${t.inverse} ${r.source}`;
@@ -267,7 +277,7 @@ export function setActive(r: Relationship, active: boolean, by = CURRENT_USER): 
 export interface ImpactRow {
   tag: string;
   depth: number;
-  /** How it is affected, e.g. "Receives Power From GEN-00045". */
+  /** How it is affected, e.g. "Receives Power From AST-0001". */
   via: string;
   through: Relationship;
   /** Active backups that can take over its supply. */
@@ -336,9 +346,9 @@ export interface RedundancyGroup {
 }
 
 const GROUP_NAMES: Record<string, string> = {
-  'GEN-00045': 'Head Office Standby Power',
-  'UPS-00078': 'Data Center UPS',
-  'AC-00311': 'Building C Cooling',
+  [at('gen', 0, 0)]: 'Plant Standby Power',
+  [at('ups', 2, 1)]: 'Office Server UPS',
+  [at('ac', 2, 0)]: 'Office Cooling',
 };
 
 /** Asset statuses that make a member unavailable to take over. */

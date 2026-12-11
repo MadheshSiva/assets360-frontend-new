@@ -1,12 +1,12 @@
 {
-  "tag": "FP-00061",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2021-0061 issued to SafeGuard Fire Systems for the fire alarm panel.",
+      "description": "Purchase order PO-2023-0033 issued to {{vendor}} for the pallet jack.",
       "tags": [
         "Procurement",
         "PO"
@@ -16,16 +16,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-09T10:15",
-          "uploadedBy": "Rex Kumar",
-          "size": 419430,
+          "uploadedAt": "2023-02-11T10:15",
+          "uploadedBy": "Demo Admin",
+          "size": 1363149,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -33,7 +33,7 @@
       "name": "Invoice.pdf",
       "type": "Invoice",
       "stage": "Procurement",
-      "description": "Supplier invoice INV-2021-145 for the fire alarm panel, delivery and installation.",
+      "description": "Supplier invoice INV-2023-351 for the pallet jack, delivery and installation.",
       "tags": [
         "Finance"
       ],
@@ -42,16 +42,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-11T11:40",
-          "uploadedBy": "Rex Kumar",
-          "size": 1468006,
+          "uploadedAt": "2023-02-13T11:40",
+          "uploadedBy": "Demo Admin",
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "SafeGuard Fire Systems",
+      "issuer": "{{vendor}}",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -59,7 +59,7 @@
       "name": "Delivery Note.pdf",
       "type": "Delivery Note",
       "stage": "Procurement",
-      "description": "Signed delivery note for the fire alarm panel.",
+      "description": "Signed delivery note for the pallet jack.",
       "tags": [
         "Logistics"
       ],
@@ -68,16 +68,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-14T09:05",
+          "uploadedAt": "2023-02-16T09:05",
           "uploadedBy": "Store Team",
-          "size": 314573,
+          "size": 943718,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "SafeGuard Fire Systems",
+      "issuer": "{{vendor}}",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -85,7 +85,7 @@
       "name": "GRN.pdf",
       "type": "Goods Receipt",
       "stage": "Procurement",
-      "description": "Goods received note confirming the fire alarm panel was received in good condition.",
+      "description": "Goods received note confirming the pallet jack was received in good condition.",
       "tags": [
         "Stores"
       ],
@@ -94,16 +94,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-17T16:20",
+          "uploadedAt": "2023-02-19T16:20",
           "uploadedBy": "Store Team",
-          "size": 734003,
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the fire alarm panel at Head Office - Building A - Security Room.",
+      "description": "Installation report for the pallet jack at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -120,7 +120,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-24T15:00",
+          "uploadedAt": "2023-02-26T15:00",
           "uploadedBy": "Installation Team",
           "size": 1677722,
           "note": "Initial upload"
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -137,7 +137,7 @@
       "name": "Commissioning Certificate.pdf",
       "type": "Commissioning",
       "stage": "Commissioning",
-      "description": "Commissioning certificate with functional test results for the fire alarm panel.",
+      "description": "Commissioning certificate with functional test results for the pallet jack.",
       "tags": [
         "Certificate"
       ],
@@ -146,16 +146,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T12:10",
+          "uploadedAt": "2023-02-27T12:10",
           "uploadedBy": "Commissioning Team",
-          "size": 1258291,
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,25 +163,25 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Honeywell NFS2-3030.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Honeywell"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-02-27T14:30",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
       ],
-      "pages": 40,
-      "issuer": "HONEYWELL",
-      "coverTitle": "FIRE ALARM PANEL",
+      "pages": 24,
+      "issuer": "JUNGHEINRICH",
+      "coverTitle": "PALLET JACK - ELECTRIC",
       "coverSubtitle": "Operation & Maintenance Manual",
       "showAssetImage": true
     },
@@ -190,34 +190,34 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the NFS2-3030.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Honeywell"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T14:35",
-          "uploadedBy": "Rex Kumar",
-          "size": 629146,
+          "uploadedAt": "2023-02-27T14:35",
+          "uploadedBy": "Demo Admin",
+          "size": 1468006,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
-      "issuer": "HONEYWELL",
-      "coverTitle": "NFS2-3030",
+      "issuer": "JUNGHEINRICH",
+      "coverTitle": "{{model}}",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
     {
       "id": 9,
-      "name": "Detector Layout.pdf",
+      "name": "Warehouse Traffic Plan.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "Detector and call point layout per floor.",
+      "description": "Pallet jack routes and charging bays.",
       "tags": [
         "Drawing"
       ],
@@ -226,8 +226,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-02-27T14:40",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -253,15 +253,15 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-02-27T14:45",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
       ],
-      "pages": 24,
-      "issuer": "HONEYWELL",
-      "coverTitle": "FIRE ALARM PANEL",
+      "pages": 37,
+      "issuer": "JUNGHEINRICH",
+      "coverTitle": "PALLET JACK - ELECTRIC",
       "coverSubtitle": "Maintenance Manual",
       "showAssetImage": true
     },
@@ -270,25 +270,25 @@
       "name": "Warranty Certificate.pdf",
       "type": "Warranty",
       "stage": "Warranty",
-      "description": "Manufacturer warranty, 2 years from commissioning.",
+      "description": "Manufacturer warranty, 1 year from commissioning.",
       "tags": [
         "Warranty"
       ],
-      "expiryDate": "2023-11-25",
+      "expiryDate": "2024-02-27",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T15:00",
+          "uploadedAt": "2023-02-27T15:00",
           "uploadedBy": "Vendor",
-          "size": 419430,
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "HONEYWELL",
+      "issuer": "JUNGHEINRICH",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -296,34 +296,34 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with SafeGuard Fire Systems.",
+      "description": "Annual maintenance contract with {{vendor}}.",
       "tags": [
         "AMC",
         "Contract"
       ],
-      "expiryDate": "2026-11-25",
+      "expiryDate": "2027-02-27",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-11-25T15:10",
-          "uploadedBy": "Rex Kumar",
-          "size": 1468006,
+          "uploadedAt": "2026-02-27T15:10",
+          "uploadedBy": "Demo Admin",
+          "size": 1363149,
           "note": "Initial upload"
         }
       ],
       "pages": 10,
-      "issuer": "SafeGuard Fire Systems",
+      "issuer": "{{vendor}}",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 13,
-      "name": "Inspection Report 2024.pdf",
+      "name": "Inspection Report 2025.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the fire alarm panel with findings and corrective actions.",
+      "description": "Annual inspection of the pallet jack with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -332,24 +332,24 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2024-11-25T10:30",
+          "uploadedAt": "2025-02-27T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 838861,
+          "size": 209715,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 14,
-      "name": "Inspection Report 2025.pdf",
+      "name": "Inspection Report 2026.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the fire alarm panel with findings and corrective actions.",
+      "description": "Annual inspection of the pallet jack with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -358,51 +358,24 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-11-25T10:30",
+          "uploadedAt": "2026-02-27T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 838861,
+          "size": 629146,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 15,
-      "name": "Compliance Certificate.pdf",
-      "type": "Compliance",
-      "stage": "Compliance",
-      "description": "Civil Defence fire alarm system certificate.",
-      "tags": [
-        "Compliance",
-        "HSE"
-      ],
-      "expiryDate": "2026-11-30",
-      "draft": false,
-      "versions": [
-        {
-          "version": "1.0",
-          "uploadedAt": "2025-11-30T09:20",
-          "uploadedBy": "HSE Team",
-          "size": 629146,
-          "note": "Initial upload"
-        }
-      ],
-      "pages": 2,
-      "issuer": "UAE Civil Defence",
-      "coverTitle": "COMPLIANCE",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
-      "showAssetImage": false
-    },
-    {
-      "id": 16,
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the fire alarm panel at Head Office - Building A - Security Room.",
+      "description": "Photo of the pallet jack at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -411,8 +384,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-11-25T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-02-27T16:00",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -420,11 +393,65 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
+      "id": 16,
+      "name": "Fault Report.pdf",
+      "type": "Fault Report",
+      "stage": "Maintenance",
+      "description": "Drive motor controller fault; waiting for the replacement controller.",
+      "tags": [
+        "Fault",
+        "Corrective"
+      ],
+      "expiryDate": "",
+      "draft": false,
+      "versions": [
+        {
+          "version": "1.0",
+          "uploadedAt": "2026-10-06T09:10",
+          "uploadedBy": "Maintenance Team",
+          "size": 1153434,
+          "note": "Initial upload"
+        }
+      ],
+      "pages": 3,
+      "issuer": "Purple IQ",
+      "coverTitle": "FAULT REPORT",
+      "coverSubtitle": "{{tag}} · {{name}}",
+      "showAssetImage": false
+    },
+    {
       "id": 17,
+      "name": "Repair Quotation.pdf",
+      "type": "Quotation",
+      "stage": "Maintenance",
+      "description": "Repair quotation from {{vendor}}.",
+      "tags": [
+        "Quotation",
+        "Repair"
+      ],
+      "expiryDate": "",
+      "draft": false,
+      "versions": [
+        {
+          "version": "1.0",
+          "uploadedAt": "2026-10-09T13:00",
+          "uploadedBy": "Demo Admin",
+          "size": 838861,
+          "note": "Initial upload"
+        }
+      ],
+      "pages": 2,
+      "issuer": "{{vendor}}",
+      "coverTitle": "QUOTATION",
+      "coverSubtitle": "{{tag}} · {{name}}",
+      "showAssetImage": false
+    },
+    {
+      "id": 18,
       "name": "Decommissioning Report.pdf",
       "type": "Decommissioning",
       "stage": "Decommissioning",
@@ -438,11 +465,11 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
-      "id": 18,
+      "id": 19,
       "name": "Disposal Certificate.pdf",
       "type": "Disposal",
       "stage": "Disposal",
@@ -456,7 +483,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "FP-00061 · Fire Alarm Panel",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -465,76 +492,77 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the fire alarm panel at Head Office - Building A - Security Room.",
+      "description": "Full view of the pallet jack at {{location}}.",
       "type": "Asset Overview",
       "tags": [
-        "Fire System",
+        "Pallet Jack",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-11-25T09:00",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_FullView.jpg",
-      "size": 2058634,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-02-27T09:00",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
+      "size": 1714973,
       "width": 4032,
       "height": 3024,
       "remarks": "Taken at commissioning.",
-      "src": "asset-images/alarmpanel-overview.svg",
+      "src": "asset-images/palletjack-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-11-25T09:00"
+          "by": "Demo Admin",
+          "at": "2023-02-27T09:00"
         }
       ]
     },
     {
       "id": 2,
-      "title": "Smoke Detector",
-      "description": "Addressable smoke detector, loop 2.",
+      "title": "Tiller Head",
+      "description": "Tiller head with emergency stop and throttle.",
       "type": "Component",
       "tags": [
-        "Detector"
+        "Tiller",
+        "Controls"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-11-25T10:07",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_SmokeDetector.jpg",
-      "size": 1562697,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-02-27T10:07",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_TillerHead.jpg",
+      "size": 2532391,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/alarmpanel-detector.svg",
+      "src": "asset-images/palletjack-tiller.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-11-25T10:07"
+          "by": "Demo Admin",
+          "at": "2023-02-27T10:07"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Standby Batteries",
-      "description": "2 × 12 V 18 Ah standby batteries.",
+      "title": "Battery Pack",
+      "description": "24 V lithium-ion battery pack.",
       "type": "Component",
       "tags": [
-        "Batteries"
+        "Battery"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-11-25T11:14",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_StandbyBatteries.jpg",
-      "size": 1558457,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-02-27T11:14",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_BatteryPack.jpg",
+      "size": 3030756,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/alarmpanel-batteries.svg",
+      "src": "asset-images/palletjack-battery.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-11-25T11:14"
+          "by": "Demo Admin",
+          "at": "2023-02-27T11:14"
         }
       ]
     },
@@ -545,152 +573,179 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Honeywell"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-11-25T12:21",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_NamePlate.jpg",
-      "size": 1858718,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-02-27T12:21",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
+      "size": 2096699,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-FP-00061.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-11-25T12:21"
+          "by": "Demo Admin",
+          "at": "2023-02-27T12:21"
         }
       ]
     },
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "Fire Alarm Panel in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
-        "Fire System",
+        "Pallet Jack",
         "Installation"
       ],
       "uploadedBy": "Installation Team",
-      "uploadedAt": "2021-11-24T13:28",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_Installed.jpg",
-      "size": 2259408,
+      "uploadedAt": "2023-02-26T13:28",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
+      "size": 1641289,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/alarmpanel-overview.svg",
+      "src": "asset-images/palletjack-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Installation Team",
-          "at": "2021-11-24T13:28"
+          "at": "2023-02-26T13:28"
         }
       ]
     },
     {
       "id": 6,
-      "title": "Smoke Detector",
-      "description": "Smoke Detector at the 2024 annual inspection.",
+      "title": "Tiller Head",
+      "description": "Tiller Head at the 2025 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Detector",
+        "Tiller",
+        "Controls",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2024-11-25T14:35",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_Inspection2024.jpg",
-      "size": 2413399,
+      "uploadedAt": "2025-02-27T14:35",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
+      "size": 2048830,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/alarmpanel-detector.svg",
+      "src": "asset-images/palletjack-tiller.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2024-11-25T14:35"
+          "at": "2025-02-27T14:35"
         }
       ]
     },
     {
       "id": 7,
-      "title": "Standby Batteries",
-      "description": "Standby Batteries at the 2025 annual inspection.",
+      "title": "Battery Pack",
+      "description": "Battery Pack at the 2026 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Batteries",
+        "Battery",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2025-11-25T15:42",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_Inspection2025.jpg",
-      "size": 1700760,
+      "uploadedAt": "2026-02-27T15:42",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
+      "size": 2938337,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/alarmpanel-batteries.svg",
+      "src": "asset-images/palletjack-battery.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2025-11-25T15:42"
+          "at": "2026-02-27T15:42"
         }
       ]
     },
     {
       "id": 8,
-      "title": "Detector Testing",
-      "description": "Detector smoke test during the annual inspection.",
-      "type": "Inspection",
+      "title": "Controller Fault",
+      "description": "Fault code shown on the tiller display.",
+      "type": "Maintenance",
       "tags": [
-        "Detector",
-        "Test"
+        "Fault",
+        "Controller"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-05-25T09:49",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_DetectorTesting.jpg",
-      "size": 2893173,
+      "uploadedAt": "2026-08-27T09:49",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_ControllerFault.jpg",
+      "size": 2239977,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/alarmpanel-detector.svg",
+      "src": "asset-images/palletjack-tiller.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-05-25T09:49"
+          "at": "2026-08-27T09:49"
         }
       ]
     },
     {
       "id": 9,
-      "title": "Latest View",
-      "description": "Latest photo of the fire alarm panel for the asset register.",
-      "type": "Asset Overview",
+      "title": "Defect Found",
+      "description": "Drive motor controller fault; waiting for the replacement controller.",
+      "type": "Damage / Defect",
       "tags": [
-        "Fire System",
-        "Exterior"
+        "Defect",
+        "Pallet Jack"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2026-09-24T10:56",
-      "location": "Head Office - Building A - Security Room",
-      "fileName": "FP-00061_LatestView.jpg",
-      "size": 2558165,
+      "uploadedBy": "Maintenance Team",
+      "uploadedAt": "2026-10-06T10:56",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Defect.jpg",
+      "size": 2209521,
       "width": 4032,
       "height": 3024,
-      "remarks": "",
-      "src": "asset-images/alarmpanel-overview.svg",
+      "remarks": "Raised with the work order.",
+      "src": "asset-images/palletjack-tiller.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2026-09-24T10:56"
+          "by": "Maintenance Team",
+          "at": "2026-10-06T10:56"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Latest View",
+      "description": "Latest photo of the pallet jack for the asset register.",
+      "type": "Asset Overview",
+      "tags": [
+        "Pallet Jack",
+        "Exterior"
+      ],
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2026-09-24T11:03",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
+      "size": 1948461,
+      "width": 4032,
+      "height": 3024,
+      "remarks": "",
+      "src": "asset-images/palletjack-overview.svg",
+      "history": [
+        {
+          "action": "Image uploaded",
+          "by": "Demo Admin",
+          "at": "2026-09-24T11:03"
         }
       ]
     }
@@ -699,169 +754,153 @@
   "status": {
     "hasData": true,
     "availability": 98,
-    "utilization": 96,
-    "lastMaintenance": "2026-05-25",
+    "utilization": 17,
+    "lastMaintenance": "2026-08-27",
     "operational": {
-      "status": "Active",
-      "statusSince": "2021-11-25",
-      "operatingMode": "Normal",
-      "loadLabel": "Devices Online",
-      "currentLoad": 248,
-      "loadUnit": "devices",
-      "capacityLabel": "Loop Capacity",
-      "ratedCapacity": 318,
-      "ratedUnit": "devices",
+      "status": "Out of Service",
+      "statusSince": "2026-10-06",
+      "operatingMode": "Parked",
+      "loadLabel": "Current Load",
+      "currentLoad": 0,
+      "loadUnit": "kg",
+      "capacityLabel": "Rated Capacity",
+      "ratedCapacity": 1200,
+      "ratedUnit": "kg",
       "capacityFactor": 1,
-      "runningHours": 42253,
-      "lastStart": "2026-10-13T07:45",
-      "lastStop": "",
-      "location": "Head Office - Building A - Security Room",
-      "controlledBy": "Fire Alarm Network",
-      "remarks": "Running normally."
+      "runningHours": 5230,
+      "lastStart": "2026-09-06T07:45",
+      "lastStop": "2026-10-06T08:00",
+      "location": "{{location}}",
+      "controlledBy": "Operator",
+      "remarks": "Drive motor controller fault; waiting for the replacement controller."
     },
     "operatingModes": [
-      "Normal",
-      "Test",
-      "Disabled Zones"
+      "In Use",
+      "Charging",
+      "Parked"
     ],
     "lifecycle": {
-      "stage": "In Operation",
-      "commissionedOn": "2021-11-25",
-      "expectedLifeYears": 15,
-      "nextAssessment": "2026-11-25",
-      "nextMaintenance": "2026-12-20"
+      "stage": "Under Overhaul",
+      "commissionedOn": "2023-02-27",
+      "expectedLifeYears": 8,
+      "nextAssessment": "2027-04-07",
+      "nextMaintenance": "2026-10-30"
     },
-    "readingsUpdatedAt": "2026-10-13T14:30",
+    "readingsUpdatedAt": "2026-10-06T08:00",
     "readings": [
       {
-        "label": "Devices Online",
-        "value": 243,
-        "unit": "",
-        "min": 248.04000000000002
-      },
-      {
-        "label": "Active Faults",
-        "value": 0,
-        "unit": "",
-        "max": 0
-      },
-      {
-        "label": "Disabled Zones",
-        "value": 0,
-        "unit": "",
-        "max": 0
+        "label": "Battery Charge",
+        "value": 66,
+        "unit": "%",
+        "min": 20,
+        "scaleMax": 100
       },
       {
         "label": "Battery Voltage",
-        "value": 26.5,
+        "value": 26.3,
         "unit": "V",
-        "min": 24,
-        "max": 28,
-        "scaleMax": 30,
+        "min": 22,
+        "max": 29,
         "decimals": 1
       },
       {
-        "label": "Charger Current",
-        "value": 0.4,
-        "unit": "A",
-        "max": 1.5,
-        "decimals": 1
+        "label": "Hour Meter",
+        "value": 5230,
+        "unit": "h"
+      },
+      {
+        "label": "Controller Temperature",
+        "value": 88,
+        "unit": "°C",
+        "max": 75,
+        "scaleMax": 100
+      },
+      {
+        "label": "Fork Load",
+        "value": 0,
+        "unit": "kg",
+        "max": 1200
       }
     ],
     "alerts": [
       {
         "id": 1,
         "severity": "Warning",
-        "message": "Detector 2-041 dirty — clean or replace",
-        "raisedAt": "2026-03-25T07:55",
-        "status": "Monitoring"
+        "message": "Battery charge below 20%",
+        "raisedAt": "2026-02-27T07:55",
+        "status": "Resolved"
       },
       {
         "id": 2,
-        "severity": "Warning",
-        "message": "Earth fault on loop 3",
-        "raisedAt": "2025-11-25T07:55",
-        "status": "Resolved"
-      },
-      {
-        "id": 3,
         "severity": "Critical",
-        "message": "Mains failure — running on batteries",
-        "raisedAt": "2022-07-25T21:05",
-        "status": "Resolved"
+        "message": "Drive controller fault E-307",
+        "raisedAt": "2026-10-05T21:05",
+        "status": "Acknowledged"
       }
     ],
     "environment": [
       {
-        "parameter": "Room Temperature",
-        "value": 24,
+        "parameter": "Warehouse Temperature",
+        "value": 33,
         "unit": "°C",
-        "limit": 35,
+        "limit": 45,
         "limitType": "max",
-        "measuredOn": "2026-09-28"
-      },
-      {
-        "parameter": "Relative Humidity",
-        "value": 49,
-        "unit": "%",
-        "limit": 85,
-        "limitType": "max",
-        "measuredOn": "2026-10-02"
+        "measuredOn": "2026-10-06"
       }
     ],
     "consumptionLabel": "Energy Used (kWh)",
     "performance": [
       {
         "month": "Apr 2026",
-        "availability": 95,
-        "utilization": 100,
-        "runningHours": 726,
-        "consumption": 93.6,
-        "downtime": 36,
-        "failures": 1
-      },
-      {
-        "month": "May 2026",
         "availability": 99,
-        "utilization": 93,
-        "runningHours": 671,
-        "consumption": 73.5,
+        "utilization": 15,
+        "runningHours": 107,
+        "consumption": 101.2,
         "downtime": 7,
         "failures": 0
       },
       {
+        "month": "May 2026",
+        "availability": 98,
+        "utilization": 16,
+        "runningHours": 118,
+        "consumption": 103.1,
+        "downtime": 14,
+        "failures": 0
+      },
+      {
         "month": "Jun 2026",
-        "availability": 100,
-        "utilization": 100,
-        "runningHours": 756,
-        "consumption": 91.8,
-        "downtime": 0,
+        "availability": 99,
+        "utilization": 18,
+        "runningHours": 126,
+        "consumption": 107.4,
+        "downtime": 7,
         "failures": 0
       },
       {
         "month": "Jul 2026",
         "availability": 96,
-        "utilization": 93,
-        "runningHours": 667,
-        "consumption": 85.4,
+        "utilization": 16,
+        "runningHours": 112,
+        "consumption": 110.5,
         "downtime": 29,
-        "failures": 1
+        "failures": 0
       },
       {
         "month": "Aug 2026",
-        "availability": 98,
-        "utilization": 100,
-        "runningHours": 743,
-        "consumption": 94.8,
-        "downtime": 14,
+        "availability": 99,
+        "utilization": 16,
+        "runningHours": 114,
+        "consumption": 100.6,
+        "downtime": 7,
         "failures": 0
       },
       {
         "month": "Sep 2026",
         "availability": 98,
-        "utilization": 90,
-        "runningHours": 646,
-        "consumption": 71.5,
+        "utilization": 18,
+        "runningHours": 126,
+        "consumption": 112.9,
         "downtime": 14,
         "failures": 0
       }
@@ -869,10 +908,10 @@
     "assessments": [
       {
         "id": 1,
-        "date": "2021-11-25",
+        "date": "2023-02-27",
         "assessedBy": "Commissioning Team",
         "overall": "Excellent",
-        "healthScore": 97,
+        "healthScore": 98,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -880,7 +919,7 @@
       },
       {
         "id": 2,
-        "date": "2023-11-25",
+        "date": "2024-08-27",
         "assessedBy": "Maintenance Team",
         "overall": "Excellent",
         "healthScore": 95,
@@ -891,10 +930,10 @@
       },
       {
         "id": 3,
-        "date": "2024-05-25",
+        "date": "2025-02-27",
         "assessedBy": "HSE Team",
         "overall": "Good",
-        "healthScore": 94,
+        "healthScore": 92,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -902,10 +941,10 @@
       },
       {
         "id": 4,
-        "date": "2024-11-25",
+        "date": "2025-08-27",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 93,
+        "healthScore": 90,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -913,10 +952,10 @@
       },
       {
         "id": 5,
-        "date": "2025-05-25",
+        "date": "2026-02-27",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 92,
+        "healthScore": 87,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -924,523 +963,496 @@
       },
       {
         "id": 6,
-        "date": "2025-11-25",
+        "date": "2026-08-27",
         "assessedBy": "HSE Team",
-        "overall": "Good",
-        "healthScore": 90,
-        "physical": "Good",
-        "performance": "Good",
-        "safety": "Good",
+        "overall": "Fair",
+        "healthScore": 84,
+        "physical": "Fair",
+        "performance": "Fair",
+        "safety": "Fair",
         "remarks": "Operating within normal parameters."
       },
       {
         "id": 7,
-        "date": "2026-05-25",
+        "date": "2026-10-07",
         "assessedBy": "Maintenance Team",
-        "overall": "Good",
-        "healthScore": 87,
-        "physical": "Good",
-        "performance": "Good",
-        "safety": "Good",
-        "remarks": "Minor wear noted; monitor at next PM."
+        "overall": "Poor",
+        "healthScore": 68,
+        "physical": "Poor",
+        "performance": "Critical",
+        "safety": "Fair",
+        "remarks": "Drive motor controller fault; waiting for the replacement controller."
       }
     ],
     "timeline": [
       {
-        "date": "2021-11-09",
+        "date": "2023-02-11",
         "title": "Asset purchased",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2021-11-25",
+        "date": "2023-02-27",
         "title": "Commissioned and handed over",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2022-11-25",
+        "date": "2024-02-27",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2023-11-25",
+        "date": "2025-02-27",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-11-25",
+        "date": "2026-02-27",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-11-25",
-        "title": "Annual inspection passed",
+        "date": "2025-08-27",
+        "title": "Quarterly service completed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-05-25",
-        "title": "Quarterly fire alarm test completed",
+        "date": "2026-08-27",
+        "title": "Quarterly service completed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-05-25",
-        "title": "Quarterly fire alarm test completed",
-        "status": "Active",
-        "condition": "Good"
+        "date": "2026-10-06",
+        "title": "Sent for repair",
+        "status": "In Repair",
+        "condition": "Poor",
+        "by": "Demo Admin"
+      },
+      {
+        "date": "2026-10-07",
+        "title": "Condition changed to Poor",
+        "by": "Maintenance Team",
+        "condition": "Poor"
       }
     ]
   },
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-HEADOFFICEBU",
-        "name": "Head Office - Building A - Security Room",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Head Office - Building A - Security Room",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "RPT-00061",
-        "name": "Repeater Panel",
-        "category": "Safety & Security",
-        "location": "Head Office - Building A - Security Room",
-        "condition": "Good",
-        "icon": "Cpu"
-      },
-      {
-        "tag": "PSU-00061",
-        "name": "Booster Power Supply",
-        "category": "Safety & Security",
-        "location": "Head Office - Building A - Security Room",
+        "tag": "CHG-{{num}}",
+        "name": "Battery Charger",
+        "category": "Material Handling",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "BatteryCharging"
       },
       {
-        "tag": "LP1-00061-01",
-        "name": "Loop Card 1-2",
-        "category": "Safety & Security",
-        "location": "Head Office - Building A - Security Room",
-        "condition": "Good",
+        "tag": "CTL-{{num}}-01",
+        "name": "Drive Controller",
+        "category": "Material Handling",
+        "location": "{{location}}",
+        "condition": "Poor",
         "icon": "Cpu"
       },
       {
-        "tag": "BAT-00061-02",
-        "name": "Standby Batteries",
-        "category": "Safety & Security",
-        "location": "Head Office - Building A - Security Room",
+        "tag": "BAT-{{num}}-02",
+        "name": "Li-ion Battery",
+        "category": "Material Handling",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "BatteryCharging"
       },
       {
-        "tag": "LP2-00061-03",
-        "name": "Loop Card 3-4",
-        "category": "Safety & Security",
-        "location": "Head Office - Building A - Security Room",
+        "tag": "WHL-{{num}}-03",
+        "name": "Drive Wheel",
+        "category": "Material Handling",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Cpu"
+        "icon": "Cog"
       }
     ],
     "links": [
       {
         "id": 1,
-        "tag": "LOC-HEADOFFICEBU",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
-        "since": "2021-11-24",
+        "since": "2023-02-26",
         "to": "",
         "status": "Active",
-        "description": "Fire Alarm Panel is installed at Head Office - Building A - Security Room.",
-        "reference": "Site Layout - Head Office",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - Warehouse",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "RPT-00061",
-        "type": "Connected Asset",
+        "tag": "CHG-{{num}}",
+        "type": "Supporting Asset",
         "direction": "Child",
-        "since": "2021-11-24",
+        "since": "2023-02-26",
         "to": "",
         "status": "Active",
-        "description": "Repeater panel at the main reception.",
-        "reference": "Fire Schematic - FS-120",
+        "description": "Onboard charger and charging bay.",
+        "reference": "Warehouse Layout - WH-01",
         "remarks": ""
       },
       {
         "id": 3,
-        "tag": "PSU-00061",
-        "type": "Supporting Asset",
+        "tag": "CTL-{{num}}-01",
+        "type": "Component",
         "direction": "Child",
-        "since": "2021-11-24",
+        "since": "2023-02-26",
         "to": "",
         "status": "Active",
-        "description": "Powers sounders and beacons.",
+        "description": "Motor drive controller.",
         "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 4,
-        "tag": "LP1-00061-01",
+        "tag": "BAT-{{num}}-02",
         "type": "Component",
         "direction": "Child",
-        "since": "2021-11-24",
+        "since": "2023-02-26",
         "to": "",
         "status": "Active",
-        "description": "Addressable loop controller.",
+        "description": "24 V lithium-ion battery.",
         "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 5,
-        "tag": "BAT-00061-02",
-        "type": "Component",
-        "direction": "Child",
-        "since": "2021-11-24",
-        "to": "",
-        "status": "Active",
-        "description": "24 h standby batteries.",
-        "reference": "OEM Manual",
-        "remarks": "Replace every 4 years."
-      },
-      {
-        "id": 6,
-        "tag": "FP-00056",
+        "tag": "{{rel:flt:tag}}",
         "type": "Connected Asset",
-        "direction": "Child",
-        "since": "2021-11-25",
+        "direction": "Sibling",
+        "since": "2023-02-27",
         "to": "",
         "status": "Active",
-        "description": "Starts the fire pump on alarm.",
+        "description": "Shares the warehouse charging station.",
         "reference": "",
         "remarks": ""
       }
     ]
   },
   "criticality": {
-    "level": "High",
-    "score": 71,
-    "assessmentDate": "2026-06-26",
-    "validUntil": "2027-06-26",
-    "nextReview": "2026-12-26",
-    "assessedBy": "Rex Kumar",
-    "approvedBy": "HSE Manager",
+    "level": "Low",
+    "score": 26.5,
+    "assessmentDate": "2026-04-23",
+    "validUntil": "2027-04-23",
+    "nextReview": "2026-10-23",
+    "assessedBy": "Demo Admin",
+    "approvedBy": "Logistics Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
-    "department": "Safety",
-    "assetGroup": "Fire Detection",
-    "remarks": "Monitors all detectors and call points in Head Office.",
-    "likelihood": 3,
-    "consequence": 4,
+    "department": "Logistics",
+    "assetGroup": "Material Handling Fleet",
+    "remarks": "Used for short moves between staging and racking.",
+    "likelihood": 5,
+    "consequence": 1,
     "criteria": [
       {
         "key": "operational",
         "name": "Operational Impact",
         "weight": 25,
-        "score": 3,
-        "justification": "Alarm monitoring stops for the whole building."
+        "score": 1.5,
+        "justification": "Other units can cover short moves."
       },
       {
         "key": "safety",
         "name": "Safety Impact",
         "weight": 20,
-        "score": 4.5,
-        "justification": "Fires may not be detected in time."
+        "score": 1.5,
+        "justification": "Foot injury and collision risk."
       },
       {
         "key": "financial",
         "name": "Financial Impact",
         "weight": 20,
-        "score": 3,
-        "justification": "Fire watch costs during outages."
+        "score": 1.5,
+        "justification": "Low repair cost."
       },
       {
         "key": "compliance",
         "name": "Compliance / Regulatory",
         "weight": 15,
-        "score": 5,
-        "justification": "Civil Defence requires a working fire alarm system."
+        "score": 1,
+        "justification": "Basic equipment checks required."
       },
       {
         "key": "environmental",
         "name": "Environmental Impact",
         "weight": 10,
-        "score": 1.5,
-        "justification": "Indirect, through fire spread."
+        "score": 1,
+        "justification": "Negligible."
       },
       {
         "key": "reputation",
         "name": "Reputation Impact",
         "weight": 10,
-        "score": 4,
-        "justification": "Serious if an incident is missed."
+        "score": 1,
+        "justification": "Minimal external effect."
       }
     ],
     "impact": {
       "downtimeCostPerHour": 3000,
-      "currency": "AED",
-      "mttrHours": 4,
-      "redundancy": "Repeater panel only",
-      "spares": "Loop card and batteries in stock",
-      "failureScenario": "Panel failure leaves the building unmonitored.",
+      "currency": "INR",
+      "mttrHours": 24,
+      "redundancy": "Shared with other units",
+      "spares": "Controller on order",
+      "failureScenario": "Unit unavailable; moves done by forklift.",
       "affectedServices": [
-        "Detectors and call points",
-        "Fire pump start signal",
-        "Lift homing"
+        "Staging area moves"
       ]
     },
     "mitigations": [
       {
         "id": 1,
-        "action": "Quarterly testing by certified contractor",
-        "owner": "Safety",
-        "dueDate": "2026-07-26",
+        "action": "Weekly battery and wheel check",
+        "owner": "Logistics",
+        "dueDate": "2026-05-23",
         "status": "Completed",
-        "reducesTo": "Medium"
+        "reducesTo": "Low"
       },
       {
         "id": 2,
-        "action": "Replace standby batteries every 4 years",
-        "owner": "Maintenance Team",
-        "dueDate": "2026-09-26",
+        "action": "Keep a spare controller in stores",
+        "owner": "Stores",
+        "dueDate": "2026-07-23",
         "status": "In Progress",
-        "reducesTo": "Medium"
-      },
-      {
-        "id": 3,
-        "action": "Fire watch procedure for outages",
-        "owner": "HSE",
-        "dueDate": "2026-11-26",
-        "status": "Open",
-        "reducesTo": "Medium"
+        "reducesTo": "Low"
       }
     ],
     "history": [
       {
-        "date": "2025-12-26",
-        "score": 72.1,
-        "level": "High",
+        "date": "2025-10-23",
+        "score": 27.4,
+        "level": "Low",
+        "likelihood": 4,
+        "consequence": 1,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "Logistics Manager",
+        "remarks": "Periodic review; no change to the asset role."
+      },
+      {
+        "date": "2025-04-23",
+        "score": 28.3,
+        "level": "Low",
         "likelihood": 3,
-        "consequence": 4,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "HSE Manager",
-        "remarks": "Periodic review; no change to the asset role."
-      },
-      {
-        "date": "2025-06-26",
-        "score": 74.2,
-        "level": "High",
-        "likelihood": 2,
-        "consequence": 4,
+        "consequence": 1,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "HSE Manager",
+        "approvedBy": "Logistics Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-12-26",
-        "score": 73.8,
-        "level": "High",
-        "likelihood": 2,
-        "consequence": 4,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "HSE Manager",
+        "date": "2024-10-23",
+        "score": 27.8,
+        "level": "Low",
+        "likelihood": 3,
+        "consequence": 1,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "Logistics Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-06-26",
-        "score": 71.8,
-        "level": "High",
-        "likelihood": 2,
-        "consequence": 4,
+        "date": "2024-04-23",
+        "score": 25.8,
+        "level": "Low",
+        "likelihood": 3,
+        "consequence": 1,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "HSE Manager",
+        "approvedBy": "Logistics Manager",
         "remarks": "Initial criticality assessment."
       }
     ]
   },
   "health": {
-    "score": 87,
-    "status": "Healthy",
-    "grade": "Good",
+    "score": 49,
+    "status": "Poor",
+    "grade": "Poor",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
-    "remarks": "Asset in good health; no action needed.",
+    "remarks": "Drive motor controller fault; waiting for the replacement controller.",
     "breakdown": [
       {
         "key": "performance",
         "name": "Performance",
         "weight": 25,
-        "score": 88
+        "score": 44
       },
       {
         "key": "reliability",
         "name": "Reliability",
         "weight": 25,
-        "score": 88
+        "score": 42
       },
       {
         "key": "condition",
         "name": "Condition",
         "weight": 20,
-        "score": 81
+        "score": 52
       },
       {
         "key": "safety",
         "name": "Risk & Safety",
         "weight": 15,
-        "score": 92
+        "score": 57
       },
       {
         "key": "compliance",
         "name": "Compliance",
         "weight": 15,
-        "score": 85
+        "score": 59
       }
     ],
     "history": [
       {
         "date": "2026-10-01",
-        "score": 87,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "score": 49,
+        "status": "Poor",
+        "trigger": "Event",
+        "comments": "Drive motor controller fault; waiting for the replacement controller.",
+        "assessedBy": "System"
       },
       {
         "date": "2026-09-01",
-        "score": 85,
-        "status": "Healthy",
+        "score": 74,
+        "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
-        "score": 83,
+        "score": 75,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
-        "score": 84,
+        "score": 74,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
-        "score": 83,
+        "score": 75,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
-        "score": 82,
+        "score": 76,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
-        "score": 82,
+        "score": 75,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-03-01",
-        "score": 82,
+        "score": 76,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-02-01",
-        "score": 83,
+        "score": 75,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
-        "score": 81,
+        "score": 75,
         "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "trigger": "Event",
+        "comments": "Battery charge below 20%",
+        "assessedBy": "System"
       },
       {
         "date": "2025-12-01",
-        "score": 80,
+        "score": 77,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-11-01",
-        "score": 80,
+        "score": 76,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [
       {
         "type": "warning",
-        "text": "1 open alarm: Detector 2-041 dirty — clean or replace."
+        "text": "1 open alarm: Drive controller fault E-307."
       },
       {
         "type": "warning",
-        "text": "Condition is the weakest area (81%). Consider an inspection."
+        "text": "Reliability is the weakest area (42%). Consider an inspection."
       },
       {
-        "type": "info",
-        "text": "Health score improved by 2 points compared to last month."
-      },
-      {
-        "type": "success",
-        "text": "No critical issues found."
+        "type": "warning",
+        "text": "Health score dropped by 25 points compared to last month."
       }
     ],
     "maintenancePlan": [
       {
-        "task": "Weekly churn test review",
+        "task": "Pre-use checks review",
         "frequency": "Monthly",
-        "lastDone": "2026-09-25",
-        "nextDue": "2026-10-25",
-        "owner": "Safety"
+        "lastDone": "2026-09-27",
+        "nextDue": "2026-10-27",
+        "owner": "Logistics"
       },
       {
-        "task": "Quarterly system test",
+        "task": "250-hour service",
         "frequency": "Every 3 months",
-        "lastDone": "2026-09-20",
-        "nextDue": "2026-12-20",
+        "lastDone": "2026-07-30",
+        "nextDue": "2026-10-30",
         "owner": "Vendor"
       },
       {
-        "task": "Annual flow / full test",
+        "task": "Thorough examination (lifting)",
         "frequency": "Yearly",
-        "lastDone": "2026-05-25",
-        "nextDue": "2027-05-25",
-        "owner": "Vendor"
+        "lastDone": "2026-08-27",
+        "nextDue": "2027-08-27",
+        "owner": "Third-party Inspector"
       }
     ]
   }

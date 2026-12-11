@@ -765,7 +765,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
   private formatMoney(value: number, currency?: string): string {
     try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 }).format(value);
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR', maximumFractionDigits: 0 }).format(value);
     } catch {
       return `${currency ?? ''} ${Math.round(value).toLocaleString()}`.trim();
     }

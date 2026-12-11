@@ -41,7 +41,7 @@ export interface Adjustment {
   approvedAt?: string;
 }
 
-export const WAREHOUSES = ['WH-01 – Dubai Central Warehouse', 'WH-02 – Abu Dhabi Warehouse', 'WH-03 – Sharjah Warehouse'];
+export const WAREHOUSES = ['WH-01 – Central Warehouse', 'WH-02 – Riverside Plant Store', 'WH-03 – Tech Park Store'];
 export const STORES = ['ST-01 – Main Store', 'ST-02 – Spare Parts Store', 'ST-03 – Consumables Store', 'ST-04 – Chemicals Store'];
 export const ADJ_TYPES = ['Quantity Adjustment', 'Value Adjustment', 'Write-off', 'Physical Count Variance'];
 export const REASONS = ['Damage / Expiry', 'Physical Count Variance', 'Theft / Loss', 'Data Entry Correction', 'Obsolete Stock'];

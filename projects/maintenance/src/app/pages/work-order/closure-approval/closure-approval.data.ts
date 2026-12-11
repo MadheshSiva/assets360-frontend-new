@@ -48,9 +48,9 @@ export interface WorkflowPerson {
 }
 
 export const WORKFLOW_PEOPLE: WorkflowPerson[] = [
-  { step: 'Work Completed (by Technician)', name: 'Ahmed Faisal', role: 'Technician' },
-  { step: 'Verified (by Supervisor)', name: 'Ramesh Iyer', role: 'Maintenance Supervisor' },
-  { step: 'Approved (by Maintenance Manager)', name: 'Sajid Khan', role: 'Maintenance Manager' }
+  { step: 'Work Completed (by Technician)', name: 'Rohan Desai', role: 'Technician' },
+  { step: 'Verified (by Supervisor)', name: 'Kabir Shah', role: 'Maintenance Supervisor' },
+  { step: 'Approved (by Maintenance Manager)', name: 'Aarav Mehta', role: 'Maintenance Manager' }
 ];
 
 /** Sign-off times of the steps already done when the page opens */
@@ -62,10 +62,10 @@ export const CLOSED_AT = '27 Nov 2026, 17:30';
 export const FINAL_REMARKS = 'Work order completed and approved. Asset released to operations.';
 
 export const CLOSURE_HISTORY: HistoryEvent[] = [
-  { at: '27 Nov 2026, 17:00', title: 'Completion verified', by: 'Ramesh Iyer (Maintenance Supervisor)', note: 'Checked site and readings, OK to close.' },
-  { at: '27 Nov 2026, 16:30', title: 'Work completed', by: 'Ahmed Faisal (Technician)', note: 'Closure report and photos uploaded.' },
-  { at: '27 Nov 2026, 09:00', title: 'Work started', by: 'Ahmed Faisal (Technician)' },
-  { at: '26 Nov 2026, 15:10', title: 'Assigned to HVAC Maintenance', by: 'Ramesh Iyer (Maintenance Supervisor)' },
+  { at: '27 Nov 2026, 17:00', title: 'Completion verified', by: 'Kabir Shah (Maintenance Supervisor)', note: 'Checked site and readings, OK to close.' },
+  { at: '27 Nov 2026, 16:30', title: 'Work completed', by: 'Rohan Desai (Technician)', note: 'Closure report and photos uploaded.' },
+  { at: '27 Nov 2026, 09:00', title: 'Work started', by: 'Rohan Desai (Technician)' },
+  { at: '26 Nov 2026, 15:10', title: 'Assigned to HVAC Maintenance', by: 'Kabir Shah (Maintenance Supervisor)' },
   { at: '20 Nov 2026, 10:00', title: 'Work order created from PM schedule', by: 'System' }
 ];
 
@@ -114,7 +114,7 @@ export interface ReviewTool {
 }
 
 export const REVIEW_LABOR: ReviewLabor[] = [
-  { id: 'RL1', name: 'Ahmed Khan', role: 'Senior Technician', regular: 6, overtime: 2, rate: 120 },
+  { id: 'RL1', name: 'Rohan Desai', role: 'Senior Technician', regular: 6, overtime: 2, rate: 120 },
   { id: 'RL2', name: 'Ramesh P', role: 'Technician', regular: 6, overtime: 1, rate: 90 },
   { id: 'RL3', name: 'Maria Dsouza', role: 'Helper', regular: 6, overtime: 0, rate: 60 }
 ];
@@ -132,7 +132,7 @@ export const REVIEW_TOOLS: ReviewTool[] = [
 export const LABOR_ROLES = ['Senior Technician', 'Technician', 'Helper', 'Electrician', 'Supervisor'];
 export const TOOL_TYPES = ['Tool', 'Equipment (Owned)', 'Equipment (Rented)'];
 
-/** Contractor call-out and miscellaneous charges (AED) */
+/** Contractor call-out and miscellaneous charges (INR) */
 export const REVIEW_OTHER_COST = 1_655;
 
 export const COST_CENTERS = ['IT-MNT (Maintenance)', 'PL-OPS (Plant Operations)', 'FAC-GEN (Facilities General)'];
@@ -174,13 +174,13 @@ export interface SignOff {
 }
 
 export const REVIEW_SIGNOFFS: SignOff[] = [
-  { label: 'Technician Sign-off', name: 'Ahmed Khan', role: 'Senior Technician', at: '27 Nov 2026, 16:35' },
+  { label: 'Technician Sign-off', name: 'Rohan Desai', role: 'Senior Technician', at: '27 Nov 2026, 16:35' },
   { label: 'Supervisor Sign-off', name: 'Vijay Menon', role: 'Maintenance Supervisor', at: '27 Nov 2026, 16:45' }
 ];
 
 export const REVIEW_APPROVALS: HistoryEvent[] = [
   { at: '27 Nov 2026, 16:45', title: 'Supervisor sign-off', by: 'Vijay Menon (Maintenance Supervisor)', note: 'Verified repair and test results.' },
-  { at: '27 Nov 2026, 16:35', title: 'Submitted for approval', by: 'Ahmed Khan (Senior Technician)', note: 'Work completed, compressor back in service.' }
+  { at: '27 Nov 2026, 16:35', title: 'Submitted for approval', by: 'Rohan Desai (Senior Technician)', note: 'Work completed, compressor back in service.' }
 ];
 
 export interface AuditEntry {
@@ -192,14 +192,14 @@ export interface AuditEntry {
 
 export const REVIEW_AUDIT: AuditEntry[] = [
   { at: '27 Nov 2026, 16:45', user: 'Vijay Menon', action: 'Signed', details: 'Supervisor sign-off recorded' },
-  { at: '27 Nov 2026, 16:35', user: 'Ahmed Khan', action: 'Status changed', details: 'In Progress → Completed – Pending Approval' },
-  { at: '27 Nov 2026, 16:32', user: 'Ahmed Khan', action: 'Attachment added', details: 'Service_Report_WO-2026-01473.pdf' },
-  { at: '27 Nov 2026, 16:20', user: 'Ahmed Khan', action: 'Materials issued', details: 'AF-7520 × 1, OIL-20L × 1' },
+  { at: '27 Nov 2026, 16:35', user: 'Rohan Desai', action: 'Status changed', details: 'In Progress → Completed – Pending Approval' },
+  { at: '27 Nov 2026, 16:32', user: 'Rohan Desai', action: 'Attachment added', details: 'Service_Report_WO-2026-01473.pdf' },
+  { at: '27 Nov 2026, 16:20', user: 'Rohan Desai', action: 'Materials issued', details: 'AF-7520 × 1, OIL-20L × 1' },
   { at: '24 Nov 2026, 08:15', user: 'Operations', action: 'Created', details: 'Breakdown reported: compressor tripping on high temperature' }
 ];
 
 /** Signed-in approver shown on approval actions */
-export const APPROVER = { name: 'Rex Kumar', role: 'Maintenance Manager' };
+export const APPROVER = { name: 'Demo Admin', role: 'Maintenance Manager' };
 
 /** 1258291 → "1.2 MB", 634880 → "620 KB" */
 export function fileSize(bytes: number): string {

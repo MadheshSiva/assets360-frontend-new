@@ -998,7 +998,7 @@
           </header>
           <div class="a3-bv">
             @for (c of fi.curve; track c.year) {
-              <div class="a3-bv__col" [class.is-now]="c.current" [title]="c.year + ': AED ' + c.value.toLocaleString('en-US')">
+              <div class="a3-bv__col" [class.is-now]="c.current" [title]="c.year + ': INR ' + c.value.toLocaleString('en-US')">
                 <i [style.height.%]="(c.value / fi.curveMax) * 100"></i>
                 <small>{{ fi.curve.length > 14 && $index % 2 && !c.current ? '' : c.year }}</small>
               </div>

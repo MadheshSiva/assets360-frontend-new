@@ -1,3 +1,5 @@
+import { SAMPLE_ASSETS, SAMPLE_WORK_ORDER_COUNTS, mockOnly, sampleDay } from 'shared-ui';
+
 /** Seed data for Work Order – Create / Schedule (designs: Work Order Dashboard + Work Order Scheduling Dashboard). */
 
 export type View = 'wo' | 'calendar';
@@ -109,7 +111,12 @@ export interface CreatedWo {
   at: string;
 }
 
-export const KPI_BASE = { total: 1248, open: 286, scheduled: 134, inProgress: 56, completed: 742, overdue: 30, onTime: 94.2 };
+const WO = SAMPLE_WORK_ORDER_COUNTS;
+/** Work-order tiles: computed from the shared sample dataset (api mode: zeros). */
+export const KPI_BASE = mockOnly(
+  () => ({ total: WO.total, open: WO.open + WO.inProgress + WO.onHold, scheduled: WO.open, inProgress: WO.inProgress, completed: WO.completed, overdue: WO.overdue, onTime: 100 }),
+  { total: 0, open: 0, scheduled: 0, inProgress: 0, completed: 0, overdue: 0, onTime: 0 },
+);
 
 export const STEPS = [
   { no: 1, label: 'Create / Schedule', section: 'sec-details' },
@@ -127,7 +134,7 @@ export const SOURCES = ['Issue Report', 'PM Schedule', 'BMS Alarm', 'Inspection'
 export const WORK_TYPES = ['Corrective Maintenance', 'Preventive Maintenance', 'Predictive Maintenance', 'Inspection'];
 export const SERVICES = ['Inspection & Fault Rectification', 'Filter Replacement', 'Coil Cleaning', 'Overhaul', 'Performance Test'];
 export const TEAMS = ['HVAC Maintenance Team', 'Mechanical Team', 'Electrical Team', 'Utilities Team'];
-export const VENDORS = ['CoolTech Services LLC (AMC)', 'Gulf Pumps Trading', 'PowerGen MEP Services', 'None'];
+export const VENDORS = ['Summit Service Partners (AMC)', 'Apex Industrial Supplies', 'Orion Electricals', 'None'];
 export const RECURRENCES = ['No Recurrence', 'Daily', 'Weekly', 'Monthly', 'Quarterly'];
 export const RECUR_UNITS = ['Day(s)', 'Week(s)', 'Month(s)'];
 export const RISK_LEVELS = ['Low', 'Medium', 'High', 'Critical'];
@@ -136,36 +143,29 @@ export const APPROVERS = ['Maintenance Manager', 'HSE Officer', 'Operations Mana
 export const FINAL_STATUSES = ['Completed', 'Partially Completed', 'Not Completed'];
 export const APPROVAL_STATES = ['Approved', 'Pending', 'Rejected'];
 
-export const ASSETS: AssetInfo[] = [
-  {
-    id: 'AST-000567', code: 'AHU-03', name: 'AHU-03 – Air Handling Unit', type: 'HVAC – AHU', model: 'TR-1200', serial: 'TR1200-94876',
-    manufacturer: 'Trane', warranty: 'Active (till 15 Sep 2028)', condition: 'Good', health: 87, location: 'Tower A › Floor 16 › Plant Room',
-    runtime: '12,460 hrs', lastMaintenance: '10 Oct 2026', lastMaintenanceNote: 'PM', nextPm: '10 Jan 2027', icon: 'ahu'
-  },
-  {
-    id: 'AST-CH-00067', code: 'CH-01', name: 'HVAC Chiller (Trane Centrifugal – 500 TR)', type: 'HVAC – Chiller', model: 'CVHF-500', serial: 'CVHF500-22871',
-    manufacturer: 'Trane', warranty: 'Active (till 30 Jun 2027)', condition: 'Fair', health: 72, location: 'Plant A › Utility Block › Chiller Room (CR-01)',
-    runtime: '38,920 hrs', lastMaintenance: '15 Oct 2026', lastMaintenanceNote: 'PM – Routine Service', nextPm: '15 Jan 2027', icon: 'chiller'
-  },
-  {
-    id: 'PMP-0045', code: 'CHW-02', name: 'Chilled Water Pump – CHW-02', type: 'Pump – Centrifugal', model: 'NBG 125-100', serial: 'GF-NBG-55120',
-    manufacturer: 'Grundfos', warranty: 'Expired (31 Mar 2026)', condition: 'Fair', health: 68, location: 'Tower A › Plant Room 1',
-    runtime: '21,300 hrs', lastMaintenance: '02 Sep 2026', lastMaintenanceNote: 'CM – Seal Leak', nextPm: '02 Dec 2026', icon: 'pump'
-  },
-  {
-    id: 'GEN-0012', code: 'DG-02', name: 'Diesel Generator – DG-02 (1250 kVA)', type: 'Power – Generator', model: 'C32', serial: 'CAT-C32-77410',
-    manufacturer: 'Caterpillar', warranty: 'Active (till 01 Feb 2028)', condition: 'Good', health: 91, location: 'Plant A › Power House',
-    runtime: '4,210 hrs', lastMaintenance: '20 Nov 2026', lastMaintenanceNote: 'PM – Load Test', nextPm: '20 Feb 2027', icon: 'generator'
-  }
-];
+const sampleOf = (key: string, n = 0) => SAMPLE_ASSETS.filter((x) => x.typeKey === key && x.status === 'Active')[n];
+const fmtDay = (iso: string) => (iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
+function info(key: string, icon: AssetInfo['icon'], n = 0): AssetInfo[] {
+  const x = sampleOf(key, n);
+  if (!x) return [];
+  return [{
+    id: x.tag, code: x.tag, name: `${x.name} (${x.tag})`, type: `${x.category} - ${x.type}`, model: x.model, serial: x.serial, manufacturer: x.manufacturer,
+    warranty: x.warrantyEnd >= sampleDay(0) ? `Active (till ${fmtDay(x.warrantyEnd)})` : `Expired (${fmtDay(x.warrantyEnd)})`,
+    condition: x.condition, health: x.health, location: `${x.siteName} › ${x.building} › ${x.zone}`, runtime: `${(8000 + x.id * 413).toLocaleString('en-US')} hrs`,
+    lastMaintenance: fmtDay(x.lastService), lastMaintenanceNote: 'PM', nextPm: fmtDay(x.nextService), icon,
+  }];
+}
+
+/** Assets offered by the work-order form: real entries of the shared sample register (api mode: none). */
+export const ASSETS: AssetInfo[] = mockOnly(() => [...info('ahu', 'ahu'), ...info('chl', 'chiller'), ...info('gen', 'generator'), ...info('fpm', 'pump')], []);
 
 export const TECHNICIANS: Technician[] = [
-  { name: 'Ali Shah', empId: 'EMP-0110', role: 'HVAC Lead Technician', available: true },
-  { name: 'Priya Nair', empId: 'EMP-0124', role: 'HVAC Technician', available: true },
-  { name: 'Ahmed Khan', empId: 'EMP-0142', role: 'HVAC Technician', available: true },
-  { name: 'Sajid Ali', empId: 'EMP-0178', role: 'HVAC Technician', available: true },
-  { name: 'Ramesh G.', empId: 'EMP-0201', role: 'Mechanical Technician', available: true },
-  { name: 'Ahmed Faisal', empId: 'EMP-0215', role: 'Mechanical Technician', available: false }
+  { name: 'Rohan Desai', empId: 'EMP-0110', role: 'HVAC Lead Technician', available: true },
+  { name: 'Isha Verma', empId: 'EMP-0124', role: 'HVAC Technician', available: true },
+  { name: 'Kabir Shah', empId: 'EMP-0142', role: 'HVAC Technician', available: true },
+  { name: 'Vikram Joshi', empId: 'EMP-0178', role: 'HVAC Technician', available: true },
+  { name: 'Aarav Mehta', empId: 'EMP-0201', role: 'Mechanical Technician', available: true },
+  { name: 'Sanjay Patil', empId: 'EMP-0215', role: 'Mechanical Technician', available: false }
 ];
 
 /** Parts that can be added to the Spare Parts / Tools mini table */
@@ -192,23 +192,23 @@ export const SEED_PARTS: PartRow[] = [
 
 // Design 1 shows 29 Nov; the planned day is moved to Tue 01 Dec so the draft lands in the design's calendar week.
 export const SEED_DRAFT: DraftWo = {
-  no: 'WO-2026-08437',
-  title: 'HVAC Unit – Cooling Issue (AHU-03)',
+  no: 'WO-2026-00039',
+  title: 'Air Handling Unit – Cooling Issue',
   type: 'Corrective (Breakdown)',
   priority: 'High',
   category: 'Mechanical',
   status: 'Scheduled',
   source: 'Issue Report',
-  location: 'Tower A › Floor 16 › Plant Room',
+  location: ASSETS[0] ? ASSETS[0].location : '',
   dueBy: '2026-12-02T18:00',
-  description: 'AHU-03 at Level 16 is not cooling and showing high filter pressure. Requires inspection, filter cleaning and performance check.',
-  assetId: 'AST-000567',
+  description: 'The air handling unit is not cooling and showing high filter pressure. Requires inspection, filter cleaning and performance check.',
+  assetId: ASSETS[0] ? ASSETS[0].id : '',
   plannedStart: '2026-12-01T09:00',
   plannedEnd: '2026-12-01T17:00',
   team: 'HVAC Maintenance Team',
-  technician: 'Ali Shah',
-  additional: ['Priya Nair'],
-  vendor: 'CoolTech Services LLC (AMC)',
+  technician: 'Rohan Desai',
+  additional: ['Isha Verma'],
+  vendor: 'Summit Service Partners (AMC)',
   workType: 'Corrective Maintenance',
   service: 'Inspection & Fault Rectification',
   recurrence: 'No Recurrence',
@@ -234,11 +234,11 @@ export const BLANK_DRAFT: Omit<DraftWo, 'no' | 'createdAt'> = {
 };
 
 export const SEED_CLOSURE: Closure = {
-  notes: 'Work completed. Filters replaced, coil cleaned, belt tension adjusted. Test run ok. AHU-03 operating normally.',
+  notes: 'Work completed. Filters replaced, coil cleaned, belt tension adjusted. Test run ok. Unit operating normally.',
   actualStart: '2026-11-29T09:10',
   actualEnd: '2026-11-29T16:35',
   finalStatus: 'Completed',
-  attachment: 'Service_Report_AHU-03.pdf',
+  attachment: 'Service_Report.pdf',
   approval: 'Approved'
 };
 

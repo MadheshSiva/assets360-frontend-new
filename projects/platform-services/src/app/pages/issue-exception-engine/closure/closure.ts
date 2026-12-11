@@ -196,7 +196,7 @@ export class ClosurePage {
       closure: {
         ...x.closure!, ...this.trimmed(), status: 'Closed', resolution: 'Resolved', closedOn, totalTime: durationLabel(x.closure!.openedOn, now)
       },
-      history: [...x.history, { at: closedOn, text: 'Record closed', by: 'Rex Kumar' }]
+      history: [...x.history, { at: closedOn, text: 'Record closed', by: 'Demo Admin' }]
     }));
     this.menuRef.set(null);
     this.toast.show(`${r.ref} closed`);
@@ -206,7 +206,7 @@ export class ClosurePage {
     this.store.update(r.ref, (x) => ({
       ...x, status: 'In Progress',
       closure: { ...x.closure!, status: 'Pending Closure', closedOn: '–', totalTime: '–' },
-      history: [...x.history, { at: dateTimeLabel(), text: 'Record reopened', by: 'Rex Kumar' }]
+      history: [...x.history, { at: dateTimeLabel(), text: 'Record reopened', by: 'Demo Admin' }]
     }));
     this.menuRef.set(null);
     this.toast.show(`${r.ref} reopened`);
@@ -248,7 +248,7 @@ export class ClosurePage {
 
   private patchClosure(ref: string, patch: Partial<NonNullable<IeeRecord['closure']>>, note: string): void {
     this.store.update(ref, (x) => ({
-      ...x, closure: { ...x.closure!, ...patch }, history: [...x.history, { at: dateTimeLabel(), text: note, by: 'Rex Kumar' }]
+      ...x, closure: { ...x.closure!, ...patch }, history: [...x.history, { at: dateTimeLabel(), text: note, by: 'Demo Admin' }]
     }));
   }
 

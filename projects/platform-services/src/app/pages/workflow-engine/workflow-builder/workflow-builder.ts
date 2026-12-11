@@ -359,7 +359,7 @@ export class WorkflowBuilderPage {
       this.toast.show(`Test run failed: ${err}`);
       return;
     }
-    // Walk from Start, taking the "Yes" branch at decisions (sample work order cost AED 12,500)
+    // Walk from Start, taking the "Yes" branch at decisions (sample work order cost INR 12,500)
     const nodes = new Map(this.nodes().map((n) => [n.id, n]));
     let cur = this.nodes().find((n) => n.kind === 'start');
     const path: string[] = [];
@@ -372,7 +372,7 @@ export class WorkflowBuilderPage {
       cur = next ? nodes.get(next.to) : undefined;
     }
     const reachedEnd = path[path.length - 1] === 'End';
-    this.toast.show(reachedEnd ? `Test run passed: ${path.length} steps executed (sample cost AED 12,500 → Yes branch)` : 'Test run failed: the flow does not reach End');
+    this.toast.show(reachedEnd ? `Test run passed: ${path.length} steps executed (sample cost INR 12,500 → Yes branch)` : 'Test run failed: the flow does not reach End');
   }
 
   protected save(): void {

@@ -35,11 +35,12 @@ import {
   Check,
 } from 'lucide-angular';
 import { ApplicableFor, SlaEscalation, SlaPriority, SlaRecord, SlaRule, SlaType } from './sla.model';
+import { rd } from '../shared/wip-dates';
 
 type DetailTab = 'general' | 'rules' | 'applicability' | 'escalation' | 'performance' | 'history';
 
 /** Today for the demo, so "expiring in 30 days" is stable. */
-const TODAY = '2026-11-25';
+const TODAY = rd('2026-11-25');
 
 const rules = (resp: number, ack: number, res: number, close: number, hours = '24 x 7'): SlaRule[] => [
   { stage: 'Response Time', targetMin: resp, measureFrom: 'Ticket Creation', businessHours: hours },
@@ -60,7 +61,7 @@ const sla = (r: Partial<SlaRecord> & Pick<SlaRecord, 'code' | 'name' | 'type' | 
 const SLAS: SlaRecord[] = [
   sla({
     code: 'SLA-MNT-001', name: 'Preventive Maintenance SLA', type: 'Maintenance', category: 'Preventive', applicableTo: 'All Equipment', priority: 'High', responseMin: 30, resolutionMin: 240, compliance: 98.6,
-    description: 'Planned maintenance completed inside the scheduled window.', assetTypes: ['Generator', 'Chiller', 'HVAC'], applicableFor: ['Preventive'], totalTickets: 212, breached: 3, avgResponseMin: 18, avgResolutionMin: 205, validUntil: '2026-12-15',
+    description: 'Planned maintenance completed inside the scheduled window.', assetTypes: ['Generator', 'Chiller', 'HVAC'], applicableFor: ['Preventive'], totalTickets: 212, breached: 3, avgResponseMin: 18, avgResolutionMin: 205, validUntil: rd('2026-12-15'),
   }),
   sla({
     code: 'SLA-BKD-002', name: 'Breakdown Response SLA', type: 'Maintenance', category: 'Breakdown / Corrective', applicableTo: 'Critical Assets', priority: 'Critical', responseMin: 15, resolutionMin: 120, compliance: 96.4,
@@ -69,11 +70,11 @@ const SLAS: SlaRecord[] = [
   }),
   sla({
     code: 'SLA-INSP-003', name: 'Inspection Completion SLA', type: 'Inspection', category: 'Regulatory', applicableTo: 'Regulatory Assets', priority: 'Medium', responseMin: 60, resolutionMin: 480, compliance: 94.8,
-    owner: 'Quality', departments: ['Quality'], assetTypes: ['Pressure Vessel', 'Boiler'], applicableFor: ['Inspection'], rules: rules(60, 30, 480, 30, '8 x 5'), totalTickets: 96, breached: 5, avgResponseMin: 44, avgResolutionMin: 410, validUntil: '2026-12-10',
+    owner: 'Quality', departments: ['Quality'], assetTypes: ['Pressure Vessel', 'Boiler'], applicableFor: ['Inspection'], rules: rules(60, 30, 480, 30, '8 x 5'), totalTickets: 96, breached: 5, avgResponseMin: 44, avgResolutionMin: 410, validUntil: rd('2026-12-10'),
   }),
   sla({
     code: 'SLA-OPS-004', name: 'Work Order Execution SLA', type: 'Operations', category: 'Execution', applicableTo: 'Production Lines', priority: 'High', responseMin: 30, resolutionMin: 360, compliance: 95.1,
-    owner: 'Production', departments: ['Production'], assetTypes: ['Conveyor', 'CNC'], applicableFor: ['Breakdown (Unplanned)', 'Preventive'], totalTickets: 188, breached: 9, avgResponseMin: 24, avgResolutionMin: 322, validUntil: '2026-12-20',
+    owner: 'Production', departments: ['Production'], assetTypes: ['Conveyor', 'CNC'], applicableFor: ['Breakdown (Unplanned)', 'Preventive'], totalTickets: 188, breached: 9, avgResponseMin: 24, avgResolutionMin: 322, validUntil: rd('2026-12-20'),
   }),
   sla({
     code: 'SLA-SRV-005', name: 'Service Request SLA', type: 'Service Request', category: 'Service', applicableTo: 'All Assets', priority: 'Medium', responseMin: 60, resolutionMin: 480, compliance: 97.2,

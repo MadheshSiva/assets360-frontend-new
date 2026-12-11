@@ -16,6 +16,7 @@ import {
   healthWeights,
   saveHealthWeights,
 } from '../health-model';
+import { SAMPLE_ASSETS } from 'shared-ui';
 
 type Tab = 'inputs' | 'meaning' | 'limits';
 
@@ -45,7 +46,7 @@ interface LimitRow {
   ],
 })
 export class HealthReviewPanel implements OnInit, OnChanges {
-  /** Asset shown (sensor limits and input values); GEN-00045 when none. */
+  /** Asset shown (sensor limits and input values); the first sample generator when none. */
   @Input() tag: string | null = null;
   @Input() tab: Tab = 'inputs';
 
@@ -61,8 +62,17 @@ export class HealthReviewPanel implements OnInit, OnChanges {
   limits: LimitRow[] = [];
   private loadedTag = '';
 
+  /** First sample generator: the reference asset when none is selected. */
+  readonly defaultTag = SAMPLE_ASSETS.find((a) => a.typeKey === 'gen')?.tag ?? '';
+
+  /** "Name (Manufacturer Model)" of the reference asset. */
+  get defaultLabel(): string {
+    const a = SAMPLE_ASSETS.find((x) => x.tag === this.defaultTag);
+    return a ? `${a.name} (${a.manufacturer} ${a.model})` : '';
+  }
+
   get sampleTag(): string {
-    return this.tag || 'GEN-00045';
+    return this.tag || this.defaultTag;
   }
 
   ngOnInit(): void {

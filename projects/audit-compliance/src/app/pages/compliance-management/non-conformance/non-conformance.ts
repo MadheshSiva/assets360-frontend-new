@@ -273,7 +273,7 @@ export class NonConformancePage {
   }
 
   private log(n: Nc, text: string): Nc {
-    return { ...n, history: [{ date: REF_TODAY, text, by: 'Rex Kumar' }, ...n.history] };
+    return { ...n, history: [{ date: REF_TODAY, text, by: 'Demo Admin' }, ...n.history] };
   }
 
   /** Open / In Progress past the due date become Overdue */
@@ -416,7 +416,7 @@ export class NonConformancePage {
     const title = f.title.trim();
     const values = {
       title, description: title.charAt(0).toUpperCase() + title.slice(1).toLowerCase(), category: f.category, severity: f.severity as Severity,
-      asset: f.asset.trim(), location: f.location, sourceType: f.sourceType as SourceType, sourceRef: f.sourceRef.trim() || (f.sourceType as string), raisedBy: f.raisedBy || 'Rex Kumar', due: f.due
+      asset: f.asset.trim(), location: f.location, sourceType: f.sourceType as SourceType, sourceRef: f.sourceRef.trim() || (f.sourceType as string), raisedBy: f.raisedBy || 'Demo Admin', due: f.due
     };
     const id = this.editing();
     if (id) {
@@ -431,7 +431,7 @@ export class NonConformancePage {
       const nc = makeNc({
         id: newId, ...values, kind: 'signage', raisedOn: `${REF_TODAY}T${new Date().toTimeString().slice(0, 5)}`, status: this.effective('Open', f.due),
         rootCause: { method: '5 Whys', cause: '', factors: [] },
-        capa: { action: f.action.trim() || 'To be defined', owner: f.owner || 'Rex Kumar', due: f.due, progress: 0 }
+        capa: { action: f.action.trim() || 'To be defined', owner: f.owner || 'Demo Admin', due: f.due, progress: 0 }
       });
       this.ncs.update((rows) => [nc, ...rows]);
       this.tab.set('list');

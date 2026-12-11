@@ -2,9 +2,20 @@ import {
   Bell, CalendarCheck, CalendarDays, ChartColumn, CircleCheck, CircleAlert, CirclePause, CircleCheckBig, ClipboardList, Clock, Database,
   Hourglass, Info, Settings, TriangleAlert, Wrench,
 } from 'lucide-angular';
+import { SAMPLE_ASSETS } from 'shared-ui';
 import { OvPage } from '../../ov/board/board.model';
+import { FIG, assetLabel, fmtDate, inr, n, p, lastDays } from '../figures';
 
-const DAYS = ['29 Oct', '1 Nov', '4 Nov', '7 Nov', '10 Nov', '13 Nov', '16 Nov', '19 Nov', '22 Nov', '25 Nov'];
+const DAYS = lastDays(10, 3);
+
+const W = FIG.wo;
+const kinds = ['Preventive', 'Corrective', 'Predictive'] as const;
+const kindCount = (k: string) => FIG.woCountByKind(k);
+const costTotal = FIG.woCost();
+const costMax = Math.max(1, ...kinds.map((k) => FIG.woCostByKind(k)));
+const topMax = FIG.topCostAssets[0]?.cost || 1;
+const pmPending = FIG.pmTotal - FIG.pmCompleted - FIG.pmOverdue;
+const critInWork = SAMPLE_ASSETS.filter((a) => (a.status === 'Under Maintenance' || a.status === 'In Repair') && (a.criticality === 'Critical' || a.criticality === 'High')).length;
 
 export const MAINTENANCE_OVERVIEW: OvPage = {
   crumb: 'Maintenance Overview',
@@ -13,37 +24,34 @@ export const MAINTENANCE_OVERVIEW: OvPage = {
   icon: Wrench,
   filters: { organization: true, site: true, period: 'Last 30 Days' },
   kpis: [
-    { label: 'Total Work Orders', value: '2,860', icon: ClipboardList, tone: 'purple', delta: '+8.4%' },
-    { label: 'Completed', value: '2,264', icon: CircleCheck, tone: 'green', suffix: '(79.2%)' },
-    { label: 'In Progress', value: '362', icon: Hourglass, tone: 'purple', suffix: '(12.7%)', suffixTone: 'blue' },
-    { label: 'On Hold', value: '112', icon: CirclePause, tone: 'amber', suffix: '(3.9%)' },
-    { label: 'Overdue', value: '122', icon: TriangleAlert, tone: 'red', suffix: '(4.3%)' },
+    { label: 'Total Work Orders', value: n(W.total), icon: ClipboardList, tone: 'purple', delta: '+8.4%' },
+    { label: 'Completed', value: n(W.completed), icon: CircleCheck, tone: 'green', suffix: `(${p(W.completed, W.total)})` },
+    { label: 'In Progress', value: n(W.inProgress), icon: Hourglass, tone: 'purple', suffix: `(${p(W.inProgress, W.total)})`, suffixTone: 'blue' },
+    { label: 'On Hold', value: n(W.onHold), icon: CirclePause, tone: 'amber', suffix: `(${p(W.onHold, W.total)})` },
+    { label: 'Overdue', value: n(W.overdue), icon: TriangleAlert, tone: 'red', suffix: `(${p(W.overdue, W.total)})` },
     { label: 'MTTR (Avg.)', value: '6.4 hrs', icon: Wrench, tone: 'purple', delta: '-18.1%', good: true },
   ],
   panels: [
     {
       title: 'Work Orders by Type', icon: Settings, span: 4,
       widgets: [{
-        kind: 'donut', center: '2,860', centerLabel: 'Work Orders',
+        kind: 'donut', center: n(W.total), centerLabel: 'Work Orders',
         slices: [
-          { name: 'Preventive (PM)', value: 1430, tone: 'green', pct: '(50.0%)' },
-          { name: 'Corrective (CM)', value: 680, tone: 'blue', pct: '(23.8%)' },
-          { name: 'Breakdown', value: 240, tone: 'amber', pct: '(8.4%)' },
-          { name: 'Predictive', value: 200, tone: 'violet', pct: '(7.0%)' },
-          { name: 'Condition-based', value: 180, tone: 'orange', pct: '(6.3%)' },
-          { name: 'Emergency', value: 130, tone: 'grey', pct: '(4.5%)' },
+          { name: 'Preventive (PM)', value: kindCount('Preventive'), tone: 'green', pct: `(${p(kindCount('Preventive'), W.total)})` },
+          { name: 'Corrective (CM)', value: kindCount('Corrective'), tone: 'blue', pct: `(${p(kindCount('Corrective'), W.total)})` },
+          { name: 'Predictive', value: kindCount('Predictive'), tone: 'violet', pct: `(${p(kindCount('Predictive'), W.total)})` },
         ],
       }],
     },
     {
       title: 'Maintenance Compliance (PM)', icon: CalendarCheck, span: 4, ratio: [1, 1],
       widgets: [
-        { kind: 'gauge', value: 95.8, text: '95.8%', label: 'PM Compliance' },
+        { kind: 'gauge', value: FIG.pmTotal ? Math.round((FIG.pmCompleted / FIG.pmTotal) * 1000) / 10 : 0, text: p(FIG.pmCompleted, FIG.pmTotal), label: 'PM Compliance' },
         { kind: 'stats', rows: [
-          { label: 'Scheduled PM', value: '1,492', icon: CircleCheck, tone: 'green' },
-          { label: 'Completed PM', value: '1,430', icon: CircleCheck, tone: 'green' },
-          { label: 'Pending PM', value: '62', icon: CircleAlert, tone: 'amber' },
-          { label: 'Overdue PM', value: '52', icon: TriangleAlert, tone: 'red' },
+          { label: 'Scheduled PM', value: n(FIG.pmTotal), icon: CircleCheck, tone: 'green' },
+          { label: 'Completed PM', value: n(FIG.pmCompleted), icon: CircleCheck, tone: 'green' },
+          { label: 'Pending PM', value: n(pmPending), icon: CircleAlert, tone: 'amber' },
+          { label: 'Overdue PM', value: n(FIG.pmOverdue), icon: TriangleAlert, tone: 'red' },
         ] },
       ],
     },
@@ -61,26 +69,20 @@ export const MAINTENANCE_OVERVIEW: OvPage = {
     {
       title: 'Work Order Status', icon: CircleCheckBig, span: 4,
       widgets: [{
-        kind: 'donut', center: '2,860', centerLabel: 'Work Orders',
+        kind: 'donut', center: n(W.total), centerLabel: 'Work Orders',
         slices: [
-          { name: 'Completed', value: 2264, tone: 'green', pct: '(79.2%)' },
-          { name: 'In Progress', value: 362, tone: 'blue', pct: '(12.7%)' },
-          { name: 'On Hold', value: 112, tone: 'amber', pct: '(3.9%)' },
-          { name: 'Overdue', value: 122, tone: 'red', pct: '(4.3%)' },
+          { name: 'Completed', value: W.completed, tone: 'green', pct: `(${p(W.completed, W.total)})` },
+          { name: 'In Progress', value: W.inProgress, tone: 'blue', pct: `(${p(W.inProgress, W.total)})` },
+          { name: 'On Hold', value: W.onHold, tone: 'amber', pct: `(${p(W.onHold, W.total)})` },
+          { name: 'Open', value: W.open, tone: 'violet', pct: `(${p(W.open, W.total)})` },
         ],
       }],
     },
     {
       title: 'Maintenance Cost', icon: Database, span: 4, ratio: [2, 3],
       widgets: [
-        { kind: 'lead', value: 'AED 1.24M', icon: Database, tone: 'purple', delta: '-5.7%', good: true, note: 'vs. previous 30 days' },
-        { kind: 'hbars', ramp: true, rows: [
-          { label: 'Preventive (PM)', value: 'AED 620K (50.0%)', pct: 100 },
-          { label: 'Corrective (CM)', value: 'AED 328K (26.5%)', pct: 53 },
-          { label: 'Breakdown', value: 'AED 132K (10.6%)', pct: 21 },
-          { label: 'Predictive', value: 'AED 96K (7.7%)', pct: 15 },
-          { label: 'Other', value: 'AED 68K (5.5%)', pct: 11 },
-        ] },
+        { kind: 'lead', value: inr(costTotal), icon: Database, tone: 'purple', delta: '-5.7%', good: true, note: 'vs. previous 30 days' },
+        { kind: 'hbars', ramp: true, rows: kinds.map((k) => ({ label: k === 'Preventive' ? 'Preventive (PM)' : k === 'Corrective' ? 'Corrective (CM)' : k, value: `${inr(FIG.woCostByKind(k))} (${p(FIG.woCostByKind(k), costTotal)})`, pct: Math.round((FIG.woCostByKind(k) / costMax) * 100) })) },
       ],
     },
     {
@@ -98,33 +100,21 @@ export const MAINTENANCE_OVERVIEW: OvPage = {
       widgets: [{
         kind: 'table',
         columns: [{ label: 'WO No.' }, { label: 'Asset Name' }, { label: 'Type' }, { label: 'Due Date' }],
-        rows: [
-          ['WO-10682', 'Air Compressor (COMP-02)', 'Preventive', '28 Nov 2026'],
-          ['WO-10683', 'Generator (GEN-01)', 'Preventive', '29 Nov 2026'],
-          ['WO-10684', 'AHU – Block A (AHU-03)', 'Preventive', '30 Nov 2026'],
-          ['WO-10685', 'Water Pump (PUMP-07)', 'Condition-based', '01 Dec 2026'],
-          ['WO-10686', 'CNC Machine (CNC-001)', 'Predictive', '02 Dec 2026'],
-        ],
+        rows: FIG.upcomingWo.map((w) => [w.code, assetLabel(w.assetTag), w.kind, fmtDate(w.due)]),
       }],
     },
     {
       title: 'Top Assets by Maintenance Cost', icon: ChartColumn, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'CNC Machine (CNC-001)', value: 'AED 148K', pct: 100 },
-        { label: 'Air Compressor (COMP-02)', value: 'AED 132K', pct: 89 },
-        { label: 'Generator (GEN-01)', value: 'AED 118K', pct: 80 },
-        { label: 'AHU – Block A (AHU-03)', value: 'AED 96K', pct: 65 },
-        { label: 'Chiller (CH-01)', value: 'AED 82K', pct: 55 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: FIG.topCostAssets.map((a) => ({ label: assetLabel(a.tag), value: inr(a.cost), pct: Math.round((a.cost / topMax) * 100) })) }],
     },
     {
       title: 'Maintenance Alerts & Actions', icon: Bell, span: 4, viewAll: true,
       widgets: [{ kind: 'alerts', items: [
-        { icon: TriangleAlert, tone: 'red', strong: '122', text: 'overdue work orders require immediate action' },
-        { icon: CircleAlert, tone: 'amber', strong: '52', text: 'PM tasks not completed as per schedule' },
-        { icon: Info, tone: 'blue', strong: '18', text: 'assets with repeated breakdowns (≥ 3 incidents)' },
-        { icon: CalendarDays, tone: 'purple', strong: '62', text: 'PM tasks due in next 7 days' },
-        { icon: Wrench, tone: 'purple', strong: '8', text: 'high-criticality assets under maintenance' },
+        { icon: TriangleAlert, tone: 'red', strong: n(W.overdue), text: 'overdue work orders require immediate action' },
+        { icon: CircleAlert, tone: 'amber', strong: n(FIG.pmOverdue), text: 'PM tasks not completed as per schedule' },
+        { icon: Info, tone: 'blue', strong: n(FIG.inRepair), text: 'assets in repair' },
+        { icon: CalendarDays, tone: 'purple', strong: n(pmPending), text: 'PM tasks pending' },
+        { icon: Wrench, tone: 'purple', strong: n(critInWork), text: 'high-criticality assets under maintenance' },
       ] }],
     },
   ],

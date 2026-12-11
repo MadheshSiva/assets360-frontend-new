@@ -209,7 +209,7 @@ export class DashboardsPage {
 
   private addDashboard(name: string, module: string, widgets: WidgetKey[], visibility: Visibility): void {
     const id = nextId(this.dashboards().map((d) => d.id), 'DSH-', 3);
-    this.dashboards.update((list) => [{ id, name, module, widgets: [...widgets], owner: 'Rex Kumar', visibility, updated: dateLabel() }, ...list]);
+    this.dashboards.update((list) => [{ id, name, module, widgets: [...widgets], owner: 'Demo Admin', visibility, updated: dateLabel() }, ...list]);
     this.access = { ...this.access, [id]: { ...ROLE_DEFAULTS } };
     this.savedAccess = structuredClone(this.access);
     this.toast.show(`Dashboard created: ${name}`);

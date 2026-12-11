@@ -256,7 +256,7 @@ export class AssignAsset implements OnDestroy {
   private readonly router = inject(Router);
 
   constructor() {
-    // ?type=Department preselects the target, ?assets=IT-000456,IT-000457 the assets
+    // ?type=Department preselects the target, ?assets=AST-0053,AST-0054 the assets
     const query = inject(ActivatedRoute).snapshot.queryParamMap;
     const type = query.get('type') as AssignmentType | null;
     const tags = (query.get('assets') ?? '').split(',').filter((t) => this.pool.some((p) => p.tag === t));
@@ -271,19 +271,20 @@ export class AssignAsset implements OnDestroy {
     }
   }
 
-  /** DEMO MODE: opening the page directly prefills a laptop assignment to Arjun Mehta. */
+  /** DEMO MODE: opening the page directly prefills an assignment of the first stored asset to the first employee. */
   private demoWizard(): Wizard {
-    const tag = 'IT-000457';
+    const tag = this.pool[0]?.tag ?? '';
+    const person = EMPLOYEES[1]?.name ?? '';
     const w: Wizard = {
       ...this.newWizard('Employee', []),
       tags: this.pool.some((p) => p.tag === tag) ? [tag] : [],
       reason: 'New Joiner',
-      approvalRef: 'HR-2025-0012',
-      from: '2025-01-01',
+      approvalRef: 'HR-REQ-0012',
+      from: isoDate(new Date()),
       openEnded: true,
-      remarks: 'Assigned to Arjun Mehta for IT operations. Includes laptop, charger and carrying case.',
+      remarks: `Assigned to ${person} for daily operations.`,
     };
-    this.fillSiteFrom(w, 'Arjun Mehta');
+    this.fillSiteFrom(w, person);
     return w;
   }
 
@@ -681,7 +682,7 @@ export class AssignAsset implements OnDestroy {
   siteTab: SiteTab = 'tree';
   siteQuery = '';
   /** Tree rows that are open, by path. */
-  readonly openNodes = new Set<string>(['All Locations', 'UAE', 'UAE/Head Office']);
+  readonly openNodes = new Set<string>(['All Locations', SITE_TREE[0]?.name ?? '']);
 
   toggleNode(path: string): void {
     if (this.openNodes.has(path)) this.openNodes.delete(path);
@@ -795,7 +796,7 @@ export class AssignAsset implements OnDestroy {
     return { name: w.site, site: w.site, building: w.building, floor: w.floor, room: w.room, costCenter: w.costCenter };
   }
 
-  /** "Head Office - Block A (IT-204)", or the vendor's service location. */
+  /** "Riverside Plant - Production Block 1 (S01-ZONEA)", or the vendor's service location. */
   get locationLabel(): string {
     const l = this.reviewLocation;
     if (l) return `${l.site} - ${l.building} (${l.room})`;

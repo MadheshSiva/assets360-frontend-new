@@ -81,7 +81,7 @@ export class ConfigurableFormatPage {
   protected readonly editingText = signal<number | null>(null);
 
   // Sample values for the preview
-  protected readonly sampleSite = signal('DXB');
+  protected readonly sampleSite = signal('S03');
   protected readonly sampleDate = signal(isoDate(SAMPLE_DATE));
   protected readonly sampleSeq = signal(1);
   protected readonly showNext = signal(false);

@@ -45,12 +45,12 @@ export function nextId(prefix: string, ids: string[], width = 3): string {
   return `${prefix}${String(max + 1).padStart(width, '0')}`;
 }
 
-export function slugEmail(name: string, domain = 'dcs.ae'): string {
+export function slugEmail(name: string, domain = 'dcs.in'): string {
   return `${name.toLowerCase().replace(/[^a-z\s]/g, '').trim().replace(/\s+/g, '.')}@${domain}`;
 }
 
 export function demoPhone(n: number): string {
-  return `+971 5${n % 10} ${String(100 + ((n * 37) % 900))} ${String(1000 + ((n * 7919) % 9000))}`;
+  return `+91 5${n % 10} ${String(100 + ((n * 37) % 900))} ${String(1000 + ((n * 7919) % 9000))}`;
 }
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

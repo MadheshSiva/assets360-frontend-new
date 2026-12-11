@@ -168,7 +168,7 @@
                     <button type="button" class="btn btn-outline" [class.is-on]="manualOpen" (click)="manualOpen = !manualOpen"><lucide-icon [img]="icons.Keyboard" [size]="17"></lucide-icon>Enter Asset Tag Manually</button>
                   </div>
                   <form *ngIf="manualOpen" class="inline-form" (ngSubmit)="submitManual()">
-                    <input class="control" name="manual" [(ngModel)]="manualTag" placeholder="e.g. IT-000456 or serial number" aria-label="Asset tag" autocomplete="off" />
+                    <input class="control" name="manual" [(ngModel)]="manualTag" placeholder="e.g. AST-0053 or serial number" aria-label="Asset tag" autocomplete="off" />
                     <button type="submit" class="btn btn-primary btn-sm">Find</button>
                   </form>
                   <p class="muted">Supports barcode, QR code and RFID (via connected scanner)</p>
@@ -413,7 +413,7 @@
                       <label class="field"><span class="field-label">Floor</span><select class="control" [(ngModel)]="w.floor"><option value="">Select floor</option><option *ngFor="let c of floors" [value]="c">{{ c }}</option></select></label>
                       <label class="field"><span class="field-label">Room / Space</span><select class="control" [(ngModel)]="w.room"><option value="">Select room</option><option *ngFor="let c of rooms" [value]="c">{{ c }}</option></select></label>
                       <label class="field"><span class="field-label">Cost Center</span><select class="control" [(ngModel)]="w.costCenter"><option value="">Select cost center</option><option *ngFor="let c of costCenters" [value]="c">{{ c }}</option></select></label>
-                      <label class="field span-3"><span class="field-label">Purpose / Reason</span><textarea class="control remarks" rows="2" [(ngModel)]="w.remarks" [maxlength]="remarksMax" placeholder="e.g. Assets moved to Head Office - IT Store for operational use."></textarea><small class="counter">{{ w.remarks.length }}/{{ remarksMax }}</small></label>
+                      <label class="field span-3"><span class="field-label">Purpose / Reason</span><textarea class="control remarks" rows="2" [(ngModel)]="w.remarks" [maxlength]="remarksMax" placeholder="e.g. Assets moved to Central Warehouse - Store for operational use."></textarea><small class="counter">{{ w.remarks.length }}/{{ remarksMax }}</small></label>
                     </div>
                   </section>
                 </div>

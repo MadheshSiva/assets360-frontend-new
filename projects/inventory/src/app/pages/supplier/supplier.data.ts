@@ -51,7 +51,7 @@ export const TOTAL_SPEND_YTD = 1_245_300;
 export const CATEGORIES = ['Mechanical Spares', 'Electrical Spares', 'HVAC Spares', 'Chemicals & Fluids', 'PPE & Safety', 'Plumbing Supplies', 'Tools & Equipment', 'Cleaning Supplies'];
 export const STATUSES: SupplierStatus[] = ['Active', 'On Hold', 'Inactive'];
 export const PAYMENT_TERMS = ['15 Days', '30 Days', '45 Days', '60 Days', 'Advance'];
-export const CURRENCIES = ['AED', 'USD', 'EUR'];
+export const CURRENCIES = ['INR', 'USD', 'EUR'];
 export const MONTHS = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
 
 /** Which item-catalog categories each supplier category supplies */
@@ -67,17 +67,17 @@ export const CATEGORY_ITEMS: Record<string, string[]> = {
 };
 
 const DESIGN_SUPPLIERS: Supplier[] = [
-  { code: 'SUP-0001', name: 'ABC Bearings LLC', category: 'Mechanical Spares', contact: 'Mr. Khalid Hassan', phone: '+971 4 345 6789', email: 'sales@abctings.ae', address: 'P.O. Box 12345, Dubai, UAE', status: 'Active', contractNo: 'CONT-2026-014', contractStart: '2026-01-01', contractEnd: '2027-12-31', paymentTerms: '30 Days', currency: 'AED', spendYtd: 320_500, totalOrders: 48, onTime: 96, quality: 98, price: 91, rating: 4.7 },
-  { code: 'SUP-0002', name: 'Global Industrial FZC', category: 'Electrical Spares', contact: 'Ms. Priya Menon', phone: '+971 6 557 2100', email: 'orders@globalind.ae', address: 'SAIF Zone, Sharjah, UAE', status: 'Active', contractNo: 'CONT-2026-021', contractStart: '2026-03-01', contractEnd: '2027-08-31', paymentTerms: '45 Days', currency: 'AED', spendYtd: 210_400, totalOrders: 36, onTime: 93, quality: 95, price: 88, rating: 4.5 },
-  { code: 'SUP-0003', name: 'TechParts Trading', category: 'HVAC Spares', contact: 'Mr. Ahmed Ali', phone: '+971 4 266 8810', email: 'info@techparts.ae', address: 'Al Quoz Industrial 3, Dubai, UAE', status: 'Active', contractNo: 'CONT-2025-087', contractStart: '2025-07-01', contractEnd: '2027-06-30', paymentTerms: '30 Days', currency: 'AED', spendYtd: 145_800, totalOrders: 29, onTime: 90, quality: 94, price: 92, rating: 4.4 },
-  { code: 'SUP-0004', name: 'ChemSolutions LLC', category: 'Chemicals & Fluids', contact: 'Mr. Sanjay Rao', phone: '+971 2 551 3340', email: 'sales@chemsolutions.ae', address: 'Mussafah M-12, Abu Dhabi, UAE', status: 'On Hold', contractNo: 'CONT-2025-064', contractStart: '2025-04-01', contractEnd: '2027-03-31', paymentTerms: '60 Days', currency: 'AED', spendYtd: 88_600, totalOrders: 17, onTime: 78, quality: 86, price: 90, rating: 3.6 },
-  { code: 'SUP-0005', name: 'SafeEquip Supplies', category: 'PPE & Safety', contact: 'Ms. Lina Matthew', phone: '+971 4 880 4521', email: 'hello@safeequip.ae', address: 'Dubai Investments Park, Dubai, UAE', status: 'Active', contractNo: 'CONT-2026-033', contractStart: '2026-05-01', contractEnd: '2027-04-30', paymentTerms: '30 Days', currency: 'AED', spendYtd: 64_200, totalOrders: 22, onTime: 95, quality: 97, price: 89, rating: 4.6 }
+  { code: 'SUP-0001', name: 'ABC Bearings Ltd', category: 'Mechanical Spares', contact: 'Rohan Desai', phone: '+91 4 345 6789', email: 'sales@abctings.example', address: 'P.O. Box 12345, Pune, India', status: 'Active', contractNo: 'CONT-2026-014', contractStart: '2026-01-01', contractEnd: '2027-12-31', paymentTerms: '30 Days', currency: 'INR', spendYtd: 320_500, totalOrders: 48, onTime: 96, quality: 98, price: 91, rating: 4.7 },
+  { code: 'SUP-0002', name: 'Global Industrial Ltd', category: 'Electrical Spares', contact: 'Isha Verma', phone: '+91 6 557 2100', email: 'orders@globalind.example', address: 'SAIF Zone, Bengaluru, India', status: 'Active', contractNo: 'CONT-2026-021', contractStart: '2026-03-01', contractEnd: '2027-08-31', paymentTerms: '45 Days', currency: 'INR', spendYtd: 210_400, totalOrders: 36, onTime: 93, quality: 95, price: 88, rating: 4.5 },
+  { code: 'SUP-0003', name: 'TechParts Trading', category: 'HVAC Spares', contact: 'Rohan Desai', phone: '+91 4 266 8810', email: 'info@techparts.example', address: 'Riverside Industrial 3, Pune, India', status: 'Active', contractNo: 'CONT-2025-087', contractStart: '2025-07-01', contractEnd: '2027-06-30', paymentTerms: '30 Days', currency: 'INR', spendYtd: 145_800, totalOrders: 29, onTime: 90, quality: 94, price: 92, rating: 4.4 },
+  { code: 'SUP-0004', name: 'ChemSolutions Ltd', category: 'Chemicals & Fluids', contact: 'Sanjay Patil', phone: '+91 2 551 3340', email: 'sales@chemsolutions.example', address: 'Mussafah M-12, Bhiwandi, India', status: 'On Hold', contractNo: 'CONT-2025-064', contractStart: '2025-04-01', contractEnd: '2027-03-31', paymentTerms: '60 Days', currency: 'INR', spendYtd: 88_600, totalOrders: 17, onTime: 78, quality: 86, price: 90, rating: 3.6 },
+  { code: 'SUP-0005', name: 'SafeEquip Supplies', category: 'PPE & Safety', contact: 'Sanjay Patil', phone: '+91 4 880 4521', email: 'hello@safeequip.example', address: 'Pune Investments Park, Pune, India', status: 'Active', contractNo: 'CONT-2026-033', contractStart: '2026-05-01', contractEnd: '2027-04-30', paymentTerms: '30 Days', currency: 'INR', spendYtd: 64_200, totalOrders: 22, onTime: 95, quality: 97, price: 89, rating: 4.6 }
 ];
 
-const NAME_A = ['Al Noor', 'Emirates', 'Gulf', 'Prime', 'Desert', 'Falcon', 'Atlas', 'Crescent', 'Pearl', 'Horizon', 'Union', 'Metro', 'Oasis', 'Royal', 'Delta', 'Zenith'];
-const NAME_B = ['Industrial Supplies', 'Trading LLC', 'Engineering FZE', 'Technical Services', 'General Trading', 'Spares Co.', 'Distribution LLC'];
-const PEOPLE = ['Mr. Omar Haddad', 'Ms. Sara Khan', 'Mr. Vikram Shah', 'Ms. Aisha Rahman', 'Mr. John Peters', 'Ms. Maria Lopez', 'Mr. Faisal Qureshi', 'Ms. Nadia Saeed', 'Mr. Ravi Kumar'];
-const CITIES = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah'];
+const NAME_A = ['Bright', 'Cobalt', 'Nimbus', 'Prime', 'Granite', 'Falcon', 'Atlas', 'Crescent', 'Pearl', 'Horizon', 'Union', 'Metro', 'Summit', 'Regal', 'Delta', 'Zenith'];
+const NAME_B = ['Industrial Supplies', 'Trading Ltd', 'Engineering Ltd', 'Technical Services', 'General Trading', 'Spares Co.', 'Distribution Ltd'];
+const PEOPLE = ['Meera Iyer', 'Isha Verma', 'Aarav Mehta', 'Ananya Rao', 'Kabir Shah', 'Neha Kulkarni', 'Vikram Joshi', 'Meera Iyer', 'Aarav Mehta'];
+const CITIES = ['Pune', 'Bhiwandi', 'Bengaluru', 'Nashik', 'Nagpur'];
 // Six contracts end within 90 days of TODAY
 const EXPIRING_ENDS = ['2026-12-15', '2026-12-31', '2027-01-15', '2027-01-31', '2027-02-15', '2027-02-27'];
 
@@ -97,15 +97,15 @@ function generated(): Supplier[] {
       name: i >= NAME_A.length ? `${name} ${Math.floor(i / NAME_A.length) + 1}` : name,
       category: CATEGORIES[i % CATEGORIES.length]!,
       contact: PEOPLE[i % PEOPLE.length]!,
-      phone: `+971 4 ${String(300 + ((i * 37) % 600))} ${String(1000 + ((i * 7919) % 9000))}`,
-      email: `sales@${slug}.ae`,
-      address: `P.O. Box ${10000 + i * 173}, ${CITIES[i % CITIES.length]}, UAE`,
+      phone: `+91 4 ${String(300 + ((i * 37) % 600))} ${String(1000 + ((i * 7919) % 9000))}`,
+      email: `sales@${slug}.example`,
+      address: `P.O. Box ${10000 + i * 173}, ${CITIES[i % CITIES.length]}, India`,
       status,
       contractNo: hasContract ? `CONT-${2025 + (i % 2)}-${String(100 + i).padStart(3, '0')}` : '',
       contractStart: hasContract ? `${2025 + (i % 2)}-${String((i % 12) + 1).padStart(2, '0')}-01` : '',
       contractEnd: end,
       paymentTerms: PAYMENT_TERMS[i % 4]!,
-      currency: 'AED',
+      currency: 'INR',
       spendYtd: 4000 + ((i * 37) % 11) * 500,
       totalOrders: 3 + ((i * 5) % 14),
       onTime: 80 + ((i * 7) % 19),
@@ -148,7 +148,7 @@ export function purchaseOrders(s: Supplier): PurchaseOrder[] {
 }
 
 export function contacts(s: Supplier): Contact[] {
-  const domain = s.email.split('@')[1] ?? 'supplier.ae';
+  const domain = s.email.split('@')[1] ?? 'supplier.example';
   const seed = Number(s.code.replace(/\D/g, ''));
   return [
     { name: s.contact, role: 'Sales Manager', phone: s.phone, email: s.email, primary: true },

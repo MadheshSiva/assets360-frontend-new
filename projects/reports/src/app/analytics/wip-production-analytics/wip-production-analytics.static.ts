@@ -39,12 +39,12 @@ interface Line {
 }
 
 const LINE_DEFS: { name: string; plant: string; workCenters: string[]; baseUtil: number; monthlyTarget: number }[] = [
-  { name: 'Line A', plant: 'Sharjah Facility', workCenters: ['CUT-A1', 'MCH-A2', 'WLD-A3', 'ASM-A4', 'QCI-A5'], baseUtil: 89, monthlyTarget: 6200 },
-  { name: 'Line B', plant: 'Sharjah Facility', workCenters: ['CUT-B1', 'PRS-B2', 'ASM-B3', 'PNT-B4', 'QCI-B5'], baseUtil: 84, monthlyTarget: 5400 },
-  { name: 'Line C', plant: 'Jebel Ali Warehouse', workCenters: ['MCH-C1', 'MCH-C2', 'ASM-C3', 'QCI-C4'], baseUtil: 72, monthlyTarget: 4300 },
-  { name: 'Line D', plant: 'Jebel Ali Warehouse', workCenters: ['CUT-D1', 'WLD-D2', 'PNT-D3', 'PKG-D4'], baseUtil: 91, monthlyTarget: 5600 },
-  { name: 'Line E', plant: 'Al Ain Depot', workCenters: ['MLD-E1', 'ASM-E2', 'QCI-E3', 'PKG-E4'], baseUtil: 79, monthlyTarget: 3900 },
-  { name: 'Line F', plant: 'Riyadh Office', workCenters: ['CUT-F1', 'MCH-F2', 'ASM-F3', 'PKG-F4'], baseUtil: 86, monthlyTarget: 4700 }
+  { name: 'Line A', plant: 'Central Warehouse', workCenters: ['CUT-A1', 'MCH-A2', 'WLD-A3', 'ASM-A4', 'QCI-A5'], baseUtil: 89, monthlyTarget: 6200 },
+  { name: 'Line B', plant: 'Central Warehouse', workCenters: ['CUT-B1', 'PRS-B2', 'ASM-B3', 'PNT-B4', 'QCI-B5'], baseUtil: 84, monthlyTarget: 5400 },
+  { name: 'Line C', plant: 'Central Warehouse', workCenters: ['MCH-C1', 'MCH-C2', 'ASM-C3', 'QCI-C4'], baseUtil: 72, monthlyTarget: 4300 },
+  { name: 'Line D', plant: 'Central Warehouse', workCenters: ['CUT-D1', 'WLD-D2', 'PNT-D3', 'PKG-D4'], baseUtil: 91, monthlyTarget: 5600 },
+  { name: 'Line E', plant: 'Central Warehouse', workCenters: ['MLD-E1', 'ASM-E2', 'QCI-E3', 'PKG-E4'], baseUtil: 79, monthlyTarget: 3900 },
+  { name: 'Line F', plant: 'Tech Park Office', workCenters: ['CUT-F1', 'MCH-F2', 'ASM-F3', 'PKG-F4'], baseUtil: 86, monthlyTarget: 4700 }
 ];
 
 const LINES: Line[] = LINE_DEFS.map((d, idx) => {
@@ -55,7 +55,7 @@ const LINES: Line[] = LINE_DEFS.map((d, idx) => {
 
 interface Product {
   name: string;
-  /** AED per finished unit */
+  /** INR per finished unit */
   cost: number;
   min: number;
   max: number;
@@ -433,7 +433,7 @@ function insights(f: PeriodFigures, active: OrderState[], target: number, downti
       title: `${plural(risk.length, 'order')} at risk of missing due date`,
       message: `${plural(risk.length, 'active order')} will finish after the due date` +
         (delayed ? `; ${delayed} ${delayed === 1 ? 'is' : 'are'} already past due.` : '.') +
-        ` WIP tied up: AED ${Math.round(risk.reduce((n, s) => n + s.wipValue, 0)).toLocaleString('en-US')}.`,
+        ` WIP tied up: INR ${Math.round(risk.reduce((n, s) => n + s.wipValue, 0)).toLocaleString('en-US')}.`,
       count: risk.length,
       value: risk.reduce((n, s) => n + s.wipValue, 0),
       orders: insightOrders(risk),

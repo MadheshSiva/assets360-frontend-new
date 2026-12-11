@@ -12,7 +12,7 @@
     <p class="rv-p">
       Each asset carries 8 separate state dimensions, each owned by one module. They are never merged into one "status":
       <b>Disposed</b> and <b>Retired</b> are Lifecycle Stages, not Operational Statuses. Highlighted values are
-      <b>{{ sampleTag }}</b><ng-container *ngIf="sampleTag === 'GEN-00045'"> (Diesel Generator 250 kVA, Caterpillar C250D6E)</ng-container>.
+      <b>{{ sampleTag }}</b><ng-container *ngIf="sampleTag === defaultTag"> ({{ defaultLabel }})</ng-container>.
     </p>
     <div class="rv-dims">
       <div *ngFor="let d of dimensions" class="rv-dim">

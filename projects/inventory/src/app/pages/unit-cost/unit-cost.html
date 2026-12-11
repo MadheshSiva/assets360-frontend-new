@@ -37,7 +37,7 @@
           <tr>
             <th><input type="checkbox" [checked]="allChecked()" (change)="toggleAll()" aria-label="Select all on page" /></th>
             <th>#</th><th>Item Code</th><th>Item Name &amp; Specification</th><th>Category</th><th class="center">Valuation Method</th>
-            <th class="num">Unit Cost (AED)</th><th class="num">Current Stock</th><th class="num">Inventory Value (AED)</th><th>Last Cost Update</th><th class="center">Action</th>
+            <th class="num">Unit Cost (INR)</th><th class="num">Current Stock</th><th class="num">Inventory Value (INR)</th><th>Last Cost Update</th><th class="center">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -89,7 +89,7 @@
         <div class="card-head"><h2 class="card-title"><lucide-icon [img]="I.Coins" [size]="22" /> Unit Cost Details ({{ r.code }})</h2></div>
         <div class="form-grid">
           <label class="field"><span class="field-label">Item Code</span><input class="control" [value]="r.code" readonly /></label>
-          <label class="field"><span class="field-label">Previous Unit Cost (AED)</span><input class="control" [value]="previousCost(r) === null ? '—' : num(previousCost(r)!, 2)" readonly /></label>
+          <label class="field"><span class="field-label">Previous Unit Cost (INR)</span><input class="control" [value]="previousCost(r) === null ? '—' : num(previousCost(r)!, 2)" readonly /></label>
           <label class="field"><span class="field-label">Item Name</span><input class="control" [value]="r.name" readonly /></label>
           <label class="field"><span class="field-label">Effective Date <span class="req">*</span></span>
             <input class="control" type="date" [class.invalid]="errors()['date']" [(ngModel)]="form.date" max="2026-12-01" />
@@ -101,7 +101,7 @@
             </select>
             @if (errors()['method']; as e) { <span class="field-error">{{ e }}</span> }</label>
           <label class="field span-rows"><span class="field-label">Remarks</span><textarea class="control area" rows="3" [(ngModel)]="form.remarks"></textarea></label>
-          <label class="field"><span class="field-label">Current Unit Cost (AED)</span>
+          <label class="field"><span class="field-label">Current Unit Cost (INR)</span>
             <input #costInput class="control" type="number" min="0" step="0.01" [class.invalid]="errors()['cost']" [(ngModel)]="form.cost" />
             @if (errors()['cost']; as e) { <span class="field-error">{{ e }}</span> }</label>
           <div class="inline form-actions">
@@ -116,7 +116,7 @@
         <div class="card-head"><h2 class="card-title"><lucide-icon [img]="I.Clock" [size]="22" /> Unit Cost History</h2></div>
         <div class="table-scroll">
           <table class="tbl tbl-compact">
-            <thead><tr><th>#</th><th class="num">Unit Cost (AED)</th><th>Effective Date</th><th>Source</th></tr></thead>
+            <thead><tr><th>#</th><th class="num">Unit Cost (INR)</th><th>Effective Date</th><th>Source</th></tr></thead>
             <tbody>
               @for (h of r.history; track $index; let i = $index) {
                 <tr [class.selected]="i === 0"><td>{{ i + 1 }}</td><td class="num">{{ num(h.cost, 2) }}</td><td>{{ dateOf(h.date) }}</td><td>{{ h.source }}</td></tr>
@@ -132,12 +132,12 @@
         <div class="val">
           <dl class="kvs colon">
             <dt>Total Stock</dt><dd>{{ num(r.stock) }} {{ r.uom }}</dd>
-            <dt>Unit Cost (AED)</dt><dd>{{ num(r.unitCost, 2) }}</dd>
+            <dt>Unit Cost (INR)</dt><dd>{{ num(r.unitCost, 2) }}</dd>
             <dt>Method</dt><dd>{{ r.method }}</dd>
           </dl>
           <span class="thumb thumb--md"><lucide-icon [img]="itemIcon(r.code)" [size]="40" /></span>
         </div>
-        <div class="val-total"><span>Inventory Value</span><span>:</span><strong>{{ aed(r.value, 2) }}</strong></div>
+        <div class="val-total"><span>Inventory Value</span><span>:</span><strong>{{ inr(r.value, 2) }}</strong></div>
         <div class="by-method">
           <span class="field-label">Listed value by method</span>
           @for (m of valueByMethod(); track m.method) {
@@ -167,7 +167,7 @@
               @if (errors()['code']; as e) { <span class="field-error">{{ e }}</span> }</label>
             <label class="field"><span class="field-label">Valuation Method <span class="req">*</span></span>
               <select class="control" [(ngModel)]="addForm.method">@for (m of methods; track m) { <option [value]="m">{{ m }}</option> }</select></label>
-            <label class="field"><span class="field-label">Unit Cost (AED) <span class="req">*</span></span>
+            <label class="field"><span class="field-label">Unit Cost (INR) <span class="req">*</span></span>
               <input class="control" type="number" min="0" step="0.01" [class.invalid]="errors()['addCost']" [(ngModel)]="addForm.cost" />
               @if (errors()['addCost']; as e) { <span class="field-error">{{ e }}</span> }</label>
             <label class="field"><span class="field-label">Current Stock</span>
@@ -178,7 +178,7 @@
             <label class="field"><span class="field-label">Effective Date <span class="req">*</span></span>
               <input class="control" type="date" [class.invalid]="errors()['addDate']" [(ngModel)]="addForm.date" />
               @if (errors()['addDate']; as e) { <span class="field-error">{{ e }}</span> }</label>
-            <p class="muted span-2">Inventory value: {{ aed((addForm.cost || 0) * (addForm.stock || 0), 2) }}</p>
+            <p class="muted span-2">Inventory value: {{ inr((addForm.cost || 0) * (addForm.stock || 0), 2) }}</p>
           </div>
         } @else {
           <p class="empty">Every catalog item already has a unit cost.</p>

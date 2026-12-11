@@ -205,15 +205,15 @@
               <input class="control" type="number" min="0" step="0.5" [ngModel]="laborHours()" (ngModelChange)="laborHours.set(+$event)" />
             </label>
             <label class="field">
-              <span class="field-label">Labor Cost (AED)</span>
-              <input class="control" readonly [value]="num(laborCost(), 2)" [title]="'Hours × AED ' + laborRate + ' per hour'" />
+              <span class="field-label">Labor Cost (INR)</span>
+              <input class="control" readonly [value]="num(laborCost(), 2)" [title]="'Hours × INR ' + laborRate + ' per hour'" />
             </label>
             <label class="field">
-              <span class="field-label">Spares/Material (AED)</span>
+              <span class="field-label">Spares/Material (INR)</span>
               <input class="control" readonly [value]="num(sparesCost(), 2)" title="Total of the Resources & Spares tab" />
             </label>
             <div class="field">
-              <span class="field-label">Est. Total Cost (AED)</span>
+              <span class="field-label">Est. Total Cost (INR)</span>
               <span class="total-box"><lucide-icon [img]="icons.Calculator" [size]="18" />{{ num(totalCost(), 2) }}</span>
             </div>
           </div>
@@ -301,7 +301,7 @@
         <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.Coins" [size]="20" />Spares &amp; Material <small>(Per Asset)</small></h2></div>
         <div class="table-scroll">
           <table class="tbl tbl-compact">
-            <thead><tr><th>Part</th><th>Code</th><th style="width: 110px">Qty</th><th style="width: 140px">Unit Cost (AED)</th><th class="num">Line Total</th><th style="width: 50px"></th></tr></thead>
+            <thead><tr><th>Part</th><th>Code</th><th style="width: 110px">Qty</th><th style="width: 140px">Unit Cost (INR)</th><th class="num">Line Total</th><th style="width: 50px"></th></tr></thead>
             <tbody>
               @for (s of spares(); track $index; let i = $index) {
                 <tr>
@@ -316,7 +316,7 @@
             </tbody>
             <tfoot>
               <tr><td colspan="4">Spares / Material Total</td><td class="num">{{ aed(sparesCost(), 2) }}</td><td></td></tr>
-              <tr><td colspan="4">Labor ({{ laborHours() }} h × AED {{ laborRate }})</td><td class="num">{{ aed(laborCost(), 2) }}</td><td></td></tr>
+              <tr><td colspan="4">Labor ({{ laborHours() }} h × INR {{ laborRate }})</td><td class="num">{{ aed(laborCost(), 2) }}</td><td></td></tr>
             </tfoot>
           </table>
         </div>

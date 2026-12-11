@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   Box, ChartColumn, Clock, Coins, Download, EllipsisVertical, FileInput, LucideAngularModule, Pencil, Plus, Search, Settings, TriangleAlert, X
 } from 'lucide-angular';
-import { ITEM_CATALOG, Kpi, MkKpis, MkPageHead, MkToast, Toast, aed, catalogItem, dateLabel, downloadCsv, itemIcon, num, sumBy } from '../../kit';
+import { ITEM_CATALOG, Kpi, MkKpis, MkPageHead, MkToast, Toast, inr, catalogItem, dateLabel, downloadCsv, itemIcon, num, sumBy } from '../../kit';
 import { CostHistory, CostRow, METHODS, METHOD_SHORT, OTHER_ITEMS, ROWS, ValuationMethod, WAREHOUSES } from './unit-cost.data';
 
 type DrawerKind = 'add' | 'settings';
@@ -43,7 +43,7 @@ export class UnitCostPage {
   protected readonly methodShort = METHOD_SHORT;
   protected readonly warehouses = WAREHOUSES;
   protected readonly num = num;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly itemIcon = itemIcon;
 
   protected readonly rows = signal<CostRow[]>(ROWS.map((r) => ({ ...r, history: [...r.history] })));
@@ -72,8 +72,8 @@ export class UnitCostPage {
       { label: 'Total Items', value: num(OTHER_ITEMS.total + ITEM_CATALOG.length), icon: Box, tone: 'purple' },
       { label: 'Items with Unit Cost', value: num(withCost), icon: Coins, tone: 'green' },
       { label: 'Items without Unit Cost', value: num(OTHER_ITEMS.withoutCost + this.uncosted().length), icon: TriangleAlert, tone: 'red' },
-      { label: 'Average Unit Cost', value: aed(avg, 2), icon: ChartColumn, tone: 'purple' },
-      { label: 'Total Inventory Value', value: aed(OTHER_ITEMS.value + sumBy(rows, (r) => r.value)), icon: Coins, tone: 'blue' }
+      { label: 'Average Unit Cost', value: inr(avg, 2), icon: ChartColumn, tone: 'purple' },
+      { label: 'Total Inventory Value', value: inr(OTHER_ITEMS.value + sumBy(rows, (r) => r.value)), icon: Coins, tone: 'blue' }
     ];
   });
 
@@ -189,7 +189,7 @@ export class UnitCostPage {
       )
     );
     this.resetForm();
-    this.toast.show(costChanged ? `${r.code} unit cost updated to AED ${num(cost, 2)}` : `${r.code} valuation method set to ${f.method}`);
+    this.toast.show(costChanged ? `${r.code} unit cost updated to INR ${num(cost, 2)}` : `${r.code} valuation method set to ${f.method}`);
   }
 
   protected lastUpdate(r: CostRow): string {
@@ -276,7 +276,7 @@ export class UnitCostPage {
   }
 
   // ----- Import / export -----
-  private readonly csvHeaders = ['Item Code', 'Item Name', 'Category', 'Valuation Method', 'Unit Cost (AED)', 'Current Stock', 'Inventory Value (AED)', 'Last Cost Update'];
+  private readonly csvHeaders = ['Item Code', 'Item Name', 'Category', 'Valuation Method', 'Unit Cost (INR)', 'Current Stock', 'Inventory Value (INR)', 'Last Cost Update'];
 
   protected exportCsv(): void {
     downloadCsv('item-unit-cost', this.csvHeaders, this.filtered().map((r) => [r.code, r.name, r.category, r.method, r.unitCost.toFixed(2), r.stock, r.value.toFixed(2), this.lastUpdate(r)]));

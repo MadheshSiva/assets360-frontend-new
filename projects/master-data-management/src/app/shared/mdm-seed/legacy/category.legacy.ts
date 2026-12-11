@@ -73,7 +73,7 @@ const SEEDS: Seed[] = [
     ['Fire Extinguishers', 'flame'], ['Fire Alarm Panels', 'siren'], ['Sprinkler Systems', 'droplets'], ['Smoke Detectors', 'siren'], ['Fire Pumps', 'gauge'], ['Hose Reels', 'droplets']
   ]],
   ['CAT-MHE', 'Material Handling', 'Movable Asset', 'forklift', '#b45309', 'Non-powered and light material handling equipment.', false, 85, [
-    ['Pallet Jacks', 'forklift'], ['Conveyors', 'conveyor'], ['Hoists', 'crane'], ['Trolleys', 'conveyor'], ['Stackers', 'forklift'], ['Dock Levelers', 'crane']
+    ['Pallet Jacks', 'forklift'], ['Conveyors', 'conveyor'], ['Hoists', 'crane'], ['Platform Trolleys', 'conveyor'], ['Stackers', 'forklift'], ['Dock Levelers', 'crane']
   ]],
   ['CAT-KIT', 'Kitchen & Pantry', 'Movable Asset', 'coffee', '#a16207', 'Pantry and canteen appliances.', false, 70, [
     ['Refrigerators', 'chiller'], ['Microwave Ovens', 'microwave'], ['Coffee Machines', 'coffee'], ['Water Dispensers', 'droplets'], ['Dishwashers', 'droplets'], ['Cooking Ranges', 'flame']
@@ -188,7 +188,7 @@ export function initialCategories(): CategoryRecord[] {
       openWorkOrders: i === 0 ? 56 : inactive ? 0 : (i * 13) % 40,
       documents: 1 + ((i * 3) % 6),
       createdOn: i === 0 ? '2024-01-12T10:30' : stamp(i * 3),
-      createdBy: ['Rex Kumar', 'Aisha Rahman', 'Karthik R'][i % 3],
+      createdBy: ['Demo Admin', 'Isha Verma', 'Rohan Desai'][i % 3],
       updatedOn: i === 0 ? '2026-10-15T14:45' : stamp(i * 3 + 300 + (i % 20) * 9)
     };
   });

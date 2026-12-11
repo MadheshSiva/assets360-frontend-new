@@ -1,5 +1,5 @@
 import { CURRENT_USER } from '../shared/analytics-common';
-import { siteIdOf } from 'shared-ui';
+import { SAMPLE_COUNTS, siteIdOf } from 'shared-ui';
 import { DashFilters, Dashboard, DashboardRole, Sharing, WidgetConfig, WidgetSpan, WidgetType } from './interactive-dashboards.data';
 
 // STATIC DEMO: the metric catalog, filter values, seed dashboards and widget figures that the Report Analytics API
@@ -29,15 +29,15 @@ export const STATIC_METRICS: StaticMetric[] = [
   metric('active_work_orders', 'Active Work Orders', 'Work orders open right now', 'kpi', ['kpi']),
   metric('overdue_work_orders', 'Overdue Work Orders', 'Open work orders past their due date', 'kpi', ['kpi']),
   metric('preventive_compliance', 'PM Compliance', 'Preventive maintenance completed on time', 'kpi', ['kpi']),
-  metric('maintenance_cost', 'Maintenance Cost', 'Maintenance spend for the period (AED)', 'kpi', ['kpi']),
-  metric('inventory_value', 'Inventory Value', 'Value of spare parts and stock on hand (AED)', 'kpi', ['kpi']),
+  metric('maintenance_cost', 'Maintenance Cost', 'Maintenance spend for the period (INR)', 'kpi', ['kpi']),
+  metric('inventory_value', 'Inventory Value', 'Value of spare parts and stock on hand (INR)', 'kpi', ['kpi']),
   metric('average_health_score', 'Average Health Score', 'Average asset health score (0-100)', 'kpi', ['kpi']),
   metric('asset_availability', 'Asset Availability', 'Share of time assets were available for use', 'kpi', ['kpi']),
   metric('mttr_hours', 'Mean Time to Repair (h)', 'Average hours from breakdown to repair', 'kpi', ['kpi']),
   metric('low_stock_items', 'Low Stock Items', 'Parts at or below their reorder point', 'kpi', ['kpi']),
   metric('asset_health_trend', 'Asset Health Trend', 'Healthy, at-risk and critical assets over time', 'series', ['line', 'bar', 'table']),
   metric('work_orders_created_vs_completed', 'Work Orders Created vs Completed', 'Work order flow over time', 'series', ['line', 'bar', 'table']),
-  metric('maintenance_cost_trend', 'Maintenance Cost Trend', 'Preventive and corrective spend over time (AED)', 'series', ['line', 'bar', 'table']),
+  metric('maintenance_cost_trend', 'Maintenance Cost Trend', 'Preventive and corrective spend over time (INR)', 'series', ['line', 'bar', 'table']),
   metric('stock_movements', 'Stock Movements', 'Parts received and issued over time', 'series', ['line', 'bar', 'table']),
   metric('maintenance_cost_by_category', 'Maintenance Cost by Category', 'Maintenance spend split by asset category', 'category', ['bar', 'donut', 'table']),
   metric('inventory_value_by_category', 'Inventory Value by Category', 'Stock value per asset category', 'category', ['bar', 'donut', 'table']),
@@ -71,22 +71,16 @@ interface SiteInfo {
 }
 
 const SITE_INFO: Record<string, SiteInfo> = {
-  'Dubai HQ': { code: 'DXB', assets: 3_412, lat: 25.2048, lng: 55.2708, state: 'Active' },
-  'Abu Dhabi Office': { code: 'AUH', assets: 1_538, lat: 24.4539, lng: 54.3773, state: 'Active' },
-  'Sharjah Facility': { code: 'SHJ', assets: 1_954, lat: 25.3463, lng: 55.4209, state: 'Maintenance' },
-  'Jebel Ali Warehouse': { code: 'JAW', assets: 2_286, lat: 24.9857, lng: 55.0273, state: 'Active' },
-  'Al Ain Depot': { code: 'AAN', assets: 1_206, lat: 24.2075, lng: 55.7447, state: 'Critical' },
-  'Riyadh Office': { code: 'RUH', assets: 1_164, lat: 24.7136, lng: 46.6753, state: 'Inspection' },
-  'Doha Office': { code: 'DOH', assets: 742, lat: 25.2854, lng: 51.531, state: 'Active' }
+  'Riverside Plant': { code: 'S01', assets: SAMPLE_COUNTS.bySite['site-01'], lat: 18.5204, lng: 73.8567, state: 'Active' },
+  'Central Warehouse': { code: 'S02', assets: SAMPLE_COUNTS.bySite['site-02'], lat: 19.2813, lng: 73.0483, state: 'Maintenance' },
+  'Tech Park Office': { code: 'S03', assets: SAMPLE_COUNTS.bySite['site-03'], lat: 12.9716, lng: 77.5946, state: 'Active' }
 };
 
 export const SITES = Object.keys(SITE_INFO);
 const TOTAL_ASSETS = SITES.reduce((a, s) => a + SITE_INFO[s].assets, 0);
 
 export const ORGANIZATION_SITES: Record<string, string[]> = {
-  'Asset360 UAE': ['Dubai HQ', 'Abu Dhabi Office', 'Sharjah Facility', 'Jebel Ali Warehouse', 'Al Ain Depot'],
-  'Asset360 KSA': ['Riyadh Office'],
-  'Asset360 Qatar': ['Doha Office']
+  'Demo Manufacturing Co.': ['Riverside Plant', 'Central Warehouse', 'Tech Park Office']
 };
 
 /** Share of the asset register per category (sums to 1). */
@@ -95,11 +89,11 @@ const CATEGORY_SHARE: Record<string, number> = {
 };
 export const CATEGORIES = Object.keys(CATEGORY_SHARE);
 
-/** Monthly maintenance spend for the whole group, AED */
+/** Monthly maintenance spend for the whole group, INR */
 const MAINTENANCE_COST: Record<string, number> = {
   Vehicles: 52_300, Machinery: 44_800, HVAC: 31_600, 'Power & Electrical': 24_900, Facilities: 18_700, 'IT Equipment': 9_600, 'Safety & PPE': 4_500
 };
-/** Stock value on hand for the whole group, AED */
+/** Stock value on hand for the whole group, INR */
 const INVENTORY_VALUE: Record<string, number> = {
   Vehicles: 812_400, Machinery: 946_300, HVAC: 503_900, 'Power & Electrical': 612_800, 'IT Equipment': 377_200, Facilities: 148_600, 'Safety & PPE': 81_400
 };
@@ -239,49 +233,49 @@ function category(format: string, items: [string, number][]) {
 
 type AttentionSeed = [string, string, string, string, number, string, string, number];
 const ATTENTION: AttentionSeed[] = [
-  ['AST-DXB-000247', 'Cummins C550 Generator', 'Power & Electrical', 'Dubai HQ', 31, 'Coolant temperature above limit', '12 Nov 2026', 3],
-  ['AST-DXB-000318', 'Carrier 30XA Chiller #2', 'HVAC', 'Dubai HQ', 38, 'Compressor vibration trending up', '18 Nov 2026', 2],
-  ['AST-SHJ-000529', 'Grundfos Fire Pump Set', 'Safety & PPE', 'Sharjah Facility', 42, 'Failed weekly run test', '25 Nov 2026', 2],
-  ['AST-AAN-000144', 'Caterpillar 320 Excavator', 'Machinery', 'Al Ain Depot', 44, 'Hydraulic leak reported', '04 Nov 2026', 1],
-  ['AST-JAW-000873', 'ABB ACS880 Drive Panel', 'Power & Electrical', 'Jebel Ali Warehouse', 46, 'Overcurrent trips (4 this week)', '23 Nov 2026', 2],
-  ['AST-JAW-000412', 'Hyster H3.0FT Forklift', 'Vehicles', 'Jebel Ali Warehouse', 47, 'Mast chain wear beyond tolerance', '09 Nov 2026', 2],
-  ['AST-AUH-000233', 'Toyota Hilux 2.8 4x4 (D 48213)', 'Vehicles', 'Abu Dhabi Office', 49, 'Brake pads below 20%', '21 Nov 2026', 1],
-  ['AST-SHJ-000611', 'Atlas Copco GA37 Compressor', 'Machinery', 'Sharjah Facility', 52, 'Service interval exceeded by 140 h', '29 Oct 2026', 2],
-  ['AST-RUH-000158', 'Schneider Galaxy VS UPS', 'Power & Electrical', 'Riyadh Office', 55, 'Battery capacity at 71%', '15 Nov 2026', 1],
-  ['AST-DOH-000087', 'Daikin VRV Outdoor Unit 3', 'HVAC', 'Doha Office', 57, 'Refrigerant pressure low', '19 Nov 2026', 1],
-  ['AST-AUH-000302', 'Otis Gen2 Passenger Lift B', 'Facilities', 'Abu Dhabi Office', 59, 'Door sensor fault (intermittent)', '17 Nov 2026', 1],
-  ['AST-DXB-001042', 'Dell PowerEdge R750 (Rack B4)', 'IT Equipment', 'Dubai HQ', 61, 'Warranty expires in 21 days', '02 Nov 2026', 0],
-  ['AST-AAN-000219', 'Linde H25 Forklift', 'Vehicles', 'Al Ain Depot', 63, 'Tyre wear on rear axle', '11 Nov 2026', 1],
-  ['AST-RUH-000264', 'Cisco Catalyst 9300 Core Switch', 'IT Equipment', 'Riyadh Office', 64, 'Firmware three releases behind', '06 Nov 2026', 0]
+  ['AST-S03-000247', 'Cummins C550 Generator', 'Power & Electrical', 'Tech Park Office', 31, 'Coolant temperature above limit', '12 Nov 2026', 3],
+  ['AST-S03-000318', 'Carrier 30XA Chiller #2', 'HVAC', 'Tech Park Office', 38, 'Compressor vibration trending up', '18 Nov 2026', 2],
+  ['AST-S02-000529', 'Grundfos Fire Pump Set', 'Safety & PPE', 'Central Warehouse', 42, 'Failed weekly run test', '25 Nov 2026', 2],
+  ['AST-S02-000144', 'Caterpillar 320 Excavator', 'Machinery', 'Central Warehouse', 44, 'Hydraulic leak reported', '04 Nov 2026', 1],
+  ['AST-S02-000873', 'ABB ACS880 Drive Panel', 'Power & Electrical', 'Central Warehouse', 46, 'Overcurrent trips (4 this week)', '23 Nov 2026', 2],
+  ['AST-S02-000412', 'Hyster H3.0FT Forklift', 'Vehicles', 'Central Warehouse', 47, 'Mast chain wear beyond tolerance', '09 Nov 2026', 2],
+  ['AST-S03-000233', 'Toyota Hilux 2.8 4x4 (D 48213)', 'Vehicles', 'Tech Park Office', 49, 'Brake pads below 20%', '21 Nov 2026', 1],
+  ['AST-S02-000611', 'Atlas Copco GA37 Compressor', 'Machinery', 'Central Warehouse', 52, 'Service interval exceeded by 140 h', '29 Oct 2026', 2],
+  ['AST-S01-000158', 'Schneider Galaxy VS UPS', 'Power & Electrical', 'Tech Park Office', 55, 'Battery capacity at 71%', '15 Nov 2026', 1],
+  ['AST-S01-000087', 'Daikin VRV Outdoor Unit 3', 'HVAC', 'Tech Park Office', 57, 'Refrigerant pressure low', '19 Nov 2026', 1],
+  ['AST-S03-000302', 'Otis Gen2 Passenger Lift B', 'Facilities', 'Tech Park Office', 59, 'Door sensor fault (intermittent)', '17 Nov 2026', 1],
+  ['AST-S03-001042', 'Dell PowerEdge R750 (Rack B4)', 'IT Equipment', 'Tech Park Office', 61, 'Warranty expires in 21 days', '02 Nov 2026', 0],
+  ['AST-S02-000219', 'Linde H25 Forklift', 'Vehicles', 'Central Warehouse', 63, 'Tyre wear on rear axle', '11 Nov 2026', 1],
+  ['AST-S01-000264', 'Cisco Catalyst 9300 Core Switch', 'IT Equipment', 'Tech Park Office', 64, 'Firmware three releases behind', '06 Nov 2026', 0]
 ];
 
 type PmSeed = [string, string, string, string, string, number, number];
 const UPCOMING_PM: PmSeed[] = [
-  ['Generator load bank test', 'Cummins C550 Generator', 'Power & Electrical', 'Dubai HQ', 'Ahmed Khan', 4, 1],
-  ['Fire pump weekly run', 'Grundfos Fire Pump Set', 'Safety & PPE', 'Sharjah Facility', 'Omar Khalid', 1, 2],
-  ['HVAC quarterly service', 'Carrier 30XA Chiller #1', 'HVAC', 'Dubai HQ', 'Rahul Mehta', 6.5, 3],
-  ['Forklift 500 h service', 'Hyster H3.0FT Forklift', 'Vehicles', 'Jebel Ali Warehouse', 'John Mathew', 3, 4],
-  ['Vehicle 20,000 km service', 'Toyota Hilux 2.8 4x4 (D 51877)', 'Vehicles', 'Abu Dhabi Office', 'Michael Chen', 2.5, 5],
-  ['UPS battery inspection', 'Schneider Galaxy VS UPS', 'Power & Electrical', 'Riyadh Office', 'Sara Haddad', 1.5, 6],
-  ['Excavator hydraulic check', 'Caterpillar 320 Excavator', 'Machinery', 'Al Ain Depot', 'John Mathew', 5, 8],
-  ['Lift monthly maintenance', 'Otis Gen2 Passenger Lift B', 'Facilities', 'Abu Dhabi Office', 'Priya Nair', 2, 9],
-  ['VRV filter replacement', 'Daikin VRV Outdoor Unit 3', 'HVAC', 'Doha Office', 'Omar Khalid', 1.5, 11],
-  ['Server room PM', 'Dell PowerEdge R750 (Rack B4)', 'IT Equipment', 'Dubai HQ', 'Michael Chen', 2, 12],
-  ['Compressor oil change', 'Atlas Copco GA37 Compressor', 'Machinery', 'Sharjah Facility', 'Rahul Mehta', 2, 13]
+  ['Generator load bank test', 'Cummins C550 Generator', 'Power & Electrical', 'Tech Park Office', 'Ahmed Khan', 4, 1],
+  ['Fire pump weekly run', 'Grundfos Fire Pump Set', 'Safety & PPE', 'Central Warehouse', 'Rohan Desai', 1, 2],
+  ['HVAC quarterly service', 'Carrier 30XA Chiller #1', 'HVAC', 'Tech Park Office', 'Rahul Mehta', 6.5, 3],
+  ['Forklift 500 h service', 'Hyster H3.0FT Forklift', 'Vehicles', 'Central Warehouse', 'Rohan Desai', 3, 4],
+  ['Vehicle 20,000 km service', 'Toyota Hilux 2.8 4x4 (D 51877)', 'Vehicles', 'Tech Park Office', 'Michael Chen', 2.5, 5],
+  ['UPS battery inspection', 'Schneider Galaxy VS UPS', 'Power & Electrical', 'Tech Park Office', 'Sara Haddad', 1.5, 6],
+  ['Excavator hydraulic check', 'Caterpillar 320 Excavator', 'Machinery', 'Central Warehouse', 'Rohan Desai', 5, 8],
+  ['Lift monthly maintenance', 'Otis Gen2 Passenger Lift B', 'Facilities', 'Tech Park Office', 'Isha Verma', 2, 9],
+  ['VRV filter replacement', 'Daikin VRV Outdoor Unit 3', 'HVAC', 'Tech Park Office', 'Rohan Desai', 1.5, 11],
+  ['Server room PM', 'Dell PowerEdge R750 (Rack B4)', 'IT Equipment', 'Tech Park Office', 'Michael Chen', 2, 12],
+  ['Compressor oil change', 'Atlas Copco GA37 Compressor', 'Machinery', 'Central Warehouse', 'Rahul Mehta', 2, 13]
 ];
 
 type PartSeed = [string, string, string, string, number, number, number];
 const LOW_STOCK: PartSeed[] = [
-  ['SP-10482', 'Air filter element (GA37)', 'Machinery', 'Jebel Ali Warehouse', 2, 10, 310],
-  ['SP-20317', 'Brake pad set, Hilux', 'Vehicles', 'Jebel Ali Warehouse', 3, 12, 420],
-  ['SP-30954', 'Compressor contactor 40A', 'HVAC', 'Dubai HQ', 1, 6, 265],
-  ['SP-41206', 'VRLA battery 12V 9Ah', 'Power & Electrical', 'Riyadh Office', 8, 40, 95],
-  ['SP-52118', 'Hydraulic hose 1/2" x 2m', 'Machinery', 'Al Ain Depot', 4, 15, 180],
-  ['SP-63071', 'Fire pump mechanical seal', 'Safety & PPE', 'Sharjah Facility', 0, 2, 1_250],
-  ['SP-74490', 'SFP+ 10G transceiver', 'IT Equipment', 'Dubai HQ', 2, 8, 540],
-  ['SP-85233', 'Forklift mast chain', 'Vehicles', 'Al Ain Depot', 1, 3, 1_980],
-  ['SP-96615', 'Refrigerant R410A (11.3 kg)', 'HVAC', 'Doha Office', 2, 6, 760],
-  ['SP-10778', 'Door operator belt (lift)', 'Facilities', 'Abu Dhabi Office', 1, 4, 385]
+  ['SP-10482', 'Air filter element (GA37)', 'Machinery', 'Central Warehouse', 2, 10, 310],
+  ['SP-20317', 'Brake pad set, Hilux', 'Vehicles', 'Central Warehouse', 3, 12, 420],
+  ['SP-30954', 'Compressor contactor 40A', 'HVAC', 'Tech Park Office', 1, 6, 265],
+  ['SP-41206', 'VRLA battery 12V 9Ah', 'Power & Electrical', 'Tech Park Office', 8, 40, 95],
+  ['SP-52118', 'Hydraulic hose 1/2" x 2m', 'Machinery', 'Central Warehouse', 4, 15, 180],
+  ['SP-63071', 'Fire pump mechanical seal', 'Safety & PPE', 'Central Warehouse', 0, 2, 1_250],
+  ['SP-74490', 'SFP+ 10G transceiver', 'IT Equipment', 'Tech Park Office', 2, 8, 540],
+  ['SP-85233', 'Forklift mast chain', 'Vehicles', 'Central Warehouse', 1, 3, 1_980],
+  ['SP-96615', 'Refrigerant R410A (11.3 kg)', 'HVAC', 'Tech Park Office', 2, 6, 760],
+  ['SP-10778', 'Door operator belt (lift)', 'Facilities', 'Tech Park Office', 1, 4, 385]
 ];
 
 function inScope(s: Scope, site: string, cat: string): boolean {
@@ -423,7 +417,7 @@ function metricData(metricKey: string, s: Scope): unknown {
       return {
         columns: [
           { key: 'part_no', label: 'Part No.' }, { key: 'part', label: 'Part' }, { key: 'store', label: 'Store' },
-          { key: 'on_hand', label: 'On Hand' }, { key: 'reorder_point', label: 'Reorder Point' }, { key: 'unit_cost', label: 'Unit Cost (AED)' }
+          { key: 'on_hand', label: 'On Hand' }, { key: 'reorder_point', label: 'Reorder Point' }, { key: 'unit_cost', label: 'Unit Cost (INR)' }
         ],
         rows: LOW_STOCK.filter((p) => inScope(s, p[3], p[2])).map((p) => ({
           part_no: p[0], part: p[1], store: p[3], on_hand: p[4], reorder_point: p[5], unit_cost: p[6]
@@ -506,7 +500,7 @@ const SEEDS: DashboardSeed[] = [
   },
   {
     id: 'DSH-0002', name: 'Maintenance Performance', description: 'Work order flow, backlog by site and upcoming preventive maintenance for supervisors.',
-    owner: DEMO_USER, role: 'Owner', sharing: 'people', people: ['Aisha Rahman', 'Omar Khalid'], groups: ['Maintenance Team'], favorite: false,
+    owner: DEMO_USER, role: 'Owner', sharing: 'people', people: ['Isha Verma', 'Rohan Desai'], groups: ['Maintenance Team'], favorite: false,
     updated: '2026-11-28T09:15:00', defaultFilters: null,
     widgets: [
       ['kpi', 'active_work_orders', 'Active Work Orders', 3], ['kpi', 'overdue_work_orders', 'Overdue Work Orders', 3],
@@ -519,7 +513,7 @@ const SEEDS: DashboardSeed[] = [
   },
   {
     id: 'DSH-0003', name: 'Asset Health & Utilization', description: 'Health scores, availability and utilization across the sites.',
-    owner: 'Fatima Noor', role: 'Editor', sharing: 'people', people: [DEMO_USER, 'Rahul Mehta'], groups: ['Operations Managers'], favorite: true,
+    owner: 'Neha Kulkarni', role: 'Editor', sharing: 'people', people: [DEMO_USER, 'Rahul Mehta'], groups: ['Operations Managers'], favorite: true,
     updated: '2026-11-27T13:05:00', defaultFilters: null,
     widgets: [
       ['kpi', 'average_health_score', 'Average Health Score', 4], ['kpi', 'asset_availability', 'Asset Availability', 4],
@@ -539,7 +533,7 @@ const SEEDS: DashboardSeed[] = [
   },
   {
     id: 'DSH-0005', name: 'Executive Board Pack', description: 'Monthly headline figures for the executive committee.',
-    owner: 'Khalid Al Mansouri', role: 'Viewer', sharing: 'organization', people: [], groups: [], favorite: false, updated: '2026-11-20T08:00:00',
+    owner: 'Sanjay Patil', role: 'Viewer', sharing: 'organization', people: [], groups: [], favorite: false, updated: '2026-11-20T08:00:00',
     defaultFilters: null,
     widgets: [
       ['kpi', 'total_assets', 'Total Assets', 3], ['kpi', 'maintenance_cost', 'Maintenance Cost', 3], ['kpi', 'asset_availability', 'Asset Availability', 3],

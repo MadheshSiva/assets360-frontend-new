@@ -1,12 +1,12 @@
 {
-  "tag": "GEN-00045",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2023-0045 issued to Al-Futtaim Power Systems for the generator.",
+      "description": "Purchase order PO-2023-0045 issued to {{vendor}} for the generator.",
       "tags": [
         "Procurement",
         "PO"
@@ -17,7 +17,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-10T10:15",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 314572.8,
           "note": "Initial upload"
         }
@@ -25,7 +25,7 @@
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -43,15 +43,15 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-12T11:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 209715.2,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "Al-Futtaim Power Systems",
+      "issuer": "{{vendor}}",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -75,9 +75,9 @@
         }
       ],
       "pages": 2,
-      "issuer": "Al-Futtaim Power Systems",
+      "issuer": "{{vendor}}",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -103,7 +103,7 @@
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -129,7 +129,7 @@
       "pages": 8,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -155,7 +155,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,10 +163,10 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Caterpillar C9.3 generator 250 kVA.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}} generator 250 kVA.",
       "tags": [
         "Manual",
-        "Caterpillar"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -174,7 +174,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-26T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 5872025.6,
           "note": "Initial upload"
         }
@@ -190,10 +190,10 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the C9.3 generator set.",
+      "description": "Ratings, dimensions and performance data for the {{model}} generator set.",
       "tags": [
         "Datasheet",
-        "Caterpillar"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -201,14 +201,14 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-26T14:35",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 1153433.6,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
       "issuer": "CATERPILLAR",
-      "coverTitle": "C9.3 GENERATOR SET",
+      "coverTitle": "{{model}} GENERATOR SET",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
@@ -228,7 +228,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-26T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 2411724.8,
           "note": "Initial upload"
         }
@@ -236,7 +236,7 @@
       "pages": 6,
       "issuer": "CATERPILLAR",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -255,7 +255,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-26T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 4404019.2,
           "note": "Initial upload"
         }
@@ -289,7 +289,7 @@
       "pages": 2,
       "issuer": "CATERPILLAR",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -297,7 +297,7 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with Al-Futtaim Power Systems.",
+      "description": "Annual maintenance contract with {{vendor}}.",
       "tags": [
         "AMC",
         "Contract"
@@ -308,15 +308,15 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-26T15:10",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 1468006.4,
           "note": "Initial upload"
         }
       ],
       "pages": 12,
-      "issuer": "Al-Futtaim Power Systems",
+      "issuer": "{{vendor}}",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -342,7 +342,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -368,7 +368,7 @@
       "pages": 9,
       "issuer": "Purple IQ",
       "coverTitle": "OVERHAUL REPORT",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -395,7 +395,7 @@
       "pages": 2,
       "issuer": "UAE Civil Defence",
       "coverTitle": "COMPLIANCE",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -403,7 +403,7 @@
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the installed generator at Head Office - Building A - ER-101.",
+      "description": "Photo of the installed generator at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -413,7 +413,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-01-26T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 3250585.6,
           "note": "Initial upload"
         }
@@ -421,7 +421,7 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
@@ -439,7 +439,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -457,7 +457,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "GEN-00045 · Diesel Generator 250 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -469,7 +469,7 @@
       "type": "Asset Overview",
       "src": "asset-generator.svg",
       "uploadedAt": "2023-01-26T14:30",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Generator",
         "Exterior",
@@ -477,15 +477,15 @@
       ],
       "description": "Left side view of the generator showing enclosure and control panel.",
       "remarks": "Taken after installation and commissioning.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_LeftSide.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LeftSide.jpg",
       "size": 2516582,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-01-26T14:30"
         }
       ]
@@ -496,7 +496,7 @@
       "type": "Asset Overview",
       "src": "asset-images/generator-right.svg",
       "uploadedAt": "2023-01-26T14:32",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Generator",
         "Exterior",
@@ -504,15 +504,15 @@
       ],
       "description": "Right side view of the generator enclosure with service doors.",
       "remarks": "Taken after installation and commissioning.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_RightSide.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_RightSide.jpg",
       "size": 2411725,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-01-26T14:32"
         }
       ]
@@ -523,22 +523,22 @@
       "type": "Component",
       "src": "asset-generator-panel.svg",
       "uploadedAt": "2023-01-26T14:36",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Control Panel",
         "Electrical"
       ],
       "description": "Generator control panel with display and breaker.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_ControlPanel.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_ControlPanel.jpg",
       "size": 1992294,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-01-26T14:36"
         }
       ]
@@ -549,22 +549,22 @@
       "type": "Component",
       "src": "asset-images/engine.svg",
       "uploadedAt": "2023-01-26T14:40",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Engine",
-        "Caterpillar"
+        "{{mf}}"
       ],
-      "description": "Caterpillar C9.3 diesel engine, service side.",
+      "description": "{{mf}} {{model}} diesel engine, service side.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_Engine.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Engine.jpg",
       "size": 2936013,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-01-26T14:40"
         }
       ]
@@ -575,22 +575,22 @@
       "type": "Component",
       "src": "asset-images/alternator.svg",
       "uploadedAt": "2023-01-26T14:44",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Alternator",
         "Electrical"
       ],
       "description": "Alternator and terminal box.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_Alternator.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Alternator.jpg",
       "size": 2306867,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-01-26T14:44"
         }
       ]
@@ -601,22 +601,22 @@
       "type": "Nameplate",
       "src": "asset-images/nameplate.svg",
       "uploadedAt": "2023-01-26T14:48",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Nameplate",
-        "Caterpillar"
+        "{{mf}}"
       ],
       "description": "Manufacturer nameplate with model, serial number and ratings.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_NamePlate.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
       "size": 1677722,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-01-26T14:48"
         }
       ]
@@ -634,8 +634,8 @@
       ],
       "description": "Concrete plinth, base frame and anchor bolts.",
       "remarks": "Annual inspection photo.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_Foundation.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Foundation.jpg",
       "size": 2621440,
       "width": 4032,
       "height": 3024,
@@ -660,8 +660,8 @@
       ],
       "description": "Power cable terminations at the output terminals.",
       "remarks": "Annual inspection photo.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_ElectricalConnection.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_ElectricalConnection.jpg",
       "size": 2726298,
       "width": 4032,
       "height": 3024,
@@ -686,8 +686,8 @@
       ],
       "description": "Radiator core and cooling fan.",
       "remarks": "Radiator cleaned during service.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_CoolingSystem.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_CoolingSystem.jpg",
       "size": 2831155,
       "width": 4032,
       "height": 3024,
@@ -711,8 +711,8 @@
       ],
       "description": "Exhaust silencer and flexible connection.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_ExhaustSystem.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_ExhaustSystem.jpg",
       "size": 2202010,
       "width": 4032,
       "height": 3024,
@@ -737,8 +737,8 @@
       ],
       "description": "Fuel filters and water separator.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_FuelSystem.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FuelSystem.jpg",
       "size": 2097152,
       "width": 4032,
       "height": 3024,
@@ -763,8 +763,8 @@
       ],
       "description": "Starting batteries and terminals.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_Batteries.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Batteries.jpg",
       "size": 1887437,
       "width": 4032,
       "height": 3024,
@@ -789,8 +789,8 @@
       ],
       "description": "Front view after the top-end overhaul.",
       "remarks": "Taken after overhaul.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_FrontView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FrontView.jpg",
       "size": 2516582,
       "width": 4032,
       "height": 3024,
@@ -815,8 +815,8 @@
       ],
       "description": "Rear view after the top-end overhaul.",
       "remarks": "Taken after overhaul.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_RearView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_RearView.jpg",
       "size": 2411725,
       "width": 4032,
       "height": 3024,
@@ -840,8 +840,8 @@
       ],
       "description": "Controller display showing running hours.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_PanelDisplay.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_PanelDisplay.jpg",
       "size": 1782579,
       "width": 4032,
       "height": 3024,
@@ -866,8 +866,8 @@
       ],
       "description": "Radiator fan after belt replacement.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_RadiatorFan.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_RadiatorFan.jpg",
       "size": 2621440,
       "width": 4032,
       "height": 3024,
@@ -892,8 +892,8 @@
       ],
       "description": "Engine after the 12,000-hour top-end overhaul.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_EngineOverhaul.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_EngineOverhaul.jpg",
       "size": 3250586,
       "width": 4032,
       "height": 3024,
@@ -918,8 +918,8 @@
       ],
       "description": "New primary and secondary fuel filters.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_FuelFilters.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FuelFilters.jpg",
       "size": 1992294,
       "width": 4032,
       "height": 3024,
@@ -944,8 +944,8 @@
       ],
       "description": "Silencer insulation and supports.",
       "remarks": "Civil Defence pre-inspection.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_ExhaustSilencer.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_ExhaustSilencer.jpg",
       "size": 2097152,
       "width": 4032,
       "height": 3024,
@@ -970,8 +970,8 @@
       ],
       "description": "Battery terminals and covers.",
       "remarks": "Civil Defence pre-inspection.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_BatteryTerminals.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_BatteryTerminals.jpg",
       "size": 1782579,
       "width": 4032,
       "height": 3024,
@@ -996,8 +996,8 @@
       ],
       "description": "Cable glands and termination box.",
       "remarks": "Civil Defence pre-inspection.",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_CableTermination.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_CableTermination.jpg",
       "size": 2516582,
       "width": 4032,
       "height": 3024,
@@ -1021,8 +1021,8 @@
       ],
       "description": "Anti-vibration mounts under the base frame.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_AVMounts.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_AVMounts.jpg",
       "size": 2306867,
       "width": 4032,
       "height": 3024,
@@ -1040,21 +1040,21 @@
       "type": "Nameplate",
       "src": "asset-images/nameplate.svg",
       "uploadedAt": "2026-09-22T15:00",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Nameplate"
       ],
       "description": "Close-up of the rating plate for the asset register.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_RatingPlate.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_RatingPlate.jpg",
       "size": 1572864,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-22T15:00"
         }
       ]
@@ -1065,22 +1065,22 @@
       "type": "Inspection",
       "src": "asset-images/alternator.svg",
       "uploadedAt": "2026-09-22T15:10",
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "tags": [
         "Alternator",
         "Electrical"
       ],
       "description": "Alternator terminal box with cover removed.",
       "remarks": "",
-      "location": "Head Office - Building A - ER-101",
-      "fileName": "GEN-00045_AltTerminalBox.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_AltTerminalBox.jpg",
       "size": 2202010,
       "width": 4032,
       "height": 3024,
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-22T15:10"
         }
       ]
@@ -1106,7 +1106,7 @@
       "runningHours": 12450,
       "lastStart": "2025-09-01T08:15",
       "lastStop": "",
-      "location": "Head Office - Building A - ER-101",
+      "location": "{{location}}",
       "controlledBy": "BMS / SCADA",
       "remarks": "Running normally."
     },
@@ -1458,58 +1458,58 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-HEADOFFICEBU",
-        "name": "Head Office - Building A - ER-101",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "ATS-00045",
+        "tag": "ATS-{{num}}",
         "name": "Automatic Transfer Switch",
         "category": "Electrical Equipment",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "ToggleRight"
       },
       {
-        "tag": "DB-00045",
+        "tag": "DB-{{num}}",
         "name": "Distribution Board",
         "category": "Electrical Equipment",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Server"
       },
       {
-        "tag": "FT-00045",
+        "tag": "FT-{{num}}",
         "name": "Fuel Day Tank 5,000 L",
         "category": "Mechanical Equipment",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Fuel"
       },
       {
-        "tag": "ENG-00045-01",
+        "tag": "ENG-{{num}}-01",
         "name": "Engine Assembly",
         "category": "Engine Parts",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cog"
       },
       {
-        "tag": "CTL-00045-02",
+        "tag": "CTL-{{num}}-02",
         "name": "Control Panel",
         "category": "Electrical Component",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cpu"
       },
       {
-        "tag": "ALT-00045-03",
+        "tag": "ALT-{{num}}-03",
         "name": "Alternator",
         "category": "Electrical Component",
-        "location": "Head Office - Building A - ER-101",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Zap"
       }
@@ -1517,19 +1517,19 @@
     "links": [
       {
         "id": 1,
-        "tag": "LOC-HEADOFFICEBU",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
         "since": "2023-01-25",
         "to": "",
         "status": "Active",
-        "description": "Diesel Generator 250 kVA is installed at Head Office - Building A - ER-101.",
-        "reference": "Site Layout - Head Office",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "ATS-00045",
+        "tag": "ATS-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
         "since": "2023-01-25",
@@ -1541,7 +1541,7 @@
       },
       {
         "id": 3,
-        "tag": "DB-00045",
+        "tag": "DB-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
         "since": "2023-01-25",
@@ -1553,7 +1553,7 @@
       },
       {
         "id": 4,
-        "tag": "FT-00045",
+        "tag": "FT-{{num}}",
         "type": "Supporting Asset",
         "direction": "Child",
         "since": "2023-01-25",
@@ -1565,7 +1565,7 @@
       },
       {
         "id": 5,
-        "tag": "ENG-00045-01",
+        "tag": "ENG-{{num}}-01",
         "type": "Component",
         "direction": "Child",
         "since": "2023-01-25",
@@ -1577,7 +1577,7 @@
       },
       {
         "id": 6,
-        "tag": "CTL-00045-02",
+        "tag": "CTL-{{num}}-02",
         "type": "Component",
         "direction": "Child",
         "since": "2023-01-25",
@@ -1589,7 +1589,7 @@
       },
       {
         "id": 7,
-        "tag": "UPS-00081",
+        "tag": "{{rel:ups:tag}}",
         "type": "Connected Asset",
         "direction": "Sibling",
         "since": "2023-01-26",
@@ -1601,7 +1601,7 @@
       },
       {
         "id": 8,
-        "tag": "FP-00056",
+        "tag": "{{rel:fpm:tag}}",
         "type": "Connected Asset",
         "direction": "Sibling",
         "since": "2023-01-26",
@@ -1619,7 +1619,7 @@
     "assessmentDate": "2025-09-01",
     "validUntil": "2026-09-01",
     "nextReview": "2026-03-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "approvedBy": "Facilities Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
@@ -1673,8 +1673,8 @@
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 18000,
-      "currency": "AED",
+      "downtimeCostPerHour": 360000,
+      "currency": "INR",
       "mttrHours": 12,
       "redundancy": "None (N)",
       "spares": "Filters and belts in stock; major parts 2-3 weeks",
@@ -1727,7 +1727,7 @@
         "level": "Critical",
         "likelihood": 4,
         "consequence": 5,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1747,7 +1747,7 @@
         "level": "Critical",
         "likelihood": 3,
         "consequence": 5,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1769,7 +1769,7 @@
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
     "remarks": "Asset in good health with minor wear on mechanical components.",
     "breakdown": [
@@ -1811,7 +1811,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-09-01",
@@ -1819,7 +1819,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "After maintenance",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
@@ -1827,7 +1827,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
@@ -1835,7 +1835,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "After maintenance",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
@@ -1843,7 +1843,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Performance improved",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
@@ -1851,7 +1851,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
@@ -1859,7 +1859,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-03-01",
@@ -1875,7 +1875,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
@@ -1891,7 +1891,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-11-01",
@@ -1899,7 +1899,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [

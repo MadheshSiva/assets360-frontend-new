@@ -30,7 +30,7 @@ import {
   X,
 } from 'lucide-angular';
 import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetIconKey, AssetRecord, AssetStatus, SiteScopeService, assetLocation } from 'shared-ui';
-import DEDUP_DATA from './dedup-data.json';
+import { DEDUP_DATA } from './dedup.data';
 import { Comparable, CriterionResult, DEFAULT_RULES, DedupRules, MATCH_FIELDS, MatchField, confidence, matchBreakdown, matchScore } from './dedup-match';
 
 type Confidence = 'High' | 'Medium' | 'Low';
@@ -152,7 +152,7 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const MERGE_FIELDS: { key: MergeField; label: string; src: DataSource }[] = [
   { key: 'name', label: 'Asset Name', src: 'FE' },
   { key: 'type', label: 'Asset Type', src: 'LM' },
@@ -792,7 +792,7 @@ export class AssetMerge implements OnDestroy {
   display(rec: DedupRecord, f: MergeField): string {
     const v = this.value(rec, f);
     if (!v) return '-';
-    if (f === 'value') return `AED ${Number(v).toLocaleString('en-US')}`;
+    if (f === 'value') return `INR ${Number(v).toLocaleString('en-US')}`;
     if (f === 'purchaseDate' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return `${v.slice(8, 10)} ${MONTHS[Number(v.slice(5, 7)) - 1]} ${v.slice(0, 4)}`;
     return v;
   }

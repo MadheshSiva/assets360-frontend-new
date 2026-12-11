@@ -121,7 +121,7 @@ export class BreakdownPage {
   }
 
   private log(text: string): void {
-    this.history.update((h) => [{ at: this.nowLabel, by: 'Rex Kumar', text }, ...h]);
+    this.history.update((h) => [{ at: this.nowLabel, by: 'Demo Admin', text }, ...h]);
   }
 
   logEvent(text: string): void {

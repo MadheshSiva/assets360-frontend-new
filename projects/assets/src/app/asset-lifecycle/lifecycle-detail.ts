@@ -142,7 +142,7 @@ export class LifecycleDetail {
   }
 
   fmtAed(n: number): string {
-    return 'AED ' + Math.round(n).toLocaleString('en-US');
+    return 'INR ' + Math.round(n).toLocaleString('en-US');
   }
 
   back(): void {

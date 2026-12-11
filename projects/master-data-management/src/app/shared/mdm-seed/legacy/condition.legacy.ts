@@ -66,7 +66,7 @@ export function initialConditions(): ConditionRecord[] {
       usage: { assets, openWorkOrders, slaBreaches, underWarranty },
       documents: operational ? 2 : 1,
       createdOn: i === 2 ? '2024-01-12T10:30' : stamp(i),
-      createdBy: 'Rex Kumar',
+      createdBy: 'Demo Admin',
       updatedOn: i === 2 ? '2026-10-15T14:45' : stamp(380 + i * 25)
     };
   });

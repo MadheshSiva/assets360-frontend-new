@@ -139,7 +139,7 @@ export class ApprovalReviewView {
 
   exportCosts(): void {
     this.menuOpen.set(false);
-    downloadCsv(`${this.h.no}-costs`, ['Category', 'Item', 'Detail', 'Quantity / Hours', 'Rate (AED)', 'Cost (AED)'], [
+    downloadCsv(`${this.h.no}-costs`, ['Category', 'Item', 'Detail', 'Quantity / Hours', 'Rate (INR)', 'Cost (INR)'], [
       ...this.labor().map((l) => ['Labor', l.name, l.role, l.regular + l.overtime, l.rate, laborLine(l)]),
       ...this.materials().map((m) => ['Material', m.name, m.part, m.qty, m.unitCost, materialLine(m)]),
       ...this.tools().map((t) => ['Tool / Equipment', t.name, t.type, t.hours, t.rate, toolLine(t)]),

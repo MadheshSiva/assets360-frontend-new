@@ -203,7 +203,7 @@ export class DeviceReplacement implements OnInit, OnDestroy {
 
   private inScope(d: ExistingDevice): boolean {
     if (!d.site) return true;
-    // the site code (SITE-CHN-01) names the common site; the master-data name may not
+    // the site code (site-01) names the common site; the master-data name may not
     return this.siteScope.matches(siteByName(d.site)?.id ?? d.site);
   }
 

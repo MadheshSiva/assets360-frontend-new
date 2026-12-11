@@ -151,7 +151,7 @@ export class DigitalSignaturePage {
     this.confirmCancel.set(true);
   }
   protected doCancel(): void {
-    this.patch((x) => this.log({ ...x, status: 'Cancelled' }, 'Request cancelled by Rex Kumar'));
+    this.patch((x) => this.log({ ...x, status: 'Cancelled' }, 'Request cancelled by Demo Admin'));
     this.confirmCancel.set(false);
     this.toast.show(`${this.req().id} cancelled`);
   }
@@ -204,10 +204,10 @@ export class DigitalSignaturePage {
     const now = stamp();
     const created: SigningRequest = {
       id: `DSR-2026-${String(max + 1).padStart(5, '0')}`, title: f.title.trim(), module: f.module, record: f.record.trim() || '—', workflow: f.workflow,
-      document: f.document.trim(), pages: 1, status: send ? 'In Progress' : 'Draft', createdBy: 'Rex Kumar', createdOn: now,
+      document: f.document.trim(), pages: 1, status: send ? 'In Progress' : 'Draft', createdBy: 'Demo Admin', createdOn: now,
       hash: Array.from({ length: 64 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''),
       signers: f.signers.map((s) => ({ name: s.name.trim(), email: s.email.trim(), role: 'Signer', status: 'Pending' })),
-      audit: [{ at: now, text: 'Document created by Rex Kumar' }, ...(send ? [{ at: now, text: `Sent for signing (${f.signers.length} signers)` }] : [])]
+      audit: [{ at: now, text: 'Document created by Demo Admin' }, ...(send ? [{ at: now, text: `Sent for signing (${f.signers.length} signers)` }] : [])]
     };
     this.requests.update((list) => [created, ...list]);
     this.select(created.id);

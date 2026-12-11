@@ -79,7 +79,7 @@ interface MitigationForm {
   reducesTo: CriticalityLevel;
 }
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const LEVELS: CriticalityLevel[] = ['Critical', 'High', 'Medium', 'Low'];
 /** Matrix axis labels, index 0 = 1 (very low). */
 const SCALE = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];

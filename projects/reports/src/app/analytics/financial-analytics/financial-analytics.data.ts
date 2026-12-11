@@ -4,20 +4,20 @@ import { PeriodWindow, periodWindow, siteInScope, sumOf } from '../inventory-ana
 
 // Financial analytics: site cost splits, monthly TCO series, cost centers, asset costs, CAPEX requests and disposal
 // candidates come from the finance system. No data source is wired yet, so everything starts empty.
-// Amounts are held in AED and converted for display.
+// Amounts are held in INR and converted for display.
 
-export type Currency = 'AED' | 'USD' | 'SAR';
-export const CURRENCIES: Currency[] = ['AED', 'USD', 'SAR'];
-/** Fixed demo rates: AED per one unit of the currency */
-const AED_PER: Record<Currency, number> = { AED: 1, USD: 3.6725, SAR: 0.979 };
+export type Currency = 'INR' | 'USD' | 'SAR';
+export const CURRENCIES: Currency[] = ['INR', 'USD', 'SAR'];
+/** Fixed demo rates: INR per one unit of the currency */
+const INR_PER: Record<Currency, number> = { INR: 1, USD: 83, SAR: 22.1 };
 
-export function toCurrency(aed: number, cur: Currency): number {
-  return aed / AED_PER[cur];
+export function toCurrency(inr: number, cur: Currency): number {
+  return inr / INR_PER[cur];
 }
 
-/** 1860000 AED → "USD 506.5K" */
-export function moneyIn(aed: number, cur: Currency, digits = 2): string {
-  return money(toCurrency(aed, cur), digits).replace('AED', cur);
+/** 1860000 INR → "USD 506.5K" */
+export function moneyIn(inr: number, cur: Currency, digits = 2): string {
+  return money(toCurrency(inr, cur), digits).replace('INR', cur);
 }
 
 interface SiteCost {
@@ -40,7 +40,7 @@ export const TCO_COLORS = [RA_COLORS.blue, RA_COLORS.green, RA_COLORS.orange, RA
 export interface CostCenter {
   code: string;
   name: string;
-  /** Budget and actual for the period, AED */
+  /** Budget and actual for the period, INR */
   budget: number;
   actual: number;
   /** TCO component the actual follows month by month (-1 = flat) */
@@ -133,7 +133,7 @@ export interface CategoryCost {
   color: string;
 }
 
-/** All amounts in AED; the page converts for display */
+/** All amounts in INR; the page converts for display */
 export interface FinancialView {
   window: PeriodWindow;
   hasScope: boolean;

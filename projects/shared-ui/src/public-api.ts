@@ -35,3 +35,4 @@ export * from './lib/date-scope/date-scope';
 export * from './lib/live-data/live-data';
 export * from './lib/lifecycle-config/lifecycle-config';
 export * from './lib/criticality-config/criticality-config';
+export * from './lib/sample-data/sample-data';

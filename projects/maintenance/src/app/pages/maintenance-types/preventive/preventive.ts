@@ -294,7 +294,7 @@ export class PreventivePage {
   }
 
   private log(title: string, detail: string): void {
-    this.history.update((h) => [{ date: dateLabel(), title, detail, by: 'Rex Kumar' }, ...h]);
+    this.history.update((h) => [{ date: dateLabel(), title, detail, by: 'Demo Admin' }, ...h]);
   }
 
   save(): void {

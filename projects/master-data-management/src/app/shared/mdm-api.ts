@@ -73,7 +73,7 @@ export class MdmApi {
 
   /** Signed-in user for createdBy / updatedBy. */
   actor(): string {
-    return this.auth.getUserEmail() || 'demo.user@purpleiq.ai';
+    return this.auth.getUserEmail() || 'demo.user@example.com';
   }
 
   /** Fields a created record gets alongside the body. */

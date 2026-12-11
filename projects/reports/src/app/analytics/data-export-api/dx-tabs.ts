@@ -257,7 +257,7 @@ const LOG_PAGE = 15;
       <div class="table-wrap">
         <table class="table">
           <thead>
-            <tr><th>Time (GST)</th><th>Actor</th><th>Action</th><th>Resource</th><th>Client / destination</th><th>IP address</th><th>Result</th></tr>
+            <tr><th>Time (IST)</th><th>Actor</th><th>Action</th><th>Resource</th><th>Client / destination</th><th>IP address</th><th>Result</th></tr>
           </thead>
           <tbody>
             @for (l of pageRows; track l.id) {
@@ -333,7 +333,7 @@ export class AccessLogsTab {
   exportCsv(): void {
     downloadCsv(
       'reporting-access-logs.csv',
-      ['Time (GST)', 'Actor', 'Action', 'Resource', 'Client', 'IP address', 'Result'],
+      ['Time (IST)', 'Actor', 'Action', 'Resource', 'Client', 'IP address', 'Result'],
       this.filtered.map((l) => [l.at.replace('T', ' '), l.actor, l.action, l.resource, l.client, l.ip, l.result])
     );
   }

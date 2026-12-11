@@ -38,7 +38,7 @@ export class FinancialAnalyticsPage extends RaDashboardPage implements OnInit {
   readonly budgetTarget = BUDGET_TARGET;
   category = '';
   costCenter = '';
-  currency: Currency = 'AED';
+  currency: Currency = 'INR';
   /** CAPEX requests decided from the approvals dialog this session */
   private decided = new Set<string>();
 
@@ -146,7 +146,7 @@ export class FinancialAnalyticsPage extends RaDashboardPage implements OnInit {
       this.depreciationSeries.push({ name: 'Monthly Depreciation (previous period)', values: cur(previousSeries(v.depreciation, KPI_DELTAS.nbv)), color: RA_COLORS.grey, type: 'line', dashed: true });
     }
 
-    // Wrap the last word of the site name onto a second line ("Jebel Ali\nWarehouse")
+    // Wrap the last word of the site name onto a second line ("Bhiwandi\nWarehouse")
     this.siteLabels = v.siteMaintenance.map((s) => {
       const at = s.site.lastIndexOf(' ');
       return at > 0 ? `${s.site.slice(0, at)}\n${s.site.slice(at + 1)}` : s.site;

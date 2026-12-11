@@ -11,7 +11,7 @@ import {
 const FORMATS: Record<string, ValueFormat> = {
   num: compactNumber,
   pct: (v) => `${Number(v.toFixed(1))}%`,
-  aedM: (v) => v.toFixed(1),
+  inrM: (v) => `${Number(v.toFixed(2))}`,
   k: (v) => (v >= 1000 ? `${Number((v / 1000).toFixed(1))}K` : `${v}`),
 };
 

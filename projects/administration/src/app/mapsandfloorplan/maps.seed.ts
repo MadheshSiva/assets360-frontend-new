@@ -71,7 +71,7 @@ function floorPlanSvg(title: string, widthM: number, heightM: number, rooms: Roo
     `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" fill="none" stroke="#1e293b" stroke-width="8"/>` +
     `<g font-family="Arial, sans-serif"><rect x="${W - 330}" y="${H - 64}" width="314" height="48" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>` +
     `<text x="${W - 318}" y="${H - 36}" font-size="17" font-weight="bold" fill="#1e293b">${xml(title)}</text>` +
-    `<text x="${W - 318}" y="${H - 22}" font-size="11" fill="#64748b">${widthM} m × ${heightM} m · Purple IQ Facilities</text></g>` +
+    `<text x="${W - 318}" y="${H - 22}" font-size="11" fill="#64748b">${widthM} m × ${heightM} m · Demo Manufacturing Co.</text></g>` +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -139,8 +139,8 @@ export const IMG_BLDB_FLOOR1 = floorPlanSvg('Building B - Floor 1', 48, 30, [
   { x: 48, y: 70, w: 48, h: 22, label: 'Goods In' }
 ]);
 
-export const IMG_DUBAI_SITE = floorPlanSvg(
-  'Dubai HQ - Site Map',
+export const IMG_OFFICE_SITE = floorPlanSvg(
+  'Tech Park Office - Site Map',
   220,
   140,
   [
@@ -154,7 +154,7 @@ export const IMG_DUBAI_SITE = floorPlanSvg(
 );
 
 export const IMG_WAREHOUSE = floorPlanSvg(
-  'Sharjah Warehouse - Ground Floor',
+  'Central Warehouse - Ground Floor',
   90,
   55,
   [
@@ -168,7 +168,7 @@ export const IMG_WAREHOUSE = floorPlanSvg(
 );
 
 /** Floor image held in Master Data (no floor plan yet): drawing on it creates the plan. */
-export const IMG_RIYADH_L5 = floorPlanSvg('Riyadh Tower - Level 5', 40, 24, [
+export const IMG_PLANT_L5 = floorPlanSvg('Production Block 1 - Level 5', 40, 24, [
   { x: 4, y: 8, w: 44, h: 50, label: 'Open Office', fill: OFFICE },
   { x: 52, y: 8, w: 44, h: 50, label: 'Training Room' },
   { x: 4, y: 64, w: 30, h: 28, label: 'Pantry', fill: STORE },
@@ -178,55 +178,54 @@ export const IMG_RIYADH_L5 = floorPlanSvg('Riyadh Tower - Level 5', 40, 24, [
 /* ===== Location tree (Master Data Management) ===== */
 
 export const SEED_LOCATIONS: LocationSources = {
-  organizationName: 'Purple IQ Group',
+  organizationName: 'Demo Manufacturing Co.',
   sites: [
-    { id: 'SITE-DXB', siteName: 'Dubai HQ', code: 'DXB', latitude: 25.1857, longitude: 55.2723, status: 'Active' },
-    { id: 'SITE-SHJ', siteName: 'Sharjah Facility', code: 'SHJ', latitude: 25.3216, longitude: 55.4729, status: 'Active' },
-    { id: 'SITE-RUH', siteName: 'Riyadh Office', code: 'RUH', latitude: 24.7114, longitude: 46.6744, status: 'Active' },
-    { id: 'SITE-LON', siteName: 'London Office', code: 'LON', latitude: 51.5145, longitude: -0.0835, status: 'Active' }
+    { id: 'SITE-03', siteName: 'Tech Park Office', code: 'S03', latitude: 12.9716, longitude: 77.5946, status: 'Active' },
+    { id: 'SITE-02', siteName: 'Central Warehouse', code: 'S02', latitude: 19.2813, longitude: 73.0483, status: 'Active' },
+    { id: 'SITE-01', siteName: 'Riverside Plant', code: 'S01', latitude: 18.5204, longitude: 73.8567, status: 'Active' }
   ],
   buildings: [
-    { id: 'BLD-DXB-A', name: 'Building A', code: 'DXB-A', site: { id: 'SITE-DXB', name: 'Dubai HQ' }, latitude: 25.1861, longitude: 55.2716 },
-    { id: 'BLD-DXB-B', name: 'Building B', code: 'DXB-B', site: { id: 'SITE-DXB', name: 'Dubai HQ' }, latitude: 25.1853, longitude: 55.2731 },
-    { id: 'BLD-SHJ-WH', name: 'Main Warehouse', code: 'SHJ-WH1', site: { id: 'SITE-SHJ', name: 'Sharjah Facility' }, latitude: 25.3219, longitude: 55.4734 },
-    { id: 'BLD-RUH-T', name: 'Riyadh Tower', code: 'RUH-T1', site: { id: 'SITE-RUH', name: 'Riyadh Office' }, latitude: 24.7114, longitude: 46.6744 }
+    { id: 'BLD-S03-A', name: 'Building A', code: 'S03-A', site: { id: 'SITE-03', name: 'Tech Park Office' }, latitude: 12.9719, longitude: 77.5941 },
+    { id: 'BLD-S03-B', name: 'Building B', code: 'S03-B', site: { id: 'SITE-03', name: 'Tech Park Office' }, latitude: 12.9712, longitude: 77.5952 },
+    { id: 'BLD-S02-WH', name: 'Main Warehouse', code: 'S02-WH1', site: { id: 'SITE-02', name: 'Central Warehouse' }, latitude: 19.2816, longitude: 73.0488 },
+    { id: 'BLD-S01-T', name: 'Production Block 1', code: 'S01-T1', site: { id: 'SITE-01', name: 'Riverside Plant' }, latitude: 18.5204, longitude: 73.8567 }
   ],
   floors: [
-    { id: 'FLR-DXB-A-G', name: 'Ground Floor', code: 'A-G', buildingId: 'BLD-DXB-A' },
-    { id: 'FLR-DXB-A-1', name: 'Floor 1', code: 'A-1', buildingId: 'BLD-DXB-A' },
-    { id: 'FLR-DXB-A-2', name: 'Floor 2', code: 'A-2', buildingId: 'BLD-DXB-A' },
-    { id: 'FLR-DXB-B-1', name: 'Floor 1', code: 'B-1', buildingId: 'BLD-DXB-B' },
-    { id: 'FLR-DXB-B-2', name: 'Floor 2', code: 'B-2', buildingId: 'BLD-DXB-B' },
-    { id: 'FLR-SHJ-WH-G', name: 'Ground Floor', code: 'WH-G', buildingId: 'BLD-SHJ-WH' },
-    { id: 'FLR-RUH-T-5', name: 'Level 5', code: 'T-5', buildingId: 'BLD-RUH-T', imageUrl: IMG_RIYADH_L5 }
+    { id: 'FLR-S03-A-G', name: 'Ground Floor', code: 'A-G', buildingId: 'BLD-S03-A' },
+    { id: 'FLR-S03-A-1', name: 'Floor 1', code: 'A-1', buildingId: 'BLD-S03-A' },
+    { id: 'FLR-S03-A-2', name: 'Floor 2', code: 'A-2', buildingId: 'BLD-S03-A' },
+    { id: 'FLR-S03-B-1', name: 'Floor 1', code: 'B-1', buildingId: 'BLD-S03-B' },
+    { id: 'FLR-S03-B-2', name: 'Floor 2', code: 'B-2', buildingId: 'BLD-S03-B' },
+    { id: 'FLR-S02-WH-G', name: 'Ground Floor', code: 'WH-G', buildingId: 'BLD-S02-WH' },
+    { id: 'FLR-S01-T-5', name: 'Level 5', code: 'T-5', buildingId: 'BLD-S01-T', imageUrl: IMG_PLANT_L5 }
   ],
   // Master Data zones: the level zones are drawn at. Codes match the zones drawn on the plans (same code = same zone);
   // the ones without a drawn outline yet (Reception, Pantry, Meeting Rooms, Dispatch Office) can be drawn with Draw Zone.
   zones: [
-    { id: 'MZN-A-G-01', name: 'Admin Office', code: 'OZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-02', name: 'Engineering Office', code: 'OZ-02', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-03', name: 'Production Hall', code: 'PZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-04', name: 'Stores', code: 'SZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-05', name: 'Electrical Room', code: 'RZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-06', name: 'Maintenance Workshop', code: 'MZ-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-07', name: 'Loading Bay', code: 'LB-01', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-G-08', name: 'Reception', code: 'OZ-03', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-G', status: 'Active' },
-    { id: 'MZN-A-1-01', name: 'Open Office East', code: 'OZ-11', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
-    { id: 'MZN-A-1-02', name: 'Open Office West', code: 'OZ-12', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
-    { id: 'MZN-A-1-03', name: 'Board Room', code: 'OZ-13', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
-    { id: 'MZN-A-1-04', name: 'IT Room', code: 'RZ-11', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
-    { id: 'MZN-A-1-05', name: 'Pantry', code: 'OZ-14', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-1', status: 'Active' },
-    { id: 'MZN-A-2-01', name: 'Server Room', code: 'RZ-21', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-2', status: 'Active' },
-    { id: 'MZN-A-2-02', name: 'Archive Storage', code: 'SZ-21', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-2', status: 'Active' },
-    { id: 'MZN-A-2-03', name: 'NOC', code: 'OZ-21', buildingId: 'BLD-DXB-A', floorId: 'FLR-DXB-A-2', status: 'Active' },
-    { id: 'MZN-B-1-01', name: 'Fabrication Workshop', code: 'MZ-31', buildingId: 'BLD-DXB-B', floorId: 'FLR-DXB-B-1', status: 'Active' },
-    { id: 'MZN-B-1-02', name: 'Paint Booth', code: 'RZ-31', buildingId: 'BLD-DXB-B', floorId: 'FLR-DXB-B-1', status: 'Active' },
-    { id: 'MZN-B-2-01', name: 'Meeting Rooms', code: 'OZ-41', buildingId: 'BLD-DXB-B', floorId: 'FLR-DXB-B-2', status: 'Active' },
-    { id: 'MZN-WH-G-01', name: 'Racking Aisles 1-9', code: 'SZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
-    { id: 'MZN-WH-G-02', name: 'Cold Store', code: 'PZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
-    { id: 'MZN-WH-G-03', name: 'Hazmat Cage', code: 'RZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
-    { id: 'MZN-WH-G-04', name: 'Loading Docks', code: 'OP-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' },
-    { id: 'MZN-WH-G-05', name: 'Dispatch Office', code: 'OZ-51', buildingId: 'BLD-SHJ-WH', floorId: 'FLR-SHJ-WH-G', status: 'Active' }
+    { id: 'MZN-A-G-01', name: 'Admin Office', code: 'OZ-01', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-02', name: 'Engineering Office', code: 'OZ-02', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-03', name: 'Production Hall', code: 'PZ-01', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-04', name: 'Stores', code: 'SZ-01', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-05', name: 'Electrical Room', code: 'RZ-01', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-06', name: 'Maintenance Workshop', code: 'MZ-01', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-07', name: 'Loading Bay', code: 'LB-01', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-G-08', name: 'Reception', code: 'OZ-03', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-G', status: 'Active' },
+    { id: 'MZN-A-1-01', name: 'Open Office East', code: 'OZ-11', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-1', status: 'Active' },
+    { id: 'MZN-A-1-02', name: 'Open Office West', code: 'OZ-12', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-1', status: 'Active' },
+    { id: 'MZN-A-1-03', name: 'Board Room', code: 'OZ-13', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-1', status: 'Active' },
+    { id: 'MZN-A-1-04', name: 'IT Room', code: 'RZ-11', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-1', status: 'Active' },
+    { id: 'MZN-A-1-05', name: 'Pantry', code: 'OZ-14', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-1', status: 'Active' },
+    { id: 'MZN-A-2-01', name: 'Server Room', code: 'RZ-21', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-2', status: 'Active' },
+    { id: 'MZN-A-2-02', name: 'Archive Storage', code: 'SZ-21', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-2', status: 'Active' },
+    { id: 'MZN-A-2-03', name: 'NOC', code: 'OZ-21', buildingId: 'BLD-S03-A', floorId: 'FLR-S03-A-2', status: 'Active' },
+    { id: 'MZN-B-1-01', name: 'Fabrication Workshop', code: 'MZ-31', buildingId: 'BLD-S03-B', floorId: 'FLR-S03-B-1', status: 'Active' },
+    { id: 'MZN-B-1-02', name: 'Paint Booth', code: 'RZ-31', buildingId: 'BLD-S03-B', floorId: 'FLR-S03-B-1', status: 'Active' },
+    { id: 'MZN-B-2-01', name: 'Meeting Rooms', code: 'OZ-41', buildingId: 'BLD-S03-B', floorId: 'FLR-S03-B-2', status: 'Active' },
+    { id: 'MZN-WH-G-01', name: 'Racking Aisles 1-9', code: 'SZ-51', buildingId: 'BLD-S02-WH', floorId: 'FLR-S02-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-02', name: 'Cold Store', code: 'PZ-51', buildingId: 'BLD-S02-WH', floorId: 'FLR-S02-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-03', name: 'Hazmat Cage', code: 'RZ-51', buildingId: 'BLD-S02-WH', floorId: 'FLR-S02-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-04', name: 'Loading Docks', code: 'OP-51', buildingId: 'BLD-S02-WH', floorId: 'FLR-S02-WH-G', status: 'Active' },
+    { id: 'MZN-WH-G-05', name: 'Dispatch Office', code: 'OZ-51', buildingId: 'BLD-S02-WH', floorId: 'FLR-S02-WH-G', status: 'Active' }
   ]
 };
 
@@ -263,48 +262,48 @@ function plan(p: Partial<FloorPlanDto> & Pick<FloorPlanDto, 'floorPlanId' | 'loc
 
 export const SEED_FLOOR_PLANS: FloorPlanDto[] = [
   plan({
-    floorPlanId: 'FP-0001', locationId: 'FLR-DXB-A-G', locationPath: 'Dubai HQ > Building A > Ground Floor', name: 'Building A - Ground Floor',
+    floorPlanId: 'FP-0001', locationId: 'FLR-S03-A-G', locationPath: 'Tech Park Office > Building A > Ground Floor', name: 'Building A - Ground Floor',
     description: 'Main production floor', fileUrl: IMG_BLDA_GROUND, fileName: 'BuildingA_Ground_v2.1.svg', sizeBytes: 2_516_582,
     currentVersion: 'v2.1', publishedAt: '2026-10-15T10:24:00Z', publishedBy: 'James Tan',
     createdAt: '2026-06-05T11:20:00Z', updatedBy: 'James Tan', updatedAt: '2026-10-15T10:24:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0002', locationId: 'FLR-DXB-A-G', locationPath: 'Dubai HQ > Building A > Ground Floor', name: 'Building A - Ground Floor (CAD)',
+    floorPlanId: 'FP-0002', locationId: 'FLR-S03-A-G', locationPath: 'Tech Park Office > Building A > Ground Floor', name: 'Building A - Ground Floor (CAD)',
     description: 'Detailed layout from the architect (DWG)', format: 'DWG', fileName: 'BuildingA_Ground_CAD_v1.0.dwg', sizeBytes: 9_122_611,
     scale: '1 : 50', status: 'Draft', createdBy: 'Priya Sharma', createdAt: '2026-10-28T15:15:00Z', updatedBy: 'Priya Sharma', updatedAt: '2026-10-28T15:15:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0003', locationId: 'FLR-DXB-A-1', locationPath: 'Dubai HQ > Building A > Floor 1', name: 'Building A - Floor 1',
+    floorPlanId: 'FP-0003', locationId: 'FLR-S03-A-1', locationPath: 'Tech Park Office > Building A > Floor 1', name: 'Building A - Floor 1',
     description: 'Offices, meeting rooms and cafeteria', fileUrl: IMG_BLDA_FLOOR1, fileName: 'BuildingA_Floor1_v1.2.svg', sizeBytes: 1_992_294,
-    currentVersion: 'v1.2', publishedAt: '2026-09-02T09:10:00Z', publishedBy: 'Omar Hassan',
-    createdAt: '2026-05-12T08:00:00Z', updatedBy: 'Omar Hassan', updatedAt: '2026-09-02T09:10:00Z'
+    currentVersion: 'v1.2', publishedAt: '2026-09-02T09:10:00Z', publishedBy: 'Rohan Desai',
+    createdAt: '2026-05-12T08:00:00Z', updatedBy: 'Rohan Desai', updatedAt: '2026-09-02T09:10:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0004', locationId: 'FLR-DXB-A-2', locationPath: 'Dubai HQ > Building A > Floor 2', name: 'Building A - Floor 2',
+    floorPlanId: 'FP-0004', locationId: 'FLR-S03-A-2', locationPath: 'Tech Park Office > Building A > Floor 2', name: 'Building A - Floor 2',
     description: 'Server room, NOC and storage', fileUrl: IMG_BLDA_FLOOR2, fileName: 'BuildingA_Floor2_v1.0.svg', sizeBytes: 1_258_291,
     publishedAt: '2026-08-20T14:40:00Z', publishedBy: 'Priya Sharma',
     createdAt: '2026-08-18T10:00:00Z', updatedBy: 'Priya Sharma', updatedAt: '2026-08-20T14:40:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0005', locationId: 'FLR-DXB-B-1', locationPath: 'Dubai HQ > Building B > Floor 1', name: 'Building B - Floor 1',
+    floorPlanId: 'FP-0005', locationId: 'FLR-S03-B-1', locationPath: 'Tech Park Office > Building B > Floor 1', name: 'Building B - Floor 1',
     description: 'Fabrication workshop and tool crib', fileUrl: IMG_BLDB_FLOOR1, fileName: 'BuildingB_Floor1_v1.1.svg', sizeBytes: 2_306_867,
     widthMeters: 48, heightMeters: 30, currentVersion: 'v1.1', status: 'Draft',
-    createdBy: 'Omar Hassan', createdAt: '2026-09-25T11:00:00Z', updatedBy: 'Omar Hassan', updatedAt: '2026-11-03T11:00:00Z'
+    createdBy: 'Rohan Desai', createdAt: '2026-09-25T11:00:00Z', updatedBy: 'Rohan Desai', updatedAt: '2026-11-03T11:00:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0006', locationId: 'SITE-DXB', locationType: 'site', locationPath: 'Dubai HQ', name: 'Dubai HQ - Site Map',
-    description: 'Campus overview with buildings, parking and utility yard', type: 'Site Map', fileUrl: IMG_DUBAI_SITE, fileName: 'DubaiHQ_site_v3.0.svg',
+    floorPlanId: 'FP-0006', locationId: 'SITE-03', locationType: 'site', locationPath: 'Tech Park Office', name: 'Tech Park Office - Site Map',
+    description: 'Campus overview with buildings, parking and utility yard', type: 'Site Map', fileUrl: IMG_OFFICE_SITE, fileName: 'TechParkOffice_site_v3.0.svg',
     sizeBytes: 838_861, widthMeters: 220, heightMeters: 140, scale: '1 : 500', currentVersion: 'v3.0',
     publishedAt: '2026-07-11T08:30:00Z', publishedBy: 'James Tan', createdAt: '2025-11-02T08:30:00Z', updatedBy: 'James Tan', updatedAt: '2026-07-11T08:30:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0007', locationId: 'FLR-SHJ-WH-G', locationPath: 'Sharjah Facility > Main Warehouse > Ground Floor', name: 'Sharjah Warehouse - Ground',
-    description: 'Racking layout, cold store and loading docks', fileUrl: IMG_WAREHOUSE, fileName: 'SharjahWarehouse_v2.0.svg', sizeBytes: 4_823_449,
+    floorPlanId: 'FP-0007', locationId: 'FLR-S02-WH-G', locationPath: 'Central Warehouse > Main Warehouse > Ground Floor', name: 'Central Warehouse - Ground',
+    description: 'Racking layout, cold store and loading docks', fileUrl: IMG_WAREHOUSE, fileName: 'CentralWarehouse_v2.0.svg', sizeBytes: 4_823_449,
     widthMeters: 90, heightMeters: 55, scale: '1 : 200', currentVersion: 'v2.0',
-    publishedAt: '2026-09-18T16:05:00Z', publishedBy: 'Fatima Noor', createdAt: '2026-03-08T09:00:00Z', updatedBy: 'Fatima Noor', updatedAt: '2026-09-18T16:05:00Z'
+    publishedAt: '2026-09-18T16:05:00Z', publishedBy: 'Neha Kulkarni', createdAt: '2026-03-08T09:00:00Z', updatedBy: 'Neha Kulkarni', updatedAt: '2026-09-18T16:05:00Z'
   }),
   plan({
-    floorPlanId: 'FP-0008', locationId: 'FLR-DXB-A-G', locationPath: 'Dubai HQ > Building A > Ground Floor', name: 'Building A - Ground Floor (2025 fit-out)',
+    floorPlanId: 'FP-0008', locationId: 'FLR-S03-A-G', locationPath: 'Tech Park Office > Building A > Ground Floor', name: 'Building A - Ground Floor (2025 fit-out)',
     description: 'Layout before the 2026 production line expansion', fileUrl: IMG_BLDA_GROUND_V2, fileName: 'BuildingA_Ground_2025.svg', sizeBytes: 2_202_009,
     status: 'Archived', publishedAt: '2025-12-01T09:00:00Z', publishedBy: 'James Tan',
     createdAt: '2025-11-20T09:00:00Z', updatedBy: 'Sarah Ahmed', updatedAt: '2026-06-05T11:25:00Z'
@@ -344,24 +343,24 @@ export const SEED_VERSIONS: Record<string, VersionDto[]> = {
     version({ version: 'v1.0', current: true, status: 'Draft', format: 'DWG', fileName: 'BuildingA_Ground_CAD_v1.0.dwg', sizeBytes: 9_122_611, uploadedBy: 'Priya Sharma', uploadedAt: '2026-10-28T15:15:00Z', description: 'Initial upload', changes: ['Initial upload of the architect CAD drawing'] })
   ],
   'FP-0003': [
-    version({ version: 'v1.2', current: true, status: 'Published', fileUrl: IMG_BLDA_FLOOR1, fileName: 'BuildingA_Floor1_v1.2.svg', sizeBytes: 1_992_294, uploadedBy: 'Omar Hassan', uploadedAt: '2026-09-02T09:10:00Z', description: 'Board room merged with meeting room 3.', changes: ['Board room merged with meeting room 3', 'Wi-Fi access points re-plotted'] }),
-    version({ version: 'v1.1', status: 'Archived', fileUrl: IMG_BLDA_FLOOR1, fileName: 'BuildingA_Floor1_v1.1.svg', sizeBytes: 1_960_000, uploadedBy: 'Omar Hassan', uploadedAt: '2026-07-14T12:00:00Z', description: 'Cafeteria extended.', changes: ['Cafeteria extended'] }),
+    version({ version: 'v1.2', current: true, status: 'Published', fileUrl: IMG_BLDA_FLOOR1, fileName: 'BuildingA_Floor1_v1.2.svg', sizeBytes: 1_992_294, uploadedBy: 'Rohan Desai', uploadedAt: '2026-09-02T09:10:00Z', description: 'Board room merged with meeting room 3.', changes: ['Board room merged with meeting room 3', 'Wi-Fi access points re-plotted'] }),
+    version({ version: 'v1.1', status: 'Archived', fileUrl: IMG_BLDA_FLOOR1, fileName: 'BuildingA_Floor1_v1.1.svg', sizeBytes: 1_960_000, uploadedBy: 'Rohan Desai', uploadedAt: '2026-07-14T12:00:00Z', description: 'Cafeteria extended.', changes: ['Cafeteria extended'] }),
     version({ version: 'v1.0', status: 'Archived', fileUrl: IMG_BLDA_FLOOR1, fileName: 'BuildingA_Floor1_v1.0.svg', sizeBytes: 1_903_000, uploadedBy: 'Sarah Ahmed', uploadedAt: '2026-05-12T08:00:00Z', description: 'Initial upload', changes: ['Initial upload'] })
   ],
   'FP-0004': [
     version({ version: 'v1.0', current: true, status: 'Published', fileUrl: IMG_BLDA_FLOOR2, fileName: 'BuildingA_Floor2_v1.0.svg', sizeBytes: 1_258_291, uploadedBy: 'Priya Sharma', uploadedAt: '2026-08-18T10:00:00Z', description: 'Initial upload', changes: ['Initial upload', 'Server room and UPS zones'] })
   ],
   'FP-0005': [
-    version({ version: 'v1.1', current: true, status: 'Draft', fileUrl: IMG_BLDB_FLOOR1, fileName: 'BuildingB_Floor1_v1.1.svg', sizeBytes: 2_306_867, uploadedBy: 'Omar Hassan', uploadedAt: '2026-11-03T11:00:00Z', description: 'Paint booth added.', changes: ['Paint booth added', 'Tool crib resized'] }),
-    version({ version: 'v1.0', status: 'Archived', fileUrl: IMG_BLDB_FLOOR1, fileName: 'BuildingB_Floor1_v1.0.svg', sizeBytes: 2_150_000, uploadedBy: 'Omar Hassan', uploadedAt: '2026-09-25T11:00:00Z', description: 'Initial upload', changes: ['Initial upload'] })
+    version({ version: 'v1.1', current: true, status: 'Draft', fileUrl: IMG_BLDB_FLOOR1, fileName: 'BuildingB_Floor1_v1.1.svg', sizeBytes: 2_306_867, uploadedBy: 'Rohan Desai', uploadedAt: '2026-11-03T11:00:00Z', description: 'Paint booth added.', changes: ['Paint booth added', 'Tool crib resized'] }),
+    version({ version: 'v1.0', status: 'Archived', fileUrl: IMG_BLDB_FLOOR1, fileName: 'BuildingB_Floor1_v1.0.svg', sizeBytes: 2_150_000, uploadedBy: 'Rohan Desai', uploadedAt: '2026-09-25T11:00:00Z', description: 'Initial upload', changes: ['Initial upload'] })
   ],
   'FP-0006': [
-    version({ version: 'v3.0', current: true, status: 'Published', fileUrl: IMG_DUBAI_SITE, fileName: 'DubaiHQ_site_v3.0.svg', sizeBytes: 838_861, uploadedBy: 'James Tan', uploadedAt: '2026-07-11T08:30:00Z', description: 'Utility yard and new gatehouse.', changes: ['Utility yard fenced', 'New gatehouse'] }),
-    version({ version: 'v2.0', status: 'Archived', fileUrl: IMG_DUBAI_SITE, fileName: 'DubaiHQ_site_v2.0.svg', sizeBytes: 801_000, uploadedBy: 'James Tan', uploadedAt: '2026-02-03T08:30:00Z', description: 'Building B added.', changes: ['Building B added'] })
+    version({ version: 'v3.0', current: true, status: 'Published', fileUrl: IMG_OFFICE_SITE, fileName: 'TechParkOffice_site_v3.0.svg', sizeBytes: 838_861, uploadedBy: 'James Tan', uploadedAt: '2026-07-11T08:30:00Z', description: 'Utility yard and new gatehouse.', changes: ['Utility yard fenced', 'New gatehouse'] }),
+    version({ version: 'v2.0', status: 'Archived', fileUrl: IMG_OFFICE_SITE, fileName: 'TechParkOffice_site_v2.0.svg', sizeBytes: 801_000, uploadedBy: 'James Tan', uploadedAt: '2026-02-03T08:30:00Z', description: 'Building B added.', changes: ['Building B added'] })
   ],
   'FP-0007': [
-    version({ version: 'v2.0', current: true, status: 'Published', fileUrl: IMG_WAREHOUSE, fileName: 'SharjahWarehouse_v2.0.svg', sizeBytes: 4_823_449, uploadedBy: 'Fatima Noor', uploadedAt: '2026-09-18T16:05:00Z', description: 'Racking re-layout for 9 aisles.', changes: ['Racking re-layout for 9 aisles', 'Hazmat cage moved next to the cold store'] }),
-    version({ version: 'v1.0', status: 'Archived', fileUrl: IMG_WAREHOUSE, fileName: 'SharjahWarehouse_v1.0.svg', sizeBytes: 4_600_000, uploadedBy: 'Fatima Noor', uploadedAt: '2026-03-08T09:00:00Z', description: 'Initial upload', changes: ['Initial upload'] })
+    version({ version: 'v2.0', current: true, status: 'Published', fileUrl: IMG_WAREHOUSE, fileName: 'CentralWarehouse_v2.0.svg', sizeBytes: 4_823_449, uploadedBy: 'Neha Kulkarni', uploadedAt: '2026-09-18T16:05:00Z', description: 'Racking re-layout for 9 aisles.', changes: ['Racking re-layout for 9 aisles', 'Hazmat cage moved next to the cold store'] }),
+    version({ version: 'v1.0', status: 'Archived', fileUrl: IMG_WAREHOUSE, fileName: 'CentralWarehouse_v1.0.svg', sizeBytes: 4_600_000, uploadedBy: 'Neha Kulkarni', uploadedAt: '2026-03-08T09:00:00Z', description: 'Initial upload', changes: ['Initial upload'] })
   ],
   'FP-0008': [
     version({ version: 'v1.0', current: true, status: 'Archived', fileUrl: IMG_BLDA_GROUND_V2, fileName: 'BuildingA_Ground_2025.svg', sizeBytes: 2_202_009, uploadedBy: 'James Tan', uploadedAt: '2025-11-20T09:00:00Z', description: 'Initial upload', changes: ['Initial upload'] })
@@ -429,10 +428,10 @@ export const SEED_ZONES: ZoneDto[] = [
   // Building B - Floor 1
   zone('FP-0005', 'ZN-0031', { code: 'MZ-31', name: 'Fabrication Workshop', type: 'Maintenance', color: '#7C3AED', x: 4, y: 8, w: 52, h: 56, areaM2: 419.3, accessRule: 'Authorized Personnel Only' }),
   zone('FP-0005', 'ZN-0032', { code: 'RZ-31', name: 'Paint Booth', type: 'Restricted', color: '#EF4444', shape: 'Circle', x: 66, y: 42, w: 24, h: 22, radius: 12, areaM2: 74.6, accessRule: 'Restricted - Badge Required', geofence: true, entryAlert: true, dwellAlert: true, dwellMinutes: 20 }),
-  // Dubai HQ site map
+  // Tech Park Office site map
   zone('FP-0006', 'ZN-0041', { code: 'GF-01', name: 'Campus Perimeter', type: 'Operational', color: '#7C3AED', x: 2, y: 4, w: 96, h: 92, areaM2: 28_310, description: 'Site geofence for vehicle tracking.', geofence: true, entryAlert: true, exitAlert: true }),
   zone('FP-0006', 'ZN-0042', { code: 'RZ-41', name: 'Utility Yard', type: 'Restricted', color: '#EF4444', x: 62, y: 50, w: 32, h: 38, areaM2: 3_745, accessRule: 'Restricted - Badge Required', geofence: true, entryAlert: true }),
-  // Sharjah warehouse
+  // Bhiwandi warehouse
   zone('FP-0007', 'ZN-0051', { code: 'SZ-51', name: 'Racking Aisles 1-9', type: 'Storage', color: '#10B981', x: 3, y: 6, w: 64, h: 66, areaM2: 2_091, description: 'Selective pallet racking.', geofence: true, exitAlert: true }),
   zone('FP-0007', 'ZN-0052', { code: 'PZ-51', name: 'Cold Store', type: 'Production', color: '#2563EB', x: 70, y: 6, w: 27, h: 30, areaM2: 401.0, description: 'Kept at 2-8 °C.', accessRule: 'Authorized Personnel Only', dwellAlert: true, dwellMinutes: 20 }),
   zone('FP-0007', 'ZN-0053', { code: 'RZ-51', name: 'Hazmat Cage', type: 'Restricted', color: '#EF4444', x: 70, y: 40, w: 27, h: 32, areaM2: 427.7, accessRule: 'Restricted - Badge Required', geofence: true, entryAlert: true, exitAlert: true }),
@@ -535,9 +534,9 @@ export const SEED_PLOTS: PlotDto[] = [
   plotRow('FP-0004', 'asset', 'AR-000161', 24, 30, 'ZN-0021'),
   plotRow('FP-0004', 'asset', 'AR-000131', 44, 30, null),
   plotRow('FP-0004', 'asset', 'AR-000170', 18, 50, 'ZN-0021'),
-  // Dubai HQ site map
+  // Tech Park Office site map
   plotRow('FP-0006', 'asset', 'AR-000130', 72, 66, 'ZN-0042'),
-  // Sharjah warehouse
+  // Bhiwandi warehouse
   plotRow('FP-0007', 'device', 'GW-03', 35, 12, 'ZN-0051'),
   plotRow('FP-0007', 'device', 'GW-04', 66, 86, 'ZN-0054'),
   plotRow('FP-0007', 'device', 'TS-02', 84, 20, 'ZN-0052'),
@@ -558,7 +557,7 @@ export const SEED_LAYER_SETS: LayerSetDto[] = [
     layers: { zones: true, geofences: false, assets: true, devices: false, annotations: true, rooms: false, heatmap: false }
   },
   {
-    layerSetId: 'LS-0003', name: 'Security View', createdBy: 'Omar Hassan', createdAt: '2026-07-02T09:00:00Z',
+    layerSetId: 'LS-0003', name: 'Security View', createdBy: 'Rohan Desai', createdAt: '2026-07-02T09:00:00Z',
     layers: { zones: false, geofences: true, assets: false, devices: true, annotations: false, rooms: false, heatmap: false }
   },
   {

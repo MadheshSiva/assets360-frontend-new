@@ -1,3 +1,4 @@
+import { SAMPLE_TECHNICIANS } from 'shared-ui';
 import { Component, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -71,8 +72,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const CW = 300;
 const CH = 150;
 const PAD = { l: 26, r: 8, t: 14, b: 22 };
-const CURRENT_USER = 'Rex Kumar';
-const TECHNICIANS = ['Ahmed Khan', 'Ravi Patel', 'Nisha Patel', 'Ramesh Kumar', 'Salim Ahmed', 'Khalid Mansoori', 'Priya Nair'];
+const CURRENT_USER = 'Demo Admin';
+const TECHNICIANS = SAMPLE_TECHNICIANS;
 
 @Component({
   selector: 'app-service-requests',

@@ -39,7 +39,7 @@ export const AGING = [
 ];
 
 const DESIGN_ROWS: LiveRecord[] = [
-  { ref: 'INC-100478', title: 'Compressor stopped unexpectedly', type: 'Incident', service: 'Incident Management', priority: 'High', minutesLeft: 12, status: 'At Risk', owner: 'Rex Kumar', asset: 'CMP-0142 Air Compressor', opened: '27 Nov 2026 07:40', escalated: false },
+  { ref: 'INC-100478', title: 'Compressor stopped unexpectedly', type: 'Incident', service: 'Incident Management', priority: 'High', minutesLeft: 12, status: 'At Risk', owner: 'Demo Admin', asset: 'CMP-0142 Air Compressor', opened: '27 Nov 2026 07:40', escalated: false },
   { ref: 'DEF-100331', title: 'Vibration sensor reading out of range', type: 'Defect', service: 'Defect Management', priority: 'Medium', minutesLeft: 200, status: 'Within SLA', owner: 'Vijith', asset: 'PMP-0087 Chilled Water Pump', opened: '27 Nov 2026 06:55', escalated: false },
   { ref: 'SR-100290', title: 'Access card not working', type: 'Service Request', service: 'Service Request', priority: 'Normal', minutesLeft: 370, status: 'Within SLA', owner: 'Gaurang', asset: 'ACR-0311 Card Reader L2', opened: '27 Nov 2026 09:48', escalated: false },
   { ref: 'MAINT-100276', title: 'Air filter replacement (Preventive)', type: 'Maintenance', service: 'Maintenance', priority: 'Low', minutesLeft: 1560, status: 'Within SLA', owner: 'Syed Ali', asset: 'AHU-0021 Air Handling Unit', opened: '26 Nov 2026 14:10', escalated: false },

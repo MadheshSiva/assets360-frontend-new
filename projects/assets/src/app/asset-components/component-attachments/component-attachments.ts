@@ -59,7 +59,7 @@ interface EditForm {
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'zip'];
 const ACCEPT = EXTENSIONS.map((e) => '.' + e).join(',');
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 
 let nextId = 1;
 

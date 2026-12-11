@@ -435,7 +435,7 @@ export class CreateSchedulePage {
   }
   private startNew(): void {
     const no = nextId([this.draft().no, ...this.created().map((w) => w.no)], 'WO-2026-', 5);
-    const draft: DraftWo = { ...clone(BLANK_DRAFT), no, createdAt: `${dateTimeLabel()} by Rex Kumar` };
+    const draft: DraftWo = { ...clone(BLANK_DRAFT), no, createdAt: `${dateTimeLabel()} by Demo Admin` };
     this.draft.set(draft);
     this.tasks.set([]);
     this.parts.set([]);

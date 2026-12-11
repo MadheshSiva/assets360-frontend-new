@@ -61,34 +61,34 @@ export class AssetMovementApproval {
   private readonly dateScope = inject(DateScopeService);
 
   readonly requests = signal<MoveRequest[]>([
-    { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', qty: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', priority: 'Normal', by: 'Ahmed Khan', approver: 'Oday Aljundi', aging: '2h 15m', status: 'Pending',
+    { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', qty: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', priority: 'Normal', by: 'Rohan Desai', approver: 'Isha Verma', aging: '2h 15m', status: 'Pending',
       title: 'Transfer CNC machines to Line-02', requiredBy: '20 Nov 2026, 06:00 PM', reason: 'Production capacity increase at Line-02.', unit: 'Manufacturing', downtime: '2h 00m', method: 'Internal Transfer', attachment: 'Movement_Plan.pdf (1.2 MB)',
       assets: [cnc(3, 'Plant A › Store'), cnc(4, 'Plant A › Store'), cnc(5, 'Plant A › Store'), cnc(6, 'Plant A › Store'), cnc(7, 'Plant A › Store')],
-      activity: [{ who: 'Ahmed Khan', text: 'Submitted the request with the movement plan attached.', when: '18 Nov 2026, 10:24 AM' }] },
-    { no: 'MR-2026-0117', date: '17 Nov 2026, 04:10 PM', type: 'Relocation', qty: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', priority: 'High', by: 'Naveen R.', approver: 'Rex Kumar', aging: '4h 03m', status: 'Pending', lvl: 1, stamps: ['17 Nov 2026, 06:20 PM'],
-      chain: [{ role: 'Department Head', name: 'Oday Aljundi' }, { role: 'Asset Manager', name: 'Rex Kumar' }, { role: 'Finance Controller', name: 'Layla H.' }],
+      activity: [{ who: 'Rohan Desai', text: 'Submitted the request with the movement plan attached.', when: '18 Nov 2026, 10:24 AM' }] },
+    { no: 'MR-2026-0117', date: '17 Nov 2026, 04:10 PM', type: 'Relocation', qty: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', priority: 'High', by: 'Neha K.', approver: 'Demo Admin', aging: '4h 03m', status: 'Pending', lvl: 1, stamps: ['17 Nov 2026, 06:20 PM'],
+      chain: [{ role: 'Department Head', name: 'Isha Verma' }, { role: 'Asset Manager', name: 'Demo Admin' }, { role: 'Finance Controller', name: 'Layla H.' }],
       title: 'Relocate IT desks to Floor 5', requiredBy: '19 Nov 2026, 09:00 AM', reason: 'Team relocation after floor refurbishment.', unit: 'IT Services', downtime: '4h 00m', method: 'Vendor Relocation', attachment: 'Floor_Plan.pdf (0.8 MB)',
       assets: [asset('LAP-03211', 'Laptop', 'IT Equipment', 'ThinkPad T14', 'PF3K9921', 'HQ › Floor 3'), asset('MON-07710', 'Monitor', 'IT Accessory', 'U2723QE', 'CN0W9921', 'HQ › Floor 3')],
-      activity: [{ who: 'Naveen R.', text: 'Marked the request as high priority.', when: '17 Nov 2026, 04:10 PM' }] },
-    { no: 'MR-2026-0116', date: '16 Nov 2026, 11:36 AM', type: 'Deployment', qty: 3, from: 'Central Store', to: 'Site B › Workshop', priority: 'Normal', by: 'Sami M.', approver: 'Rex Kumar', aging: '5h 20m', status: 'Pending',
+      activity: [{ who: 'Neha K.', text: 'Marked the request as high priority.', when: '17 Nov 2026, 04:10 PM' }] },
+    { no: 'MR-2026-0116', date: '16 Nov 2026, 11:36 AM', type: 'Deployment', qty: 3, from: 'Central Store', to: 'Site B › Workshop', priority: 'Normal', by: 'Vikram J.', approver: 'Demo Admin', aging: '5h 20m', status: 'Pending',
       title: 'Deploy tool kits to Site B', requiredBy: '21 Nov 2026, 08:00 AM', reason: 'New workshop commissioning.', unit: 'Operations', downtime: '0h 30m', method: 'Truck Delivery', attachment: 'Deployment_Checklist.pdf (0.4 MB)',
       assets: [asset('TB-00992', 'Tool Box', 'Tools & Spares', 'TB-12', 'TB12-0092', 'Central Store')], activity: [] },
-    { no: 'MR-2026-0114', date: '14 Nov 2026, 09:05 AM', type: 'Transfer', qty: 8, from: 'Plant B › Line-01', to: 'Plant B › Line-03', priority: 'Normal', by: 'Mohamed K.', approver: 'Oday Aljundi', aging: '6h 10m', status: 'Pending',
+    { no: 'MR-2026-0114', date: '14 Nov 2026, 09:05 AM', type: 'Transfer', qty: 8, from: 'Plant B › Line-01', to: 'Plant B › Line-03', priority: 'Normal', by: 'Meera I.', approver: 'Isha Verma', aging: '6h 10m', status: 'Pending',
       title: 'Move packaging units to Line-03', requiredBy: '22 Nov 2026, 06:00 PM', reason: 'Line-01 shutdown for maintenance.', unit: 'Packaging', downtime: '3h 00m', method: 'Internal Transfer', attachment: 'Movement_Plan.pdf (1.0 MB)',
       assets: [asset('PMP-00211', 'Water Pump', 'Utility', 'WP-90', 'WP90-5521', 'Plant B › Line-01')], activity: [] },
-    { no: 'MR-2026-0113', date: '14 Nov 2026, 08:40 AM', type: 'Return', qty: 1, from: 'Project Site-01', to: 'Main Store', priority: 'Low', by: 'Rakesh P.', approver: 'Rex Kumar', aging: '7h 45m', status: 'Pending',
+    { no: 'MR-2026-0113', date: '14 Nov 2026, 08:40 AM', type: 'Return', qty: 1, from: 'Project Site-01', to: 'Main Store', priority: 'Low', by: 'Sanjay P.', approver: 'Demo Admin', aging: '7h 45m', status: 'Pending',
       title: 'Return trolley to Main Store', requiredBy: '23 Nov 2026, 05:00 PM', reason: 'Project completed.', unit: 'Projects', downtime: '0h 00m', method: 'Hand Carry', attachment: 'Return_Note.pdf (0.2 MB)',
-      assets: [asset('TLR-00456', 'Trolley', 'Operations Trolley', 'TR-200', 'TR200-3381', 'Project Site-01')], activity: [] },
-    { no: 'MR-2026-0112', date: '12 Nov 2026, 02:10 PM', type: 'Transfer', qty: 2, from: 'Plant A › Line-01', to: 'Plant A › Assembly', priority: 'Normal', by: 'Ahmed Khan', approver: 'Oday Aljundi', aging: '—', status: 'Approved',
+      assets: [asset('AST-0017', 'Trolley', 'Operations Trolley', 'TR-200', 'TR200-3381', 'Project Site-01')], activity: [] },
+    { no: 'MR-2026-0112', date: '12 Nov 2026, 02:10 PM', type: 'Transfer', qty: 2, from: 'Plant A › Line-01', to: 'Plant A › Assembly', priority: 'Normal', by: 'Rohan Desai', approver: 'Isha Verma', aging: '—', status: 'Approved',
       title: 'Transfer fixtures to Assembly', requiredBy: '14 Nov 2026, 10:00 AM', reason: 'Assembly station setup.', unit: 'Manufacturing', downtime: '1h 00m', method: 'Internal Transfer', attachment: 'Movement_Plan.pdf (0.9 MB)',
-      assets: [cnc(8, 'Plant A › Line-01')], activity: [{ who: 'Oday Aljundi', text: 'Approved the request.', when: '12 Nov 2026, 04:00 PM' }] },
-    { no: 'MR-2026-0111', date: '11 Nov 2026, 09:30 AM', type: 'Relocation', qty: 4, from: 'HQ › Floor 2', to: 'HQ › Floor 4', priority: 'High', by: 'Naveen R.', approver: 'Rex Kumar', aging: '—', status: 'Approved',
+      assets: [cnc(8, 'Plant A › Line-01')], activity: [{ who: 'Isha Verma', text: 'Approved the request.', when: '12 Nov 2026, 04:00 PM' }] },
+    { no: 'MR-2026-0111', date: '11 Nov 2026, 09:30 AM', type: 'Relocation', qty: 4, from: 'HQ › Floor 2', to: 'HQ › Floor 4', priority: 'High', by: 'Neha K.', approver: 'Demo Admin', aging: '—', status: 'Approved',
       title: 'Relocate meeting room equipment', requiredBy: '13 Nov 2026, 09:00 AM', reason: 'Meeting room consolidation.', unit: 'Facilities', downtime: '2h 00m', method: 'Vendor Relocation', attachment: 'Floor_Plan.pdf (0.7 MB)',
       assets: [asset('MON-07711', 'Monitor', 'IT Accessory', 'U2723QE', 'CN0W9922', 'HQ › Floor 2')], activity: [] },
-    { no: 'MR-2026-0109', date: '08 Nov 2026, 01:15 PM', type: 'Deployment', qty: 6, from: 'Central Store', to: 'Site C', priority: 'Low', by: 'Sami M.', approver: 'Oday Aljundi', aging: '—', status: 'Rejected',
+    { no: 'MR-2026-0109', date: '08 Nov 2026, 01:15 PM', type: 'Deployment', qty: 6, from: 'Central Store', to: 'Site C', priority: 'Low', by: 'Vikram J.', approver: 'Isha Verma', aging: '—', status: 'Rejected',
       title: 'Deploy spare units to Site C', requiredBy: '12 Nov 2026, 08:00 AM', reason: 'Spare stock for Site C.', unit: 'Operations', downtime: '0h 00m', method: 'Truck Delivery', attachment: 'Deployment_Checklist.pdf (0.3 MB)',
-      assets: [asset('TB-00993', 'Tool Box', 'Tools & Spares', 'TB-12', 'TB12-0093', 'Central Store')], activity: [{ who: 'Oday Aljundi', text: 'Rejected: Site C not yet commissioned.', when: '09 Nov 2026, 10:00 AM' }] },
-    { no: 'MR-2026-0108', date: '07 Nov 2026, 11:00 AM', type: 'Transfer', qty: 3, from: 'DC-01 › Row-A', to: 'DC-01 › Row-B', priority: 'Normal', by: 'Rakesh P.', approver: 'Rex Kumar', aging: '1d 2h', status: 'In Progress',
+      assets: [asset('TB-00993', 'Tool Box', 'Tools & Spares', 'TB-12', 'TB12-0093', 'Central Store')], activity: [{ who: 'Isha Verma', text: 'Rejected: Site C not yet commissioned.', when: '09 Nov 2026, 10:00 AM' }] },
+    { no: 'MR-2026-0108', date: '07 Nov 2026, 11:00 AM', type: 'Transfer', qty: 3, from: 'DC-01 › Row-A', to: 'DC-01 › Row-B', priority: 'Normal', by: 'Sanjay P.', approver: 'Demo Admin', aging: '1d 2h', status: 'In Progress',
       title: 'Rack transfer within DC-01', requiredBy: '16 Nov 2026, 06:00 PM', reason: 'Cooling optimisation.', unit: 'IT Infrastructure', downtime: '5h 00m', method: 'Vendor Relocation', attachment: 'Rack_Plan.pdf (1.5 MB)',
       assets: [asset('RCK-00045', 'Server Rack', 'IT Infrastructure', 'RK-42U', 'RK42-0045', 'DC-01 › Row-A')], activity: [] }
   ]);
@@ -144,7 +144,7 @@ export class AssetMovementApproval {
     if (r.chain) return r.chain;
     const multi = r.priority === 'High' || r.qty >= 5 || r.type === 'Deployment';
     if (!multi) return [{ role: 'Asset Manager', name: r.approver }];
-    const lv: Level[] = [{ role: 'Department Head', name: r.approver }, { role: 'Asset Manager', name: r.approver === 'Rex Kumar' ? 'Oday Aljundi' : 'Rex Kumar' }];
+    const lv: Level[] = [{ role: 'Department Head', name: r.approver }, { role: 'Asset Manager', name: r.approver === 'Demo Admin' ? 'Isha Verma' : 'Demo Admin' }];
     if (r.priority === 'High' || r.qty >= 10) lv.push({ role: 'Finance Controller', name: 'Layla H.' });
     return lv;
   }
@@ -206,7 +206,7 @@ export class AssetMovementApproval {
     this.comment.set('');
   }
   private log(no: string, text: string): void {
-    const a: Activity = { who: 'Oday Aljundi', text, when: this.now() };
+    const a: Activity = { who: 'Isha Verma', text, when: this.now() };
     this.extraActivity.update((m) => ({ ...m, [no]: [a, ...(m[no] ?? [])] }));
   }
   private now(): string { return new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }

@@ -39,7 +39,7 @@ interface AssetPreview {
   search: string;
 }
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 
 /** Relationship types offered when linking sub assets from the Related Assets popup. */
 const RELATIONSHIP_TYPES = ['Connected Asset', 'Supporting Asset', 'Component', 'Sub Asset'];

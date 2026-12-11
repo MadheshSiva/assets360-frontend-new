@@ -1,6 +1,7 @@
 // Static demo data for the Inspection module. Every resource the pages request is seeded here; the in-memory
 // stores in inspection-api.ts copy these rows and apply creates / updates / deletes to that copy.
 // Dates are relative to today so overdue / due-soon states stay meaningful whenever the demo is opened.
+import { SAMPLE_ASSETS, SAMPLE_INSPECTIONS, SAMPLE_WORK_ORDERS, mockOnly, sampleAssetByTag } from 'shared-ui';
 import {
   CalibrationInstrument,
   Checklist,
@@ -44,7 +45,7 @@ function at(offset: number, time = '09:00'): string {
   return d.toISOString();
 }
 
-function audit(id: string, status: string, createdDaysAgo: number, by = 'ahmed.mansoori@purpleiq.ae', updatedDaysAgo?: number): InspectionAudit {
+function audit(id: string, status: string, createdDaysAgo: number, by = 'demo.admin@example.com', updatedDaysAgo?: number): InspectionAudit {
   return {
     id,
     status,
@@ -67,12 +68,12 @@ function photo(caption: string): string {
 }
 
 // ===== People =====
-const AHMED = 'Ahmed Al Mansoori';
-const PRIYA = 'Priya Nair';
-const REX = 'Rex Kumar';
-const OMAR = 'Omar Haddad';
-const SARAH = 'Sarah Thomas';
-const FATIMA = 'Fatima Zahra';
+const PLANNER = 'Isha Verma';
+const FACILITIES = 'Kabir Shah';
+const TECH = 'Rohan Desai';
+const SAFETY = 'Meera Iyer';
+const LOGISTICS = 'Vikram Joshi';
+const QUALITY = 'Neha Kulkarni';
 
 // ===== Task categories =====
 export const TASK_CATEGORIES: TaskCategory[] = [
@@ -124,7 +125,7 @@ const TASK_SEEDS: TaskSeed[] = [
 ];
 
 export const INSPECTION_TASKS: InspectionTask[] = TASK_SEEDS.map(([code, title, category, responseType, unit, min, max, minutes, severity, critical, procedure], i) => ({
-  ...audit(`itk-${i + 1}`, 'Active', 200 - i, AHMED, 40),
+  ...audit(`itk-${i + 1}`, 'Active', 200 - i, PLANNER, 40),
   taskCode: code,
   taskTitle: title,
   taskCategory: category,
@@ -215,7 +216,7 @@ const TYPE_SEEDS: TypeSeed[] = [
 ];
 
 export const INSPECTION_TYPES: InspectionType[] = TYPE_SEEDS.map(([code, name, category, description, chk, priority, frequency, assets, role, permit], i) => ({
-  ...audit(`it-${i + 1}`, 'Active', 210 - i * 3, AHMED, 30 + i),
+  ...audit(`it-${i + 1}`, 'Active', 210 - i * 3, PLANNER, 30 + i),
   inspectionTypeCode: code,
   inspectionTypeName: name,
   category,
@@ -236,7 +237,7 @@ export const INSPECTION_TYPES: InspectionType[] = TYPE_SEEDS.map(([code, name, c
 export const CHECKLISTS: Checklist[] = CHECKLIST_SEEDS.map(([code, name, typeIdx, category, assetType, modules, version, status, spec], i) => {
   const type = INSPECTION_TYPES[typeIdx]!;
   return {
-    ...audit(`chk-${i + 1}`, status, 180 - i * 10, PRIYA, status === 'Draft' ? 2 : 25 + i),
+    ...audit(`chk-${i + 1}`, status, 180 - i * 10, FACILITIES, status === 'Draft' ? 2 : 25 + i),
     checklistCode: code,
     templateName: name,
     inspectionTypeId: type.id,
@@ -245,7 +246,7 @@ export const CHECKLISTS: Checklist[] = CHECKLIST_SEEDS.map(([code, name, typeIdx
     assetType,
     modules,
     scoring: 'Weighted',
-    owner: i % 2 ? PRIYA : AHMED,
+    owner: i % 2 ? FACILITIES : PLANNER,
     version,
     versionLabel: `${version}.0`,
     effectiveDate: status === 'Draft' ? null : day(-150 + i * 12),
@@ -265,19 +266,22 @@ const checklistByCode = new Map(CHECKLISTS.map((c) => [c.checklistCode, c]));
 // ===== Plans =====
 type PlanSeed = [code: string, name: string, typeIdx: number, frequency: string, assets: number, nextDue: number, inspector: string, lead: number, active: boolean];
 
+// asset counts come from the register: plan -> asset types it covers
+const countTypes = (...keys: string[]) => SAMPLE_ASSETS.filter((x) => keys.includes(x.typeKey) && x.status !== 'Disposed').length;
+
 const PLAN_SEEDS: PlanSeed[] = [
-  ['PLN-001', 'Monthly Fire Pump Testing - Head Office', 0, 'Monthly', 2, 6, OMAR, 3, true],
-  ['PLN-002', 'Standby Generator Monthly Run Test', 1, 'Monthly', 2, 9, REX, 5, true],
-  ['PLN-003', 'Quarterly HVAC Preventive Inspection', 2, 'Quarterly', 4, 21, PRIYA, 7, true],
-  ['PLN-004', 'Annual Electrical Statutory Inspection', 3, 'Annually', 4, 34, AHMED, 14, true],
-  ['PLN-005', 'Forklift Daily Pre-use Checks - Warehouse', 4, 'Daily', 2, 1, SARAH, 0, true],
-  ['PLN-006', 'Fire Alarm Panel Weekly Test', 0, 'Weekly', 1, 4, OMAR, 1, false]
+  ['PLN-001', 'Monthly Fire Pump Testing', 0, 'Monthly', countTypes('fpm'), 6, SAFETY, 3, true],
+  ['PLN-002', 'Standby Generator Monthly Run Test', 1, 'Monthly', countTypes('gen'), 9, TECH, 5, true],
+  ['PLN-003', 'Quarterly HVAC Preventive Inspection', 2, 'Quarterly', countTypes('chl', 'ahu', 'ac'), 21, FACILITIES, 7, true],
+  ['PLN-004', 'Annual Electrical Statutory Inspection', 3, 'Annually', countTypes('trf', 'ups'), 34, PLANNER, 14, true],
+  ['PLN-005', 'Forklift Daily Pre-use Checks', 4, 'Daily', countTypes('flt', 'pjk'), 1, LOGISTICS, 0, true],
+  ['PLN-006', 'Fire Alarm Panel Weekly Test', 0, 'Weekly', countTypes('fap'), 4, SAFETY, 1, false]
 ];
 
 export const INSPECTION_PLANS: InspectionPlan[] = PLAN_SEEDS.map(([code, name, typeIdx, frequency, assets, nextDue, inspector, lead, active], i) => {
   const type = INSPECTION_TYPES[typeIdx]!;
   return {
-    ...audit(`pln-${i + 1}`, active ? 'Active' : 'Inactive', 160 - i * 9, AHMED, 12 + i),
+    ...audit(`pln-${i + 1}`, active ? 'Active' : 'Inactive', 160 - i * 9, PLANNER, 12 + i),
     planCode: code,
     planName: name,
     inspectionTypeName: type.inspectionTypeName,
@@ -324,10 +328,13 @@ function responsesFor(checklistCode: string, answers: Record<string, [string, st
 function signOff(state: 'done' | 'review' | 'pending', inspector: string, signedOffset: number): SignOffStep[] {
   return [
     { role: 'Inspector', name: inspector, state: state === 'pending' ? 'Pending' : 'Signed', signedAt: state === 'pending' ? null : at(signedOffset, '15:30') },
-    { role: 'Supervisor', name: AHMED, state: state === 'done' ? 'Signed' : state === 'review' ? 'Awaiting review' : 'Pending', signedAt: state === 'done' ? at(signedOffset + 1, '10:05') : null },
-    { role: 'Quality Approver', name: FATIMA, state: state === 'done' ? 'Signed' : 'Pending', signedAt: state === 'done' ? at(signedOffset + 1, '14:20') : null }
+    { role: 'Supervisor', name: PLANNER, state: state === 'done' ? 'Signed' : state === 'review' ? 'Awaiting review' : 'Pending', signedAt: state === 'done' ? at(signedOffset + 1, '10:05') : null },
+    { role: 'Quality Approver', name: QUALITY, state: state === 'done' ? 'Signed' : 'Pending', signedAt: state === 'done' ? at(signedOffset + 1, '14:20') : null }
   ];
 }
+
+/** Inspector names in the sample data are SAMPLE_PEOPLE names already; kept as a map in case a page needs a different display name. */
+const SAMPLE_INSPECTION_INSPECTORS: Record<string, string> = {};
 
 interface InspSeed {
   seq: number;
@@ -345,49 +352,87 @@ interface InspSeed {
   trigger: string;
   answers?: Record<string, [string, string, string?]>;
   findings: number;
+  typeIdx: number;
+  checklist: string;
+  result: string | null;
 }
-
-const HO = 'Head Office';
-const DC = 'Data Center';
-const WH = 'Central Warehouse';
 
 const TYPE_SHORT = ['Safety', 'Condition', 'Preventive', 'Statutory', 'Pre-use'];
 
-const INSPECTION_SEEDS: InspSeed[] = [
-  // Completed
-  { seq: 121, title: 'Monthly fire pump test - FP-00056', plan: 0, status: 'Completed', priority: 'Critical', asset: ['FP-00056', 'Fire Pump', 'Building A - Basement'], site: HO, dueOffset: -24, inspector: OMAR, team: 'Fire Safety Team', department: 'EHS', trigger: 'Scheduled', findings: 0,
-    answers: { 'ITK-002': ['', 'Pass'], 'ITK-014': ['', 'Pass'], 'ITK-001': ['8.6', 'Pass'], 'ITK-003': ['', 'Pass', 'Cut-in at 6.8 bar'], 'ITK-016': ['Pump room clean, test line valve tagged.', 'Pass'] } },
-  { seq: 124, title: 'Generator run test - GEN-00045', plan: 1, status: 'Completed', priority: 'High', asset: ['GEN-00045', 'Diesel Generator 250 kVA', 'Building C - Electrical Room'], site: HO, dueOffset: -20, inspector: REX, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 1,
-    answers: { 'ITK-004': ['', 'Pass'], 'ITK-005': ['23.4', 'Fail', 'Battery charger output low; batteries 4 years old.'], 'ITK-007': ['', 'Pass'], 'ITK-006': ['401', 'Pass'], 'ITK-013': ['9', 'Pass'], 'ITK-016': ['Run for 30 min on load bank, no alarms.', 'Pass'] } },
-  { seq: 129, title: 'Quarterly HVAC inspection - HVAC-00112 Chiller', plan: 2, status: 'Completed', priority: 'Medium', asset: ['HVAC-00112', 'HVAC Chiller', 'Building B - Roof'], site: HO, dueOffset: -15, inspector: PRIYA, team: 'HVAC Team', department: 'Facilities', trigger: 'Scheduled', findings: 1,
-    answers: { 'ITK-008': ['6.4', 'Pass'], 'ITK-009': ['5.8', 'Fail', 'Elevated vibration on compressor 2 drive end.'], 'ITK-010': ['', 'Pass'], 'ITK-002': ['', 'Pass'], 'ITK-016': ['Recommend bearing analysis on compressor 2.', 'Pass'] } },
-  { seq: 133, title: 'Transformer statutory inspection - TRF-00072', plan: 3, status: 'Completed', priority: 'High', asset: ['TRF-00072', 'Transformer 500 kVA', 'Building C - Electrical Room'], site: HO, dueOffset: -9, inspector: AHMED, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 1,
-    answers: { 'ITK-012': ['72', 'Pass'], 'ITK-013': ['21', 'Fail', 'Hot spot on LV phase B lug.'], 'ITK-011': ['', 'N/A', 'No UPS on this feeder.'], 'ITK-005': ['', 'N/A'], 'ITK-016': ['Permit PTW-2026-0412 closed.', 'Pass'] } },
-  { seq: 137, title: 'Forklift pre-use check - FLT-00021', plan: 4, status: 'Completed', priority: 'High', asset: ['FLT-00021', 'Forklift - Electric', 'Warehouse - Bay 3'], site: WH, dueOffset: -2, inspector: SARAH, team: 'Warehouse Operations', department: 'Operations', trigger: 'Scheduled', findings: 1,
-    answers: { 'ITK-015': ['', 'Fail', 'Reverse alarm not sounding.'], 'ITK-005': ['25.1', 'Pass'], 'ITK-002': ['', 'Pass'], 'ITK-016': ['Forklift tagged out until alarm replaced.', 'Pass'] } },
-  // In progress
-  { seq: 141, title: 'UPS battery inspection - UPS-00078', plan: 3, status: 'In Progress', priority: 'High', asset: ['UPS-00078', 'UPS 100 kVA', 'Data Center - Building A - DC Room'], site: DC, dueOffset: 0, startTime: '08:30', inspector: AHMED, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 1,
-    answers: { 'ITK-012': ['', 'N/A', 'No transformer at this location.'], 'ITK-013': ['7', 'Pass'], 'ITK-011': ['7.2', 'Fail', 'Block 14 above limit.'] } },
-  { seq: 142, title: 'Fire alarm panel check - FP-00061', plan: 5, status: 'In Progress', priority: 'Critical', asset: ['FP-00061', 'Fire Alarm Panel', 'Building A - Security Room'], site: HO, dueOffset: 0, startTime: '10:00', inspector: OMAR, team: 'Fire Safety Team', department: 'EHS', trigger: 'Manual', findings: 0,
-    answers: { 'ITK-002': ['', 'N/A'], 'ITK-014': ['', 'Pass'] } },
-  // Scheduled (one already past due, shows as Overdue)
-  { seq: 138, title: 'Generator run test - GEN-00052', plan: 1, status: 'Scheduled', priority: 'High', asset: ['GEN-00052', 'Gas Generator 500 kVA', 'Building B - Plant Room'], site: HO, dueOffset: -3, startTime: '09:00', inspector: REX, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 0 },
-  { seq: 143, title: 'Monthly fire pump test - FP-00056', plan: 0, status: 'Scheduled', priority: 'Critical', asset: ['FP-00056', 'Fire Pump', 'Building A - Basement'], site: HO, dueOffset: 1, startTime: '09:30', inspector: OMAR, team: 'Fire Safety Team', department: 'EHS', trigger: 'Scheduled', findings: 0 },
-  { seq: 144, title: 'Forklift pre-use check - FLT-00033', plan: 4, status: 'Scheduled', priority: 'High', asset: ['FLT-00033', 'Pallet Jack - Electric', 'Warehouse - Bay 1'], site: WH, dueOffset: 1, startTime: '07:00', inspector: SARAH, team: 'Warehouse Operations', department: 'Operations', trigger: 'Scheduled', findings: 0 },
-  { seq: 145, title: 'Quarterly HVAC inspection - HVAC-00118 AHU', plan: 2, status: 'Scheduled', priority: 'Medium', asset: ['HVAC-00118', 'Air Handling Unit', 'Building B - Plant Room'], site: HO, dueOffset: 4, startTime: '11:00', inspector: PRIYA, team: 'HVAC Team', department: 'Facilities', trigger: 'Scheduled', findings: 0 },
-  { seq: 146, title: 'Generator run test - GEN-00045', plan: 1, status: 'Scheduled', priority: 'High', asset: ['GEN-00045', 'Diesel Generator 250 kVA', 'Building C - Electrical Room'], site: HO, dueOffset: 9, startTime: '14:00', inspector: REX, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 0 },
-  { seq: 147, title: 'Transformer statutory inspection - TRF-00067', plan: 3, status: 'Scheduled', priority: 'High', asset: ['TRF-00067', 'Transformer 1 MVA', 'Substation 1'], site: DC, dueOffset: 12, startTime: '08:00', inspector: AHMED, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 0 },
-  { seq: 139, title: 'Split AC condition check - AC-00311', plan: null, status: 'Overdue', priority: 'Medium', asset: ['AC-00311', 'Split AC - 5 Ton', 'Building C - 2nd Floor'], site: HO, dueOffset: -6, startTime: '13:00', inspector: PRIYA, team: 'HVAC Team', department: 'Facilities', trigger: 'Event', findings: 0 },
-  // Draft and cancelled
-  { seq: 148, title: 'Solar array condition survey - SOL-00456', plan: null, status: 'Draft', priority: 'Low', asset: ['SOL-00456', 'Solar Panel - 550W', 'Building B - Roof'], site: HO, dueOffset: 18, inspector: PRIYA, team: 'Facilities Team', department: 'Facilities', trigger: 'Manual', findings: 0 },
-  { seq: 135, title: 'UPS battery inspection - UPS-00081', plan: 3, status: 'Cancelled', priority: 'Medium', asset: ['UPS-00081', 'UPS 60 kVA', 'Building A - Ground Floor'], site: HO, dueOffset: -5, inspector: AHMED, team: 'Electrical Team', department: 'Maintenance & Engineering', trigger: 'Scheduled', findings: 0 }
-];
+/** Inspection type (index into INSPECTION_TYPES) and the team per asset type. */
+const INSPECTION_KIND: Record<string, { type: number; team: string; department: string; plan: number | null }> = {
+  fpm: { type: 0, team: 'Fire Safety Team', department: 'Safety', plan: 0 },
+  fap: { type: 0, team: 'Fire Safety Team', department: 'Safety', plan: 5 },
+  gen: { type: 1, team: 'Electrical Team', department: 'Maintenance', plan: 1 },
+  chl: { type: 2, team: 'HVAC Team', department: 'Facilities', plan: 2 },
+  ahu: { type: 2, team: 'HVAC Team', department: 'Facilities', plan: 2 },
+  ac: { type: 2, team: 'HVAC Team', department: 'Facilities', plan: 2 },
+  trf: { type: 3, team: 'Electrical Team', department: 'Maintenance', plan: 3 },
+  ups: { type: 3, team: 'Electrical Team', department: 'Maintenance', plan: 3 },
+  flt: { type: 4, team: 'Warehouse Operations', department: 'Logistics', plan: 4 },
+  pjk: { type: 4, team: 'Warehouse Operations', department: 'Logistics', plan: 4 },
+  trl: { type: 4, team: 'Warehouse Operations', department: 'Logistics', plan: null }
+};
+const GENERIC_KIND = { type: 2, team: 'Facilities Team', department: 'Facilities', plan: null as number | null };
+
+/** Checklist per asset type (CHK-006, the generic condition survey, for types without their own). */
+const CHECKLIST_OF_TYPE: Record<string, string> = { fpm: 'CHK-001', fap: 'CHK-001', gen: 'CHK-002', chl: 'CHK-003', ahu: 'CHK-003', ac: 'CHK-003', trf: 'CHK-004', ups: 'CHK-004', flt: 'CHK-005', pjk: 'CHK-005', trl: 'CHK-005' };
+
+/** A reading inside the acceptance range (or a pass) for every task of a checklist; `failTask` gets an out-of-limits reading. */
+function answersFor(checklistCode: string, upTo: number, failTask: number, remarks = false): Record<string, [string, string, string?]> {
+  const out: Record<string, [string, string, string?]> = {};
+  const tasks = checklistByCode.get(checklistCode)!.sections.flatMap((sec) => sec.tasks);
+  tasks.slice(0, upTo).forEach((ct, i) => {
+    const t = taskByCode.get(ct.taskCode)!;
+    if (i === failTask) {
+      out[t.taskCode] = t.responseType === 'Numeric' ? [String(Math.round(((t.maxValue ?? 10) * 1.25) * 10) / 10), 'Fail', 'Reading outside the acceptance limits.'] : ['', 'Fail', 'Does not meet the acceptance criteria.'];
+    } else if (t.responseType === 'Numeric') {
+      out[t.taskCode] = [String(Math.round((((t.minValue ?? 0) + (t.maxValue ?? 10)) / 2) * 10) / 10), 'Pass'];
+    } else if (t.responseType === 'Text') {
+      out[t.taskCode] = ['No further observations.', 'Pass'];
+    } else {
+      out[t.taskCode] = ['', 'Pass'];
+    }
+  });
+  if (remarks) out[tasks[tasks.length - 1]!.taskCode] = ['Minor wear noted; monitor at the next inspection.', 'Pass'];
+  return out;
+}
+
+const INSPECTION_SEEDS: InspSeed[] = SAMPLE_INSPECTIONS.map((x, i) => {
+  const a = sampleAssetByTag(x.assetTag)!;
+  const kind = INSPECTION_KIND[a.typeKey] ?? GENERIC_KIND;
+  const checklist = CHECKLIST_OF_TYPE[a.typeKey] ?? 'CHK-006';
+  const tasks = checklistByCode.get(checklist)!.sections.flatMap((sec) => sec.tasks).length;
+  const failing = x.result === 'Fail';
+  const remarks = x.result === 'Pass with remarks';
+  const inspector = SAMPLE_INSPECTION_INSPECTORS[x.inspector] ?? x.inspector;
+  return {
+    seq: i + 1,
+    title: x.title,
+    plan: kind.plan,
+    status: x.status,
+    priority: a.criticality,
+    asset: [a.tag, a.name, `${a.building} - ${a.zone}`],
+    site: a.siteName,
+    dueOffset: x.dayOffset,
+    startTime: ['08:00', '09:00', '10:30', '13:00', '14:30'][i % 5],
+    inspector,
+    team: kind.team,
+    department: kind.department,
+    trigger: kind.plan === null ? 'Manual' : 'Scheduled',
+    findings: failing || remarks ? 1 : 0,
+    answers: x.status === 'Completed' ? answersFor(checklist, tasks, failing ? 0 : -1, remarks) : x.status === 'In Progress' ? answersFor(checklist, 1, -1) : undefined,
+    typeIdx: kind.type,
+    checklist,
+    result: x.result
+  };
+});
 
 export const INSPECTIONS: Inspection[] = INSPECTION_SEEDS.map((s, i) => {
   const plan = s.plan !== null ? INSPECTION_PLANS[s.plan]! : null;
-  const typeIdx = plan ? PLAN_SEEDS[s.plan!]![2] : 2;
+  const typeIdx = s.typeIdx;
   const type = INSPECTION_TYPES[typeIdx]!;
-  const checklistCode = s.asset[0].startsWith('SOL') ? 'CHK-006' : plan ? plan.checklistCode : type.defaultChecklistCode;
+  const checklistCode = s.checklist;
   const chk = checklistByCode.get(checklistCode)!;
   const completed = s.status === 'Completed';
   const started = completed || s.status === 'In Progress';
@@ -395,7 +440,7 @@ export const INSPECTIONS: Inspection[] = INSPECTION_SEEDS.map((s, i) => {
   const [h, m] = start.split(':').map(Number);
   const end = `${pad(Math.min(h! + 2, 23))}:${pad(m!)}`;
   return {
-    ...audit(`ins-${s.seq}`, s.status, Math.max(4, -s.dueOffset + 10), AHMED, completed ? -s.dueOffset - 1 : s.status === 'In Progress' ? 0 : undefined),
+    ...audit(`ins-${s.seq}`, s.status, Math.max(4, -s.dueOffset + 10), PLANNER, completed ? -s.dueOffset - 1 : s.status === 'In Progress' ? 0 : undefined),
     inspectionCode: `INS-${YEAR}-${String(s.seq).padStart(4, '0')}`,
     title: s.title,
     inspectionTypeName: type.inspectionTypeName,
@@ -409,7 +454,7 @@ export const INSPECTIONS: Inspection[] = INSPECTION_SEEDS.map((s, i) => {
     description: `${type.inspectionTypeName} of ${s.asset[1]} (${s.asset[0]}) at ${s.site}, ${s.asset[2]}.`,
     scope: 'Asset-based',
     category: type.category,
-    referenceStandard: ['NFPA 25', 'ISO 8528', 'ASHRAE 180', 'IEC 60076 / DEWA Regulations', 'ISO 3691'][typeIdx]!,
+    referenceStandard: ['NFPA 25', 'ISO 8528', 'ASHRAE 180', 'IEC 60076', 'ISO 3691'][typeIdx]!,
     permitRequired: type.permitRequired,
     evidenceRequired: type.photoEvidenceOnFailure,
     assetCode: s.asset[0],
@@ -454,15 +499,36 @@ interface FindingSeed {
 
 const STEP_STATUS = { Open: 'Open', Action: 'In Progress', Verify: 'Pending Verification', Closed: 'Closed' } as const;
 
-const FINDING_SEEDS: FindingSeed[] = [
-  { seq: 81, ins: 124, task: 'ITK-005', title: 'Generator starter battery voltage below limit', severity: 'High', step: 'Closed', dueOffset: -12, owner: REX, recorded: '23.4 V', acceptance: '24 to 28.5 V', observation: 'Starter battery voltage measured 23.4 V with charger connected; charger float output low.', action: 'Replace starter batteries and recalibrate charger float voltage.', wo: 'WO-2026-0412', woStatus: 'Completed' },
-  { seq: 84, ins: 129, task: 'ITK-009', title: 'High compressor vibration on chiller HVAC-00112', severity: 'High', step: 'Action', overdue: true, dueOffset: -2, owner: PRIYA, recorded: '5.8 mm/s', acceptance: '0 to 4.5 mm/s', observation: 'Overall velocity on compressor 2 drive-end bearing 5.8 mm/s, trending up from 3.9 mm/s last quarter.', action: 'Carry out bearing spectrum analysis and replace drive-end bearing if defect frequencies confirmed.', wo: 'WO-2026-0431', woStatus: 'In Progress' },
-  { seq: 86, ins: 133, task: 'ITK-013', title: 'Hot spot on transformer LV phase B termination', severity: 'Critical', step: 'Verify', dueOffset: 2, owner: AHMED, recorded: '21 °C rise', acceptance: '0 to 15 °C rise', observation: 'Thermal scan shows 21 °C rise on LV phase B lug of TRF-00072 at 68% load.', action: 'Isolate under permit, clean and re-torque LV phase B lug; rescan under load.', wo: 'WO-2026-0438', woStatus: 'Completed' },
-  { seq: 87, ins: 137, task: 'ITK-015', title: 'Forklift reverse alarm not working', severity: 'Critical', step: 'Action', dueOffset: 1, owner: SARAH, recorded: 'Fail', acceptance: 'Pass', observation: 'Reverse alarm on FLT-00021 does not sound when reverse is selected. Unit tagged out.', action: 'Replace reverse alarm buzzer and test all warning devices before return to service.', wo: 'WO-2026-0446', woStatus: 'Open' },
-  { seq: 88, ins: 141, task: 'ITK-011', title: 'UPS battery block 14 internal resistance high', severity: 'High', step: 'Open', dueOffset: 7, owner: AHMED, recorded: '7.2 mΩ', acceptance: '0 to 6 mΩ', observation: 'Block 14 of string A reads 7.2 mΩ; string average 4.6 mΩ.', action: 'Raise work order to replace block 14 and re-test the string.', wo: '', woStatus: 'Not Created' },
-  { seq: 79, ins: 121, task: 'ITK-016', title: 'Fire pump room emergency light faulty', severity: 'Medium', step: 'Closed', dueOffset: -18, owner: OMAR, recorded: 'Observation', acceptance: 'Pass', observation: 'Emergency light above the pump controller did not illuminate on test.', action: 'Replace emergency light fitting.', wo: 'WO-2026-0398', woStatus: 'Completed' },
-  { seq: 89, ins: 129, task: 'ITK-010', title: 'Minor corrosion on condenser coil fins', severity: 'Low', step: 'Open', dueOffset: 25, owner: PRIYA, recorded: 'Observation', acceptance: 'Pass', observation: 'Light corrosion on the lower row of condenser fins on the west side.', action: 'Apply coil coating during next quarterly service.', wo: '', woStatus: 'Not Created' }
-];
+const STEPS: FindingSeed['step'][] = ['Action', 'Closed', 'Verify', 'Open'];
+
+/** One finding per inspection that failed or passed with remarks (4 in the sample dataset). */
+const FINDING_SEEDS: FindingSeed[] = INSPECTION_SEEDS.filter((x) => x.findings > 0).map((x, k) => {
+  const failing = x.result === 'Fail';
+  const ins = INSPECTION_SEEDS.indexOf(x);
+  const checklistTasks = checklistByCode.get(x.checklist)!.sections.flatMap((sec) => sec.tasks);
+  const task = failing ? checklistTasks[0]! : checklistTasks[checklistTasks.length - 1]!;
+  const t = taskByCode.get(task.taskCode)!;
+  const wo = SAMPLE_WORK_ORDERS.find((w) => w.assetTag === x.asset[0]);
+  const step = STEPS[k % STEPS.length]!;
+  const reading = failing && t.responseType === 'Numeric' ? `${Math.round((t.maxValue ?? 10) * 1.25 * 10) / 10} ${t.unit}`.trim() : failing ? 'Fail' : 'Observation';
+  return {
+    seq: 80 + k,
+    ins: ins + 1,
+    task: task.taskCode,
+    title: failing ? `${t.taskTitle} outside limits - ${x.asset[1]}` : `Minor wear noted - ${x.asset[1]}`,
+    severity: failing ? (x.priority === 'Critical' ? 'Critical' : 'High') : 'Low',
+    step,
+    overdue: k === 0,
+    dueOffset: step === 'Closed' ? x.dueOffset + 6 : k === 0 ? -2 : 3 + k * 5,
+    owner: x.inspector,
+    recorded: reading,
+    acceptance: failing && t.responseType === 'Numeric' ? `${t.minValue ?? 0} to ${t.maxValue} ${t.unit}`.trim() : 'Pass',
+    observation: failing ? `${t.taskTitle} did not meet the acceptance criteria on ${x.asset[0]} (${x.asset[2]}).` : `Minor wear observed on ${x.asset[0]}; no immediate action needed.`,
+    action: failing ? `Investigate and correct, then re-inspect ${x.asset[1]}.` : 'Monitor and re-check at the next scheduled inspection.',
+    wo: wo && step !== 'Open' ? wo.code : '',
+    woStatus: wo && step !== 'Open' ? wo.status : ''
+  };
+});
 
 export const INSPECTION_FINDINGS: InspectionFinding[] = FINDING_SEEDS.map((f) => {
   const ins = inspByCode.get(insCode(f.ins))!;
@@ -472,7 +538,7 @@ export const INSPECTION_FINDINGS: InspectionFinding[] = FINDING_SEEDS.map((f) =>
   const activity = [{ at: raised, by: ins.assignedTo, text: `Finding raised from ${ins.inspectionCode} (${task.taskCode}).` }];
   if (f.step !== 'Open') activity.push({ at: at(Math.min(-1, f.dueOffset - 6), '11:20'), by: f.owner, text: `Corrective action started${f.wo ? `, work order ${f.wo} raised` : ''}.` });
   if (f.step === 'Verify' || f.step === 'Closed') activity.push({ at: at(Math.min(-1, f.dueOffset - 2), '15:45'), by: f.owner, text: 'Submitted for verification.' });
-  if (f.step === 'Closed') activity.push({ at: at(f.dueOffset, '10:30'), by: AHMED, text: 'Verified and closed.' });
+  if (f.step === 'Closed') activity.push({ at: at(f.dueOffset, '10:30'), by: PLANNER, text: 'Verified and closed.' });
   return {
     ...audit(`fnd-${f.seq}`, status, 30, ins.assignedTo, 1),
     createdAt: raised,
@@ -498,7 +564,7 @@ export const INSPECTION_FINDINGS: InspectionFinding[] = FINDING_SEEDS.map((f) =>
     inspectorName: ins.assignedTo,
     inspectorRole: 'Inspector',
     inspectorSignedAt: f.step === 'Open' ? null : at(Math.min(-1, f.dueOffset - 2), '15:45'),
-    verifierName: f.step === 'Closed' ? AHMED : '',
+    verifierName: f.step === 'Closed' ? PLANNER : '',
     verifierRole: f.step === 'Closed' ? 'Maintenance Manager' : '',
     verifierSignedAt: f.step === 'Closed' ? at(f.dueOffset, '10:30') : null,
     stampName: f.step === 'Closed' ? 'Facilities Management' : '',
@@ -511,13 +577,13 @@ export const INSPECTION_FINDINGS: InspectionFinding[] = FINDING_SEEDS.map((f) =>
 type InstrumentSeed = [code: string, name: string, serial: string, location: string, range: string, unit: string, tolerance: string, months: number, provider: string, providerType: string, assignedTo: string, lastOffset: number, result: string, ref: number[]];
 
 const INSTRUMENT_SEEDS: InstrumentSeed[] = [
-  ['PG-001', 'Digital Pressure Gauge', 'WK-PG-22814', 'Head Office - Building A - Basement', '0 - 16', 'bar', '±0.05 bar', 12, 'Emirates Calibration Lab', 'Service Provider', OMAR, -300, 'Pass', [0, 4, 8, 12, 16]],
-  ['MM-002', 'True RMS Multimeter Fluke 87V', 'FL-87V-55102', 'Head Office - Building C - Electrical Room', '0 - 1000', 'V', '±0.5 %', 12, 'Emirates Calibration Lab', 'Service Provider', REX, -350, 'Pass', [10, 100, 230, 400, 750]],
-  ['TC-003', 'Thermal Imaging Camera FLIR E8', 'FLIR-E8-90311', 'Head Office - Tool Store', '-20 - 250', '°C', '±2 °C', 12, 'Al Futtaim Testing Services', 'Service Provider', AHMED, -100, 'Pass', [0, 50, 100, 150]],
-  ['VA-004', 'Vibration Analyser SKF Microlog', 'SKF-CMXA-4471', 'Head Office - Building B - Plant Room', '0 - 50', 'mm/s', '±5 %', 6, 'In-house Reliability Lab', 'In-house', PRIYA, -200, 'Pass', [1, 5, 10, 25]],
-  ['IR-005', 'Insulation Resistance Tester Megger MIT525', 'MEG-525-1180', 'Data Center - Building A - DC Room', '0 - 10000', 'MΩ', '±5 %', 12, 'Emirates Calibration Lab', 'Service Provider', AHMED, -380, 'Pass', [10, 100, 1000, 5000]],
-  ['BA-006', 'Battery Impedance Analyser', 'HIO-BT3554-772', 'Data Center - Building A - DC Room', '0 - 3000', 'mΩ', '±1 %', 12, 'In-house Reliability Lab', 'In-house', AHMED, -90, 'Fail', [1, 10, 100]],
-  ['TP-007', 'Reference Temperature Probe', 'TP-PT100-3309', 'Head Office - Building B - Roof', '-50 - 200', '°C', '±0.3 °C', 6, 'In-house Reliability Lab', 'In-house', PRIYA, -40, 'Pass', [0, 25, 100]]
+  ['PG-001', 'Digital Pressure Gauge', 'WK-PG-22814', 'Riverside Plant - Utility Block', '0 - 16', 'bar', '±0.05 bar', 12, 'Apex Calibration Lab', 'Service Provider', SAFETY, -300, 'Pass', [0, 4, 8, 12, 16]],
+  ['MM-002', 'True RMS Multimeter Fluke 87V', 'FL-87V-55102', 'Riverside Plant - Electrical Room', '0 - 1000', 'V', '±0.5 %', 12, 'Apex Calibration Lab', 'Service Provider', TECH, -350, 'Pass', [10, 100, 230, 400, 750]],
+  ['TC-003', 'Thermal Imaging Camera FLIR E8', 'FLIR-E8-90311', 'Riverside Plant - Tool Store', '-20 - 250', '°C', '±2 °C', 12, 'Summit Test Services', 'Service Provider', PLANNER, -100, 'Pass', [0, 50, 100, 150]],
+  ['VA-004', 'Vibration Analyser SKF Microlog', 'SKF-CMXA-4471', 'Riverside Plant - Plant Room', '0 - 50', 'mm/s', '±5 %', 6, 'In-house Reliability Lab', 'In-house', FACILITIES, -200, 'Pass', [1, 5, 10, 25]],
+  ['IR-005', 'Insulation Resistance Tester Megger MIT525', 'MEG-525-1180', 'Tech Park Office - Server Room', '0 - 10000', 'MΩ', '±5 %', 12, 'Apex Calibration Lab', 'Service Provider', PLANNER, -380, 'Pass', [10, 100, 1000, 5000]],
+  ['BA-006', 'Battery Impedance Analyser', 'HIO-BT3554-772', 'Tech Park Office - Server Room', '0 - 3000', 'mΩ', '±1 %', 12, 'In-house Reliability Lab', 'In-house', PLANNER, -90, 'Fail', [1, 10, 100]],
+  ['TP-007', 'Reference Temperature Probe', 'TP-PT100-3309', 'Riverside Plant - Roof', '-50 - 200', '°C', '±0.3 °C', 6, 'In-house Reliability Lab', 'In-house', FACILITIES, -40, 'Pass', [0, 25, 100]]
 ];
 
 function addMonths(offsetDays: number, months: number): number {
@@ -529,13 +595,13 @@ function addMonths(offsetDays: number, months: number): number {
 }
 
 const CAL_META: Record<string, [category: string, manufacturer: string, model: string, department: string, asset: string]> = {
-  'PG-001': ['Pressure', 'WIKA', 'CPG1500', 'Maintenance', 'AST-ME-001021'],
-  'MM-002': ['Electrical', 'Fluke', '87V', 'Maintenance', 'AST-EL-002345'],
-  'TC-003': ['Temperature', 'FLIR', 'E8', 'Reliability', 'AST-EL-002410'],
-  'VA-004': ['Vibration', 'SKF', 'Microlog CMXA', 'Reliability', 'AST-ME-001388'],
-  'IR-005': ['Electrical', 'Megger', 'MIT525', 'Maintenance', 'AST-EL-002199'],
-  'BA-006': ['Electrical', 'Hioki', 'BT3554', 'Data Center', 'AST-EL-002871'],
-  'TP-007': ['Temperature', 'Fluke', 'PT100', 'Reliability', 'AST-ME-001502']
+  'PG-001': ['Pressure', 'WIKA', 'CPG1500', 'Maintenance', 'TL-0001'],
+  'MM-002': ['Electrical', 'Fluke', '87V', 'Maintenance', 'TL-0002'],
+  'TC-003': ['Temperature', 'FLIR', 'E8', 'Reliability', 'TL-0003'],
+  'VA-004': ['Vibration', 'SKF', 'Microlog CMXA', 'Reliability', 'TL-0004'],
+  'IR-005': ['Electrical', 'Megger', 'MIT525', 'Maintenance', 'TL-0005'],
+  'BA-006': ['Electrical', 'Hioki', 'BT3554', 'IT', 'TL-0006'],
+  'TP-007': ['Temperature', 'Fluke', 'PT100', 'Reliability', 'TL-0007']
 };
 
 export const CALIBRATION_INSTRUMENTS: CalibrationInstrument[] = INSTRUMENT_SEEDS.map(
@@ -546,7 +612,7 @@ export const CALIBRATION_INSTRUMENTS: CalibrationInstrument[] = INSTRUMENT_SEEDS
     const cert = `CAL-${YEAR}-${String(310 + i * 7).padStart(4, '0')}`;
     const drift = (r: number, k: number) => Math.round((r + (r || 1) * 0.004 * (k % 2 ? 1 : -1)) * 1000) / 1000;
     return {
-      ...audit(`cal-${i + 1}`, status, 400, AHMED, -lastOffset),
+      ...audit(`cal-${i + 1}`, status, 400, PLANNER, -lastOffset),
       instrumentCode: code,
       instrumentName: name,
       category: meta[0],
@@ -575,8 +641,8 @@ export const CALIBRATION_INSTRUMENTS: CalibrationInstrument[] = INSTRUMENT_SEEDS
       referenceCertificate: providerType === 'In-house' ? `REF-${YEAR - 1}-0088` : `ENAS-CL-${1040 + i}`,
       validAtCalibration: true,
       history: [
-        { date: day(lastOffset), result, certificate: cert, performedBy: providerType === 'In-house' ? PRIYA : provider },
-        { date: day(lastOffset - months * 30), result: 'Pass', certificate: `CAL-${YEAR - 1}-${String(280 + i * 7).padStart(4, '0')}`, performedBy: providerType === 'In-house' ? PRIYA : provider }
+        { date: day(lastOffset), result, certificate: cert, performedBy: providerType === 'In-house' ? FACILITIES : provider },
+        { date: day(lastOffset - months * 30), result: 'Pass', certificate: `CAL-${YEAR - 1}-${String(280 + i * 7).padStart(4, '0')}`, performedBy: providerType === 'In-house' ? FACILITIES : provider }
       ]
     };
   }
@@ -594,17 +660,17 @@ function signatureSvg(name: string): string {
 type SignatureSeed = [code: string, kind: string, user: string, name: string, role: string, department: string, authorizedRole: string, stamp: string, active: boolean];
 
 const SIGNATURE_SEEDS: SignatureSeed[] = [
-  ['SIG-001', 'Signature', AHMED, AHMED, 'Maintenance Supervisor', 'Maintenance & Engineering', 'Supervisor', 'STP-001', true],
-  ['SIG-002', 'Signature', OMAR, OMAR, 'Fire Safety Officer', 'EHS', 'Inspector', 'STP-002', true],
-  ['SIG-003', 'Signature', PRIYA, PRIYA, 'HVAC Engineer', 'Facilities', 'Inspector', '', true],
-  ['SIG-004', 'Signature', FATIMA, FATIMA, 'Quality Manager', 'Quality', 'Quality Approver', 'STP-001', true],
-  ['SIG-005', 'Signature', REX, REX, 'Electrical Technician', 'Maintenance & Engineering', 'Inspector', '', false],
-  ['STP-001', 'Stamp', '', 'Purple IQ Engineering - Approved', 'Company Stamp', 'Maintenance & Engineering', 'Supervisor', '', true],
-  ['STP-002', 'Stamp', '', 'Purple IQ EHS - Fire Safety', 'Department Stamp', 'EHS', 'Inspector', '', true]
+  ['SIG-001', 'Signature', PLANNER, PLANNER, 'Maintenance Planner', 'Maintenance', 'Supervisor', 'STP-001', true],
+  ['SIG-002', 'Signature', SAFETY, SAFETY, 'Fire Safety Officer', 'Safety', 'Inspector', 'STP-002', true],
+  ['SIG-003', 'Signature', FACILITIES, FACILITIES, 'HVAC Engineer', 'Facilities', 'Inspector', '', true],
+  ['SIG-004', 'Signature', QUALITY, QUALITY, 'Quality Manager', 'Quality', 'Quality Approver', 'STP-001', true],
+  ['SIG-005', 'Signature', TECH, TECH, 'Electrical Technician', 'Maintenance', 'Inspector', '', false],
+  ['STP-001', 'Stamp', '', 'Purple IQ Engineering - Approved', 'Company Stamp', 'Maintenance', 'Supervisor', '', true],
+  ['STP-002', 'Stamp', '', 'Purple IQ EHS - Fire Safety', 'Department Stamp', 'Safety', 'Inspector', '', true]
 ];
 
 export const SIGNATURES_AND_STAMPS: SignatureAndStamp[] = SIGNATURE_SEEDS.map(([code, kind, user, name, role, department, authorizedRole, stamp, active], i) => ({
-  ...audit(`sig-${i + 1}`, active ? 'Active' : 'Inactive', 190 - i * 5, AHMED, 20 + i),
+  ...audit(`sig-${i + 1}`, active ? 'Active' : 'Inactive', 190 - i * 5, PLANNER, 20 + i),
   signatureCode: code,
   kind,
   user,
@@ -643,7 +709,7 @@ const NOTIF_SEEDS: NotifSeed[] = [
 ];
 
 export const NOTIFICATION_TEMPLATES: NotificationTemplate[] = NOTIF_SEEDS.map(([code, name, event, channels, subject, body, recipients, cc, button, timing, active], i) => ({
-  ...audit(`nt-${i + 1}`, active ? 'Active' : 'Draft', 150 - i * 6, FATIMA, 8 + i * 2),
+  ...audit(`nt-${i + 1}`, active ? 'Active' : 'Draft', 150 - i * 6, QUALITY, 8 + i * 2),
   templateCode: code,
   templateName: name,
   event,
@@ -681,7 +747,7 @@ const REPORT_SEEDS: ReportSeed[] = [
 ];
 
 export const REPORT_TEMPLATES: ReportTemplate[] = REPORT_SEEDS.map(([code, title, typeIdx, format, size, orientation, color, version, status, photos], i) => ({
-  ...audit(`rt-${i + 1}`, status, 140 - i * 15, FATIMA, 5 + i * 3),
+  ...audit(`rt-${i + 1}`, status, 140 - i * 15, QUALITY, 5 + i * 3),
   reportTemplateCode: code,
   reportTitle: title,
   inspectionTypeName: INSPECTION_TYPES[typeIdx]!.inspectionTypeName,
@@ -706,10 +772,10 @@ export const REPORT_TEMPLATES: ReportTemplate[] = REPORT_SEEDS.map(([code, title
 type SeqSeed = [code: string, name: string, type: string, prefix: string, digits: number, running: number, reset: string, scope: string, active: boolean, records: [string, string][]];
 
 const SEQ_SEEDS: SeqSeed[] = [
-  ['NS-001', 'Inspection Number', 'Inspection', 'INS', 4, 149, 'Annually', 'Tenant-wide', true, INSPECTIONS.slice().sort((a, b) => b.inspectionCode.localeCompare(a.inspectionCode)).slice(0, 5).map((i) => [i.inspectionCode, i.title])],
-  ['NS-002', 'Inspection Plan Number', 'Plan', 'PLN', 3, 7, 'Never', 'Tenant-wide', true, INSPECTION_PLANS.slice().reverse().slice(0, 4).map((p) => [p.planCode, p.planName])],
-  ['NS-003', 'Finding Number', 'Finding', 'FND', 4, 90, 'Annually', 'Tenant-wide', true, INSPECTION_FINDINGS.slice().sort((a, b) => b.findingCode.localeCompare(a.findingCode)).slice(0, 5).map((f) => [f.findingCode, f.title])],
-  ['NS-004', 'Inspection Report Number', 'Report', 'INSR', 4, 64, 'Annually', 'Tenant-wide', true, [[`INSR-${YEAR}-0063`, 'Transformer statutory inspection - TRF-00072'], [`INSR-${YEAR}-0062`, 'Quarterly HVAC inspection - HVAC-00112 Chiller']]],
+  ['NS-001', 'Inspection Number', 'Inspection', 'INS', 4, INSPECTIONS.length + 1, 'Annually', 'Tenant-wide', true, INSPECTIONS.slice().sort((a, b) => b.inspectionCode.localeCompare(a.inspectionCode)).slice(0, 5).map((i) => [i.inspectionCode, i.title])],
+  ['NS-002', 'Inspection Plan Number', 'Plan', 'PLN', 3, INSPECTION_PLANS.length + 1, 'Never', 'Tenant-wide', true, INSPECTION_PLANS.slice().reverse().slice(0, 4).map((p) => [p.planCode, p.planName])],
+  ['NS-003', 'Finding Number', 'Finding', 'FND', 4, INSPECTION_FINDINGS.length + 1, 'Annually', 'Tenant-wide', true, INSPECTION_FINDINGS.slice().sort((a, b) => b.findingCode.localeCompare(a.findingCode)).slice(0, 5).map((f) => [f.findingCode, f.title])],
+  ['NS-004', 'Inspection Report Number', 'Report', 'INSR', 4, INSPECTIONS.filter((x) => x.status === 'Completed').length + 1, 'Annually', 'Tenant-wide', true, INSPECTIONS.filter((x) => x.status === 'Completed').slice(0, 2).map((x, k) => [`INSR-${YEAR}-${String(INSPECTIONS.filter((y) => y.status === 'Completed').length - k).padStart(4, '0')}`, x.title])],
   ['NS-005', 'Calibration Certificate Number', 'Calibration', 'CAL', 4, 353, 'Annually', 'Site-wide', false, [[`CAL-${YEAR}-0352`, 'Battery Impedance Analyser']]]
 ];
 
@@ -718,7 +784,7 @@ export const NUMBERING_SEQUENCES: NumberingSequence[] = SEQ_SEEDS.map(([code, na
   const format = yearFormat ? `${prefix}-{YYYY}-{SEQ}` : `${prefix}-{SEQ}`;
   const allocations = records.map(([reference, record], k) => ({ reference, record, allocatedAt: at(-(k * 3 + 1), '10:00'), state: k === 3 && type === 'Inspection' ? 'Cancelled' : 'Created' }));
   return {
-    ...audit(`ns-${i + 1}`, active ? 'Active' : 'Inactive', 300, AHMED, 1),
+    ...audit(`ns-${i + 1}`, active ? 'Active' : 'Inactive', 300, PLANNER, 1),
     sequenceCode: code,
     sequenceName: name,
     numberType: type,
@@ -730,7 +796,7 @@ export const NUMBERING_SEQUENCES: NumberingSequence[] = SEQ_SEEDS.map(([code, na
     runningNumber: running,
     resetFrequency: reset,
     scope,
-    timezone: 'Asia/Dubai',
+    timezone: 'Asia/Kolkata',
     format,
     generateOnFinalCreation: true,
     doNotReuse: true,
@@ -749,39 +815,35 @@ function week(workingDays: string[], start: string, end: string): WorkingDay[] {
   return WEEK.map((d) => ({ day: d, working: workingDays.includes(d), start: workingDays.includes(d) ? start : '', end: workingDays.includes(d) ? end : '' }));
 }
 
-const UAE_HOLIDAYS: [string, string][] = [
-  [`${YEAR}-12-02`, 'UAE National Day'],
-  [`${YEAR}-12-03`, 'UAE National Day Holiday'],
-  [`${YEAR + 1}-01-01`, "New Year's Day"]
+const NATIONAL_HOLIDAYS: [string, string][] = [
+  [`${YEAR + 1}-01-01`, "New Year's Day"],
+  [`${YEAR + 1}-01-26`, 'Republic Day'],
+  [`${YEAR}-12-25`, 'Christmas Day']
 ];
 
-const HO_HOLIDAYS: [string, string, string][] = [
+const PLANT_HOLIDAYS: [string, string, string][] = [
   [`${YEAR}-01-01`, "New Year's Day", 'Public'],
-  [`${YEAR}-03-23`, 'Ramadan Start', 'Religious'],
-  [`${YEAR}-04-20`, 'Eid al-Fitr (Day 1)', 'Public'],
-  [`${YEAR}-04-21`, 'Eid al-Fitr (Day 2)', 'Public'],
-  [`${YEAR}-04-22`, 'Eid al-Fitr (Day 3)', 'Public'],
-  [`${YEAR}-05-27`, 'Arafat Day', 'Religious'],
-  [`${YEAR}-05-28`, 'Eid al-Adha', 'Public'],
-  [`${YEAR}-05-29`, 'Eid al-Adha (Day 2)', 'Public'],
-  [`${YEAR}-05-30`, 'Eid al-Adha (Day 3)', 'Public'],
-  [`${YEAR}-12-01`, 'UAE Commemoration Day', 'National'],
-  [`${YEAR}-12-02`, 'UAE National Day', 'National'],
-  [`${YEAR}-12-03`, 'UAE National Day (Observed)', 'National']
+  [`${YEAR}-01-26`, 'Republic Day', 'National'],
+  [`${YEAR}-05-01`, 'Founders Day', 'Company'],
+  [`${YEAR}-08-15`, 'Independence Day', 'National'],
+  [`${YEAR}-10-02`, 'Gandhi Jayanti', 'National'],
+  [`${YEAR}-12-25`, 'Christmas Day', 'Public']
 ];
+
+const [SITE_PLANT, SITE_WAREHOUSE, SITE_OFFICE] = ['Riverside Plant', 'Central Warehouse', 'Tech Park Office'];
 
 export const WORKING_CALENDARS: WorkingCalendar[] = [
   {
-    ...audit('cal-ho', 'Active', 260, AHMED, 6),
+    ...audit('cal-ho', 'Active', 260, PLANNER, 6),
     calendarCode: 'CAL-001',
-    calendarName: 'Head Office Standard Calendar',
-    siteName: HO,
-    timezone: 'Asia/Dubai',
+    calendarName: 'Riverside Plant Standard Calendar',
+    siteName: SITE_PLANT,
+    timezone: 'Asia/Kolkata',
     effectiveFrom: `${YEAR}-01-01`,
     workingWeek: week(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '08:00', '17:00'),
     breakPeriod: '13:00 - 14:00',
     exceptions: [
-      ...HO_HOLIDAYS.map(([date, description, category]) => ({ date, description, duration: 'Full day', type: 'Holiday', category })),
+      ...PLANT_HOLIDAYS.map(([date, description, category]) => ({ date, description, duration: 'Full day', type: 'Holiday', category })),
       { date: day(10), description: 'Fire drill - inspections paused', duration: '09:00 - 11:00', type: 'Site exception' },
       { date: day(4), description: 'Saturday shutdown inspections', duration: 'Full day', type: 'Working override' }
     ],
@@ -798,11 +860,11 @@ export const WORKING_CALENDARS: WorkingCalendar[] = [
     isActive: true
   },
   {
-    ...audit('cal-dc', 'Active', 240, AHMED, 15),
+    ...audit('cal-dc', 'Active', 240, PLANNER, 15),
     calendarCode: 'CAL-002',
-    calendarName: 'Data Center 24x7 Calendar',
-    siteName: DC,
-    timezone: 'Asia/Dubai',
+    calendarName: 'Tech Park Service Desk 24x7 Calendar',
+    siteName: SITE_OFFICE,
+    timezone: 'Asia/Kolkata',
     effectiveFrom: `${YEAR}-01-01`,
     workingWeek: week(WEEK, '00:00', '23:59'),
     breakPeriod: '',
@@ -819,15 +881,15 @@ export const WORKING_CALENDARS: WorkingCalendar[] = [
     isActive: true
   },
   {
-    ...audit('cal-wh', 'Active', 200, SARAH, 30),
+    ...audit('cal-wh', 'Active', 200, LOGISTICS, 30),
     calendarCode: 'CAL-003',
-    calendarName: 'Warehouse Shift Calendar',
-    siteName: WH,
-    timezone: 'Asia/Dubai',
+    calendarName: 'Central Warehouse Shift Calendar',
+    siteName: SITE_WAREHOUSE,
+    timezone: 'Asia/Kolkata',
     effectiveFrom: `${YEAR}-03-01`,
     workingWeek: week(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], '06:00', '22:00'),
     breakPeriod: '12:30 - 13:00',
-    exceptions: UAE_HOLIDAYS.map(([date, description]) => ({ date, description, duration: 'Full day', type: 'Holiday', category: 'National' })),
+    exceptions: NATIONAL_HOLIDAYS.map(([date, description]) => ({ date, description, duration: 'Full day', type: 'Holiday', category: 'National' })),
     nonWorkingDayRule: 'Move to previous working day',
     dueDateCalculation: 'Working days',
     slaCalendar: 'Standard SLA',
@@ -842,7 +904,7 @@ export const WORKING_CALENDARS: WorkingCalendar[] = [
 ];
 
 /** Seed rows by API resource path. */
-export const INSPECTION_SEED: Record<string, InspectionAudit[]> = {
+export const INSPECTION_SEED: Record<string, InspectionAudit[]> = mockOnly(() => ({
   'inspection-types': INSPECTION_TYPES,
   'task-categories': TASK_CATEGORIES,
   'inspection-tasks': INSPECTION_TASKS,
@@ -856,4 +918,4 @@ export const INSPECTION_SEED: Record<string, InspectionAudit[]> = {
   'report-templates': REPORT_TEMPLATES,
   'numbering-sequences': NUMBERING_SEQUENCES,
   'holiday-and-working-calendars': WORKING_CALENDARS
-};
+}) as Record<string, InspectionAudit[]>, {});

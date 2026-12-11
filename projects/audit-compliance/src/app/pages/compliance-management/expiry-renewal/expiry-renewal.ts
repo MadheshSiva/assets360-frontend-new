@@ -5,7 +5,7 @@ import {
   FireExtinguisher, Forklift, Gauge, HardHat, History, Hourglass, Layers, List, LucideAngularModule, LucideIconData, Pencil, Plus, RefreshCw, Search,
   Settings, TriangleAlert, Truck, Upload, X, Zap
 } from 'lucide-angular';
-import { Kpi, MkKpis, MkPageHead, MkTimeline, MkToast, TimelineStep, Toast, Tone, aed, downloadCsv, num, pct } from '../../../kit';
+import { Kpi, MkKpis, MkPageHead, MkTimeline, MkToast, TimelineStep, Toast, Tone, inr, downloadCsv, num, pct } from '../../../kit';
 import { CM2_CRUMBS, Cm2Pager, Cm2Thumb, REF_TODAY, addDays, dLabel, daysLeft, downloadText, fileSize, pageRows } from '../cm2-common';
 import {
   AUTHORITIES, Bucket, CATEGORIES, EMPTY_ITEM_FORM, EXPIRY_TYPES, ExpDetailTab, ExpItem, ExpTab, ExpiryType, ItemForm, ItemKind, KIND_OPTIONS,
@@ -77,7 +77,7 @@ export class ExpiryRenewalPage {
   protected readonly dLabel = dLabel;
   protected readonly today = REF_TODAY;
   protected readonly daysLeft = daysLeft;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly alertLabels = ['Expiry reminder – 30, 15 and 7 days', 'Auto-create renewal request', 'Notify asset owner and compliance team', 'Escalation on overdue'];
   protected readonly frequencies = ['30, 15, 7 Days', '60, 30, 15, 7 Days', '30, 7, 1 Days', '15, 7 Days'];
 
@@ -269,7 +269,7 @@ export class ExpiryRenewalPage {
   }
 
   private log(i: ExpItem, text: string): ExpItem {
-    return { ...i, history: [{ date: REF_TODAY, text, by: 'Rex Kumar' }, ...i.history] };
+    return { ...i, history: [{ date: REF_TODAY, text, by: 'Demo Admin' }, ...i.history] };
   }
 
   private setStage(i: ExpItem, stage: RenewalStage, note: string): void {
@@ -455,7 +455,7 @@ export class ExpiryRenewalPage {
 
   protected exportCsv(): void {
     if (this.tab() === 'history') {
-      downloadCsv('renewal-history', ['Asset ID', 'Asset', 'Expiry Type', 'Previous Expiry', 'New Expiry', 'Completed', 'Team', 'Cost (AED)'],
+      downloadCsv('renewal-history', ['Asset ID', 'Asset', 'Expiry Type', 'Previous Expiry', 'New Expiry', 'Completed', 'Team', 'Cost (INR)'],
         this.historyRows().map((r) => [r.id, r.name, r.expiryType, dLabel(r.oldExpiry), dLabel(r.newExpiry), dLabel(r.completed), r.by, r.cost]));
       this.toast.show(`${this.historyRows().length} renewals exported`);
       return;

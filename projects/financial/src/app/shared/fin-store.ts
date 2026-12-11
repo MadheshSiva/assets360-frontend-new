@@ -28,10 +28,10 @@ export class FinStore {
   private readonly registers = new Map<string, Row[]>();
 
   readonly reportHistory: ReportRun[] = [
-    { name: 'TCO Report', period: 'Jan – Nov 2026', generatedOn: '27 Nov 2026 10:24', generatedBy: 'Rex Kumar', format: 'PDF', slug: 'total-cost-of-ownership' },
-    { name: 'Maintenance Cost Report', period: 'Jan – Nov 2026', generatedOn: '26 Nov 2026 16:10', generatedBy: 'Rex Kumar', format: 'XLSX', slug: 'maintenance-cost' },
+    { name: 'TCO Report', period: 'Jan – Nov 2026', generatedOn: '27 Nov 2026 10:24', generatedBy: 'Demo Admin', format: 'PDF', slug: 'total-cost-of-ownership' },
+    { name: 'Maintenance Cost Report', period: 'Jan – Nov 2026', generatedOn: '26 Nov 2026 16:10', generatedBy: 'Demo Admin', format: 'XLSX', slug: 'maintenance-cost' },
     { name: 'Budget vs. Actual Report', period: 'FY 2026', generatedOn: '25 Nov 2026 11:05', generatedBy: 'Finance Team', format: 'PDF', slug: 'budget-capex-planning' },
-    { name: 'Depreciation Report', period: 'Jan – Nov 2026', generatedOn: '24 Nov 2026 09:30', generatedBy: 'Rex Kumar', format: 'XLSX', slug: 'accumulated-depreciation' },
+    { name: 'Depreciation Report', period: 'Jan – Nov 2026', generatedOn: '24 Nov 2026 09:30', generatedBy: 'Demo Admin', format: 'XLSX', slug: 'accumulated-depreciation' },
     { name: 'Disposal & Gain/Loss Report', period: 'Jan – Nov 2026', generatedOn: '22 Nov 2026 14:20', generatedBy: 'Finance Team', format: 'PDF', slug: 'disposal-value' }
   ];
 

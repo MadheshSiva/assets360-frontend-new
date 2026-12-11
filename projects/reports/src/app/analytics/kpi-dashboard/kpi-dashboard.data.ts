@@ -6,7 +6,7 @@ import { dateFromOffset, formatDate } from '../inspection-analytics/kit/scope';
 
 export const KPI_MODULES = ['Asset', 'Maintenance', 'Inspection', 'Inventory', 'Operations', 'Compliance', 'Financial'] as const;
 export type KpiModule = (typeof KPI_MODULES)[number];
-export const KPI_UNITS = ['%', 'count', 'AED', 'x', 'hrs'] as const;
+export const KPI_UNITS = ['%', 'count', 'INR', 'x', 'hrs'] as const;
 export type KpiUnit = (typeof KPI_UNITS)[number];
 export type KpiDirection = 'higher' | 'lower';
 export type KpiStatus = 'On Track' | 'Watch' | 'At Risk' | 'Over Budget' | 'No Data';
@@ -44,7 +44,7 @@ export const KPI_CATALOG: KpiDef[] = [
   { id: 'openWo', name: 'Open Work Orders', module: 'Maintenance', unit: 'count', value: null, target: 100, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Work orders not yet closed' },
   { id: 'overdueWo', name: 'Overdue Work Orders', module: 'Maintenance', unit: 'count', value: null, target: 15, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Open work orders past their due date' },
   { id: 'mttr', name: 'MTTR', module: 'Maintenance', unit: 'hrs', value: null, target: 8, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Mean time to repair' },
-  { id: 'cost', name: 'Maintenance Cost', module: 'Maintenance', unit: 'AED', value: null, target: 0, direction: 'lower', owner: '', change: 0, flow: true, dueInDays: 0, info: 'Maintenance spend against budget' },
+  { id: 'cost', name: 'Maintenance Cost', module: 'Maintenance', unit: 'INR', value: null, target: 0, direction: 'lower', owner: '', change: 0, flow: true, dueInDays: 0, info: 'Maintenance spend against budget' },
   // Inspection
   { id: 'inspection', name: 'Inspection Completion', module: 'Inspection', unit: '%', value: null, target: 95, direction: 'higher', owner: '', change: 0, dueInDays: 0, info: 'Completed ÷ due inspections' },
   { id: 'openFindings', name: 'Open Findings', module: 'Inspection', unit: 'count', value: null, target: 130, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Inspection findings not yet closed' },
@@ -64,10 +64,10 @@ export const KPI_CATALOG: KpiDef[] = [
   { id: 'overdueCapa', name: 'Overdue CAPA Actions', module: 'Compliance', unit: 'count', value: null, target: 5, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Corrective actions past due' },
   { id: 'expiring', name: 'Expiring Certifications', module: 'Compliance', unit: 'count', value: null, target: 20, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Permits and certificates expiring within 90 days' },
   // Financial
-  { id: 'capex', name: 'Capital Expenditure', module: 'Financial', unit: 'AED', value: null, target: 0, direction: 'lower', owner: '', change: 0, flow: true, dueInDays: 0, info: 'Capex spend against the approved budget' },
-  { id: 'opex', name: 'Operating Expenditure', module: 'Financial', unit: 'AED', value: null, target: 0, direction: 'lower', owner: '', change: 0, flow: true, dueInDays: 0, info: 'Asset operating spend against budget' },
-  { id: 'inventoryValue', name: 'Inventory Value', module: 'Financial', unit: 'AED', value: null, target: 0, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Stock on hand at cost vs. the holding ceiling' },
-  { id: 'wip', name: 'WIP Value', module: 'Financial', unit: 'AED', value: null, target: 0, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Work in progress at cost vs. the ceiling' }
+  { id: 'capex', name: 'Capital Expenditure', module: 'Financial', unit: 'INR', value: null, target: 0, direction: 'lower', owner: '', change: 0, flow: true, dueInDays: 0, info: 'Capex spend against the approved budget' },
+  { id: 'opex', name: 'Operating Expenditure', module: 'Financial', unit: 'INR', value: null, target: 0, direction: 'lower', owner: '', change: 0, flow: true, dueInDays: 0, info: 'Asset operating spend against budget' },
+  { id: 'inventoryValue', name: 'Inventory Value', module: 'Financial', unit: 'INR', value: null, target: 0, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Stock on hand at cost vs. the holding ceiling' },
+  { id: 'wip', name: 'WIP Value', module: 'Financial', unit: 'INR', value: null, target: 0, direction: 'lower', owner: '', change: 0, dueInDays: 0, info: 'Work in progress at cost vs. the ceiling' }
 ];
 
 export interface KpiViewDef {
@@ -119,7 +119,7 @@ export interface KpiState {
 export function kpiStatus(value: number, target: number, direction: KpiDirection, unit: KpiUnit): KpiStatus {
   if (direction === 'higher') return value >= target ? 'On Track' : value >= target * 0.97 ? 'Watch' : 'At Risk';
   if (value <= target) return 'On Track';
-  if (unit === 'AED') return 'Over Budget';
+  if (unit === 'INR') return 'Over Budget';
   return value <= target * 1.05 ? 'Watch' : 'At Risk';
 }
 
@@ -129,7 +129,7 @@ export function formatKpi(value: number, unit: KpiUnit): string {
   switch (unit) {
     case '%':
       return `${Number(value.toFixed(1))}%`;
-    case 'AED':
+    case 'INR':
       return money(value);
     case 'x':
       return `${Number(value.toFixed(1))}x`;
@@ -148,7 +148,7 @@ export function attainment(value: number, target: number, direction: KpiDirectio
 
 /** Applies the filter scope to a KPI and works out its status and texts. */
 export function evaluateKpi(def: KpiDef, scope: KpiScope): KpiState {
-  const amount = def.unit === 'count' || def.unit === 'AED';
+  const amount = def.unit === 'count' || def.unit === 'INR';
   const factor = amount ? scope.share * (def.flow ? scope.periodShare : 1) : 1;
   const adjust = (v: number): number => {
     if (amount) return v * factor;
@@ -189,7 +189,7 @@ export function evaluateKpi(def: KpiDef, scope: KpiScope): KpiState {
 }
 
 function targetLabel(def: KpiDef, target: number): string {
-  if (def.unit === 'AED') return target ? `Budget ${money(target)}` : 'Budget —';
+  if (def.unit === 'INR') return target ? `Budget ${money(target)}` : 'Budget —';
   const t = formatKpi(target, def.unit);
   return def.direction === 'lower' && def.unit === 'count' ? `Target <${t}` : `Target ${t}`;
 }

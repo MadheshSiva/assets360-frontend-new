@@ -40,7 +40,7 @@
             <label>Asset<input type="text" placeholder="AST-000245 – Chiller-01" /></label>
             <label>Related Contract<input type="text" placeholder="AMC-2026-0143" /></label>
             <label>Vendor<select>@for (v of vendors; track v) { <option>{{ v }}</option> }</select></label>
-            <label>Claimed Amount (AED)<input type="number" placeholder="12500" /></label>
+            <label>Claimed Amount (INR)<input type="number" placeholder="12500" /></label>
             <label class="full">Description<textarea rows="4" placeholder="Describe the failure / issue..."></textarea></label>
             <div class="full"><button class="btn primary" (click)="act('Claim raised')">Submit Claim</button></div>
           </div>

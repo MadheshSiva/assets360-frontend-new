@@ -36,20 +36,20 @@ export class MovementRequest {
   /** Date range chosen in the header: requests raised in it. */
   private readonly dateScope = inject(DateScopeService);
 
-  readonly me = 'Rex Kumar';
+  readonly me = 'Demo Admin';
   readonly rows = signal<Req[]>([
-    { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', assets: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', by: 'Ahmed Khan', status: 'Pending Approval', priority: 'Normal', title: 'Transfer CNC machines to Line-02', unit: 'Manufacturing', reason: 'Production capacity increase at Line-02.',
-      reasonCode: 'Operational Requirement', moveDate: '2026-11-20', arrival: '2026-11-20', returnReq: false, srcCust: 'Ahmed Khan', dstCust: 'Hassan B.', transport: 'Internal Transfer', vehicle: 'DCS-VAN-01', docs: [{ name: 'Movement_Plan.pdf', size: '1.2 MB' }] },
-    { no: 'MR-2026-0117', date: '17 Nov 2026, 04:10 PM', type: 'Relocation', assets: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', by: 'Naveen R.', status: 'In Progress', priority: 'High', title: 'Relocate IT desks to Floor 5', unit: 'IT Services', reason: 'Team relocation after refurbishment.',
-      reasonCode: 'Relocation / Re-organisation', moveDate: '2026-11-18', arrival: '2026-11-18', returnReq: false, srcCust: 'Naveen R.', dstCust: 'Naveen R.', transport: 'Vendor Relocation', vehicle: '3PL - Aramex', docs: [{ name: 'Floor_Plan.pdf', size: '0.8 MB' }] },
-    { no: 'MR-2026-0116', date: '16 Nov 2026, 11:36 AM', type: 'Deployment', assets: 3, from: 'Central Store', to: 'Site B › Workshop', by: 'Sami M.', status: 'Approved', priority: 'Normal', title: 'Deploy tool kits to Site B', unit: 'Operations', reason: 'New workshop commissioning.',
-      reasonCode: 'Project Deployment', moveDate: '2026-11-21', arrival: '2026-11-22', returnReq: true, returnDate: '2027-02-28', srcCust: 'Oday Aljundi', dstCust: 'Sami M.', transport: 'Truck Delivery', vehicle: 'DCS-VAN-02', docs: [{ name: 'Deployment_Checklist.pdf', size: '0.4 MB' }] },
-    { no: 'MR-2026-0115', date: '15 Nov 2026, 02:20 PM', type: 'Return', assets: 1, from: 'Project Site-01', to: 'Main Store', by: 'Rakesh P.', status: 'Completed', priority: 'Low', title: 'Return trolley to Main Store', unit: 'Projects', reason: 'Project completed.',
-      reasonCode: 'Return to Store', moveDate: '2026-11-16', arrival: '2026-11-16', returnReq: false, srcCust: 'Rakesh P.', dstCust: 'Oday Aljundi', transport: 'Hand Carry', vehicle: '—', docs: [{ name: 'Return_Note.pdf', size: '0.2 MB' }] },
-    { no: 'MR-2026-0114', date: '14 Nov 2026, 09:05 AM', type: 'Transfer', assets: 8, from: 'Plant B › Line-01', to: 'Plant B › Line-03', by: 'Mohamed K.', status: 'Rejected', priority: 'Normal', title: 'Move packaging units to Line-03', unit: 'Packaging', reason: 'Line-01 shutdown for maintenance.',
-      reasonCode: 'Maintenance / Repair', moveDate: '2026-11-17', arrival: '2026-11-17', returnReq: true, returnDate: '2026-12-15', srcCust: 'Mohamed K.', dstCust: 'Mohamed K.', transport: 'Internal Transfer', vehicle: 'DCS-VAN-03', docs: [] },
-    { no: 'MR-2026-0113', date: '13 Nov 2026, 08:40 AM', type: 'Transfer', assets: 2, from: 'HQ › Store', to: 'HQ › Floor 2', by: 'Rex Kumar', status: 'Pending Approval', priority: 'Low', title: 'Move monitors to Floor 2', unit: 'IT Services', reason: 'New joiners.',
-      reasonCode: 'Operational Requirement', moveDate: '2026-11-19', arrival: '2026-11-19', returnReq: false, srcCust: 'Oday Aljundi', dstCust: 'Rex Kumar', transport: 'Hand Carry', vehicle: '—', docs: [] }
+    { no: 'MR-2026-0118', date: '18 Nov 2026, 10:24 AM', type: 'Transfer', assets: 5, from: 'Plant A › Store', to: 'Plant A › Line-02', by: 'Rohan Desai', status: 'Pending Approval', priority: 'Normal', title: 'Transfer CNC machines to Line-02', unit: 'Manufacturing', reason: 'Production capacity increase at Line-02.',
+      reasonCode: 'Operational Requirement', moveDate: '2026-11-20', arrival: '2026-11-20', returnReq: false, srcCust: 'Rohan Desai', dstCust: 'Kabir S.', transport: 'Internal Transfer', vehicle: 'DCS-VAN-01', docs: [{ name: 'Movement_Plan.pdf', size: '1.2 MB' }] },
+    { no: 'MR-2026-0117', date: '17 Nov 2026, 04:10 PM', type: 'Relocation', assets: 12, from: 'HQ › Floor 3', to: 'HQ › Floor 5', by: 'Neha K.', status: 'In Progress', priority: 'High', title: 'Relocate IT desks to Floor 5', unit: 'IT Services', reason: 'Team relocation after refurbishment.',
+      reasonCode: 'Relocation / Re-organisation', moveDate: '2026-11-18', arrival: '2026-11-18', returnReq: false, srcCust: 'Neha K.', dstCust: 'Neha K.', transport: 'Vendor Relocation', vehicle: '3PL - Aramex', docs: [{ name: 'Floor_Plan.pdf', size: '0.8 MB' }] },
+    { no: 'MR-2026-0116', date: '16 Nov 2026, 11:36 AM', type: 'Deployment', assets: 3, from: 'Central Store', to: 'Site B › Workshop', by: 'Vikram J.', status: 'Approved', priority: 'Normal', title: 'Deploy tool kits to Site B', unit: 'Operations', reason: 'New workshop commissioning.',
+      reasonCode: 'Project Deployment', moveDate: '2026-11-21', arrival: '2026-11-22', returnReq: true, returnDate: '2027-02-28', srcCust: 'Isha Verma', dstCust: 'Vikram J.', transport: 'Truck Delivery', vehicle: 'DCS-VAN-02', docs: [{ name: 'Deployment_Checklist.pdf', size: '0.4 MB' }] },
+    { no: 'MR-2026-0115', date: '15 Nov 2026, 02:20 PM', type: 'Return', assets: 1, from: 'Project Site-01', to: 'Main Store', by: 'Sanjay P.', status: 'Completed', priority: 'Low', title: 'Return trolley to Main Store', unit: 'Projects', reason: 'Project completed.',
+      reasonCode: 'Return to Store', moveDate: '2026-11-16', arrival: '2026-11-16', returnReq: false, srcCust: 'Sanjay P.', dstCust: 'Isha Verma', transport: 'Hand Carry', vehicle: '—', docs: [{ name: 'Return_Note.pdf', size: '0.2 MB' }] },
+    { no: 'MR-2026-0114', date: '14 Nov 2026, 09:05 AM', type: 'Transfer', assets: 8, from: 'Plant B › Line-01', to: 'Plant B › Line-03', by: 'Meera I.', status: 'Rejected', priority: 'Normal', title: 'Move packaging units to Line-03', unit: 'Packaging', reason: 'Line-01 shutdown for maintenance.',
+      reasonCode: 'Maintenance / Repair', moveDate: '2026-11-17', arrival: '2026-11-17', returnReq: true, returnDate: '2026-12-15', srcCust: 'Meera I.', dstCust: 'Meera I.', transport: 'Internal Transfer', vehicle: 'DCS-VAN-03', docs: [] },
+    { no: 'MR-2026-0113', date: '13 Nov 2026, 08:40 AM', type: 'Transfer', assets: 2, from: 'HQ › Store', to: 'HQ › Floor 2', by: 'Demo Admin', status: 'Pending Approval', priority: 'Low', title: 'Move monitors to Floor 2', unit: 'IT Services', reason: 'New joiners.',
+      reasonCode: 'Operational Requirement', moveDate: '2026-11-19', arrival: '2026-11-19', returnReq: false, srcCust: 'Isha Verma', dstCust: 'Demo Admin', transport: 'Hand Carry', vehicle: '—', docs: [] }
   ]);
 
   /**
@@ -73,7 +73,7 @@ export class MovementRequest {
   readonly reasons = ['Operational Requirement', 'Maintenance / Repair', 'Project Deployment', 'Relocation / Re-organisation', 'Return to Store', 'Disposal Staging'];
   readonly units = ['Manufacturing', 'IT Services', 'Operations', 'Projects', 'Packaging'];
   readonly locations = ['Plant A › Store', 'Plant A › Line-02', 'Plant B › Line-01', 'Plant B › Line-03', 'HQ › Floor 3', 'HQ › Floor 5', 'Central Store', 'Main Store'];
-  readonly custodians = ['Ahmed Khan', 'Hassan B.', 'Naveen R.', 'Sami M.', 'Rakesh P.', 'Mohamed K.', 'Oday Aljundi', 'Rex Kumar'];
+  readonly custodians = ['Rohan Desai', 'Kabir S.', 'Neha K.', 'Vikram J.', 'Sanjay P.', 'Meera I.', 'Isha Verma', 'Demo Admin'];
   readonly transports = ['Internal Transfer', 'Hand Carry', 'Truck Delivery', 'Vendor Relocation', 'Courier', '3PL Logistics'];
   readonly availableAssets = ['CNC-00123', 'CNC-00124', 'CNC-00125', 'CNC-00126', 'CNC-00127', 'LT-00341', 'FL-00056', 'PR-00218'];
   readonly stepNames = ['Request Details', 'Select Assets', 'Movement Details', 'Review & Submit'];
@@ -84,7 +84,7 @@ export class MovementRequest {
   fReason = signal('Production capacity increase at Line-02.'); fAssets = signal<string[]>(['CNC-00123', 'CNC-00124', 'CNC-00125', 'CNC-00126', 'CNC-00127']);
   fFrom = signal('Plant A › Store'); fTo = signal('Plant A › Line-02'); fDate = signal('2026-11-20');
   fReasonCode = signal('Operational Requirement'); fArrival = signal('2026-11-20');
-  fSrcCust = signal('Ahmed Khan'); fDstCust = signal('Hassan B.'); fTransport = signal('Internal Transfer'); fVehicle = signal('DCS-VAN-01');
+  fSrcCust = signal('Rohan Desai'); fDstCust = signal('Kabir S.'); fTransport = signal('Internal Transfer'); fVehicle = signal('DCS-VAN-01');
   fReturn = signal(false); fReturnDate = signal(''); fDocs = signal<DocFile[]>([{ name: 'Movement_Plan.pdf', size: '1.2 MB' }]);
   assetQuery = signal(''); bulkFile = signal('');
 

@@ -1,5 +1,5 @@
 {
-  "tag": "HVAC-00118",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
@@ -17,7 +17,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-09T10:15",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 1468006,
           "note": "Initial upload"
         }
@@ -25,7 +25,7 @@
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -43,7 +43,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-11T11:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 838861,
           "note": "Initial upload"
         }
@@ -51,7 +51,7 @@
       "pages": 2,
       "issuer": "Gulf Cooling Systems LLC",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -77,7 +77,7 @@
       "pages": 2,
       "issuer": "Gulf Cooling Systems LLC",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -103,7 +103,7 @@
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the air handling unit at Head Office - Building B - Plant Room.",
+      "description": "Installation report for the air handling unit at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -155,7 +155,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,10 +163,10 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Trane Performance CSAA.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Trane"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -174,7 +174,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-25T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
@@ -190,10 +190,10 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the Performance CSAA.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Trane"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -201,7 +201,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-25T14:35",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 734003,
           "note": "Initial upload"
         }
@@ -217,7 +217,7 @@
       "name": "Duct Layout.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "Supply and return duct layout for Building B.",
+      "description": "Supply and return duct layout for {{building}}.",
       "tags": [
         "Drawing"
       ],
@@ -227,7 +227,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-25T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -254,7 +254,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-25T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
@@ -288,7 +288,7 @@
       "pages": 2,
       "issuer": "TRANE",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -307,7 +307,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2026-05-25T15:10",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 943718,
           "note": "Initial upload"
         }
@@ -315,7 +315,7 @@
       "pages": 10,
       "issuer": "Gulf Cooling Systems LLC",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -341,7 +341,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -367,7 +367,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -375,7 +375,7 @@
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the air handling unit at Head Office - Building B - Plant Room.",
+      "description": "Photo of the air handling unit at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -385,7 +385,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2022-05-25T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -393,7 +393,7 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
@@ -420,7 +420,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "WORK ORDER",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -438,7 +438,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -456,7 +456,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "HVAC-00118 · Air Handling Unit",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -465,16 +465,16 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the air handling unit at Head Office - Building B - Plant Room.",
+      "description": "Full view of the air handling unit at {{location}}.",
       "type": "Asset Overview",
       "tags": [
         "AHU",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2022-05-25T09:00",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_FullView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
       "size": 2242071,
       "width": 4032,
       "height": 3024,
@@ -483,7 +483,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2022-05-25T09:00"
         }
       ]
@@ -497,10 +497,10 @@
         "Fan",
         "Motor"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2022-05-25T10:07",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_SupplyFan.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_SupplyFan.jpg",
       "size": 2578052,
       "width": 4032,
       "height": 3024,
@@ -509,7 +509,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2022-05-25T10:07"
         }
       ]
@@ -522,10 +522,10 @@
       "tags": [
         "Filters"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2022-05-25T11:14",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_FilterBank.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FilterBank.jpg",
       "size": 1910363,
       "width": 4032,
       "height": 3024,
@@ -534,7 +534,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2022-05-25T11:14"
         }
       ]
@@ -546,21 +546,21 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Trane"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2022-05-25T12:21",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_NamePlate.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
       "size": 1917548,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-HVAC-00118.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2022-05-25T12:21"
         }
       ]
@@ -568,7 +568,7 @@
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "Air Handling Unit in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
         "AHU",
@@ -576,8 +576,8 @@
       ],
       "uploadedBy": "Installation Team",
       "uploadedAt": "2022-05-24T13:28",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_Installed.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
       "size": 2833866,
       "width": 4032,
       "height": 3024,
@@ -603,8 +603,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2025-05-25T14:35",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_Inspection2025.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
       "size": 2688547,
       "width": 4032,
       "height": 3024,
@@ -629,8 +629,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-05-25T15:42",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_Inspection2026.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
       "size": 2968061,
       "width": 4032,
       "height": 3024,
@@ -655,8 +655,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-05-25T09:49",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_FilterReplacement.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FilterReplacement.jpg",
       "size": 2395202,
       "width": 4032,
       "height": 3024,
@@ -681,8 +681,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-10-08T10:56",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_Defect.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Defect.jpg",
       "size": 2195850,
       "width": 4032,
       "height": 3024,
@@ -705,10 +705,10 @@
         "AHU",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T11:03",
-      "location": "Head Office - Building B - Plant Room",
-      "fileName": "HVAC-00118_LatestView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
       "size": 2566377,
       "width": 4032,
       "height": 3024,
@@ -717,7 +717,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T11:03"
         }
       ]
@@ -743,7 +743,7 @@
       "runningHours": 29529,
       "lastStart": "2026-09-08T07:45",
       "lastStop": "2026-10-08T08:00",
-      "location": "Head Office - Building B - Plant Room",
+      "location": "{{location}}",
       "controlledBy": "BMS",
       "remarks": "Supply fan belt and bearing replacement after high vibration."
     },
@@ -1062,7 +1062,7 @@
         "title": "Taken out for corrective maintenance",
         "status": "Under Maintenance",
         "condition": "Fair",
-        "by": "Rex Kumar"
+        "by": "Demo Admin"
       },
       {
         "date": "2026-10-09",
@@ -1075,50 +1075,50 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-HEADOFFICEBU",
-        "name": "Head Office - Building B - Plant Room",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Head Office - Building B - Plant Room",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "VAV-00118",
+        "tag": "VAV-{{num}}",
         "name": "VAV Box Group",
         "category": "HVAC",
-        "location": "Head Office - Building B - Plant Room",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "AirVent"
       },
       {
-        "tag": "VFD-00118",
+        "tag": "VFD-{{num}}",
         "name": "Fan VFD",
         "category": "Electrical Equipment",
-        "location": "Head Office - Building B - Plant Room",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cpu"
       },
       {
-        "tag": "FAN-00118-01",
+        "tag": "FAN-{{num}}-01",
         "name": "Supply Fan",
         "category": "HVAC Component",
-        "location": "Head Office - Building B - Plant Room",
+        "location": "{{location}}",
         "condition": "Fair",
         "icon": "Fan"
       },
       {
-        "tag": "CCL-00118-02",
+        "tag": "CCL-{{num}}-02",
         "name": "Cooling Coil",
         "category": "HVAC Component",
-        "location": "Head Office - Building B - Plant Room",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "AirVent"
       },
       {
-        "tag": "FLT-00118-03",
+        "tag": "FLT-{{num}}-03",
         "name": "Bag Filter Set",
         "category": "HVAC Component",
-        "location": "Head Office - Building B - Plant Room",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Box"
       }
@@ -1126,19 +1126,19 @@
     "links": [
       {
         "id": 1,
-        "tag": "LOC-HEADOFFICEBU",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
         "since": "2022-05-24",
         "to": "",
         "status": "Active",
-        "description": "Air Handling Unit is installed at Head Office - Building B - Plant Room.",
-        "reference": "Site Layout - Head Office",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "VAV-00118",
+        "tag": "VAV-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
         "since": "2022-05-24",
@@ -1150,7 +1150,7 @@
       },
       {
         "id": 3,
-        "tag": "VFD-00118",
+        "tag": "VFD-{{num}}",
         "type": "Supporting Asset",
         "direction": "Child",
         "since": "2022-05-24",
@@ -1162,7 +1162,7 @@
       },
       {
         "id": 4,
-        "tag": "FAN-00118-01",
+        "tag": "FAN-{{num}}-01",
         "type": "Component",
         "direction": "Child",
         "since": "2022-05-24",
@@ -1174,7 +1174,7 @@
       },
       {
         "id": 5,
-        "tag": "CCL-00118-02",
+        "tag": "CCL-{{num}}-02",
         "type": "Component",
         "direction": "Child",
         "since": "2022-05-24",
@@ -1186,7 +1186,7 @@
       },
       {
         "id": 6,
-        "tag": "HVAC-00112",
+        "tag": "{{rel:chl:tag}}",
         "type": "Supporting Asset",
         "direction": "Parent",
         "since": "2022-05-25",
@@ -1204,13 +1204,13 @@
     "assessmentDate": "2026-05-15",
     "validUntil": "2027-05-15",
     "nextReview": "2026-11-15",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "approvedBy": "Facilities Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
     "department": "Facilities",
     "assetGroup": "Air Distribution",
-    "remarks": "Supplies conditioned air to Building B office floors.",
+    "remarks": "Supplies conditioned air to {{building}} office floors.",
     "likelihood": 4,
     "consequence": 4,
     "criteria": [
@@ -1258,14 +1258,14 @@
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 2500,
-      "currency": "AED",
+      "downtimeCostPerHour": 50000,
+      "currency": "INR",
       "mttrHours": 8,
       "redundancy": "None (N)",
       "spares": "Belts and filters in stock; bearings 1 week",
       "failureScenario": "Fan failure stops supply air to two office floors.",
       "affectedServices": [
-        "Building B office floors",
+        "{{building}} office floors",
         "Fresh air supply"
       ]
     },
@@ -1302,7 +1302,7 @@
         "level": "High",
         "likelihood": 3,
         "consequence": 4,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1322,7 +1322,7 @@
         "level": "High",
         "likelihood": 2,
         "consequence": 4,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1344,7 +1344,7 @@
     "grade": "Fair",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
     "remarks": "Supply fan belt and bearing replacement after high vibration.",
     "breakdown": [
@@ -1394,7 +1394,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
@@ -1426,7 +1426,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
@@ -1442,7 +1442,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-02-01",
@@ -1450,7 +1450,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
@@ -1458,7 +1458,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-12-01",
@@ -1466,7 +1466,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-11-01",
@@ -1474,7 +1474,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [

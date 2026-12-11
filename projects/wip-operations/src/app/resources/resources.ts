@@ -38,16 +38,17 @@ import {
 } from 'lucide-angular';
 import { SiteScopeService, siteIdOf } from 'shared-ui';
 import { Allocation, Availability, DayState, ResourceRecord, ResourceType } from './resource.model';
+import { rd } from '../shared/wip-dates';
 
 type DetailTab = 'overview' | 'assignments' | 'skills' | 'availability' | 'utilization' | 'cost' | 'documents' | 'history';
 
 /** First day of the schedule strip (static demo). */
-const SCHEDULE_START = '2026-11-10';
+const SCHEDULE_START = rd('2026-11-10');
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const make = (r: Partial<ResourceRecord> & Pick<ResourceRecord, 'code' | 'name' | 'type' | 'category' | 'role' | 'location' | 'availability' | 'utilization'>): ResourceRecord => ({
-  department: 'Operations', reportingTo: 'Ravi Shankar', contact: '+971 50 123 4567', email: '', status: 'Active', skills: [], certifications: [],
+  department: 'Operations', reportingTo: 'Rohan Desai', contact: '+971 50 123 4567', email: '', status: 'Active', skills: [], certifications: [],
   schedule: ['Available', 'Available', 'Available', 'Available', 'Available', 'Available', 'Available'], allocations: [], assignedHours: 0, availableHours: 160,
   productiveHours: 0, efficiency: 0, costType: 'Internal', hourlyRate: 0, overtimeRate: 0, costCenter: 'OPS-01', ...r,
 });
@@ -55,7 +56,7 @@ const make = (r: Partial<ResourceRecord> & Pick<ResourceRecord, 'code' | 'name' 
 /** Static demo data until the resource API is wired up. */
 const RESOURCES: ResourceRecord[] = [
   make({
-    code: 'RES-001', name: 'Ahmed Khan', type: 'Person', category: 'Technician', role: 'Maintenance Technician', location: 'Main Plant - Block A', availability: 'Available', utilization: 68,
+    code: 'RES-001', name: 'Aarav Mehta', type: 'Person', category: 'Technician', role: 'Maintenance Technician', location: 'Riverside Plant - Production Block 1', availability: 'Available', utilization: 68,
     email: 'ahmed.khan@purpleiq.com', skills: ['Electrical Maintenance', 'Mechanical Fitter', 'PLC Basics', 'Work at Height', 'LOTO', 'Forklift (Certified)'],
     certifications: [
       { name: 'Electrical Work Permit', number: 'EWP-7742', validUntil: '2028-09-15', status: 'Valid' },
@@ -63,13 +64,13 @@ const RESOURCES: ResourceRecord[] = [
       { name: 'Forklift Operator', number: 'FL-9921', validUntil: '2028-06-10', status: 'Valid' },
     ],
     schedule: ['Available', 'Available', 'Assigned', 'Assigned', 'On Leave', 'On Leave', 'Available'],
-    allocations: [{ job: 'JO-000784', task: 'Changeover – Line 1', start: '2026-11-10T08:00', end: '2026-11-10T16:00', allocation: 100 }],
+    allocations: [{ job: 'JO-000784', task: 'Changeover – Line 1', start: rd('2026-11-10T08:00'), end: rd('2026-11-10T16:00'), allocation: 100 }],
     assignedHours: 108, availableHours: 160, productiveHours: 106, efficiency: 98, hourlyRate: 75, overtimeRate: 112.5,
   }),
   make({
     code: 'RES-002', name: 'Forklift-01', type: 'Equipment', category: 'Material Handling', role: 'Forklift Operator', location: 'Warehouse', availability: 'On Job', utilization: 92, email: '',
     skills: ['Load Handling'], assignedHours: 147, availableHours: 160, productiveHours: 140, efficiency: 95, hourlyRate: 40, overtimeRate: 60, costCenter: 'LOG-02', department: 'Logistics',
-    allocations: [{ job: 'JO-000771', task: 'Pallet Movement', start: '2026-11-10T07:00', end: '2026-11-10T15:00', allocation: 100 }],
+    allocations: [{ job: 'JO-000771', task: 'Pallet Movement', start: rd('2026-11-10T07:00'), end: rd('2026-11-10T15:00'), allocation: 100 }],
   }),
   make({ code: 'RES-003', name: 'Calibration Kit', type: 'Tool', category: 'Inspection Tool', role: 'Calibration', location: 'QC Lab', availability: 'Available', utilization: 35, department: 'Quality', assignedHours: 56, productiveHours: 52, efficiency: 93, hourlyRate: 15, overtimeRate: 22.5, costCenter: 'QC-01' }),
   make({
@@ -77,13 +78,13 @@ const RESOURCES: ResourceRecord[] = [
     assignedHours: 160, productiveHours: 148, efficiency: 92, hourlyRate: 220, overtimeRate: 330, costCenter: 'PRD-01',
   }),
   make({
-    code: 'RES-005', name: 'John Mathew', type: 'Person', category: 'Supervisor', role: 'Operations Supervisor', location: 'Main Plant - Block B', availability: 'On Leave', utilization: 0, email: 'john.mathew@purpleiq.com',
+    code: 'RES-005', name: 'Kabir Shah', type: 'Person', category: 'Supervisor', role: 'Operations Supervisor', location: 'Main Plant - Block B', availability: 'On Leave', utilization: 0, email: 'john.mathew@purpleiq.com',
     skills: ['Shift Planning', 'Safety Lead'], schedule: ['On Leave', 'On Leave', 'On Leave', 'On Leave', 'On Leave', 'Available', 'Available'], hourlyRate: 95, overtimeRate: 142.5,
   }),
 ];
 
 function blank(): ResourceRecord {
-  return make({ code: '', name: '', type: 'Person', category: 'Technician', role: '', location: 'Main Plant - Block A', availability: 'Available', utilization: 0 });
+  return make({ code: '', name: '', type: 'Person', category: 'Technician', role: '', location: 'Riverside Plant - Production Block 1', availability: 'Available', utilization: 0 });
 }
 
 @Component({
@@ -107,8 +108,8 @@ export class Resources implements OnDestroy {
   readonly categories = ['Technician', 'Supervisor', 'Material Handling', 'Inspection Tool', 'Production'];
   readonly availabilities: Availability[] = ['Available', 'On Job', 'In Use', 'On Leave', 'In Maintenance'];
   readonly departments = ['Operations', 'Logistics', 'Quality', 'Production', 'Maintenance'];
-  readonly locations = ['Main Plant - Block A', 'Main Plant - Block B', 'Warehouse', 'QC Lab', 'Production Hall'];
-  readonly people = ['Ravi Shankar', 'Arun Kumar', 'Priya Nair'];
+  readonly locations = ['Riverside Plant - Production Block 1', 'Main Plant - Block B', 'Warehouse', 'QC Lab', 'Production Hall'];
+  readonly people = ['Rohan Desai', 'Vikram Joshi', 'Ananya Rao'];
 
   resources: ResourceRecord[] = RESOURCES;
 
@@ -243,7 +244,7 @@ export class Resources implements OnDestroy {
   }
 
   fmtStamp(s: string): string { return `${this.fmtDate(s)} ${s.slice(11, 16)}`; }
-  money(n: number): string { return `AED ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+  money(n: number): string { return `INR ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
   dailyCost(r: ResourceRecord): number { return r.hourlyRate * 8; }
   allocationOf(r: ResourceRecord): Allocation[] { return r.allocations; }
 

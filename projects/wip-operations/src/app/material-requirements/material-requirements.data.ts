@@ -6,6 +6,7 @@
  * reserved / issued and all derived figures = BE; consumed = FD (scans / scales); requests and substitutions = FE.
  */
 import { DataSource } from '../shared/wip-reference.data';
+import { rd } from '../shared/wip-dates';
 
 export type MatCategory = 'Electronic Component' | 'PCB / Substrate' | 'Sub-assembly' | 'Raw Material' | 'Consumable' | 'Mechanical' | 'Packaging';
 
@@ -72,48 +73,48 @@ export interface JobMaterialPlan {
 }
 
 /** Simulated "now" for the sample data (same clock as the other WIP review screens). */
-export const MR_NOW = '2026-11-18T08:41';
+export const MR_NOW = rd('2026-11-18T08:41');
 
 export const JOB_PLANS: JobMaterialPlan[] = [
   {
-    jobCode: 'JO-000785', scheduledStart: '2026-11-17T08:00', bomRev: 'BOM-PCB220 rev C',
+    jobCode: 'JO-000785', scheduledStart: rd('2026-11-17T08:00'), bomRev: 'BOM-PCB220 rev C',
     stages: [
-      { stage: 'STG-01 Kitting', station: 'ST-02 Kitting', start: '2026-11-17T08:00' },
-      { stage: 'STG-02 Assembly', station: 'ST-03 Assembly', start: '2026-11-18T06:00' },
-      { stage: 'STG-03 Functional Test', station: 'ST-04 Testing', start: '2026-11-19T08:00' },
-      { stage: 'STG-04 Quality Inspection', station: 'ST-05 QC', start: '2026-11-19T14:00' },
-      { stage: 'STG-05 Packing', station: 'ST-06 Packing', start: '2026-11-20T08:00' }
+      { stage: 'STG-01 Kitting', station: 'ST-02 Kitting', start: rd('2026-11-17T08:00') },
+      { stage: 'STG-02 Assembly', station: 'ST-03 Assembly', start: rd('2026-11-18T06:00') },
+      { stage: 'STG-03 Functional Test', station: 'ST-04 Testing', start: rd('2026-11-19T08:00') },
+      { stage: 'STG-04 Quality Inspection', station: 'ST-05 QC', start: rd('2026-11-19T14:00') },
+      { stage: 'STG-05 Packing', station: 'ST-06 Packing', start: rd('2026-11-20T08:00') }
     ]
   },
   {
-    jobCode: 'JO-000784', scheduledStart: '2026-11-18T06:00', bomRev: 'Changeover kit CK-LA-02',
+    jobCode: 'JO-000784', scheduledStart: rd('2026-11-18T06:00'), bomRev: 'Changeover kit CK-LA-02',
     stages: [
-      { stage: 'STG-01 Dismantle', station: 'ST-A2 Conveyor', start: '2026-11-18T06:00' },
-      { stage: 'STG-02 Install', station: 'ST-A2 Conveyor', start: '2026-11-18T09:00' },
-      { stage: 'STG-03 Trial Run', station: 'ST-A3 Outfeed', start: '2026-11-18T13:00' }
+      { stage: 'STG-01 Dismantle', station: 'ST-A2 Conveyor', start: rd('2026-11-18T06:00') },
+      { stage: 'STG-02 Install', station: 'ST-A2 Conveyor', start: rd('2026-11-18T09:00') },
+      { stage: 'STG-03 Trial Run', station: 'ST-A3 Outfeed', start: rd('2026-11-18T13:00') }
     ]
   },
   {
-    jobCode: 'JO-000783', scheduledStart: '2026-11-18T07:00', bomRev: 'BOM-RES40 rev B',
+    jobCode: 'JO-000783', scheduledStart: rd('2026-11-18T07:00'), bomRev: 'BOM-RES40 rev B',
     stages: [
-      { stage: 'STG-01 Charging', station: 'ST-M1 Charging', start: '2026-11-18T07:00' },
-      { stage: 'STG-02 Mixing', station: 'ST-M2 Mixing', start: '2026-11-18T10:00' },
-      { stage: 'STG-03 Discharge', station: 'ST-M3 Discharge', start: '2026-11-18T14:00' }
+      { stage: 'STG-01 Charging', station: 'ST-M1 Charging', start: rd('2026-11-18T07:00') },
+      { stage: 'STG-02 Mixing', station: 'ST-M2 Mixing', start: rd('2026-11-18T10:00') },
+      { stage: 'STG-03 Discharge', station: 'ST-M3 Discharge', start: rd('2026-11-18T14:00') }
     ]
   },
   {
-    jobCode: 'JO-000782', scheduledStart: '2026-11-21T08:00', bomRev: 'QC kit QK-RES40',
+    jobCode: 'JO-000782', scheduledStart: rd('2026-11-21T08:00'), bomRev: 'QC kit QK-RES40',
     stages: [
-      { stage: 'STG-01 Sampling', station: 'ST-Q1 Sampling', start: '2026-11-21T08:00' },
-      { stage: 'STG-02 Testing', station: 'ST-Q2 Testing', start: '2026-11-21T10:00' }
+      { stage: 'STG-01 Sampling', station: 'ST-Q1 Sampling', start: rd('2026-11-21T08:00') },
+      { stage: 'STG-02 Testing', station: 'ST-Q2 Testing', start: rd('2026-11-21T10:00') }
     ]
   },
   {
-    jobCode: 'JO-000780', scheduledStart: '2026-11-14T08:00', bomRev: 'BOM-FGA15 rev A',
+    jobCode: 'JO-000780', scheduledStart: rd('2026-11-14T08:00'), bomRev: 'BOM-FGA15 rev A',
     stages: [
-      { stage: 'STG-01 Pack', station: 'ST-P1 Pack', start: '2026-11-14T08:00' },
-      { stage: 'STG-02 Label', station: 'ST-P2 Label', start: '2026-11-14T08:30' },
-      { stage: 'STG-03 Palletise', station: 'ST-P3 Palletise', start: '2026-11-14T09:00' }
+      { stage: 'STG-01 Pack', station: 'ST-P1 Pack', start: rd('2026-11-14T08:00') },
+      { stage: 'STG-02 Label', station: 'ST-P2 Label', start: rd('2026-11-14T08:30') },
+      { stage: 'STG-03 Palletise', station: 'ST-P3 Palletise', start: rd('2026-11-14T09:00') }
     ]
   }
 ];
@@ -134,18 +135,18 @@ export const BOM_LINES: BomLine[] = [
   { ...base, id: '785-02', jobCode: 'JO-000785', level: 1, parent: '', code: 'SA-PWR-220', description: 'Power sub-assembly', uom: 'pcs', category: 'Sub-assembly', qtyPerUnit: 1, scrapPct: 0, onHand: 0, reserved: 30, issued: 70, consumed: 66, warehouse: 'WH-EL-02', bin: 'SA-R02-01', stage: 'STG-02 Assembly' },
   { ...base, id: '785-03', jobCode: 'JO-000785', level: 2, parent: '785-02', code: 'EC-REG-3V3', description: 'LDO regulator 3.3 V 1 A', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 2, scrapPct: 2, onHand: 500, reserved: 60, issued: 144, consumed: 140, warehouse: 'WH-EL-01', bin: 'EL-B02-07', stage: 'STG-02 Assembly' },
   { ...base, id: '785-04', jobCode: 'JO-000785', level: 2, parent: '785-02', code: 'EC-CAP-470U', description: 'Electrolytic capacitor 470 µF 25 V', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 4, scrapPct: 3, onHand: 60, reserved: 70, issued: 288, consumed: 280, warehouse: 'WH-EL-01', bin: 'EL-B03-02', stage: 'STG-02 Assembly' },
-  { ...base, id: '785-05', jobCode: 'JO-000785', level: 1, parent: '', code: 'EC-MCU-F407', description: 'MCU STM32F407VGT6', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 1, scrapPct: 1, onHand: 0, reserved: 0, issued: 60, consumed: 58, warehouse: 'WH-EL-01', bin: 'EL-B04-01', alternate: 'EC-MCU-F405', stage: 'STG-02 Assembly', po: 'PO-45120', poEta: '2026-11-20T10:00', supplier: 'Arrow Electronics' },
+  { ...base, id: '785-05', jobCode: 'JO-000785', level: 1, parent: '', code: 'EC-MCU-F407', description: 'MCU STM32F407VGT6', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 1, scrapPct: 1, onHand: 0, reserved: 0, issued: 60, consumed: 58, warehouse: 'WH-EL-01', bin: 'EL-B04-01', alternate: 'EC-MCU-F405', stage: 'STG-02 Assembly', po: 'PO-45120', poEta: rd('2026-11-20T10:00'), supplier: 'Arrow Electronics' },
   { ...base, id: '785-06', jobCode: 'JO-000785', level: 1, parent: '', code: 'EC-RES-0603', description: 'Resistor 10 kΩ 0603 1%', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 24, scrapPct: 5, onHand: 8000, reserved: 1000, issued: 1600, consumed: 1540, warehouse: 'WH-EL-01', bin: 'EL-R01-01', stage: 'STG-02 Assembly' },
-  { ...base, id: '785-07', jobCode: 'JO-000785', level: 1, parent: '', code: 'EC-CON-USB', description: 'USB-C receptacle 16-pin', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 1, scrapPct: 2, onHand: 12, reserved: 0, issued: 70, consumed: 66, warehouse: 'WH-EL-01', bin: 'EL-C11-01', alternate: 'EC-CON-USBC-B', stage: 'STG-02 Assembly', po: 'PO-45133', poEta: '2026-11-18T16:00', supplier: 'Mouser' },
+  { ...base, id: '785-07', jobCode: 'JO-000785', level: 1, parent: '', code: 'EC-CON-USB', description: 'USB-C receptacle 16-pin', uom: 'pcs', category: 'Electronic Component', qtyPerUnit: 1, scrapPct: 2, onHand: 12, reserved: 0, issued: 70, consumed: 66, warehouse: 'WH-EL-01', bin: 'EL-C11-01', alternate: 'EC-CON-USBC-B', stage: 'STG-02 Assembly', po: 'PO-45133', poEta: rd('2026-11-18T16:00'), supplier: 'Mouser' },
   { ...base, id: '785-08', jobCode: 'JO-000785', level: 1, parent: '', code: 'CN-SOLDER-SAC', description: 'Solder paste SAC305', uom: 'kg', category: 'Consumable', qtyPerUnit: 0.012, scrapPct: 8, onHand: 3.5, reserved: 0.4, issued: 0.9, consumed: 0.78, warehouse: 'WH-EL-01', bin: 'EL-FRIDGE-01', stage: 'STG-02 Assembly' },
-  { ...base, id: '785-09', jobCode: 'JO-000785', level: 1, parent: '', code: 'CN-COAT-ACR', description: 'Conformal coating – acrylic', uom: 'L', category: 'Consumable', qtyPerUnit: 0.006, scrapPct: 10, onHand: 0.2, reserved: 0, issued: 0, consumed: 0, warehouse: 'WH-EL-01', bin: 'EL-CH-01', alternate: 'CN-COAT-SIL', stage: 'STG-03 Functional Test', po: 'PO-45141', poEta: '2026-11-21T09:00', supplier: 'Chemtronics' },
+  { ...base, id: '785-09', jobCode: 'JO-000785', level: 1, parent: '', code: 'CN-COAT-ACR', description: 'Conformal coating – acrylic', uom: 'L', category: 'Consumable', qtyPerUnit: 0.006, scrapPct: 10, onHand: 0.2, reserved: 0, issued: 0, consumed: 0, warehouse: 'WH-EL-01', bin: 'EL-CH-01', alternate: 'CN-COAT-SIL', stage: 'STG-03 Functional Test', po: 'PO-45141', poEta: rd('2026-11-21T09:00'), supplier: 'Chemtronics' },
   { ...base, id: '785-10', jobCode: 'JO-000785', level: 1, parent: '', code: 'PK-ESD-BAG', description: 'ESD shielding bag 200×250', uom: 'pcs', category: 'Packaging', qtyPerUnit: 1, scrapPct: 2, onHand: 600, reserved: 102, issued: 0, consumed: 0, warehouse: 'WH-PK-01', bin: 'PK-02-04', stage: 'STG-05 Packing' },
   { ...base, id: '785-11', jobCode: 'JO-000785', level: 1, parent: '', code: 'PK-LABEL-SN', description: 'Serial label 40×20', uom: 'pcs', category: 'Packaging', qtyPerUnit: 2, scrapPct: 5, onHand: 1500, reserved: 0, issued: 0, consumed: 0, warehouse: 'WH-PK-01', bin: 'PK-05-01', stage: 'STG-04 Quality Inspection' },
 
   /* JO-000784 Conveyor Line Changeover – 1 job */
   { ...base, id: '784-01', jobCode: 'JO-000784', level: 1, parent: '', code: 'MAT-1001', description: 'Conveyor Belt – 600 mm', uom: 'm', category: 'Mechanical', qtyPerUnit: 10, scrapPct: 0, onHand: 120, reserved: 0, issued: 10, consumed: 10, warehouse: 'WH-MRO-01', bin: 'MRO-01-01', stage: 'STG-02 Install' },
   { ...base, id: '784-02', jobCode: 'JO-000784', level: 1, parent: '', code: 'MAT-1002', description: 'Roller – Standard (Ø50)', uom: 'pcs', category: 'Mechanical', qtyPerUnit: 8, scrapPct: 0, onHand: 240, reserved: 0, issued: 8, consumed: 8, warehouse: 'WH-MRO-01', bin: 'MRO-02-03', stage: 'STG-02 Install' },
-  { ...base, id: '784-03', jobCode: 'JO-000784', level: 1, parent: '', code: 'MAT-1003', description: 'Bearing – 6205', uom: 'pcs', category: 'Mechanical', qtyPerUnit: 4, scrapPct: 0, onHand: 1, reserved: 2, issued: 0, consumed: 0, warehouse: 'WH-MRO-01', bin: 'MRO-07-11', alternate: 'BRG-6205-2RS', stage: 'STG-02 Install', po: 'PO-45155', poEta: '2026-11-19T12:00', supplier: 'SKF Distribution' },
+  { ...base, id: '784-03', jobCode: 'JO-000784', level: 1, parent: '', code: 'MAT-1003', description: 'Bearing – 6205', uom: 'pcs', category: 'Mechanical', qtyPerUnit: 4, scrapPct: 0, onHand: 1, reserved: 2, issued: 0, consumed: 0, warehouse: 'WH-MRO-01', bin: 'MRO-07-11', alternate: 'BRG-6205-2RS', stage: 'STG-02 Install', po: 'PO-45155', poEta: rd('2026-11-19T12:00'), supplier: 'SKF Distribution' },
   { ...base, id: '784-04', jobCode: 'JO-000784', level: 1, parent: '', code: 'MAT-1004', description: 'Lubricant – Industrial Grade', uom: 'L', category: 'Consumable', qtyPerUnit: 5, scrapPct: 0, onHand: 75, reserved: 5, issued: 0, consumed: 0, warehouse: 'WH-MRO-01', bin: 'MRO-LUB-01', stage: 'STG-03 Trial Run' },
   { ...base, id: '784-05', jobCode: 'JO-000784', level: 1, parent: '', code: 'MAT-1005', description: 'Fastener Kit (Bolts & Nuts)', uom: 'set', category: 'Mechanical', qtyPerUnit: 2, scrapPct: 0, onHand: 38, reserved: 0, issued: 2, consumed: 1, warehouse: 'WH-MRO-01', bin: 'MRO-04-02', stage: 'STG-01 Dismantle' },
 
@@ -158,7 +159,7 @@ export const BOM_LINES: BomLine[] = [
 
   /* JO-000782 Quality Inspection – 24 samples */
   { ...base, id: '782-01', jobCode: 'JO-000782', level: 1, parent: '', code: 'CN-SAMPLE-JAR', description: 'Sample jar 250 ml, sterile', uom: 'pcs', category: 'Consumable', qtyPerUnit: 1, scrapPct: 5, onHand: 300, reserved: 0, issued: 0, consumed: 0, warehouse: 'WH-QC-01', bin: 'QC-S01-01', stage: 'STG-01 Sampling' },
-  { ...base, id: '782-02', jobCode: 'JO-000782', level: 1, parent: '', code: 'CN-REAGENT-TS', description: 'Titration reagent TS-40', uom: 'L', category: 'Consumable', qtyPerUnit: 0.05, scrapPct: 10, onHand: 0, reserved: 0.4, issued: 0, consumed: 0, warehouse: 'WH-QC-01', bin: 'QC-CH-03', stage: 'STG-02 Testing', po: 'PO-45160', poEta: '2026-11-20T15:00', supplier: 'Merck' },
+  { ...base, id: '782-02', jobCode: 'JO-000782', level: 1, parent: '', code: 'CN-REAGENT-TS', description: 'Titration reagent TS-40', uom: 'L', category: 'Consumable', qtyPerUnit: 0.05, scrapPct: 10, onHand: 0, reserved: 0.4, issued: 0, consumed: 0, warehouse: 'WH-QC-01', bin: 'QC-CH-03', stage: 'STG-02 Testing', po: 'PO-45160', poEta: rd('2026-11-20T15:00'), supplier: 'Merck' },
 
   /* JO-000780 Packaging & Dispatch – 1,200 boxes FG-BOX-A15 (completed) */
   { ...base, id: '780-01', jobCode: 'JO-000780', level: 1, parent: '', code: 'MAT-1007', description: 'Packing Carton – Large', uom: 'pcs', category: 'Packaging', qtyPerUnit: 1, scrapPct: 1, onHand: 800, reserved: 0, issued: 1212, consumed: 1206, warehouse: 'WH-PK-01', bin: 'PK-01-01', stage: 'STG-01 Pack' },

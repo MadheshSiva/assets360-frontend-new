@@ -320,7 +320,7 @@ export class AnalyticsApiService {
       viewName: group === 'asset-performance' ? 'All Assets' : 'Default view',
       isBuiltIn: true,
       isDefault: true,
-      filters: { datePreset: 'This year', dateFrom: null, dateTo: null, timeZone: 'Asia/Dubai' },
+      filters: { datePreset: 'This year', dateFrom: null, dateTo: null, timeZone: 'Asia/Kolkata' },
       updatedAt: null
     };
     return of([builtIn, ...SAVED_VIEWS[group]]);
@@ -338,7 +338,7 @@ export class AnalyticsApiService {
         datePreset: filters['datePreset'] ?? 'This year',
         dateFrom: filters['dateFrom'] ?? null,
         dateTo: filters['dateTo'] ?? null,
-        timeZone: filters['timeZone'] ?? 'Asia/Dubai'
+        timeZone: filters['timeZone'] ?? 'Asia/Kolkata'
       },
       updatedAt: new Date().toISOString()
     };

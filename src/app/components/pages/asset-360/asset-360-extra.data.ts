@@ -1,4 +1,4 @@
-import { ASSET_RECORDS, AssetRecord, TODAY, assetCondition } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SAMPLE_ASSETS, TODAY, assetCondition } from 'shared-ui';
 import { addDays, fmt, rng } from '../../shared/asset-quick-panel/asset-360.data';
 import type { Asset360Page, Tone } from './asset-360-page.data';
 
@@ -23,7 +23,11 @@ export const DATA_SOURCES: { code: DataSource; label: string }[] = [
 /* ===== Single source of truth: model master + classification ===== */
 
 /** Model Master overrides, so every screen shows one model per asset (review §11) */
-const MODEL_MASTER: Record<string, string> = { 'GEN-00045': 'C250D6E' };
+const MODEL_MASTER: Record<string, string> = {};
+
+/** Tag of the n-th sample asset of a type (gen, chl, ups …); the first generator is the fully worked showcase asset. */
+const tagAt = (typeKey: string, n = 0): string => SAMPLE_ASSETS.filter((a) => a.typeKey === typeKey)[n]?.tag ?? '';
+const SHOWCASE = tagAt('gen');
 
 /** Category (top level) above each subcategory held on the asset record */
 const PARENT_CATEGORY: Record<string, string> = {
@@ -404,12 +408,12 @@ function relationsFor(asset: AssetRecord): RelationRow[] {
   const inc = (source: string, sourceName: string, type: string, impact: RelationRow['impact'], note: string): RelationRow => ({
     source, sourceName, type, target: asset.tag, targetName: asset.name, direction: 'Incoming', impact, note
   });
-  if (asset.tag === 'GEN-00045') {
+  if (asset.tag === SHOWCASE) {
     return [
-      out('Supplies power to', 'FP-00056', 'Fire Pump', 'High', 'Life-safety load: fire pump has no other backup supply'),
-      out('Supplies power to', 'UPS-00081', 'UPS 60 kVA', 'Medium', 'UPS rides through on battery for 15 min, then needs the generator'),
-      out('Supplies power to', 'HVAC-00112', 'HVAC Chiller', 'Low', 'Non-essential load, shed first on overload'),
-      inc('TRF-00067', 'Transformer 1 MVA', 'Backed up by', 'High', 'Head Office loses essential power if both fail'),
+      out('Supplies power to', tagAt('fpm'), 'Fire Pump', 'High', 'Life-safety load: fire pump has no other backup supply'),
+      out('Supplies power to', tagAt('ups'), 'UPS 100 kVA', 'Medium', 'UPS rides through on battery for 15 min, then needs the generator'),
+      out('Supplies power to', tagAt('chl'), 'HVAC Chiller', 'Low', 'Non-essential load, shed first on overload'),
+      inc(tagAt('trf'), 'Transformer 1 MVA', 'Backed up by', 'High', 'The plant loses essential power if both fail'),
       out('Depends on', 'TNK-00009', 'Bulk Diesel Tank 5,000 L', 'High', 'Fuel supply; low level stops the generator'),
       inc('ATS-00012', 'Auto Transfer Switch', 'Starts / transfers', 'High', 'Starts the generator on mains failure')
     ];
@@ -532,7 +536,7 @@ export function buildAsset360Extra(page: Asset360Page): Asset360Extra {
   const critScore = Math.round(criteria.reduce((s, c) => s + c.points, 0));
   const critTone: Tone = asset.criticality === 'Critical' || asset.criticality === 'High' ? 'red' : asset.criticality === 'Medium' ? 'amber' : 'green';
   const reviewDue = addDays(TODAY, r(30, 160));
-  const pendingApproval = asset.tag === 'GEN-00045' || r(0, 3) === 0;
+  const pendingApproval = asset.tag === SHOWCASE || r(0, 3) === 0;
 
   /* --- Assignment roles --- */
   const since = fmt(addDays(installedOn, r(1, 10)));
@@ -639,7 +643,7 @@ export function buildAsset360Extra(page: Asset360Page): Asset360Extra {
       score: critScore,
       level: asset.criticality,
       tone: critTone,
-      assessor: asset.tag === 'GEN-00045' ? 'Rex Kumar' : ['Rex Kumar', 'Maintenance Team', 'Asset Manager'][r(0, 2)],
+      assessor: asset.tag === SHOWCASE ? 'Demo Admin' : ['Demo Admin', 'Maintenance Team', 'Asset Manager'][r(0, 2)],
       assessed: fmt(addDays(TODAY, -r(150, 300))),
       nextReview: fmt(reviewDue),
       approval: pendingApproval ? 'Pending Approval' : 'Approved',

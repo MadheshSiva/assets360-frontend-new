@@ -210,7 +210,7 @@ export class IncidentsPage {
   protected setStatus(ref: string, status: 'Resolved' | 'In Progress', notify = true): void {
     this.store.update(ref, (r) => ({
       ...r, status, slaMins: status === 'Resolved' ? null : r.slaMins, updated: this.shortNow(),
-      history: [...r.history, { at: dateTimeLabel(), text: `Status changed to ${status}`, by: 'Rex Kumar' }]
+      history: [...r.history, { at: dateTimeLabel(), text: `Status changed to ${status}`, by: 'Demo Admin' }]
     }));
     this.menuRef.set(null);
     if (notify) this.toast.show(`${ref} marked ${status.toLowerCase()}`);
@@ -256,7 +256,7 @@ export class IncidentsPage {
       this.store.update(editing, (r) => ({
         ...r, type, priority, title: f.title.trim(), category: f.category, status: f.status, asset: f.asset, location: f.location,
         assignee: f.assignee, description: f.description, updated: this.shortNow(),
-        history: [...r.history, { at: dateTimeLabel(), text: 'Record updated', by: 'Rex Kumar' }]
+        history: [...r.history, { at: dateTimeLabel(), text: 'Record updated', by: 'Demo Admin' }]
       }));
       this.toast.show(`${editing} updated`);
     } else {
@@ -265,9 +265,9 @@ export class IncidentsPage {
       const due = new Date(Date.now() + SLA_HOURS[priority] * 3600_000);
       this.store.add({
         ref, type, priority, title: f.title.trim(), category: f.category, status: 'Open', slaMins: SLA_HOURS[priority] * 60,
-        assignee: f.assignee, updated: this.shortNow(), asset: f.asset || '–', location: f.location || '–', reportedBy: 'Rex Kumar',
+        assignee: f.assignee, updated: this.shortNow(), asset: f.asset || '–', location: f.location || '–', reportedBy: 'Demo Admin',
         createdOn: dateTimeLabel(), slaDue: dateTimeLabel(due), description: f.description,
-        history: [{ at: dateTimeLabel(), text: `${type} created`, by: 'Rex Kumar' }]
+        history: [{ at: dateTimeLabel(), text: `${type} created`, by: 'Demo Admin' }]
       });
       this.selectedRef.set(ref);
       this.tab.set('All');

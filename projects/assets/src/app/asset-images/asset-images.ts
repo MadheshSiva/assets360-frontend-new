@@ -145,7 +145,7 @@ interface EditForm {
   linkedRef: string;
 }
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MB = 1024 * 1024;
 

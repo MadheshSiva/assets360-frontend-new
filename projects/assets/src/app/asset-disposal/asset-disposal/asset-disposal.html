@@ -325,13 +325,13 @@
     <form class="modal-body" (ngSubmit)="saveForm()">
       <div class="two">
         <label class="field"><span class="field-label">Asset Name <em>*</em></span><input class="control" [(ngModel)]="f.assetName" name="assetName" placeholder="e.g. Dell Latitude 7420" /></label>
-        <label class="field"><span class="field-label">Asset Tag <em>*</em></span><input class="control" [(ngModel)]="f.tag" name="tag" placeholder="e.g. LT-000125" /></label>
+        <label class="field"><span class="field-label">Asset Tag <em>*</em></span><input class="control" [(ngModel)]="f.tag" name="tag" placeholder="e.g. AST-0001" /></label>
       </div>
       <div class="two">
         <label class="field"><span class="field-label">Category <em>*</em></span><select class="control" [(ngModel)]="f.category" name="category"><option value="" disabled>Select category</option><option *ngFor="let c of categories" [value]="c">{{ c }}</option></select></label>
         <label class="field"><span class="field-label">Location <em>*</em></span><select class="control" [(ngModel)]="f.location" name="location"><option value="" disabled>Select location</option><option *ngFor="let l of locations" [value]="l">{{ l }}</option></select></label>
       </div>
-      <label class="field"><span class="field-label">Location Detail</span><input class="control" [(ngModel)]="f.locationDetail" name="locationDetail" placeholder="e.g. Head Office - IT Department" /></label>
+      <label class="field"><span class="field-label">Location Detail</span><input class="control" [(ngModel)]="f.locationDetail" name="locationDetail" placeholder="e.g. Riverside Plant - Zone A" /></label>
       <div class="three">
         <label class="field"><span class="field-label">Manufacturer</span><input class="control" [(ngModel)]="f.manufacturer" name="manufacturer" /></label>
         <label class="field"><span class="field-label">Model</span><input class="control" [(ngModel)]="f.model" name="model" /></label>

@@ -5,7 +5,7 @@ import {
   Building2, ChartColumn, CircleCheck, Clock, Coins, Download, EllipsisVertical, Eye, FileInput, FileText, Layers, LucideAngularModule,
   Package, Pencil, Plus, Search, Settings, ShoppingCart, Truck, UserRound, Users, X
 } from 'lucide-angular';
-import { CartesianChart, ChartSeries, ITEM_CATALOG, Kpi, MkKpis, MkPageHead, MkToast, RA_COLORS, Toast, aed, dateLabel, downloadCsv, initials, itemIcon, nextId, num, sumBy, toneOf } from '../../kit';
+import { CartesianChart, ChartSeries, ITEM_CATALOG, Kpi, MkKpis, MkPageHead, MkToast, RA_COLORS, Toast, inr, dateLabel, downloadCsv, initials, itemIcon, nextId, num, sumBy, toneOf } from '../../kit';
 import {
   CATEGORIES, CATEGORY_ITEMS, CURRENCIES, MONTHS, PAYMENT_TERMS, STATUSES, SUPPLIERS, Supplier, SupplierStatus, TODAY, contacts, performanceTrend, purchaseOrders
 } from './supplier.data';
@@ -39,7 +39,7 @@ export class SupplierPage {
   protected readonly paymentTerms = PAYMENT_TERMS;
   protected readonly currencies = CURRENCIES;
   protected readonly months = MONTHS;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly num = num;
   protected readonly toneOf = toneOf;
   protected readonly itemIcon = itemIcon;
@@ -56,7 +56,7 @@ export class SupplierPage {
   // Settings
   protected readonly expiryWindow = signal(90);
   protected readonly defaultTerms = signal('30 Days');
-  protected readonly defaultCurrency = signal('AED');
+  protected readonly defaultCurrency = signal('INR');
 
   // ----- KPIs -----
   protected readonly expiringCount = computed(() => {
@@ -74,7 +74,7 @@ export class SupplierPage {
       { label: 'Active Suppliers', value: num(list.filter((s) => s.status === 'Active').length), icon: CircleCheck, tone: 'green' },
       { label: 'With Contract', value: num(list.filter((s) => s.contractNo).length), icon: FileText, tone: 'amber' },
       { label: `Contracts Expiring (Next ${this.expiryWindow()} Days)`, value: num(this.expiringCount()), icon: Clock, tone: 'red' },
-      { label: 'Total Spend (YTD)', value: aed(sumBy(list, (s) => s.spendYtd)), icon: Layers, tone: 'purple' }
+      { label: 'Total Spend (YTD)', value: inr(sumBy(list, (s) => s.spendYtd)), icon: Layers, tone: 'purple' }
     ];
   });
 
@@ -225,7 +225,7 @@ export class SupplierPage {
   protected readonly errors = signal<Record<string, string>>({});
   protected editing: string | null = null;
   protected form = this.blank();
-  protected settingsForm = { expiryWindow: 90, terms: '30 Days', currency: 'AED' };
+  protected settingsForm = { expiryWindow: 90, terms: '30 Days', currency: 'INR' };
 
   private blank() {
     return {

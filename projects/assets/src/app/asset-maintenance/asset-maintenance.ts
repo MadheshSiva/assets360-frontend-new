@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-angular';
 import DATA from './maintenance.json';
-import { ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, TODAY, assetLocation, findAsset, toIsoDate } from 'shared-ui';
+import { SAMPLE_TECHNICIANS, ASSET_RECORDS, ASSET_TYPE_ICONS, AssetRecord, SAMPLE_VENDORS, TODAY, assetLocation, findAsset, mockOnly, toIsoDate } from 'shared-ui';
 import { MaintenanceTask, loadAssetDetail } from '../asset-details/asset-details';
 import { WoDetail, buildWoDetail } from './maintenance-history';
 import { PmSchedule, schedulesFromPlan } from './maintenance-pm';
@@ -136,11 +136,22 @@ const TYPE_COLORS: Record<WoType, string> = { Preventive: '#16a34a', Corrective:
 const REASON_COLORS: Record<string, string> = { Overheating: '#dc2626', 'Scheduled Maintenance': '#2563eb', 'Electrical Fault': '#eaa200', Inspection: '#7c3aed', Others: '#9ca3af' };
 export const STATE_COLORS: Record<WoState, string> = { Completed: '#16a34a', 'In Progress': '#2563eb', Overdue: '#dc2626', Scheduled: '#8b5cf6' };
 const STATES: WoState[] = ['Completed', 'In Progress', 'Overdue', 'Scheduled'];
-const AMC_VENDORS: Record<string, string> = { 'Power Generation': 'ABC Services LLC', HVAC: 'CoolTech Facilities LLC', Electrical: 'Volt Power Services', 'IT Equipment': 'NetCare Solutions', 'Safety & Security': 'SecureGuard Systems', 'Material Handling': 'LiftPro Services' };
+const AMC_VENDORS: Record<string, string> = { 'Power Generation': SAMPLE_VENDORS[2], HVAC: SAMPLE_VENDORS[2], Electrical: SAMPLE_VENDORS[3], 'IT Equipment': SAMPLE_VENDORS[0], 'Safety & Security': SAMPLE_VENDORS[2], 'Material Handling': SAMPLE_VENDORS[1] };
 const REASON_ORDER = ['Overheating', 'Scheduled Maintenance', 'Electrical Fault', 'Inspection', 'Others'];
-const SOURCE = DATA as unknown as MaintenanceData;
+/** The JSON was written on this day; every date in it is shifted so the demo history is relative to today. */
+const DATA_ANCHOR = Date.UTC(2026, 9, 15);
+function shiftDates(value: unknown): unknown {
+  const t = new Date();
+  const days = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - DATA_ANCHOR) / 86_400_000);
+  const text = JSON.stringify(value).replace(/"(\d{4})-(\d{2})-(\d{2})((?:T[\d:.]+Z?)?)"/g, (_m, y, mo, d, rest) => {
+    const x = new Date(Date.UTC(+y, +mo - 1, +d) + days * 86_400_000);
+    return `"${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, '0')}-${String(x.getUTCDate()).padStart(2, '0')}${rest}"`;
+  });
+  return JSON.parse(text);
+}
+const SOURCE = mockOnly(() => shiftDates(DATA), { ...(DATA as object), workOrders: [], serviceRequests: [], spareParts: [], sensors: [], pm: [], partsReserved: [], partsUsage: [] }) as unknown as MaintenanceData;
 const NO_SCHEDULES: PmSchedule[] = [];
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 
 // Chart geometry (SVG user units)
 const CW = 440;
@@ -148,7 +159,7 @@ const CH = 150;
 const PAD = { l: 34, r: 8, t: 8, b: 22 };
 
 /**
- * DEMO MODE: GEN-00045 has its recorded maintenance; other assets get the same pattern scaled from their tag,
+ * DEMO MODE: AST-0001 has its recorded maintenance; other assets get the same pattern scaled from their tag,
  * so every asset opens with consistent figures. Kept in memory per asset.
  */
 const STORE = new Map<string, MaintenanceData>();
@@ -157,7 +168,7 @@ export function dataFor(a: AssetRecord): MaintenanceData {
   if (d) return d;
   d = structuredClone(SOURCE);
   d.activity = [];
-  if (a.tag !== 'GEN-00045') {
+  if (a.tag !== 'AST-0001') {
     let seed = 0;
     for (const ch of a.tag) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const f = 0.45 + (seed % 100) / 90;
@@ -176,7 +187,7 @@ export function dataFor(a: AssetRecord): MaintenanceData {
     // other assets build their PM list from their own maintenance plan
     delete d.pm;
     d.pmLastYear = 0;
-    d.overview = { serialNumber: a.serialNumber ?? `SN-${2020 + (seed % 5)}-${String(seed % 100000).padStart(5, '0')}`, warrantyYears: 5, amcVendor: AMC_VENDORS[a.category] ?? 'ABC Services LLC' };
+    d.overview = { serialNumber: a.serialNumber ?? `SN-${2020 + (seed % 5)}-${String(seed % 100000).padStart(5, '0')}`, warrantyYears: 5, amcVendor: AMC_VENDORS[a.category] ?? SAMPLE_VENDORS[2] };
     // parts lines follow this asset's work orders and their scaled parts cost
     const partsOf = new Map(d.workOrders.map((w) => [w.id, w.parts]));
     d.partsUsage = d.partsUsage.map((u) => ({ ...u, wo: ids.get(u.wo) ?? u.wo, unitCost: Math.max(1, Math.round(u.unitCost * f)) }));
@@ -228,7 +239,7 @@ export class AssetMaintenance implements OnDestroy {
   readonly pageSizes = [10, 25, 50];
   readonly Math = Math;
 
-  asset: AssetRecord = findAsset('GEN-00045') ?? ASSET_RECORDS[0];
+  asset: AssetRecord = findAsset('AST-0001') ?? ASSET_RECORDS[0];
   data: MaintenanceData = dataFor(this.asset);
   health: number | null = null;
   plan: MaintenanceTask[] = [];
@@ -275,7 +286,7 @@ export class AssetMaintenance implements OnDestroy {
   private readonly router = inject(Router);
 
   constructor() {
-    // ?tag=GEN-00045 opens an asset (the asset detail tabs pass it)
+    // ?tag=AST-0001 opens an asset (the asset detail tabs pass it)
     inject(ActivatedRoute)
       .queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((p) => {
@@ -988,7 +999,7 @@ export class AssetMaintenance implements OnDestroy {
       .filter((w) => !this.histChecked.size || this.histChecked.has(w.id))
       .map((w, i) => ({
         '#': i + 1, Date: w.date, 'Work Order #': w.id, Type: w.type, Description: w.description, 'Performed By': w.technician,
-        'Downtime (min)': w.downtimeMin, 'Cost (AED)': this.cost(w), Status: w.status,
+        'Downtime (min)': w.downtimeMin, 'Cost (INR)': this.cost(w), Status: w.status,
       }));
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'Maintenance History');
@@ -1027,7 +1038,7 @@ export class AssetMaintenance implements OnDestroy {
   openWorkOrder(type: WoType = 'Corrective'): void {
     this.menuOpen = '';
     this.woError = '';
-    this.woForm = { type, description: '', date: toIsoDate(TODAY), technician: 'Ahmed Khan' };
+    this.woForm = { type, description: '', date: toIsoDate(TODAY), technician: SAMPLE_TECHNICIANS[0] ?? '' };
     this.pendingRequest = null;
   }
 
@@ -1062,7 +1073,7 @@ export class AssetMaintenance implements OnDestroy {
     const rows = this.detailRows
       .filter((w) => !this.checked.size || this.checked.has(w.id))
       .map((w, i) => ({
-        '#': i + 1, Date: w.date, 'Work Order #': w.id, Type: w.type, Description: w.description, 'Cost (AED)': this.cost(w), 'Labor Cost': w.labor, 'Parts Cost': w.parts,
+        '#': i + 1, Date: w.date, 'Work Order #': w.id, Type: w.type, Description: w.description, 'Cost (INR)': this.cost(w), 'Labor Cost': w.labor, 'Parts Cost': w.parts,
         'Service Cost': w.service, 'Downtime (min)': w.downtimeMin, 'Downtime Reason': w.reason, Status: w.status, Technician: w.technician,
       }));
     const book = XLSX.utils.book_new();

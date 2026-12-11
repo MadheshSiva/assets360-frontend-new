@@ -65,19 +65,19 @@ export function buildingName(id: string): string {
 
 export const ASSETS: TrackedAsset[] = [
   {
-    id: 'FL-008', name: 'Forklift FL-008', type: 'Forklift', icon: 'forklift', kind: 'asset', status: 'online', health: 'Healthy', building: 'WH-B',
+    id: 'AST-0012', name: 'Electric Forklift 2 Ton', type: 'Forklift', icon: 'forklift', kind: 'asset', status: 'online', health: 'Healthy', building: 'WH-B',
     device: { id: 'BL-20951', type: 'BLE Beacon', model: 'Minew E8', firmware: 'v2.1.0', protocol: 'BLE 5.0', gateway: 'GW-01', serial: 'E8-20951-AC233F', installed: '09 Apr 2025' },
     live: { temp: 24.6, vib: 1.8, battery: 82, rssi: -61 }, thresholds: { temp: 35, vib: 7.1, battery: 20 },
     alerts: [{ id: 'AL-5521', title: 'High temperature', detail: '35.8 °C at 02:14 (threshold 35 °C)', severity: 'Warning', minsAgo: 738, acknowledged: false }],
     history: [
       { minsAgo: 0.5, text: 'Entered geofence Warehouse Zone B', by: 'System' },
       { minsAgo: 738, text: 'High temperature alert raised (35.8 °C)', by: 'Rule: High temperature' },
-      { minsAgo: 1980, text: 'Battery replaced on BL-20951 (100%)', by: 'Sarah Ahmed' },
+      { minsAgo: 1980, text: 'Battery replaced on BL-20951 (100%)', by: 'Isha Verma' },
       { minsAgo: 8700, text: 'Firmware updated v2.0.4 → v2.1.0', by: 'OTA service' },
     ],
   },
   {
-    id: 'PMP-118', name: 'Pump PMP-118', type: 'Centrifugal Pump', icon: 'pump', kind: 'asset', status: 'warning', health: 'Attention', building: 'MFG',
+    id: 'AST-0025', name: 'Fire Pump', type: 'Fire Pump', icon: 'pump', kind: 'asset', status: 'warning', health: 'Attention', building: 'MFG',
     device: { id: 'IOT-77521', type: 'Vibration Sensor', model: 'VibeSense VS3', firmware: 'v3.0.4', protocol: 'LoRaWAN', gateway: 'GW-02', serial: 'VS3-77521-0091', installed: '27 Nov 2025' },
     live: { temp: 41.2, vib: 6.4, battery: 64, rssi: -72 }, thresholds: { temp: 55, vib: 5.0, battery: 20 },
     alerts: [{ id: 'AL-5530', title: 'Vibration threshold exceeded', detail: '6.4 mm/s (threshold 5.0 mm/s)', severity: 'Critical', minsAgo: 74, acknowledged: false }],
@@ -88,7 +88,7 @@ export const ASSETS: TrackedAsset[] = [
     ],
   },
   {
-    id: 'CR-03', name: 'Cold Room CR-03', type: 'Cold Room', icon: 'cold', kind: 'asset', status: 'online', health: 'Healthy', building: 'WH-A',
+    id: 'AST-0005', name: 'HVAC Chiller 120 TR', type: 'Chiller', icon: 'cold', kind: 'asset', status: 'online', health: 'Healthy', building: 'WH-A',
     device: { id: 'TH-99872', type: 'Temperature & Humidity', model: 'Milesight EM300-TH', firmware: 'v1.3.2', protocol: 'LoRaWAN', gateway: 'GW-03', serial: 'EM300-99872-61', installed: '10 Sep 2025' },
     live: { temp: 4.2, vib: 0.3, battery: 91, rssi: -66 }, thresholds: { temp: 8, vib: 2, battery: 20 },
     alerts: [],
@@ -98,14 +98,14 @@ export const ASSETS: TrackedAsset[] = [
     ],
   },
   {
-    id: 'GEN-042', name: 'Generator GEN-042', type: 'Diesel Generator', icon: 'generator', kind: 'asset', status: 'offline', health: 'Critical', building: 'FUEL',
+    id: 'AST-0001', name: 'Diesel Generator 250 kVA', type: 'Diesel Generator', icon: 'generator', kind: 'asset', status: 'offline', health: 'Critical', building: 'FUEL',
     device: { id: 'IOT-44109', type: 'Multi-sensor Node', model: 'Teltonika FMC130', firmware: 'v03.27', protocol: 'LTE Cat-M1', gateway: 'Cellular (du)', serial: 'FMC130-44109', installed: '08 Feb 2022' },
     live: { temp: null, vib: null, battery: null, rssi: null }, thresholds: { temp: 90, vib: 9, battery: 20 }, silentMins: 250,
     alerts: [{ id: 'AL-5502', title: 'Device offline', detail: 'No uplink from IOT-44109 for 4 hours', severity: 'Critical', minsAgo: 250, acknowledged: false }],
     history: [
       { minsAgo: 250, text: 'Device went offline: no uplink from IOT-44109', by: 'System' },
       { minsAgo: 250, text: 'Location updated: Fuel & Generators (x: 284, y: 118)', by: 'IOT-44109' },
-      { minsAgo: 20160, text: 'Load test completed (85% for 2 h)', by: 'Ahmed Rashid' },
+      { minsAgo: 20160, text: 'Load test completed (85% for 2 h)', by: 'Kabir Shah' },
     ],
   },
   {
@@ -121,10 +121,10 @@ export const ASSETS: TrackedAsset[] = [
 ];
 
 export const EVENTS: TelemetryEvent[] = [
-  { secsAgo: 20, assetId: 'FL-008', deviceId: 'BL-20951', icon: 'pin', event: 'Entered geofence', reading: 'Warehouse Zone B', severity: 'Info', configurable: false },
-  { secsAgo: 4436, assetId: 'PMP-118', deviceId: 'IOT-77521', icon: 'warn', event: 'Vibration threshold exceeded', reading: '6.4 mm/s (threshold 5.0)', severity: 'Critical', configurable: true },
-  { secsAgo: 6308, assetId: 'CR-03', deviceId: 'TH-99872', icon: 'temp', event: 'Temperature reading', reading: '4.2 °C', severity: 'Info', configurable: false },
-  { secsAgo: 15004, assetId: 'GEN-042', deviceId: 'IOT-44109', icon: 'pin', event: 'Location updated', reading: 'Fuel & Generators (x: 284, y: 118)', severity: 'Info', configurable: false },
+  { secsAgo: 20, assetId: 'AST-0012', deviceId: 'BL-20951', icon: 'pin', event: 'Entered geofence', reading: 'Warehouse Zone B', severity: 'Info', configurable: false },
+  { secsAgo: 4436, assetId: 'AST-0025', deviceId: 'IOT-77521', icon: 'warn', event: 'Vibration threshold exceeded', reading: '6.4 mm/s (threshold 5.0)', severity: 'Critical', configurable: true },
+  { secsAgo: 6308, assetId: 'AST-0005', deviceId: 'TH-99872', icon: 'temp', event: 'Temperature reading', reading: '4.2 °C', severity: 'Info', configurable: false },
+  { secsAgo: 15004, assetId: 'AST-0001', deviceId: 'IOT-44109', icon: 'pin', event: 'Location updated', reading: 'Fuel & Generators (x: 284, y: 118)', severity: 'Info', configurable: false },
   { secsAgo: 22872, assetId: 'TS-80214', deviceId: 'TS-80214', icon: 'battery', event: 'Low battery warning', reading: 'Battery 18% (threshold 20%)', severity: 'Warning', configurable: true },
 ];
 
@@ -175,10 +175,10 @@ export const RANGE_SPEC: Record<Range, { label: string; mins: number; step: numb
 };
 
 const BASE: Record<string, { temp: number; vib: number; battery: number }> = {
-  'FL-008': { temp: 23.8, vib: 1.8, battery: 84 },
-  'PMP-118': { temp: 40.5, vib: 5.2, battery: 66 },
-  'CR-03': { temp: 4.1, vib: 0.3, battery: 92 },
-  'GEN-042': { temp: 52, vib: 3.1, battery: 40 },
+  'AST-0012': { temp: 23.8, vib: 1.8, battery: 84 },
+  'AST-0025': { temp: 40.5, vib: 5.2, battery: 66 },
+  'AST-0005': { temp: 4.1, vib: 0.3, battery: 92 },
+  'AST-0001': { temp: 52, vib: 3.1, battery: 40 },
   'TS-80214': { temp: 22.6, vib: 0.1, battery: 21 },
 };
 
@@ -202,7 +202,7 @@ export function seriesFor(asset: TrackedAsset, metric: Metric, range: Range, now
     const end = asset.live.battery ?? b.battery;
     values = (values as number[]).map((v, i) => Math.round(Math.min(100, end + (n - 1 - i) * (spec.mins / 1440) * 0.15 + (v - b.battery) * 0.2) * 10) / 10);
   }
-  if (asset.id === 'FL-008' && metric === 'temp' && range !== '1h') {
+  if (asset.id === 'AST-0012' && metric === 'temp' && range !== '1h') {
     const spike = spikeMinsAgo(now);
     const i = mins.reduce((best, m, k) => (Math.abs(m - spike) < Math.abs(mins[best] - spike) ? k : best), 0);
     mins[i] = spike;

@@ -4,6 +4,7 @@
  * NCRs and rework orders below refer to them by ID.
  */
 import { DataSource, QualityStatus, WIP_ITEMS, jobRef } from '../shared/wip-reference.data';
+import { rd } from '../shared/wip-dates';
 
 export type GateResult = 'Pending' | 'Pass' | 'Fail' | 'Hold' | 'Conditional Pass';
 export type Decision = Exclude<GateResult, 'Pending'>;
@@ -15,7 +16,7 @@ export type ReinspectResult = 'Pending' | 'Pass' | 'Fail' | 'N/A';
 export type VisualResult = '' | 'Pass' | 'Fail';
 
 /** Simulated "now" for the sample data (matches the latest IoT read in the reference data). */
-export const QG_NOW = '2026-11-18T08:41';
+export const QG_NOW = rd('2026-11-18T08:41');
 
 /** Quality gate (inspection checkpoint) on a process stage */
 export interface GateDef {
@@ -200,21 +201,21 @@ export const INSPECTIONS: GateInspection[] = [
   insp('QI-2026-0418', 'QG-10', 'JO-000785', 'WIP-B27-0071', '08:30', 'A. Khan', 'Pending', 'Not Tested', checks('QG-10', ['', '', '42'])),
   insp('QI-2026-0419', 'QG-10', 'JO-000785', 'WIP-B27-0072', '08:31', 'A. Khan', 'Conditional Pass', 'Passed', checks('QG-10', ['', '', '172'], ['Pass', 'Pass']), {
     remarks: 'MSL limit exceeded by 4 h – bake 8 h @ 125 °C before reflow (deviation DV-118).',
-    decidedAt: '2026-11-18T08:36'
+    decidedAt: rd('2026-11-18T08:36')
   }),
   insp('QI-2026-0413', 'QG-40', 'JO-000785', 'WIP-B27-0049', '08:20', 'P. Nair', 'Fail', 'Rework', checks('QG-40', ['', '48', '310'], ['Fail', 'Pass']), {
     remarks: 'Solder bridge between U7 pins 4–5.',
-    decidedAt: '2026-11-18T08:33',
+    decidedAt: rd('2026-11-18T08:33'),
     ncr: 'NCR-2026-0087',
     evidence: ['IMG_0049_U7.jpg', 'IMG_0049_xray.jpg']
   }),
   insp('QI-2026-0414', 'QG-40', 'JO-000785', 'WIP-B27-0035', '07:40', 'P. Nair', 'Hold', 'Quarantine', checks('QG-40', ['', '52', '64'], ['Pass', 'Pass']), {
     remarks: 'Low insulation resistance – suspected moisture. Quarantined pending lab bake-out.',
-    decidedAt: '2026-11-18T07:58'
+    decidedAt: rd('2026-11-18T07:58')
   }),
-  insp('QI-2026-0410', 'QG-40', 'JO-000785', 'WIP-B27-0040', '07:58', 'P. Nair', 'Pass', 'Passed', checks('QG-40', ['', '44', '420'], ['Pass', 'Pass']), { decidedAt: '2026-11-18T08:04' }),
+  insp('QI-2026-0410', 'QG-40', 'JO-000785', 'WIP-B27-0040', '07:58', 'P. Nair', 'Pass', 'Passed', checks('QG-40', ['', '44', '420'], ['Pass', 'Pass']), { decidedAt: rd('2026-11-18T08:04') }),
   insp('QI-2026-0420', 'QG-M20', 'JO-000783', 'WIP-B27-L01', '08:20', 'K. Rao', 'Pending', 'Not Tested', checks('QG-M20', ['2260', '64'])),
-  insp('QI-2026-0408', 'QG-P20', 'JO-000780', 'WIP-A15-0112', '07:15', 'M. Das', 'Pass', 'Passed', checks('QG-P20', ['', '12.1'], ['Pass', 'Pass']), { decidedAt: '2026-11-18T07:21' })
+  insp('QI-2026-0408', 'QG-P20', 'JO-000780', 'WIP-A15-0112', '07:15', 'M. Das', 'Pass', 'Passed', checks('QG-P20', ['', '12.1'], ['Pass', 'Pass']), { decidedAt: rd('2026-11-18T07:21') })
 ];
 
 export interface Ncr {
@@ -233,10 +234,10 @@ export interface Ncr {
 }
 
 export const NCRS: Ncr[] = [
-  { id: 'NCR-2026-0087', inspection: 'QI-2026-0413', itemId: 'WIP-B27-0049', gate: 'QG-40', defect: 'D-SOL-02', severity: 'Major', rootCause: 'Machine', disposition: 'Rework', qty: 1, uom: 'pcs', status: 'Open', raised: '2026-11-18T08:33' },
-  { id: 'NCR-2026-0086', inspection: 'QI-2026-0398', itemId: 'WIP-B27-0044', gate: 'QG-20', defect: 'D-CMP-01', severity: 'Major', rootCause: 'Method', disposition: 'Rework', qty: 1, uom: 'pcs', status: 'Open', raised: '2026-11-18T06:50' },
-  { id: 'NCR-2026-0085', inspection: 'QI-2026-0391', itemId: 'WIP-B27-0031', gate: 'QG-30', defect: 'D-FT-03', severity: 'Critical', rootCause: 'Material', disposition: 'Scrap', qty: 1, uom: 'pcs', status: 'Closed', raised: '2026-11-17T22:10' },
-  { id: 'NCR-2026-0084', inspection: 'QI-2026-0377', itemId: 'WIP-B26-L03', gate: 'QG-M20', defect: 'D-VIS-01', severity: 'Minor', rootCause: 'Material', disposition: 'Return to supplier', qty: 25, uom: 'kg', status: 'Closed', raised: '2026-11-17T15:30' }
+  { id: 'NCR-2026-0087', inspection: 'QI-2026-0413', itemId: 'WIP-B27-0049', gate: 'QG-40', defect: 'D-SOL-02', severity: 'Major', rootCause: 'Machine', disposition: 'Rework', qty: 1, uom: 'pcs', status: 'Open', raised: rd('2026-11-18T08:33') },
+  { id: 'NCR-2026-0086', inspection: 'QI-2026-0398', itemId: 'WIP-B27-0044', gate: 'QG-20', defect: 'D-CMP-01', severity: 'Major', rootCause: 'Method', disposition: 'Rework', qty: 1, uom: 'pcs', status: 'Open', raised: rd('2026-11-18T06:50') },
+  { id: 'NCR-2026-0085', inspection: 'QI-2026-0391', itemId: 'WIP-B27-0031', gate: 'QG-30', defect: 'D-FT-03', severity: 'Critical', rootCause: 'Material', disposition: 'Scrap', qty: 1, uom: 'pcs', status: 'Closed', raised: rd('2026-11-17T22:10') },
+  { id: 'NCR-2026-0084', inspection: 'QI-2026-0377', itemId: 'WIP-B26-L03', gate: 'QG-M20', defect: 'D-VIS-01', severity: 'Minor', rootCause: 'Material', disposition: 'Return to supplier', qty: 25, uom: 'kg', status: 'Closed', raised: rd('2026-11-17T15:30') }
 ];
 
 export interface ReworkOrder {

@@ -2,7 +2,7 @@ import { Component, ElementRef, HostListener, ViewChild, computed, inject } from
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { ASSET_RECORDS, AssetIconKey, AssetRecord, AssetStatus, Coords, Criticality, HierarchyNode, Project, SiteHierarchyService, SuccessDialog, SuccessDialogAction } from 'shared-ui';
+import { ASSET_RECORDS, AssetIconKey, AssetRecord, AssetStatus, Coords, Criticality, HierarchyNode, Project, SAMPLE_PEOPLE, SiteHierarchyService, SuccessDialog, SuccessDialogAction, mockOnly } from 'shared-ui';
 import { getDraft, listDrafts, nextRegistrationId, RegistrationDraft, saveDraft as storeDraft } from './registration-drafts';
 import {
   ASSET_CLASSES, AssetIdentifier, CATEGORY_MANDATORY, DATA_SOURCES, EXISTING_REGISTRY, FINANCIAL_BOOK_VALUE, INSPECTION_TEMPLATES,
@@ -472,7 +472,7 @@ export class AssetRegistration {
   form: AssetForm = {
     internalAssetId: SAMPLE_INTERNAL_ID,
     assetName: 'Diesel Generator 250 kVA',
-    assetTag: 'GEN-00045',
+    assetTag: 'AST-0001',
     barcode: 'DG250-2026-00045',
     qrCode: 'QR-GEN-00045',
     rfidTag: 'E28011606000020B3C4F8E9A',
@@ -489,7 +489,7 @@ export class AssetRegistration {
     assetSubType: 'diesel',
     functionPurpose: 'backup-power',
     costCenter: 'fm-001',
-    businessUnit: 'head-office',
+    businessUnit: 'manufacturing',
     taggingMethod: 'barcode',
     complianceCategory: 'safety-critical',
     lifecycleStage: 'in-use',
@@ -506,7 +506,7 @@ export class AssetRegistration {
     zone: '',
     room: '',
     department: 'facilities',
-    assignedTo: 'ahmed-basim',
+    assignedTo: 'rohan-desai',
     ownershipType: 'company-owned',
     responsibleTeam: 'mep',
     assignmentStart: '2026-09-01',
@@ -514,19 +514,19 @@ export class AssetRegistration {
     setAsCurrent: true,
     purchaseOrder: 'PO-2026-00458',
     invoiceNumber: 'INV-2026-0789',
-    vendor: 'al-futtaim',
+    vendor: 'apex',
     purchaseDate: '2026-06-15',
     deliveryDate: '2026-06-28',
     installationDate: '2026-07-02',
     purchaseCost: '250000',
     quantity: '1',
     unit: 'units',
-    currency: 'AED',
+    currency: 'INR',
     taxRate: '5',
     paymentTerms: '30-days',
     procurementMethod: 'direct',
-    projectReference: 'Main Plant Expansion 2026',
-    remarks: 'Procured as part of main plant expansion. Includes commissioning and operator training.',
+    projectReference: 'Plant Expansion Project',
+    remarks: 'Procured as part of the plant expansion. Includes commissioning and operator training.',
     warrantyType: 'manufacturer',
     warrantyStart: '2026-06-28',
     warrantyPeriod: '5',
@@ -535,7 +535,7 @@ export class AssetRegistration {
     amcContract: 'AMC-2026-CAT-014',
     amcExpiry: '2027-06-27',
     supportCoverage: '24x7',
-    serviceProvider: 'caterpillar-uae',
+    serviceProvider: 'meridian-service',
     warrantyReference: 'WARR-2026-CAT-001',
     specs: {
       powerRating: '250',
@@ -572,7 +572,7 @@ export class AssetRegistration {
       maintenanceFrequencyUnit: 'hours',
       lastMaintenance: '2026-09-01',
       nextMaintenance: '2027-03-01',
-      complianceStandards: ['iso-8528', 'uae-civil-defence', 'manufacturer'],
+      complianceStandards: ['iso-8528', 'fire-safety', 'manufacturer'],
     },
     componentTemplate: 'CT-C250D6E',
     maintenanceTemplate: 'PM-GEN-250',
@@ -705,7 +705,7 @@ export class AssetRegistration {
   ];
 
   readonly businessUnits: Option[] = [
-    { label: 'Head Office', value: 'head-office' },
+    { label: 'Corporate Functions', value: 'corporate' },
     { label: 'Manufacturing', value: 'manufacturing' },
     { label: 'Logistics', value: 'logistics' },
   ];
@@ -763,12 +763,14 @@ export class AssetRegistration {
     { label: 'Operations', value: 'operations' },
     { label: 'Maintenance', value: 'maintenance' },
   ];
-  readonly people: Person[] = [
-    { label: 'Ahmed Basim', value: 'ahmed-basim', initials: 'AB', department: 'facilities' },
-    { label: 'Rex Kumar', value: 'rex-kumar', initials: 'RK', department: 'facilities' },
-    { label: 'Priya Nair', value: 'priya-nair', initials: 'PN', department: 'operations' },
-    { label: 'Omar Haddad', value: 'omar-haddad', initials: 'OH', department: 'maintenance' },
-  ];
+  readonly people: Person[] = mockOnly(
+    () =>
+      SAMPLE_PEOPLE.map((x) => ({
+        label: x.name, value: x.name.toLowerCase().replace(/\s+/g, '-'), initials: x.name.split(' ').map((w) => w[0]).join(''),
+        department: x.department === 'Maintenance' ? 'maintenance' : x.department === 'Production' ? 'operations' : 'facilities',
+      })),
+    [] as Person[],
+  );
 
   readonly ownershipTypes: Option[] = [
     { label: 'Company Owned', value: 'company-owned' },
@@ -796,9 +798,9 @@ export class AssetRegistration {
   readonly remarksMax = REMARKS_MAX;
 
   readonly vendors: Option[] = [
-    { label: 'Al-Futtaim Power Systems LLC', value: 'al-futtaim' },
-    { label: 'PowerGen Solutions LLC', value: 'powergen' },
-    { label: 'Emirates Electrical Supplies', value: 'emirates-electrical' },
+    { label: 'Apex Industrial Supplies', value: 'apex' },
+    { label: 'Northwind Equipment Co.', value: 'northwind' },
+    { label: 'Orion Electricals', value: 'orion' },
   ];
 
   readonly units: Option[] = [
@@ -808,14 +810,13 @@ export class AssetRegistration {
   ];
 
   readonly currencies: Option[] = [
-    { label: 'AED - UAE Dirham', value: 'AED' },
-    { label: 'SAR - Saudi Riyal', value: 'SAR' },
+    { label: 'INR - Indian Rupee', value: 'INR' },
     { label: 'USD - US Dollar', value: 'USD' },
     { label: 'EUR - Euro', value: 'EUR' },
   ];
 
   /** Standard VAT per currency's country, used by the tax reset button. */
-  private readonly defaultVatByCurrency: Record<string, string> = { AED: '5', SAR: '15', USD: '0', EUR: '0' };
+  private readonly defaultVatByCurrency: Record<string, string> = { INR: '5', SAR: '15', USD: '0', EUR: '0' };
 
   readonly paymentTermsOptions: Option[] = [
     { label: 'Advance Payment', value: 'advance' },
@@ -851,8 +852,8 @@ export class AssetRegistration {
   ];
 
   readonly serviceProviders: Option[] = [
-    { label: 'Caterpillar (UAE)', value: 'caterpillar-uae' },
-    { label: 'Al-Futtaim Power Systems LLC', value: 'al-futtaim' },
+    { label: 'Meridian Power Service', value: 'meridian-service' },
+    { label: 'Apex Industrial Supplies', value: 'apex' },
     { label: 'In-house Maintenance', value: 'in-house' },
   ];
 
@@ -942,7 +943,7 @@ export class AssetRegistration {
   ];
   readonly complianceOptions: Option[] = [
     { label: 'ISO 8528', value: 'iso-8528' },
-    { label: 'UAE Civil Defence', value: 'uae-civil-defence' },
+    { label: 'Fire Safety Authority', value: 'fire-safety' },
     { label: 'Manufacturer Standard', value: 'manufacturer' },
     { label: 'IEC 60034', value: 'iec-60034' },
     { label: 'NFPA 110', value: 'nfpa-110' },

@@ -1,3 +1,4 @@
+import { mockOnly } from 'shared-ui';
 import { ADMIN_DEPARTMENTS, ADMIN_LOCATIONS, ADMIN_PEOPLE, formatDate } from '../shared/admin-common';
 import { LocationType, OrgLocation, SummaryRow, SummaryTab } from './organization.model';
 
@@ -28,22 +29,12 @@ export const TYPE_TONES: Record<LocationType, 'purple' | 'blue' | 'pink' | 'gree
 };
 
 export const COUNTRY_CITIES: Record<string, string[]> = {
-  'United Arab Emirates': ['Dubai', 'Abu Dhabi', 'Sharjah', 'Al Ain'],
-  'Saudi Arabia': ['Riyadh', 'Jeddah', 'Dammam'],
-  Qatar: ['Doha'],
-  Oman: ['Muscat'],
+  India: ['Pune', 'Bhiwandi', 'Bengaluru'],
   'United Kingdom': ['London', 'Manchester'],
   Singapore: ['Singapore']
 };
 
-export const TIME_ZONES = [
-  '(GMT+00:00) London',
-  '(GMT+03:00) Riyadh',
-  '(GMT+03:00) Doha',
-  '(GMT+04:00) Dubai',
-  '(GMT+04:00) Muscat',
-  '(GMT+08:00) Singapore'
-];
+export const TIME_ZONES = ['(GMT+05:30) Kolkata', '(GMT+00:00) London', '(GMT+08:00) Singapore'];
 
 interface SiteSeed {
   name: string;
@@ -55,28 +46,19 @@ interface SiteSeed {
   status?: 'Inactive';
 }
 
-// The six offices of the design first, then the smaller sites
+// The three sites of the shared sample dataset
 const SITES: SiteSeed[] = [
-  { name: 'Dubai HQ', address: 'Sheikh Zayed Road, Trade Centre 1', country: 'United Arab Emirates', city: 'Dubai', timeZone: '(GMT+04:00) Dubai', contact: 'Ahmed Al Marri' },
-  { name: 'Abu Dhabi Office', address: 'Al Maryah Island, Tower 2', country: 'United Arab Emirates', city: 'Abu Dhabi', timeZone: '(GMT+04:00) Dubai', contact: 'Omar Hassan' },
-  { name: 'Sharjah Facility', address: 'Industrial Area 13, Plot 42', country: 'United Arab Emirates', city: 'Sharjah', timeZone: '(GMT+04:00) Dubai', contact: 'Mohammed Ali' },
-  { name: 'Riyadh Office', address: 'King Fahd Road, Olaya District', country: 'Saudi Arabia', city: 'Riyadh', timeZone: '(GMT+03:00) Riyadh', contact: 'Ahmed Khan' },
-  { name: 'London Office', address: '25 Canada Square, Canary Wharf', country: 'United Kingdom', city: 'London', timeZone: '(GMT+00:00) London', contact: 'James Wilson' },
-  { name: 'Singapore Office', address: '8 Marina View, Asia Square', country: 'Singapore', city: 'Singapore', timeZone: '(GMT+08:00) Singapore', contact: 'Lisa Wong' },
-  { name: 'Jebel Ali Warehouse', address: 'Jebel Ali Free Zone, South 5', country: 'United Arab Emirates', city: 'Dubai', timeZone: '(GMT+04:00) Dubai', contact: 'Rahul Mehta' },
-  { name: 'Al Ain Depot', address: 'Al Sanaiya, Street 18', country: 'United Arab Emirates', city: 'Al Ain', timeZone: '(GMT+04:00) Dubai', contact: 'Fatima Ali' },
-  { name: 'Jeddah Office', address: 'Prince Sultan Street, Al Rawdah', country: 'Saudi Arabia', city: 'Jeddah', timeZone: '(GMT+03:00) Riyadh', contact: 'Omar Khalid' },
-  { name: 'Dammam Yard', address: '2nd Industrial City, Gate 4', country: 'Saudi Arabia', city: 'Dammam', timeZone: '(GMT+03:00) Riyadh', contact: 'Priya Nair', status: 'Inactive' },
-  { name: 'Doha Office', address: 'West Bay, Tornado Tower', country: 'Qatar', city: 'Doha', timeZone: '(GMT+03:00) Doha', contact: 'Daniel Kim' },
-  { name: 'Muscat Office', address: 'Al Khuwair, Way 3013', country: 'Oman', city: 'Muscat', timeZone: '(GMT+04:00) Muscat', contact: 'Priya Sharma' }
+  { name: 'Riverside Plant', address: 'Industrial Area Phase 1, Plot 21', country: 'India', city: 'Pune', timeZone: '(GMT+05:30) Kolkata', contact: 'Aarav Mehta' },
+  { name: 'Central Warehouse', address: 'Logistics Park Road, Hall 1', country: 'India', city: 'Bhiwandi', timeZone: '(GMT+05:30) Kolkata', contact: 'Vikram Joshi' },
+  { name: 'Tech Park Office', address: 'Tech Park Main Road, Tower 1', country: 'India', city: 'Bengaluru', timeZone: '(GMT+05:30) Kolkata', contact: 'Sanjay Patil' }
 ];
 
 /** Buildings with their floor labels; `prefix` keeps zone names distinct between buildings. */
 const BUILDINGS = [
-  { name: 'Building A', site: 'Dubai HQ', contact: 'Sarah Khan', prefix: '', floors: ['Ground', '1', '2', '3', '4'] },
-  { name: 'Building B', site: 'Dubai HQ', contact: 'James Tan', prefix: 'B', floors: ['Ground', '1', '2', '3'] },
-  { name: 'Abu Dhabi Tower', site: 'Abu Dhabi Office', contact: 'Daniel Tan', prefix: 'T', floors: ['Ground', '1', '2', '3', '4', '5'] },
-  { name: 'Warehouse Block', site: 'Sharjah Facility', contact: 'Mohammed Ali', prefix: 'W', floors: ['Ground', 'Mezzanine', '1'] }
+  { name: 'Tower 1', site: 'Tech Park Office', contact: 'Sanjay Patil', prefix: '', floors: ['Ground', '1', '2', '3', '4'] },
+  { name: 'Tower 2', site: 'Tech Park Office', contact: 'Ananya Rao', prefix: 'B', floors: ['Ground', '1', '2', '3'] },
+  { name: 'Production Block 1', site: 'Riverside Plant', contact: 'Aarav Mehta', prefix: 'T', floors: ['Ground', '1', '2', '3', '4', '5'] },
+  { name: 'Warehouse Hall 1', site: 'Central Warehouse', contact: 'Vikram Joshi', prefix: 'W', floors: ['Ground', 'Mezzanine', '1'] }
 ];
 
 function floorName(label: string): string {
@@ -88,8 +70,8 @@ function floorShort(label: string): string {
 }
 
 /**
- * 12 locations, 4 buildings, 18 floors and 67 zones (the first 13 floors have four zones, the rest three).
- * The Dubai HQ > Building A > Floor 2 > Zone 2A chain gets LOC-001..004 as in the design.
+ * 3 locations, 4 buildings, 18 floors and 67 zones (the first 13 floors have four zones, the rest three).
+ * The Tech Park Office > Building A > Floor 2 > Zone 2A chain gets LOC-001..004 as in the design.
  */
 function buildLocations(): OrgLocation[] {
   // Records are built with a reference to their parent record, then numbered
@@ -107,7 +89,7 @@ function buildLocations(): OrgLocation[] {
     const { status, ...rest } = s;
     sites.set(s.name, add({ ...rest, type: 'Location', parentRef: null, status: status ?? 'Active' }));
   }
-  designChain.push(sites.get('Dubai HQ')!);
+  designChain.push(sites.get('Tech Park Office')!);
   for (const b of BUILDINGS) {
     const site = sites.get(b.site)!;
     const building = add({ ...site, name: b.name, type: 'Building', parentRef: site, address: `${b.name}, ${site.name}`, contact: b.contact, status: 'Active' });
@@ -134,7 +116,7 @@ function buildLocations(): OrgLocation[] {
           type: 'Zone',
           parentRef: floor,
           address: `${zName}, ${fName}, ${b.name}, ${site.name}`,
-          contact: isDesignFloor && z === 0 ? 'Fatima Noor' : ADMIN_PEOPLE[(zoneIndex * 7 + 1) % ADMIN_PEOPLE.length],
+          contact: isDesignFloor && z === 0 ? 'Neha Kulkarni' : ADMIN_PEOPLE[(zoneIndex * 7 + 1) % ADMIN_PEOPLE.length],
           status: zoneIndex % 11 === 10 ? 'Inactive' : 'Active'
         });
         if (isDesignFloor && z === 0) designChain.push(zone);
@@ -157,7 +139,7 @@ function buildLocations(): OrgLocation[] {
 }
 
 export function seedLocations(): OrgLocation[] {
-  return buildLocations();
+  return mockOnly(() => buildLocations(), []);
 }
 
 /* ===== Summary tabs ===== */
@@ -234,8 +216,8 @@ function peopleRows(assets: SummaryRow[]): SummaryRow[] {
 }
 
 const VENDORS = [
-  ['Emirates Cooling Services', 'Service Contractor', 'HVAC maintenance', 'Gold (4h)'],
-  ['Gulf Power Systems', 'Service Contractor', 'Generator & UPS service', 'Gold (4h)'],
+  ['India Cooling Services', 'Service Contractor', 'HVAC maintenance', 'Gold (4h)'],
+  ['Meridian Power Systems', 'Service Contractor', 'Generator & UPS service', 'Gold (4h)'],
   ['KONE Middle East', 'OEM', 'Lift maintenance', 'Platinum (2h)'],
   ['SafeGuard Fire Protection', 'Service Contractor', 'Fire system inspection', 'Silver (8h)'],
   ['Axis Security Solutions', 'Supplier', 'CCTV & access control', 'Silver (8h)'],
@@ -317,7 +299,7 @@ const ITEMS = [
   ['Cleaning Detergent', 'Consumables', 'Litre'],
   ['Fire Extinguisher 6kg', 'Fire Safety', 'Each']
 ];
-const STORES = ['Main Store', 'Dubai HQ Store', 'Sharjah Warehouse', 'Abu Dhabi Store'];
+const STORES = ['Main Store', 'Tech Park Office Store', 'Central Warehouse', 'Bengaluru Store'];
 
 function inventoryRows(): SummaryRow[] {
   const rows: SummaryRow[] = [];
@@ -348,14 +330,14 @@ function inventoryRows(): SummaryRow[] {
 }
 
 const OBLIGATIONS = [
-  ['UAE Civil Defence Code', 'NFPA 25', 'Fire System Completion Certificate', 'Fire Safety Permit'],
-  ['Dubai Municipality Lift Regulation', 'EN 81-20', 'Lift Inspection Certificate', 'Lift Operating Permit'],
+  ['National Civil Defence Code', 'NFPA 25', 'Fire System Completion Certificate', 'Fire Safety Permit'],
+  ['Municipal Authority Lift Regulation', 'EN 81-20', 'Lift Inspection Certificate', 'Lift Operating Permit'],
   ['Quality Management', 'ISO 9001:2015', 'ISO 9001 Certificate', '—'],
   ['Environmental Management', 'ISO 14001:2015', 'ISO 14001 Certificate', '—'],
   ['Occupational Health & Safety', 'ISO 45001:2018', 'ISO 45001 Certificate', '—'],
   ['Information Security', 'ISO 27001:2022', 'ISO 27001 Certificate', '—'],
-  ['DEWA Generator Registration', 'DEWA Regulations', 'Generator Registration', 'Generator Operating Permit'],
-  ['RTA Vehicle Registration', 'UAE Traffic Law', 'Vehicle Registration Card', 'Vehicle Permit'],
+  ['State Utility Generator Registration', 'State Utility Regulations', 'Generator Registration', 'Generator Operating Permit'],
+  ['RTA Vehicle Registration', 'National Traffic Law', 'Vehicle Registration Card', 'Vehicle Permit'],
   ['Trade Licence', 'DED Regulations', 'Trade Licence', 'Commercial Licence'],
   ['Pressure Vessel Inspection', 'ASME VIII', 'Pressure Vessel Certificate', 'Operating Permit'],
   ['Waste Disposal', 'DM Waste Regulations', 'Waste Contractor Approval', 'Waste Transport Permit'],

@@ -1,19 +1,19 @@
 import { Box, ChartColumn, ChartPie, Coins, FileText, Gauge, Leaf, List, MapPin, Snowflake, TrendingDown, Zap, CalendarDays } from 'lucide-angular';
 import { FinPageConfig, Row } from '../shared/fin.models';
-import { aed, formatCell, toNumber } from '../shared/fin-format';
+import { inr, formatCell, toNumber } from '../shared/fin-format';
 import { ASSET_STATUS, C, CATEGORIES, MONTHS_YTD, PERIOD_YTD, bars, k, line, m, reportsTab } from './common';
 
 const RAW: [string, string, string, string, number, number, number, number, string, string][] = [
-  ['AST-000245', 'Chiller – 300 TR', 'HVAC', 'Electricity', 2_480_000, 0.281, 696_880, -8.2, 'In Use', 'Tower A – Plant Room'],
-  ['AST-000318', 'AHU Unit – 03', 'HVAC', 'Electricity', 1_120_500, 0.281, 314_460, -5.7, 'In Use', 'Tower B – L16'],
-  ['AST-000411', 'DG Set – 500 kVA', 'Electrical', 'Diesel', 356_800, 3.12, 1_113_216, -4.1, 'In Use', 'Main Site – Utility'],
-  ['AST-000275', 'Compressor – 01', 'Mechanical', 'Electricity', 823_600, 0.281, 231_432, -7.9, 'In Use', 'Central Plant'],
-  ['AST-000522', 'Cooling Tower – 01', 'HVAC', 'Electricity', 498_200, 0.281, 140_994, -6.5, 'In Use', 'Tower A – Roof'],
-  ['AST-000633', 'Pump Set – 02', 'Mechanical', 'Electricity', 376_900, 0.281, 105_919, -6.8, 'Under Maint.', 'Central Plant'],
-  ['AST-000246', 'Fire Pump', 'Fire & Safety', 'Electricity', 215_600, 0.281, 60_584, -5.4, 'In Use', 'Tower B – L10'],
-  ['AST-000601', 'UPS – 60 kVA', 'Electrical', 'Electricity', 142_800, 0.281, 40_127, -5.9, 'In Use', 'Data Center'],
-  ['AST-000297', 'Air Compressor', 'Mechanical', 'Electricity', 138_400, 0.281, 38_870, -7.0, 'In Use', 'Central Plant'],
-  ['AST-000189', 'Server Room (IT)', 'IT', 'Electricity', 121_700, 0.281, 34_213, -5.6, 'In Use', 'Data Center']
+  ['AST-0004', 'HVAC Chiller 120 TR', 'HVAC', 'Electricity', 2_480_000, 0.281, 696_880, -8.2, 'In Use', 'Riverside Plant – Zone A'],
+  ['AST-0006', 'Air Handling Unit', 'HVAC', 'Electricity', 1_120_500, 0.281, 314_460, -5.7, 'In Use', 'Riverside Plant – Zone C'],
+  ['AST-0002', 'Diesel Generator 500 kVA', 'Power Generation', 'Diesel', 356_800, 3.12, 1_113_216, -4.1, 'In Use', 'Riverside Plant – Zone B'],
+  ['AST-0008', 'Compressor – 01', 'Mechanical', 'Electricity', 823_600, 0.281, 231_432, -7.9, 'In Use', 'Riverside Plant – Zone A'],
+  ['AST-0028', 'Cooling Tower – 01', 'HVAC', 'Electricity', 498_200, 0.281, 140_994, -6.5, 'In Use', 'Tower A – Roof'],
+  ['AST-0012', 'Pump Set – 02', 'Mechanical', 'Electricity', 376_900, 0.281, 105_919, -6.8, 'Under Maint.', 'Riverside Plant – Zone A'],
+  ['AST-0027', 'Fire Pump', 'Fire & Safety', 'Electricity', 215_600, 0.281, 60_584, -5.4, 'In Use', 'Riverside Plant – Zone A'],
+  ['AST-0054', 'UPS 60 kVA', 'Electrical', 'Electricity', 142_800, 0.281, 40_127, -5.9, 'In Use', 'Tech Park Office – Floor 2'],
+  ['AST-0045', 'Air Compressor', 'Mechanical', 'Electricity', 138_400, 0.281, 38_870, -7.0, 'In Use', 'Riverside Plant – Zone A'],
+  ['AST-0049', 'Server Room (IT)', 'IT', 'Electricity', 121_700, 0.281, 34_213, -5.6, 'In Use', 'Tech Park Office – Floor 2']
 ];
 
 /** Chiller's last four months; other assets scale by their share of its consumption */
@@ -35,9 +35,9 @@ export const ENERGY_COST: FinPageConfig = {
   addLabel: 'Add Reading',
   actions: ['import', 'export'],
   kpis: [
-    { label: 'Total Energy Cost', value: 'AED 3,482,600', icon: Coins, tone: 'purple' },
+    { label: 'Total Energy Cost', value: 'INR 3,482,600', icon: Coins, tone: 'purple' },
     { label: 'Total Consumption', value: '12,384,500 kWh', icon: Zap, tone: 'green' },
-    { label: 'Avg. Unit Cost', value: 'AED 0.281 /kWh', icon: Gauge, tone: 'purple' },
+    { label: 'Avg. Unit Cost', value: 'INR 0.281 /kWh', icon: Gauge, tone: 'purple' },
     { label: 'CO₂ Emission (Est.)', value: '4,820 tCO₂e', icon: Leaf, tone: 'green' },
     { label: '% of Total Opex', value: '27.8%', icon: ChartColumn, tone: 'purple', valueTone: 'good' },
     { label: 'vs. Last Year', value: '-6.3%', icon: TrendingDown, tone: 'green', valueTone: 'good' }
@@ -57,8 +57,8 @@ export const ENERGY_COST: FinPageConfig = {
       { key: 'category', label: 'Category', options: CATEGORIES },
       { key: 'energySource', label: 'Energy Source', options: ['Electricity', 'Diesel', 'Natural Gas', 'Solar'] },
       { key: 'consumption', label: 'Consumption (kWh)', type: 'int', required: true },
-      { key: 'unitCost', label: 'Unit Cost (AED/kWh)', type: 'rate', required: true },
-      { key: 'energyCost', label: 'Energy Cost (AED)', type: 'money', bold: true, computed: true },
+      { key: 'unitCost', label: 'Unit Cost (INR/kWh)', type: 'rate', required: true },
+      { key: 'energyCost', label: 'Energy Cost (INR)', type: 'money', bold: true, computed: true },
       { key: 'vsLastYear', label: 'vs. Last Year', type: 'change' },
       { key: 'status', label: 'Status', status: true, options: ASSET_STATUS },
       { key: 'location', label: 'Location', hidden: true },
@@ -66,7 +66,7 @@ export const ENERGY_COST: FinPageConfig = {
     ],
     rows: RAW.map(([assetId, assetName, category, energySource, consumption, unitCost, energyCost, vsLastYear, status, location]) => ({
       assetId, assetName, category, energySource, consumption, unitCost, energyCost, vsLastYear, status, location,
-      meterId: assetId === 'AST-000245' ? 'MTR-CHL-001' : `MTR-${assetId.slice(-6)}`
+      meterId: assetId === 'AST-0004' ? 'MTR-CHL-001' : `MTR-${assetId.slice(-6)}`
     })),
     idKey: 'assetId',
     searchKeys: ['assetId', 'assetName', 'meterId'],
@@ -83,15 +83,15 @@ export const ENERGY_COST: FinPageConfig = {
         [{ type: 'register' }],
         [
           {
-            type: 'combo', title: 'Energy Cost Trend', icon: ChartColumn, labels: MONTHS_YTD, yTitle: 'Cost (AED)',
+            type: 'combo', title: 'Energy Cost Trend', icon: ChartColumn, labels: MONTHS_YTD, yTitle: 'Cost (INR)',
             series: [
-              bars('Energy Cost (AED)', k([289, 302, 303, 315, 322, 318, 337, 320, 309, 314, 316])),
+              bars('Energy Cost (INR)', k([289, 302, 303, 315, 322, 318, 337, 320, 309, 314, 316])),
               line('Consumption (kWh)', m([1.0, 1.05, 1.08, 1.12, 1.12, 1.13, 1.18, 1.15, 1.12, 1.18, 1.2]))
             ],
             rightMax: 1_500_000
           },
           {
-            type: 'donut', title: 'Energy Cost by Asset Category', icon: ChartPie, center: 'AED 3,482,600',
+            type: 'donut', title: 'Energy Cost by Asset Category', icon: ChartPie, center: 'INR 3,482,600',
             slices: [
               { name: 'HVAC', value: 1_667_774, color: C.purple }, { name: 'Electrical', value: 620_483, color: C.blue },
               { name: 'Mechanical', value: 542_221, color: C.green }, { name: 'IT', value: 182_760, color: C.orange },
@@ -110,10 +110,10 @@ export const ENERGY_COST: FinPageConfig = {
             { label: 'Asset ID', value: r['assetId'], link: true }, { label: 'Energy Source', value: r['energySource'] },
             { label: 'Asset Name', value: r['assetName'] }, { label: 'Meter ID', value: r['meterId'] },
             { label: 'Category', value: r['category'] },
-            { label: 'Last Reading', value: r['assetId'] === 'AST-000245' ? '4,856,200 kWh (30 Nov 2026)' : '-' },
+            { label: 'Last Reading', value: r['assetId'] === 'AST-0004' ? '4,856,200 kWh (30 Nov 2026)' : '-' },
             { label: 'Location', value: r['location'] },
             { label: 'This Year Consumption', value: `${formatCell(r['consumption'], 'int')} ${unit(r)}` },
-            { label: 'This Year Cost', value: aed(r['energyCost']), highlight: true }
+            { label: 'This Year Cost', value: inr(r['energyCost']), highlight: true }
           ]
         }],
         [(r) => {
@@ -122,7 +122,7 @@ export const ENERGY_COST: FinPageConfig = {
           const rate = toNumber(r['unitCost']);
           return {
             id: 'monthly', type: 'table', title: `Monthly Consumption & Cost (${r['assetName']})`, icon: CalendarDays,
-            columns: [{ label: 'Month' }, { label: `Consumption (${unit(r)})`, type: 'int' }, { label: `Unit Cost (AED/${unit(r)})`, type: 'rate' }, { label: 'Energy Cost (AED)', type: 'money' }],
+            columns: [{ label: 'Month' }, { label: `Consumption (${unit(r)})`, type: 'int' }, { label: `Unit Cost (INR/${unit(r)})`, type: 'rate' }, { label: 'Energy Cost (INR)', type: 'money' }],
             rows: CHILLER_MONTHS.map(([month, kwh]) => {
               const used = Math.round(kwh * share);
               return [month, used, rate, Math.round(used * rate)];

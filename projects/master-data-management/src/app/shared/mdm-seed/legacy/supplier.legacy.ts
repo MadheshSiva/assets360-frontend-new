@@ -20,8 +20,8 @@ const SEEDS: Seed[] = [
 ];
 
 const SUFFIXES = ['Trading LLC', 'Supplies', 'Industrial Supplies', 'Technologies', 'Distribution'];
-const GULF = ['UAE', 'UAE', 'UAE', 'Saudi Arabia', 'Oman', 'Qatar', 'India', 'Germany'];
-const CONTACTS = ['Ali Hassan', 'Ravi Menon', 'Fatima Noor', 'George Mathew', 'Samir Khoury', 'Anjali Rao', 'Mark Evans', 'Huda Saeed', 'Tom Becker', 'Leena Das'];
+const GULF = ['India', 'India', 'India', 'Saudi Arabia', 'Oman', 'Qatar', 'India', 'Germany'];
+const CONTACTS = ['Rohan Desai', 'Ravi Menon', 'Neha Kulkarni', 'George Mathew', 'Samir Khoury', 'Anjali Rao', 'Mark Evans', 'Huda Saeed', 'Tom Becker', 'Leena Das'];
 const BRANDS = ['Siemens', 'ABB', 'Bosch', 'Makita', 'Honeywell', 'Grundfos', 'Daikin', 'Carrier', 'Hikvision', 'Microsoft', 'Kidde', 'Fluke'];
 const TOTAL = 58;
 
@@ -54,11 +54,11 @@ function build(i: number, [code, name, category, country, contactPerson, phone, 
     products: [`${category} items`],
     assetCategories: [],
     brands,
-    currency: country === 'UAE' ? 'AED - UAE Dirham' : 'USD - US Dollar',
+    currency: country === 'India' ? 'INR - Indian Rupee' : 'USD - US Dollar',
     paymentTerms: PAYMENT_TERMS[2 + (i % 3)],
     creditLimit: 50000 + (i % 8) * 25000,
-    trn: country === 'UAE' ? `1000${String(234567890 + i * 7919).slice(0, 11)}` : '',
-    bankName: ['Emirates NBD', 'ADCB', 'Mashreq', 'FAB', 'HSBC'][i % 5],
+    trn: country === 'India' ? `1000${String(234567890 + i * 7919).slice(0, 11)}` : '',
+    bankName: ['India NBD', 'ADCB', 'Mashreq', 'FAB', 'HSBC'][i % 5],
     iban: `AE07 0331 2345 6789 01${String(1000 + i).slice(-4)}`,
     preferred: i < SEEDS.length || i % 5 === 0,
     approved: !inactive,
@@ -89,7 +89,7 @@ export function initialSuppliers(): SupplierRecord[] {
         Math.round((3.4 + ((k * 7) % 16) / 10) * 10) / 10,
         VENDOR_PALETTE[k % VENDOR_PALETTE.length],
         [BRANDS[k % BRANDS.length], BRANDS[(k + 5) % BRANDS.length]],
-        country === 'UAE' ? ['Dubai', 'Sharjah', 'Abu Dhabi'][k % 3] : country === 'Saudi Arabia' ? 'Riyadh' : country === 'Oman' ? 'Muscat' : country === 'Qatar' ? 'Doha' : country === 'India' ? 'Mumbai' : 'Munich'
+        country === 'India' ? ['Pune', 'Bhiwandi', 'Bengaluru'][k % 3] : country === 'Saudi Arabia' ? 'Pune' : country === 'Oman' ? 'Muscat' : country === 'Qatar' ? 'Pune' : country === 'India' ? 'Mumbai' : 'Munich'
       ])
     );
   }
@@ -105,7 +105,7 @@ export function blankSupplier(): SupplierRecord {
     products: [],
     assetCategories: [],
     brands: [],
-    currency: 'AED - UAE Dirham',
+    currency: 'INR - Indian Rupee',
     paymentTerms: 'Net 30',
     creditLimit: null,
     trn: '',

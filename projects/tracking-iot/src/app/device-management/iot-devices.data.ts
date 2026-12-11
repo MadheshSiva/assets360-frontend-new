@@ -3,6 +3,7 @@
  * reads: IoT Device Management edits it, the other pages (health, configuration, firmware, telemetry, analytics,
  * replacement, maintenance, sensors) look devices up in it. Changes last until the page is reloaded.
  */
+import { SAMPLE_ASSETS, mockOnly, sampleAssetByTag } from 'shared-ui';
 import { assetByRef, siteById } from '../shared/master-data.data';
 import { hashOf, isoDaysAgo, isoMinutesAgo } from '../shared/tracking-api';
 import { modelByNumber } from '../device-type-model/device-models.data';
@@ -28,51 +29,62 @@ interface DeviceSpec {
   rssi: number;
 }
 
-const S: DeviceSpec[] = [
-  // gateways
-  { id: 'GW-CHN-01', name: 'Chennai LoRaWAN Gateway (Roof)', model: 'UG65', asset: null, site: 'SITE-CHN-01', gateway: null, battery: null, seenMin: 0.4, conn: 'Online', health: 'Good', firmware: '2.4.3', installedDays: 540, rssi: -58 },
-  { id: 'GW-CHN-02', name: 'Chennai BLE Gateway (Warehouse)', model: 'Portal Beam', asset: null, site: 'SITE-CHN-01', gateway: null, battery: null, seenMin: 0.6, conn: 'Online', health: 'Good', firmware: '1.6.2', installedDays: 342, rssi: -52 },
-  { id: 'GW-BLR-01', name: 'Bengaluru LoRaWAN Gateway', model: 'UG65', asset: null, site: 'SITE-BLR-01', gateway: null, battery: null, seenMin: 0.3, conn: 'Online', health: 'Good', firmware: '2.4.3', installedDays: 498, rssi: -61 },
-  { id: 'GW-BLR-02', name: 'Bengaluru BLE Gateway (Main Warehouse)', model: 'Portal Beam', asset: null, site: 'SITE-BLR-01', gateway: null, battery: null, seenMin: 0.8, conn: 'Online', health: 'Good', firmware: '1.5.1', installedDays: 330, rssi: -55 },
-  { id: 'GW-PUN-01', name: 'Pune LoRaWAN Gateway', model: 'UG65', asset: null, site: 'SITE-PUN-01', gateway: null, battery: null, seenMin: 0.5, conn: 'Online', health: 'Good', firmware: '2.3.0', installedDays: 455, rssi: -63 },
-  { id: 'GW-PUN-02', name: 'Pune BLE Gateway (Assembly Hall)', model: 'Portal Beam', asset: null, site: 'SITE-PUN-01', gateway: null, battery: null, seenMin: 1.1, conn: 'Online', health: 'Good', firmware: '1.6.2', installedDays: 301, rssi: -57 },
-  { id: 'GW-HYD-01', name: 'Hyderabad LoRaWAN Gateway', model: 'UG65', asset: null, site: 'SITE-HYD-01', gateway: null, battery: null, seenMin: 0.7, conn: 'Online', health: 'Good', firmware: '2.4.3', installedDays: 276, rssi: -60 },
-  { id: 'GW-HYD-02', name: 'Hyderabad BLE Gateway (Ante Room)', model: 'Portal Beam', asset: null, site: 'SITE-HYD-01', gateway: null, battery: null, seenMin: 0.9, conn: 'Online', health: 'Good', firmware: '1.6.2', installedDays: 240, rssi: -54 },
-  { id: 'GW-DXB-01', name: 'Jebel Ali LoRaWAN Gateway', model: 'UG65', asset: null, site: 'SITE-DXB-01', gateway: null, battery: null, seenMin: 0.5, conn: 'Online', health: 'Good', firmware: '2.4.3', installedDays: 190, rssi: -62 },
-  // vehicle and mobile asset trackers
-  { id: 'TRK-1001', name: 'Truck KA-01-AB-4521 Tracker', model: 'FMC130', asset: 'REG-000203', site: 'SITE-BLR-01', gateway: null, battery: 100, seenMin: 1, conn: 'Online', health: 'Good', firmware: '3.29.4', installedDays: 388, rssi: -71 },
-  { id: 'TRK-1002', name: 'Truck KA-01-AC-1187 Tracker', model: 'FMC130', asset: 'REG-000204', site: 'SITE-BLR-01', gateway: null, battery: 96, seenMin: 2, conn: 'Online', health: 'Good', firmware: '3.28.1', installedDays: 365, rssi: -79 },
-  { id: 'TRK-1003', name: 'Reefer Truck TS-09-UC-7734 Tracker', model: 'FMC130', asset: 'REG-000403', site: 'SITE-HYD-01', gateway: null, battery: 100, seenMin: 1, conn: 'Online', health: 'Warning', firmware: '3.29.4', installedDays: 214, rssi: -83 },
-  { id: 'TRK-1004', name: 'Tool Cart TC-11 Tracker', model: 'TMT250', asset: 'REG-000305', site: 'SITE-PUN-01', gateway: null, battery: 12, seenMin: 22, conn: 'Warning', health: 'Critical', firmware: '2.3.1', installedDays: 260, rssi: -94 },
-  // BLE asset tags
-  { id: 'BLE-2001', name: 'Forklift FL-07 Tag', model: 'Asset Tag 2', asset: 'REG-000101', site: 'SITE-CHN-01', gateway: 'GW-CHN-02', battery: 78, seenMin: 0.2, conn: 'Online', health: 'Good', firmware: '2.6.1', installedDays: 330, rssi: -67 },
-  { id: 'BLE-2002', name: 'Forklift FL-12 Tag', model: 'Asset Tag 2', asset: 'REG-000102', site: 'SITE-CHN-01', gateway: 'GW-CHN-02', battery: 64, seenMin: 0.3, conn: 'Online', health: 'Good', firmware: '2.6.1', installedDays: 330, rssi: -72 },
-  { id: 'BLE-2003', name: 'Reach Truck RT-21 Tag', model: 'Asset Tag 2', asset: 'REG-000201', site: 'SITE-BLR-01', gateway: 'GW-BLR-02', battery: 91, seenMin: 0.4, conn: 'Online', health: 'Good', firmware: '2.5.0', installedDays: 128, rssi: -69 },
-  { id: 'BLE-2004', name: 'Pallet Jack PJ-33 Tag', model: 'Asset Tag 2', asset: 'REG-000202', site: 'SITE-BLR-01', gateway: 'GW-BLR-02', battery: 17, seenMin: 0.6, conn: 'Online', health: 'Warning', firmware: '2.5.0', installedDays: 612, rssi: -81 },
-  { id: 'BLE-2005', name: 'AGV Tugger AGV-04 Tag', model: 'Asset Tag 2', asset: 'REG-000304', site: 'SITE-PUN-01', gateway: 'GW-PUN-02', battery: 83, seenMin: 0.2, conn: 'Online', health: 'Good', firmware: '2.6.1', installedDays: 175, rssi: -64 },
-  { id: 'BLE-2006', name: 'Forklift FL-41 Tag', model: 'Asset Tag 2', asset: 'REG-000405', site: 'SITE-HYD-01', gateway: 'GW-HYD-02', battery: 58, seenMin: 0.5, conn: 'Online', health: 'Good', firmware: '2.6.1', installedDays: 233, rssi: -70 },
-  { id: 'BLE-2007', name: 'Spare Asset Tag (Jebel Ali)', model: 'Asset Tag 2', asset: null, site: 'SITE-DXB-01', gateway: null, battery: 31, seenMin: 5760, conn: 'Offline', health: 'Warning', firmware: '2.3.0', installedDays: 402, rssi: -96 },
-  // environmental (temperature / humidity) sensors
-  { id: 'TMP-3001', name: 'Cold Room CR-01 Temp/Humidity', model: 'EM300-TH', asset: 'REG-000401', site: 'SITE-HYD-01', gateway: 'GW-HYD-01', battery: 88, seenMin: 4, conn: 'Online', health: 'Good', firmware: '1.3.2', installedDays: 270, rssi: -88 },
-  { id: 'TMP-3002', name: 'Cold Room CR-02 Temp/Humidity', model: 'EM300-TH', asset: 'REG-000402', site: 'SITE-HYD-01', gateway: 'GW-HYD-01', battery: 86, seenMin: 6, conn: 'Online', health: 'Good', firmware: '1.3.2', installedDays: 270, rssi: -86 },
-  { id: 'TMP-3003', name: 'Process Chiller CH-01 Supply Temp', model: 'EM300-TH', asset: 'REG-000108', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: 72, seenMin: 3, conn: 'Online', health: 'Good', firmware: '1.2.0', installedDays: 452, rssi: -91 },
-  { id: 'TMP-3004', name: 'Reefer Container RC-02 Temp', model: 'EM300-TH', asset: 'REG-000502', site: 'SITE-DXB-01', gateway: 'GW-DXB-01', battery: 54, seenMin: 7, conn: 'Online', health: 'Good', firmware: '1.3.2', installedDays: 150, rssi: -99 },
-  { id: 'TMP-3005', name: 'DG-01 Enclosure Temp', model: 'EM300-TH', asset: 'REG-000105', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: 41, seenMin: 38, conn: 'Warning', health: 'Warning', firmware: '1.1.0', installedDays: 505, rssi: -104 },
-  // condition (vibration) sensors
-  { id: 'VIB-4001', name: 'Pump P-14 Vibration', model: 'WISE-2410', asset: 'REG-000104', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: 67, seenMin: 5, conn: 'Online', health: 'Critical', firmware: '2.2.1', installedDays: 410, rssi: -89 },
-  { id: 'VIB-4002', name: 'Compressor AC-03 Vibration', model: 'WISE-2410', asset: 'REG-000103', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: 59, seenMin: 9, conn: 'Online', health: 'Warning', firmware: '2.1.0', installedDays: 410, rssi: -92 },
-  { id: 'VIB-4003', name: 'VMC-02 Spindle Vibration', model: 'WISE-2410', asset: 'REG-000106', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: 81, seenMin: 4, conn: 'Online', health: 'Good', firmware: '2.2.1', installedDays: 220, rssi: -84 },
-  { id: 'VIB-4004', name: 'Welding Robot WR-01 Vibration', model: 'WISE-2410', asset: 'REG-000301', site: 'SITE-PUN-01', gateway: 'GW-PUN-01', battery: 76, seenMin: 8, conn: 'Online', health: 'Good', firmware: '2.2.1', installedDays: 198, rssi: -87 },
-  { id: 'VIB-4005', name: 'Compressor AC-07 Vibration', model: 'WISE-2410', asset: 'REG-000302', site: 'SITE-PUN-01', gateway: 'GW-PUN-01', battery: 9, seenMin: 545, conn: 'Offline', health: 'Critical', firmware: '2.0.0', installedDays: 690, rssi: -112 },
-  { id: 'VIB-4006', name: 'Conveyor CV-01 Drive Vibration', model: 'WISE-2410', asset: 'REG-000205', site: 'SITE-BLR-01', gateway: 'GW-BLR-01', battery: 70, seenMin: 6, conn: 'Online', health: 'Good', firmware: '2.2.1', installedDays: 160, rssi: -85 },
-  // energy meters
-  { id: 'EMT-5001', name: 'IMM-05 Energy Meter', model: 'SDM630-LoRa', asset: 'REG-000107', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: null, seenMin: 2, conn: 'Online', health: 'Good', firmware: '1.2.0', installedDays: 240, rssi: -80 },
-  { id: 'EMT-5002', name: 'Chiller CH-01 Energy Meter', model: 'SDM630-LoRa', asset: 'REG-000108', site: 'SITE-CHN-01', gateway: 'GW-CHN-01', battery: null, seenMin: 3, conn: 'Online', health: 'Good', firmware: '1.1.0', installedDays: 240, rssi: -82 },
-  { id: 'EMT-5003', name: 'Standby Generator DG-05 Energy Meter', model: 'SDM630-LoRa', asset: 'REG-000404', site: 'SITE-HYD-01', gateway: 'GW-HYD-01', battery: null, seenMin: 12, conn: 'Online', health: 'Warning', firmware: '1.2.0', installedDays: 120, rssi: -90 },
-  // RFID portals
-  { id: 'RFR-6001', name: 'Dock Door 3 RFID Portal', model: 'FX9600', asset: null, site: 'SITE-BLR-01', gateway: null, battery: null, seenMin: 0.2, conn: 'Online', health: 'Good', firmware: '3.18.2', installedDays: 610, rssi: -45 },
-  { id: 'RFR-6002', name: 'Dispatch Gate RFID Portal', model: 'FX9600', asset: null, site: 'SITE-CHN-01', gateway: null, battery: null, seenMin: 0.3, conn: 'Online', health: 'Good', firmware: '3.16.0', installedDays: 575, rssi: -48 },
+/** Site id of each gateway / repeater (see SAMPLE_SITES). */
+const infra = (id: string, name: string, model: string, site: string, seenMin: number, fw: string, days: number, rssi: number): DeviceSpec => ({
+  id, name, model, asset: null, site, gateway: null, battery: null, seenMin, conn: 'Online', health: 'Good', firmware: fw, installedDays: days, rssi,
+});
+
+/** Sensors on equipment (not tracked assets): [id, model, asset tag, what it measures, battery, minutes since last message, conn, health, firmware, installed days, rssi, gateway]. */
+const SENSORS: [string, string, string, string, number | null, number, DemoConn, DeviceSpec['health'], string, number, number, string][] = [
+  ['TMP-3001', 'EM300-TH', 'AST-0009', 'Winding Temperature', 88, 4, 'Online', 'Good', '1.3.2', 270, -88, 'GW-01'],
+  ['TMP-3002', 'EM300-TH', 'AST-0010', 'Winding Temperature', 86, 6, 'Online', 'Good', '1.3.2', 270, -86, 'GW-01'],
+  ['TMP-3003', 'EM300-TH', 'AST-0005', 'Supply Temperature', 72, 3, 'Online', 'Good', '1.2.0', 452, -91, 'GW-01'],
+  ['TMP-3004', 'EM300-TH', 'AST-0008', 'Winding Temperature', 54, 7, 'Online', 'Good', '1.3.2', 150, -99, 'GW-02'],
+  ['TMP-3005', 'EM300-TH', 'AST-0001', 'Enclosure Temperature', 41, 38, 'Warning', 'Warning', '1.1.0', 505, -104, 'GW-01'],
+  ['VIB-4001', 'WISE-2410', 'AST-0025', 'Vibration', 67, 5, 'Online', 'Critical', '2.2.1', 410, -89, 'GW-01'],
+  ['VIB-4002', 'WISE-2410', 'AST-0004', 'Compressor Vibration', 59, 9, 'Online', 'Warning', '2.1.0', 410, -92, 'GW-01'],
+  ['VIB-4003', 'WISE-2410', 'AST-0006', 'Fan Vibration', 81, 4, 'Online', 'Good', '2.2.1', 220, -84, 'GW-03'],
+  ['VIB-4004', 'WISE-2410', 'AST-0002', 'Engine Vibration', 76, 8, 'Online', 'Good', '2.2.1', 198, -87, 'GW-03'],
+  ['VIB-4005', 'WISE-2410', 'AST-0003', 'Engine Vibration', 9, 545, 'Offline', 'Critical', '2.0.0', 690, -112, 'GW-03'],
+  ['VIB-4006', 'WISE-2410', 'AST-0046', 'Pump Vibration', 70, 6, 'Online', 'Good', '2.2.1', 160, -85, 'GW-04'],
+  ['EMT-5001', 'SDM630-LoRa', 'AST-0007', 'Energy Meter', null, 2, 'Online', 'Good', '1.2.0', 240, -80, 'GW-01'],
+  ['EMT-5002', 'SDM630-LoRa', 'AST-0005', 'Energy Meter', null, 3, 'Online', 'Good', '1.1.0', 240, -82, 'GW-01'],
+  ['EMT-5003', 'SDM630-LoRa', 'AST-0048', 'Energy Meter', null, 12, 'Online', 'Warning', '1.2.0', 120, -90, 'GW-05'],
 ];
+
+function buildSpecs(): DeviceSpec[] {
+  const out: DeviceSpec[] = [
+    // gateways and repeaters (ids match the sample sites)
+    infra('GW-01', 'LoRaWAN Gateway 1 (Plant roof)', 'UG65', 'site-01', 0.4, '2.4.3', 540, -58),
+    infra('GW-02', 'BLE Gateway 2 (Production Block 1)', 'Portal Beam', 'site-01', 0.6, '1.6.2', 342, -52),
+    infra('GW-03', 'LoRaWAN Gateway 3 (Utility area)', 'UG65', 'site-01', 0.5, '2.3.0', 455, -63),
+    infra('GW-04', 'LoRaWAN Gateway 4 (Warehouse)', 'UG65', 'site-02', 0.3, '2.4.3', 498, -61),
+    infra('GW-05', 'BLE Gateway 5 (Warehouse)', 'Portal Beam', 'site-02', 0.8, '1.5.1', 330, -55),
+    infra('RP-01', 'Signal Repeater 1', 'Portal Beam', 'site-01', 1.1, '1.6.2', 300, -57),
+    infra('RP-02', 'Signal Repeater 2', 'Portal Beam', 'site-01', 0.9, '1.6.2', 290, -60),
+    infra('RP-03', 'Signal Repeater 3', 'Portal Beam', 'site-02', 1.0, '1.5.1', 280, -62),
+  ];
+  // one BLE asset tag per tracked asset (TAG-nnnn matches AST-nnnn): 16 online, 5 idle, 4 offline
+  for (const a of SAMPLE_ASSETS) {
+    const d = a.device;
+    if (!d) continue;
+    const conn: DemoConn = d.network === 'Online' ? 'Online' : d.network === 'Idle' ? 'Warning' : 'Offline';
+    out.push({
+      id: d.tagId, name: `${a.name} Tag`, model: 'Asset Tag 2', asset: a.registrationId, site: a.siteId, gateway: d.gateway, battery: d.battery,
+      seenMin: d.network === 'Online' ? 1 + (a.id % 5) : d.network === 'Idle' ? 45 + a.id * 7 : 2 * 1440 + a.id * 61, conn,
+      health: d.network === 'Offline' ? 'Critical' : d.network === 'Idle' || d.battery < 20 ? 'Warning' : 'Good', firmware: d.firmware, installedDays: 120 + a.id * 9, rssi: d.signal || -100,
+    });
+  }
+  // a spare tag in stock (not on any asset)
+  out.push({ id: 'TAG-0099', name: 'Spare Asset Tag', model: 'Asset Tag 2', asset: null, site: 'site-02', gateway: null, battery: 31, seenMin: 5760, conn: 'Offline', health: 'Warning', firmware: '2.3.0', installedDays: 402, rssi: -96 });
+  for (const [id, model, tag, what, battery, seenMin, conn, health, firmware, days, rssi, gw] of SENSORS) {
+    const a = sampleAssetByTag(tag)!;
+    out.push({ id, name: `${a.name} ${what}`, model, asset: a.registrationId, site: a.siteId, gateway: gw, battery, seenMin, conn, health, firmware, installedDays: days, rssi });
+  }
+  return out;
+}
+
+const S: DeviceSpec[] = mockOnly(buildSpecs, []);
 
 /** Minutes since the last message, per device id (kept current on every read, so online devices stay online). */
 export const LAST_SEEN_MIN: Record<string, number> = Object.fromEntries(S.map((s) => [s.id, s.seenMin]));
@@ -83,7 +95,6 @@ export const DEVICE_RSSI: Record<string, number> = Object.fromEntries(S.map((s) 
 
 function serialOf(model: string, id: string): string {
   const h = String(hashOf(id)).padStart(10, '0');
-  if (model === 'FMC130' || model === 'TMT250') return `86427507${h.slice(0, 7)}`;
   if (model === 'Asset Tag 2') return `KTAG2-${h.slice(0, 6)}`;
   if (model === 'FX9600') return `FX96${h.slice(0, 8)}`;
   if (model === 'SDM630-LoRa') return `SDM${h.slice(0, 9)}`;
@@ -118,9 +129,9 @@ function build(s: DeviceSpec): IoTDeviceDto {
     firmwareVersion: s.firmware,
     pendingFirmwareVersion: null,
     firmwareUpdateScheduledAt: null,
-    createdBy: s.installedDays > 300 ? 'arjun.mehta' : 'priya.raman',
+    createdBy: s.installedDays > 300 ? 'isha.verma' : 'demo.admin',
     createdAt: created,
-    updatedBy: s.installedDays > 200 ? 'kavya.nair' : null,
+    updatedBy: s.installedDays > 200 ? 'rohan.desai' : null,
     updatedAt: s.installedDays > 200 ? isoDaysAgo(Math.round(s.installedDays / 3)) : null,
     clientId: 'demo-client',
     tenantId: 'demo-tenant',
@@ -137,11 +148,11 @@ function build(s: DeviceSpec): IoTDeviceDto {
 
 /** Firmware updates already scheduled (device id → target version, hours from now; negative = rolling out now). */
 const PENDING_FIRMWARE: Record<string, [string, number]> = {
-  'GW-PUN-01': ['2.4.3', 20],
+  'GW-03': ['2.4.3', 20],
   'VIB-4002': ['2.2.1', -2],
   'TMP-3003': ['1.3.2', -2],
   'TMP-3005': ['1.3.2', -2],
-  'TRK-1002': ['3.29.4', 44],
+  'TAG-0033': ['2.6.1', 44],
 };
 
 /** The in-memory device registry. */

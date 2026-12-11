@@ -98,7 +98,7 @@ export const DASHBOARD_GROUPS: string[] = ['Executive Team', 'Maintenance Team',
 
 /** People a dashboard can be shared with (no people directory in the demo). */
 export const DASHBOARD_PEOPLE: string[] = [
-  'Aisha Rahman', 'Omar Khalid', 'Fatima Noor', 'Khalid Al Mansouri', 'Rahul Mehta', 'Sara Haddad', 'Ahmed Khan', 'Michael Chen', 'Priya Nair', 'John Mathew'
+  'Isha Verma', 'Rohan Desai', 'Neha Kulkarni', 'Sanjay Patil', 'Rahul Mehta', 'Sara Haddad', 'Ahmed Khan', 'Michael Chen', 'Isha Verma', 'Rohan Desai'
 ];
 
 // ===== Widget data =====

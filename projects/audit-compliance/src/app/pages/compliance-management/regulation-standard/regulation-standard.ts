@@ -241,7 +241,7 @@ export class RegulationStandardPage {
     const score = Math.round((c / Math.max(1, c + p + n)) * 1000) / 10;
     const result: StdStatus = score >= 90 ? 'Compliant' : score >= 70 ? 'Partial' : 'Non-Compliant';
     const list = this.extraChecks()[s.code] ?? [];
-    const check: ComplianceCheck = { id: `CHK-${s.code.replace(/\W/g, '').slice(0, 8)}-${5 + list.length}`, date: TODAY_ISO, by: 'Rex Kumar', score, result };
+    const check: ComplianceCheck = { id: `CHK-${s.code.replace(/\W/g, '').slice(0, 8)}-${5 + list.length}`, date: TODAY_ISO, by: 'Demo Admin', score, result };
     this.extraChecks.update((m) => ({ ...m, [s.code]: [check, ...list] }));
     this.patch(s.code, { status: result });
     this.toast.show(`Compliance check completed: ${score}% – ${result}`);

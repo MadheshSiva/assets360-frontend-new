@@ -206,7 +206,7 @@ export class PermitManagementPage {
   }
 
   private log(p: Permit, text: string): Permit {
-    return { ...p, history: [{ date: REF_TODAY, text, by: 'Rex Kumar' }, ...p.history] };
+    return { ...p, history: [{ date: REF_TODAY, text, by: 'Demo Admin' }, ...p.history] };
   }
 
   protected setStatus(p: Permit, status: PermitStatus, note = `Status changed to ${status}`): void {

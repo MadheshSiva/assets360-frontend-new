@@ -1,3 +1,5 @@
+import { SAMPLE_ASSETS, SAMPLE_SITES, mockOnly } from 'shared-ui';
+
 /**
  * DEMO MODE: IoT fleet for Analytics & Insights. Devices are generated once from a fixed seed (same fleet on every
  * load); daily site metrics are derived from a hash of site + date, so any filter or date range gives stable,
@@ -53,14 +55,44 @@ export interface Filters {
   sites?: string[];
 }
 
-export const SITES: Site[] = [
-  { name: 'Dubai Plant', code: 'DXB', gateways: 4, uptime: 99.4, coverage: 97.4, alertFactor: 1.18, health: { Healthy: 492, Warning: 92, Critical: 44, Unknown: 14 }, conn: { warning: 50, offline: 30 }, telemetryOffset: 2.4 },
-  { name: 'Abu Dhabi DC', code: 'AUH', gateways: 3, uptime: 98.2, coverage: 92.9, alertFactor: 1.0, health: { Healthy: 392, Warning: 66, Critical: 30, Unknown: 10 }, conn: { warning: 36, offline: 20 }, telemetryOffset: 0.6 },
-  { name: 'Sharjah Warehouse', code: 'SHJ', gateways: 3, uptime: 96.9, coverage: 90.6, alertFactor: 1.12, health: { Healthy: 286, Warning: 56, Critical: 26, Unknown: 8 }, conn: { warning: 32, offline: 18 }, telemetryOffset: -1.2 },
-  { name: 'Al Ain Depot', code: 'AAN', gateways: 2, uptime: 99.0, coverage: 93.8, alertFactor: 0.78, health: { Healthy: 316, Warning: 47, Critical: 18, Unknown: 7 }, conn: { warning: 24, offline: 10 }, telemetryOffset: -2.0 },
-];
+/** Devices of the shared sample dataset: one BLE asset tag per tracked asset (health follows the tag's network state and battery). */
+function sampleFleet(): { site: string; code: string; gateway: string; assetType: string; assetTag: string; id: string; health: Health; status: Conn; battery: number; vibration: number | null; move: number; lastSeenMin: number }[] {
+  const TYPE_NAME: Record<string, string> = { Forklift: 'Forklifts', 'Pallet Jack': 'Pallet Jacks', Trolley: 'Trolleys' };
+  return SAMPLE_ASSETS.filter((a) => a.device).map((a) => {
+    const d = a.device!;
+    const status: Conn = d.network === 'Online' ? 'Online' : d.network === 'Idle' ? 'Warning' : 'Offline';
+    const health: Health = d.network === 'Offline' ? 'Critical' : d.network === 'Idle' || d.battery < 20 ? 'Warning' : 'Healthy';
+    return {
+      site: a.siteName, code: a.siteId, gateway: d.gateway, assetType: TYPE_NAME[a.type] ?? a.type, assetTag: a.tag, id: d.tagId, health, status, battery: d.battery,
+      vibration: a.type === 'Trolley' ? null : d.vibration, move: a.type === 'Trolley' ? 5 : 6, lastSeenMin: d.network === 'Online' ? 1 + (a.id % 5) : d.network === 'Idle' ? 45 + a.id * 7 : 2 * 1440 + a.id * 61,
+    };
+  });
+}
 
-export const ASSET_TYPES = ['Generators', 'Vehicles', 'Pumps & Motors', 'HVAC', 'IT Equipment', 'Tools & Equipment'];
+const FLEET = mockOnly(sampleFleet, []);
+
+export const SITES: Site[] = mockOnly(
+  () =>
+    SAMPLE_SITES.filter((s) => FLEET.some((d) => d.site === s.name)).map((s, i) => {
+      const own = FLEET.filter((d) => d.site === s.name);
+      const health = { Healthy: 0, Warning: 0, Critical: 0, Unknown: 0 } as Record<Health, number>;
+      own.forEach((d) => health[d.health]++);
+      return {
+        name: s.name,
+        code: s.id,
+        gateways: s.gateways.length + s.repeaters.length,
+        uptime: [99.2, 98.4][i] ?? 98.8,
+        coverage: [96.4, 93.1][i] ?? 94.0,
+        alertFactor: [1.1, 0.95][i] ?? 1,
+        health,
+        conn: { warning: own.filter((d) => d.status === 'Warning').length, offline: own.filter((d) => d.status === 'Offline').length },
+        telemetryOffset: [1.2, -0.6][i] ?? 0,
+      };
+    }),
+  [],
+);
+
+export const ASSET_TYPES = ['Forklifts', 'Pallet Jacks', 'Trolleys'];
 export const TECHS: Tech[] = ['BLE', 'GPS', 'RFID', 'LoRaWAN'];
 export const HEALTHS: Health[] = ['Healthy', 'Warning', 'Critical', 'Unknown'];
 export const ALERT_CATEGORIES = ['Low battery', 'Offline', 'Threshold breach', 'Geofence entry'] as const;
@@ -70,19 +102,11 @@ const ALERT_RATES: Record<AlertCategory, number> = { 'Low battery': 0.006, Offli
 export const VIBRATION_BASELINE = 6.3;
 
 const TYPE_META: Record<string, { weight: number; prefix: string; tech: [Tech, number][]; move: number; temp: number | null; vibration: boolean; energy: number }> = {
-  Generators: { weight: 8, prefix: 'GEN', tech: [['LoRaWAN', 6], ['GPS', 4]], move: 0.4, temp: 62, vibration: true, energy: 28 },
-  Vehicles: { weight: 18, prefix: 'VEH', tech: [['GPS', 10]], move: 6, temp: 55, vibration: false, energy: 0 },
-  'Pumps & Motors': { weight: 16, prefix: 'PMP', tech: [['LoRaWAN', 6], ['BLE', 4]], move: 0.3, temp: 51, vibration: true, energy: 18 },
-  HVAC: { weight: 22, prefix: 'HVAC', tech: [['LoRaWAN', 5], ['BLE', 5]], move: 0.2, temp: 34, vibration: true, energy: 14 },
-  'IT Equipment': { weight: 20, prefix: 'IT', tech: [['RFID', 6], ['BLE', 4]], move: 0.8, temp: 41, vibration: false, energy: 4 },
-  'Tools & Equipment': { weight: 16, prefix: 'TL', tech: [['BLE', 6], ['RFID', 4]], move: 3, temp: null, vibration: false, energy: 0 },
+  Forklifts: { weight: 6, prefix: 'AST', tech: [['BLE', 10]], move: 6, temp: 40, vibration: true, energy: 6 },
+  'Pallet Jacks': { weight: 5, prefix: 'AST', tech: [['BLE', 10]], move: 4, temp: 36, vibration: true, energy: 3 },
+  Trolleys: { weight: 14, prefix: 'AST', tech: [['BLE', 10]], move: 5, temp: null, vibration: false, energy: 0 },
 };
 const EVENTS: Record<Tech, number> = { GPS: 560, BLE: 300, RFID: 120, LoRaWAN: 250 };
-/** BLE tags with a battery below 20%, per site. */
-const LOW_BATTERY: Record<string, number> = { DXB: 7, AUH: 5, SHJ: 4, AAN: 2 };
-/** Pumps with vibration above baseline, per site. */
-const HIGH_VIBRATION: Record<string, number> = { DXB: 2, SHJ: 1 };
-
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -122,53 +146,24 @@ export const TODAY = isoOf(NOW);
 
 function buildDevices(): IotDevice[] {
   const rng = mulberry32(20261026);
-  const out: IotDevice[] = [];
-  let n = 1000;
-  for (const site of SITES) {
-    const health: Health[] = HEALTHS.flatMap((h) => Array<Health>(site.health[h]).fill(h));
-    for (let i = health.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [health[i], health[j]] = [health[j], health[i]];
-    }
-    const list = health.map((h, i) => {
-      const assetType = pick(rng, ASSET_TYPES.map((t) => [t, TYPE_META[t].weight] as [string, number]));
-      const meta = TYPE_META[assetType];
-      const tech = pick(rng, meta.tech);
-      n++;
-      return {
-        id: `DEV-${n}`,
-        site: site.name,
-        gateway: `GW-${site.code}-0${1 + (i % site.gateways)}`,
-        assetType,
-        assetTag: `${meta.prefix}-${String(10000 + Math.floor(rng() * 90000))}`,
-        tech,
-        health: h,
-        status: 'Online' as Conn,
-        battery: tech === 'GPS' ? null : Math.round(25 + rng() * 75),
-        eventsPerDay: Math.round(EVENTS[tech] * (0.8 + rng() * 0.4)),
-        moveRate: meta.move * (0.6 + rng() * 0.8),
-        vibration: meta.vibration ? Math.round((2.4 + rng() * 3.2) * 10) / 10 : null,
-        lastSeen: '',
-      };
-    });
-    // current connectivity: offline first from unknown, then critical; warnings from remaining critical, then warning
-    const byPriority = (hs: Health[]) => list.filter((d) => d.status === 'Online' && hs.includes(d.health));
-    for (const d of [...byPriority(['Unknown']), ...byPriority(['Critical'])].slice(0, site.conn.offline)) d.status = 'Offline';
-    for (const d of [...byPriority(['Critical']), ...byPriority(['Warning'])].slice(0, site.conn.warning)) d.status = 'Warning';
-    // the Dubai offline cluster sits on one gateway
-    if (site.code === 'DXB') list.filter((d) => d.status === 'Offline').forEach((d, i) => i % 5 < 3 && (d.gateway = 'GW-DXB-02'));
-    // low-battery BLE tags and high-vibration pumps
-    list.filter((d) => d.tech === 'BLE').slice(0, LOW_BATTERY[site.code] ?? 0).forEach((d) => (d.battery = 5 + Math.floor(rng() * 14)));
-    list.filter((d) => d.assetType === 'Pumps & Motors' && d.vibration !== null).slice(0, HIGH_VIBRATION[site.code] ?? 0)
-      .forEach((d) => (d.vibration = Math.round((7.1 + rng() * 1.4) * 10) / 10));
-    for (const d of list) {
-      const mins = d.status === 'Online' ? Math.floor(rng() * 10) : d.status === 'Warning' ? 20 + Math.floor(rng() * 200) : 300 + Math.floor(rng() * 4000);
-      const t = new Date(NOW.getTime() - mins * 60_000);
-      d.lastSeen = `${isoOf(t)} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
-    }
-    out.push(...list);
-  }
-  return out;
+  return FLEET.map((f) => {
+    const t = new Date(NOW.getTime() - f.lastSeenMin * 60_000);
+    return {
+      id: f.id,
+      site: f.site,
+      gateway: f.gateway,
+      assetType: f.assetType,
+      assetTag: f.assetTag,
+      tech: 'BLE' as Tech,
+      health: f.health,
+      status: f.status,
+      battery: f.battery,
+      eventsPerDay: Math.round(EVENTS.BLE * (0.8 + rng() * 0.4)),
+      moveRate: f.move * (0.6 + rng() * 0.8),
+      vibration: f.vibration === null ? null : Math.round(f.vibration * 10) / 10,
+      lastSeen: `${isoOf(t)} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`,
+    };
+  });
 }
 
 export const DEVICES: IotDevice[] = buildDevices();
@@ -230,8 +225,8 @@ function siteDay(site: Site, iso: string): SiteDay {
     uptime: Math.min(99.95, site.uptime - Math.min(ago, 120) * 0.035 + noise(k + 'u') * 0.35),
     coverage: Math.min(99.5, site.coverage - Math.min(ago, 90) * 0.11 + noise(k + 'c') * 0.6),
     eventsFactor: (1 - Math.min(ago, 120) * 0.0027) * (weekday === 0 || weekday === 6 ? 0.9 : 1) * (1 + noise(k + 'e') * 0.04),
-    // Dubai's offline events rose over the last 30 days
-    offlineFactor: (site.code === 'DXB' && ago >= 30 ? 0.89 : 1) * (1 + noise(k + 'o') * 0.3),
+    // Pune offline events rose over the last 30 days
+    offlineFactor: (site.code === 'site-01' && ago >= 30 ? 0.89 : 1) * (1 + noise(k + 'o') * 0.3),
     warningFactor: 1 + noise(k + 'w') * 0.2,
     alertFactor: site.alertFactor * (1 + noise(k + 'a') * 0.25),
     resolution: Math.min(0.99, 0.945 - Math.min(ago, 120) * 0.0014 + noise(k + 'r') * 0.01),
@@ -368,7 +363,7 @@ export function analyze(f: Filters): Analytics {
     }
   }
   const lowBattery = devices.filter((d) => d.battery !== null && d.battery < 20).sort((a, b) => a.battery! - b.battery!);
-  const highVibration = devices.filter((d) => d.vibration !== null && d.vibration > VIBRATION_BASELINE && d.assetType === 'Pumps & Motors');
+  const highVibration = devices.filter((d) => d.vibration !== null && d.vibration > VIBRATION_BASELINE && d.assetType === 'Forklifts');
 
   return { days, devices, kpi, connectivity: { online, warning, offline, now }, heat, telemetry, telemetryAvg, health, alerts, sites: siteRows, offlineRise, lowBattery, highVibration };
 }

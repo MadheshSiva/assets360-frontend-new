@@ -313,7 +313,7 @@ export class CertificationPage {
       this.selectedId.set(id);
       this.detailTab.set('overview');
       this.page.set(1);
-      this.history.update((h) => ({ ...h, [id]: [{ at: dateLabel(), text: 'Certificate added', by: 'Rex Kumar' }] }));
+      this.history.update((h) => ({ ...h, [id]: [{ at: dateLabel(), text: 'Certificate added', by: 'Demo Admin' }] }));
       this.toast.show(`${fields.name} added`);
     }
     this.modal.set(null);
@@ -357,7 +357,7 @@ export class CertificationPage {
 
   private patch(id: string, patch: Partial<Certification>, note: string): void {
     this.certs.update((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
-    this.history.update((h) => ({ ...h, [id]: [...(h[id] ?? []), { at: dateLabel(), text: note, by: 'Rex Kumar' }] }));
+    this.history.update((h) => ({ ...h, [id]: [...(h[id] ?? []), { at: dateLabel(), text: note, by: 'Demo Admin' }] }));
     this.menuId.set(null);
     this.headMenu.set(false);
   }

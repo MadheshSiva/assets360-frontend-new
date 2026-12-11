@@ -1,3 +1,5 @@
+import { SAMPLE_ASSETS } from 'shared-ui';
+
 /**
  * Component replacement + entity classification (review 4.6), static demo data.
  * Spare parts and consumables are owned by Inventory and work orders by Maintenance: shown read-only here and
@@ -18,7 +20,7 @@ export const DATA_SOURCES: { code: DataSource; label: string; hint: string }[] =
 export type EntityKind = 'Asset' | 'Sub-asset' | 'Installed Component' | 'Spare Part' | 'Consumable';
 
 export const ENTITY_TYPES: { kind: EntityKind; example: string; ownedBy: string; tracked: string; source: DataSource }[] = [
-  { kind: 'Asset', example: 'Diesel Generator 250 kVA (GEN-00045)', ownedBy: 'Assets › Asset Register', tracked: 'Own asset record, tag, lifecycle, location and custodian', source: 'FE' },
+  { kind: 'Asset', example: 'Diesel Generator 250 kVA (AST-0001)', ownedBy: 'Assets › Asset Register', tracked: 'Own asset record, tag, lifecycle, location and custodian', source: 'FE' },
   { kind: 'Sub-asset', example: 'Engine Assembly C9.3B (ENG-001), independently managed', ownedBy: 'Assets (child asset via Asset Hierarchy)', tracked: 'Own asset record with a parent asset; own maintenance plan', source: 'LM' },
   { kind: 'Installed Component', example: 'Air Filter (AF-001)', ownedBy: 'Assets › Asset Components', tracked: 'Serial, install / removal dates, life, warranty, history under its parent', source: 'FE' },
   { kind: 'Spare Part', example: 'Replacement Air Filter 1R-1808 (SP-AF-1R1808)', ownedBy: 'Inventory', tracked: 'Stock quantity by store; issued against a work order when installed', source: 'LM' },
@@ -53,12 +55,15 @@ export interface WorkOrderRef {
   assetTag: string;
 }
 
+/** Tag of the n-th sample asset of a type (gen, chl, ups …). */
+const tagAt = (typeKey: string, n = 0): string => SAMPLE_ASSETS.filter((a) => a.typeKey === typeKey)[n]?.tag ?? '';
+
 export const WORK_ORDERS: WorkOrderRef[] = [
-  { id: 'WO-2026-0418', title: 'Replace engine filters - 500 hr service', status: 'In Progress', assetTag: 'GEN-00045' },
-  { id: 'WO-2026-0431', title: 'Starter battery replacement', status: 'Open', assetTag: 'GEN-00045' },
-  { id: 'WO-2026-0447', title: 'Cooling system corrective repair', status: 'Scheduled', assetTag: 'GEN-00045' },
-  { id: 'WO-2026-0452', title: 'Compressor overhaul', status: 'Open', assetTag: 'HVAC-00112' },
-  { id: 'WO-2026-0460', title: 'Battery string replacement', status: 'Scheduled', assetTag: 'UPS-00078' },
+  { id: 'WO-2026-0418', title: 'Replace engine filters - 500 hr service', status: 'In Progress', assetTag: tagAt('gen') },
+  { id: 'WO-2026-0431', title: 'Starter battery replacement', status: 'Open', assetTag: tagAt('gen') },
+  { id: 'WO-2026-0447', title: 'Cooling system corrective repair', status: 'Scheduled', assetTag: tagAt('gen') },
+  { id: 'WO-2026-0452', title: 'Compressor overhaul', status: 'Open', assetTag: tagAt('chl') },
+  { id: 'WO-2026-0460', title: 'Battery string replacement', status: 'Scheduled', assetTag: tagAt('ups') },
 ];
 
 /** One replacement / installation event in a component's history. */

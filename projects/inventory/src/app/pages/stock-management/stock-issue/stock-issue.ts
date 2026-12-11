@@ -5,7 +5,7 @@ import {
   ChartColumn, Check, CircleAlert, CircleCheck, Download, FileText, History, Layers, LucideAngularModule, Package, Plus, Save, ScanBarcode, Search,
   SquareArrowOutUpRight, Trash2, Undo2, User, Workflow, X
 } from 'lucide-angular';
-import { CatalogItem, Crumb, MkCard, MkPageHead, MkTimeline, MkToast, Toast, aed, downloadCsv, itemIcon, nextId, num, sumBy } from '../../../kit';
+import { CatalogItem, Crumb, MkCard, MkPageHead, MkTimeline, MkToast, Toast, inr, downloadCsv, itemIcon, nextId, num, sumBy } from '../../../kit';
 import {
   ItemPicker, Lookup, QtyStepper, ScanBar, WAREHOUSE_NAMES, binsOf, hashQty, isoDate, isoLabel, money, storesOf, workflowSteps
 } from '../stock-receipt/stock-doc';
@@ -49,7 +49,7 @@ export class StockIssuePage {
   protected readonly warehouses = WAREHOUSE_NAMES;
   protected readonly icon = itemIcon;
   protected readonly money = money;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly num = num;
   protected readonly dateOf = isoLabel;
 
@@ -266,7 +266,7 @@ export class StockIssuePage {
   }
 
   protected exportHistory(): void {
-    downloadCsv('issue-history', ['Issue No.', 'Date', 'Type', 'Reference', 'Issued To', 'Requested By', 'Items', 'Qty', 'Value (AED)', 'Status'],
+    downloadCsv('issue-history', ['Issue No.', 'Date', 'Type', 'Reference', 'Issued To', 'Requested By', 'Items', 'Qty', 'Value (INR)', 'Status'],
       this.historyRows().map((h) => [h.no, isoLabel(h.date), h.type, h.reference, h.issueTo, h.requestedBy, h.lines.length, this.qtyOf(h), this.valueOf(h).toFixed(2), h.status]));
   }
 

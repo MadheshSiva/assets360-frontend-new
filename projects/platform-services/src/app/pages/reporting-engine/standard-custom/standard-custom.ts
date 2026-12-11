@@ -258,7 +258,7 @@ export class StandardCustomPage {
 
   duplicate(r: ReportRow): void {
     this.menuFor.set(null);
-    const copy: ReportRow = { ...r, id: nextId(this.reports().map((x) => x.id), 'RPT-', 4), name: `${r.name} (Copy)`, type: 'Custom', owner: 'Rex Kumar', updated: '01 Dec 2026', runs: 0 };
+    const copy: ReportRow = { ...r, id: nextId(this.reports().map((x) => x.id), 'RPT-', 4), name: `${r.name} (Copy)`, type: 'Custom', owner: 'Demo Admin', updated: '01 Dec 2026', runs: 0 };
     this.reports.update((list) => [copy, ...list]);
     this.toast.show(`Custom copy created: ${copy.name}`);
   }
@@ -331,7 +331,7 @@ export class StandardCustomPage {
 
   saveTemplate(): void {
     if (!this.validateBuilder()) return;
-    const t: ReportTemplate = { name: this.builder.name.trim(), module: this.builder.module as ReportModule, kind: this.builder.kind, fields: this.builder.fields.length, createdBy: 'Rex Kumar' };
+    const t: ReportTemplate = { name: this.builder.name.trim(), module: this.builder.module as ReportModule, kind: this.builder.kind, fields: this.builder.fields.length, createdBy: 'Demo Admin' };
     this.templates.update((list) => [t, ...list.filter((x) => x.name !== t.name)]);
     this.toast.show(`Template saved: ${t.name}`);
   }

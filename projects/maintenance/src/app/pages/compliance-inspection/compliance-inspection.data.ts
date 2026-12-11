@@ -85,7 +85,7 @@ const items = (rows: [string, ChecklistResult, string][]): ChecklistItem[] => ro
 
 export const CI_UPCOMING: Inspection[] = [
   {
-    id: 'INSP-01786', asset: 'Fire Pump – FP-01', code: 'FP-01', type: 'Safety (HSE)', due: '2026-11-28', inspector: 'Omar Haddad', thumb: 'fire',
+    id: 'INSP-01786', asset: 'Fire Pump – FP-01', code: 'FP-01', type: 'Safety (HSE)', due: '2026-11-28', inspector: 'Neha Kulkarni', thumb: 'fire',
     checklist: items([
       ['Pump condition & operation', 'Pass', 'Within limits'],
       ['Suction & discharge pressure', 'Pass', '8.5 bar / 10.2 bar'],
@@ -95,7 +95,7 @@ export const CI_UPCOMING: Inspection[] = [
     ])
   },
   {
-    id: 'INSP-01787', asset: 'Chiller – CH-01', code: 'CH-01', type: 'Regulatory', due: '2026-11-29', inspector: 'Priya Nair', thumb: 'chiller',
+    id: 'INSP-01787', asset: 'Chiller – CH-01', code: 'CH-01', type: 'Regulatory', due: '2026-11-29', inspector: 'Isha Verma', thumb: 'chiller',
     checklist: items([
       ['Refrigerant leak test', 'Pass', 'No leaks detected'],
       ['Pressure vessel certificate', 'Pass', 'Valid till Mar 2027'],

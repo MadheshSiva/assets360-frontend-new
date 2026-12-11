@@ -1,4 +1,5 @@
 import { FileText } from 'lucide-angular';
+import { SAMPLE_ASSETS } from 'shared-ui';
 import { ChartSeries, RA_COLORS } from '../shared/charts';
 import { Tab, Tone } from '../shared/fin.models';
 
@@ -11,7 +12,8 @@ export const MONTHS_FY = [...MONTHS_YTD, 'Dec'];
 export const PERIOD_YTD = { options: ['This Year (Jan – Nov 2026)', 'Last Quarter (Aug – Oct 2026)', 'Last Year (Jan – Dec 2025)'] };
 export const AS_OF = { prefix: 'As of Date: ', options: ['30 Nov 2026', '31 Oct 2026', '30 Sep 2026', '31 Dec 2025'] };
 
-export const CATEGORIES = ['HVAC', 'Electrical', 'Mechanical', 'ELV', 'Security', 'IT', 'Fire & Safety', 'Access Control'];
+/** Asset categories of the shared register. */
+export const CATEGORIES = [...new Set(SAMPLE_ASSETS.map((a) => a.category))];
 export const ASSET_STATUS = ['In Use', 'Under Maint.', 'Disposed'];
 
 export const bars = (name: string, values: number[], color: string = C.purple): ChartSeries => ({ name, values, color, type: 'bar' });

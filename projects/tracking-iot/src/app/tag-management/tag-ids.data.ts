@@ -47,34 +47,34 @@ DEMO_ASSETS.forEach((a, i) => {
 });
 // BLE beacons on the mobile assets (the BLE asset tag devices)
 const BLE: [string, string | null, string, string, number | null][] = [
-  ['BLE-002001', 'REG-000101', 'SITE-CHN-01', 'Loading Dock A', 1], ['BLE-002002', 'REG-000102', 'SITE-CHN-01', 'Racking Aisles', 1],
-  ['BLE-002003', 'REG-000201', 'SITE-BLR-01', 'High-Bay Racking', 1], ['BLE-002004', 'REG-000202', 'SITE-BLR-01', 'Inbound Staging', 1],
-  ['BLE-002005', 'REG-000304', 'SITE-PUN-01', 'Assembly Line 1', 1], ['BLE-002006', 'REG-000405', 'SITE-HYD-01', 'Ante Room', 1],
-  ['BLE-002007', null, 'SITE-DXB-01', 'Dispatch Apron', 5760],
+  ['BLE-002001', 'REG-000101', 'site-01', 'Loading Dock A', 1], ['BLE-002002', 'REG-000102', 'site-01', 'Racking Aisles', 1],
+  ['BLE-002003', 'REG-000201', 'site-02', 'High-Bay Racking', 1], ['BLE-002004', 'REG-000202', 'site-02', 'Inbound Staging', 1],
+  ['BLE-002005', 'REG-000304', 'site-01', 'Assembly Line 1', 1], ['BLE-002006', 'REG-000405', 'site-02', 'Ante Room', 1],
+  ['BLE-002007', null, 'site-02', 'Dispatch Apron', 5760],
 ];
 for (const [id, a, site, loc, seen] of BLE) ROWS.push([id, 'BLE', 'Beacon', a, site, loc, a ? 'Assigned' : 'Available', 330, seen]);
 // QR / NFC labels on mobile tools and vehicles
-ROWS.push(['QR-000041', 'QR Code', 'QR Label', 'REG-000305', 'SITE-PUN-01', 'Tool Crib', 'Assigned', 120, 300]);
-ROWS.push(['QR-000042', 'QR Code', 'QR Label', 'REG-000203', 'SITE-BLR-01', 'Truck Bays', 'Assigned', 118, 2900]);
-ROWS.push(['QR-000043', 'QR Code', 'QR Label', 'REG-000204', 'SITE-BLR-01', 'Truck Bays', 'Assigned', 118, 4300]);
-ROWS.push(['NFC-000012', 'NFC', 'Label', 'REG-000403', 'SITE-HYD-01', 'Reefer Dock', 'Assigned', 95, 600]);
-ROWS.push(['NFC-000013', 'NFC', 'Label', 'REG-000502', 'SITE-DXB-01', 'Reefer Plug-in Area', 'Assigned', 80, 1500]);
-ROWS.push(['RFID-300011', 'Active RFID', 'Hard Tag', 'REG-000403', 'SITE-HYD-01', 'Reefer Dock', 'Assigned', 210, 15]);
+ROWS.push(['QR-000041', 'QR Code', 'QR Label', 'REG-000305', 'site-01', 'Tool Crib', 'Assigned', 120, 300]);
+ROWS.push(['QR-000042', 'QR Code', 'QR Label', 'REG-000203', 'site-02', 'Truck Bays', 'Assigned', 118, 2900]);
+ROWS.push(['QR-000043', 'QR Code', 'QR Label', 'REG-000204', 'site-02', 'Truck Bays', 'Assigned', 118, 4300]);
+ROWS.push(['NFC-000012', 'NFC', 'Label', 'REG-000403', 'site-02', 'Reefer Dock', 'Assigned', 95, 600]);
+ROWS.push(['NFC-000013', 'NFC', 'Label', 'REG-000502', 'site-02', 'Reefer Plug-in Area', 'Assigned', 80, 1500]);
+ROWS.push(['RFID-300011', 'Active RFID', 'Hard Tag', 'REG-000403', 'site-02', 'Reefer Dock', 'Assigned', 210, 15]);
 // stock and retired tags
 const STOCK: [string, string, string, string, string, string, number][] = [
-  ['RFID-100190', 'Passive RFID', 'Hard Tag', 'SITE-CHN-01', 'Stores – Tag stock', 'Available', 40],
-  ['RFID-100191', 'Passive RFID', 'Hard Tag', 'SITE-CHN-01', 'Stores – Tag stock', 'Available', 40],
-  ['RFID-100192', 'Passive RFID', 'Label', 'SITE-BLR-01', 'Admin Office', 'Available', 25],
-  ['RFID-100193', 'Passive RFID', 'Label', 'SITE-BLR-01', 'Admin Office', 'Available', 25],
-  ['BC-200190', 'Barcode', 'Barcode Label', 'SITE-PUN-01', 'Stores – Tag stock', 'Available', 18],
-  ['BC-200191', 'Barcode', 'Barcode Label', 'SITE-PUN-01', 'Stores – Tag stock', 'Available', 18],
-  ['QR-000050', 'QR Code', 'QR Label', 'SITE-HYD-01', 'Security Desk', 'Available', 12],
-  ['BLE-002020', 'BLE', 'Beacon', 'SITE-CHN-01', 'Stores – Tag stock', 'Available', 9],
-  ['BLE-002021', 'BLE', 'Beacon', 'SITE-BLR-01', 'Stores – Tag stock', 'Available', 9],
-  ['NFC-000020', 'NFC', 'Label', 'SITE-DXB-01', 'Admin Office', 'Available', 6],
-  ['RFID-100150', 'Passive RFID', 'Hard Tag', 'SITE-CHN-01', 'Scrap bin', 'Inactive', 520],
-  ['BC-200150', 'Barcode', 'Barcode Label', 'SITE-BLR-01', 'Scrap bin', 'Inactive', 610],
-  ['BLE-001990', 'BLE', 'Beacon', 'SITE-HYD-01', 'Returned to vendor', 'Inactive', 700],
+  ['RFID-100190', 'Passive RFID', 'Hard Tag', 'site-01', 'Stores – Tag stock', 'Available', 40],
+  ['RFID-100191', 'Passive RFID', 'Hard Tag', 'site-01', 'Stores – Tag stock', 'Available', 40],
+  ['RFID-100192', 'Passive RFID', 'Label', 'site-02', 'Admin Office', 'Available', 25],
+  ['RFID-100193', 'Passive RFID', 'Label', 'site-02', 'Admin Office', 'Available', 25],
+  ['BC-200190', 'Barcode', 'Barcode Label', 'site-01', 'Stores – Tag stock', 'Available', 18],
+  ['BC-200191', 'Barcode', 'Barcode Label', 'site-01', 'Stores – Tag stock', 'Available', 18],
+  ['QR-000050', 'QR Code', 'QR Label', 'site-02', 'Security Desk', 'Available', 12],
+  ['BLE-002020', 'BLE', 'Beacon', 'site-01', 'Stores – Tag stock', 'Available', 9],
+  ['BLE-002021', 'BLE', 'Beacon', 'site-02', 'Stores – Tag stock', 'Available', 9],
+  ['NFC-000020', 'NFC', 'Label', 'site-02', 'Admin Office', 'Available', 6],
+  ['RFID-100150', 'Passive RFID', 'Hard Tag', 'site-01', 'Scrap bin', 'Inactive', 520],
+  ['BC-200150', 'Barcode', 'Barcode Label', 'site-02', 'Scrap bin', 'Inactive', 610],
+  ['BLE-001990', 'BLE', 'Beacon', 'site-02', 'Returned to vendor', 'Inactive', 700],
 ];
 for (const [id, tech, type, site, loc, status, days] of STOCK) ROWS.push([id, tech, type, null, site, loc, status, days, null]);
 
@@ -127,7 +127,7 @@ export function recordTagEvent(e: Omit<TagEventDto, 'id'>): TagEventDto {
   return row;
 }
 
-const PEOPLE = ['priya.raman', 'kavya.nair', 'arjun.mehta', 'rahul.verma'];
+const PEOPLE = ['priya.raman', 'kavya.nair', 'isha.verma', 'rahul.verma'];
 
 TAG_IDS.forEach((t, i) => {
   const regDays = (Date.now() - Date.parse(t.registeredOn ?? '')) / 86_400_000;
@@ -152,8 +152,8 @@ TAG_IDS.forEach((t, i) => {
   if (t.status === 'Inactive') {
     const was = DEMO_ASSETS[i % DEMO_ASSETS.length];
     recordTagEvent({ ...base, when: isoDaysAgo(regDays * 0.6), event: 'Assigned', details: `Assigned to ${was.name} (${was.tag})`, assetRegistrationId: was.regId, assetCode: was.tag, assetName: was.name, statusAfter: 'Assigned' });
-    recordTagEvent({ ...base, when: isoDaysAgo(regDays * 0.2), event: 'Unassigned', details: `Unassigned from ${was.name} (${was.tag}): tag damaged`, assetRegistrationId: was.regId, assetCode: was.tag, assetName: was.name, statusAfter: 'Available', performedBy: 'arjun.mehta' });
-    recordTagEvent({ ...base, when: isoDaysAgo(regDays * 0.2 - 0.01), event: 'Deactivated', details: t.locationName === 'Returned to vendor' ? 'Deactivated: returned to vendor (battery fault)' : 'Deactivated: tag damaged, moved to scrap', assetRegistrationId: null, assetCode: null, assetName: null, statusAfter: 'Inactive', performedBy: 'arjun.mehta' });
+    recordTagEvent({ ...base, when: isoDaysAgo(regDays * 0.2), event: 'Unassigned', details: `Unassigned from ${was.name} (${was.tag}): tag damaged`, assetRegistrationId: was.regId, assetCode: was.tag, assetName: was.name, statusAfter: 'Available', performedBy: 'isha.verma' });
+    recordTagEvent({ ...base, when: isoDaysAgo(regDays * 0.2 - 0.01), event: 'Deactivated', details: t.locationName === 'Returned to vendor' ? 'Deactivated: returned to vendor (battery fault)' : 'Deactivated: tag damaged, moved to scrap', assetRegistrationId: null, assetCode: null, assetName: null, statusAfter: 'Inactive', performedBy: 'isha.verma' });
   }
   if (t.lastSeenAt) {
     recordTagEvent({ ...base, when: t.lastSeenAt, event: 'Read', details: t.siteName ? `Read at ${t.siteName}${t.locationName ? ' · ' + t.locationName : ''}` : 'Read by a reader', assetRegistrationId: t.assetRegistrationId, assetCode: t.assetCode ?? null, assetName: t.assetName, statusAfter: t.status, performedBy: 'System' });

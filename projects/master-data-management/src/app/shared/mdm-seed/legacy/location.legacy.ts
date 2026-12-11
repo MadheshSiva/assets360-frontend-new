@@ -8,9 +8,9 @@ import { Building, Floor, LocationRecord, LocationType, Site, Zone } from '../..
  */
 
 export const SITES: Site[] = [
-  { id: 'S01', name: 'Dubai Factory', lat: 24.98605, lng: 55.17445 },
-  { id: 'S02', name: 'Abu Dhabi Warehouse', lat: 24.33912, lng: 54.52731 },
-  { id: 'S03', name: 'Sharjah Office', lat: 25.32718, lng: 55.39134 }
+  { id: 'S01', name: 'Riverside Plant', lat: 18.52040, lng: 73.85670 },
+  { id: 'S02', name: 'Central Warehouse', lat: 19.28130, lng: 73.04830 },
+  { id: 'S03', name: 'Tech Park Office', lat: 12.97160, lng: 77.59460 }
 ];
 
 export const FLOORS: Floor[] = [
@@ -22,14 +22,14 @@ export const FLOORS: Floor[] = [
 ];
 
 export const BUILDINGS: Building[] = [
-  { code: 'B01', name: 'Main Building', siteId: 'S01', floorCodes: ['GF', '1F', '2F'], lat: 24.98605, lng: 55.17445 },
-  { code: 'B02', name: 'IT Block', siteId: 'S01', floorCodes: ['GF', '1F'], lat: 24.98815, lng: 55.17445 },
-  { code: 'B03', name: 'Warehouse', siteId: 'S01', floorCodes: ['GF'], lat: 24.98605, lng: 55.17705 },
-  { code: 'B04', name: 'Parking Structure', siteId: 'S01', floorCodes: ['B1', 'GF'], lat: 24.98395, lng: 55.17445 },
-  { code: 'B05', name: 'Utility Block', siteId: 'S01', floorCodes: ['GF'], lat: 24.98395, lng: 55.17705 },
-  { code: 'B06', name: 'Central Warehouse', siteId: 'S02', floorCodes: ['GF', '1F'], lat: 24.33912, lng: 54.52731 },
-  { code: 'B07', name: 'Cold Store', siteId: 'S02', floorCodes: ['GF'], lat: 24.34122, lng: 54.52731 },
-  { code: 'B08', name: 'Office Tower', siteId: 'S03', floorCodes: ['GF', '1F', '2F', '3F'], lat: 25.32718, lng: 55.39134 }
+  { code: 'B01', name: 'Main Building', siteId: 'S01', floorCodes: ['GF', '1F', '2F'], lat: 18.52040, lng: 73.85670 },
+  { code: 'B02', name: 'IT Block', siteId: 'S01', floorCodes: ['GF', '1F'], lat: 18.52250, lng: 73.85670 },
+  { code: 'B03', name: 'Warehouse', siteId: 'S01', floorCodes: ['GF'], lat: 18.52040, lng: 73.85930 },
+  { code: 'B04', name: 'Parking Structure', siteId: 'S01', floorCodes: ['B1', 'GF'], lat: 18.51830, lng: 73.85670 },
+  { code: 'B05', name: 'Utility Block', siteId: 'S01', floorCodes: ['GF'], lat: 18.51830, lng: 73.85930 },
+  { code: 'B06', name: 'Central Warehouse', siteId: 'S02', floorCodes: ['GF', '1F'], lat: 19.28130, lng: 73.04830 },
+  { code: 'B07', name: 'Cold Store', siteId: 'S02', floorCodes: ['GF'], lat: 19.28340, lng: 73.04830 },
+  { code: 'B08', name: 'Office Tower', siteId: 'S03', floorCodes: ['GF', '1F', '2F', '3F'], lat: 12.97160, lng: 77.59460 }
 ];
 
 export const ZONES: Zone[] = [

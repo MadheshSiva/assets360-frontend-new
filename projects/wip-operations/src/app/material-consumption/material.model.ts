@@ -31,7 +31,7 @@ export interface ConsumptionRecord {
   status: ConsumptionStatus;
   product: string;
   plannedQty: string;
-  /** Planned material cost (AED); variance is measured against it. */
+  /** Planned material cost (INR); variance is measured against it. */
   plannedCost: number;
   lines: ConsumptionLine[];
   /** Requested, Approved, Issued, Posted timestamps ('' = not reached). */

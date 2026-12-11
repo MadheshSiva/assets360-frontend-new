@@ -52,12 +52,12 @@ export interface Signer {
 }
 
 export const SIGNERS: Signer[] = [
-  { name: 'Ananth Raj', email: 'ananth@dcs.ae', organisation: 'DCS Facilities', role: 'Service Provider', verified: true, signatures: 248 },
-  { name: 'Karima Krik', email: 'karima@client.ae', organisation: 'Client', role: 'Client', verified: true, signatures: 96 },
-  { name: 'Mohammed Ali', email: 'mohammed.ali@purpleiq.ae', organisation: 'Purple IQ', role: 'Approver', verified: true, signatures: 512 },
-  { name: 'Kamal Hassan', email: 'kamal@purpleiq.ae', organisation: 'Purple IQ', role: 'Reviewer', verified: true, signatures: 377 },
-  { name: 'Rex Kumar', email: 'rex.kumar@purpleiq.ae', organisation: 'Purple IQ', role: 'Administrator', verified: true, signatures: 158 },
-  { name: 'Sara Haddad', email: 'sara@gulfsupplies.ae', organisation: 'Gulf Supplies LLC', role: 'Supplier', verified: false, signatures: 12 }
+  { name: 'Rohan Desai', email: 'ananth@example.com', organisation: 'Apex Industrial Supplies', role: 'Service Provider', verified: true, signatures: 248 },
+  { name: 'Neha Kulkarni', email: 'karima@client.example.com', organisation: 'Client', role: 'Client', verified: true, signatures: 96 },
+  { name: 'Vikram Joshi', email: 'vikram.joshi@example.com', organisation: 'Demo Manufacturing Co.', role: 'Approver', verified: true, signatures: 512 },
+  { name: 'Kabir Shah', email: 'kamal@example.com', organisation: 'Demo Manufacturing Co.', role: 'Reviewer', verified: true, signatures: 377 },
+  { name: 'Demo Admin', email: 'demo.admin@example.com', organisation: 'Demo Manufacturing Co.', role: 'Administrator', verified: true, signatures: 158 },
+  { name: 'Ananya Rao', email: 'sara@example.com', organisation: 'Northwind Equipment Co.', role: 'Supplier', verified: false, signatures: 12 }
 ];
 
 export interface SigningWorkflow {
@@ -83,7 +83,7 @@ export interface Provider {
 }
 
 export const PROVIDERS: Provider[] = [
-  { name: 'UAE PASS', type: 'Qualified e-Sign (QES)', status: 'Connected', signatures: 2140 },
+  { name: 'National PASS', type: 'Qualified e-Sign (QES)', status: 'Connected', signatures: 2140 },
   { name: 'Internal PKI CA', type: 'Advanced e-Sign (AES)', status: 'Connected', signatures: 962 },
   { name: 'DocuSign', type: 'Simple e-Sign (SES)', status: 'Disconnected', signatures: 326 }
 ];
@@ -96,10 +96,10 @@ export interface Certificate {
 }
 
 export const CERTIFICATES: Certificate[] = [
-  { subject: 'CN=Purple IQ Signing, O=Purple IQ', issuer: 'UAE PASS Qualified CA', serial: '4F:2A:91:7C', validTo: '2027-08-14' },
-  { subject: 'CN=Asset360 Timestamp, O=Purple IQ', issuer: 'RFC 3161 TSA', serial: '19:B3:0E:44', validTo: '2026-12-20' },
-  { subject: 'CN=Mohammed Ali, O=Purple IQ', issuer: 'Internal PKI CA', serial: '7D:11:C2:9A', validTo: '2027-03-02' },
-  { subject: 'CN=Legacy Signing, O=Purple IQ', issuer: 'Internal PKI CA', serial: '02:8E:5F:10', validTo: '2026-10-31' }
+  { subject: 'CN=Demo Signing, O=Demo Manufacturing Co.', issuer: 'National PASS Qualified CA', serial: '4F:2A:91:7C', validTo: '2027-08-14' },
+  { subject: 'CN=Asset360 Timestamp, O=Demo Manufacturing Co.', issuer: 'RFC 3161 TSA', serial: '19:B3:0E:44', validTo: '2026-12-20' },
+  { subject: 'CN=Vikram Joshi, O=Demo Manufacturing Co.', issuer: 'Internal PKI CA', serial: '7D:11:C2:9A', validTo: '2027-03-02' },
+  { subject: 'CN=Legacy Signing, O=Demo Manufacturing Co.', issuer: 'Internal PKI CA', serial: '02:8E:5F:10', validTo: '2026-10-31' }
 ];
 
 /** Today for certificate status (1 Dec 2026) */

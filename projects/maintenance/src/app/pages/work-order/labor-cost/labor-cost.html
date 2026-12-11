@@ -42,7 +42,7 @@
                   <tr>
                     <th class="w-check"><input type="checkbox" aria-label="Select all labor" [checked]="wo.labor().length > 0 && laborChecked().size === wo.labor().length" (change)="toggleAll('labor')" /></th>
                     <th>Technician / Resource</th><th>Role</th><th>Work Date</th><th class="center">Start Time</th><th class="center">End Time</th>
-                    <th class="num">Hours</th><th class="num">Rate (AED/hr)</th><th class="num">Cost (AED)</th><th class="menu-cell"></th>
+                    <th class="num">Hours</th><th class="num">Rate (INR/hr)</th><th class="num">Cost (INR)</th><th class="menu-cell"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -86,7 +86,7 @@
                 <thead>
                   <tr>
                     <th class="w-check"><input type="checkbox" aria-label="Select all costs" [checked]="wo.otherCosts().length > 0 && costChecked().size === wo.otherCosts().length" (change)="toggleAll('cost')" /></th>
-                    <th>Cost Item</th><th>Category</th><th>Description</th><th class="center">Qty</th><th class="num">Unit Cost (AED)</th><th class="num">Cost (AED)</th><th class="menu-cell"></th>
+                    <th>Cost Item</th><th>Category</th><th>Description</th><th class="center">Qty</th><th class="num">Unit Cost (INR)</th><th class="num">Cost (INR)</th><th class="menu-cell"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -122,9 +122,9 @@
           <!-- Cost summary -->
           <section class="card">
             <div class="card-head"><h2 class="card-title big-title"><lucide-icon [img]="I.Coins" [size]="26" />Cost Summary</h2></div>
-            <div class="sum-line"><lucide-icon [img]="I.Wrench" [size]="18" /><span class="grow">Labor Cost</span><span class="sum-val"><small>AED</small> {{ num(wo.laborTotal(), 2) }}</span></div>
-            <div class="sum-line"><lucide-icon [img]="I.Package" [size]="18" /><span class="grow">Spare Parts / Materials Cost</span><span class="sum-val"><small>AED</small> {{ num(wo.materialsCost(), 2) }}</span></div>
-            <div class="sum-line"><lucide-icon [img]="I.Cog" [size]="18" /><span class="grow">Other Cost</span><span class="sum-val"><small>AED</small> {{ num(wo.otherTotal(), 2) }}</span></div>
+            <div class="sum-line"><lucide-icon [img]="I.Wrench" [size]="18" /><span class="grow">Labor Cost</span><span class="sum-val"><small>INR</small> {{ num(wo.laborTotal(), 2) }}</span></div>
+            <div class="sum-line"><lucide-icon [img]="I.Package" [size]="18" /><span class="grow">Spare Parts / Materials Cost</span><span class="sum-val"><small>INR</small> {{ num(wo.materialsCost(), 2) }}</span></div>
+            <div class="sum-line"><lucide-icon [img]="I.Cog" [size]="18" /><span class="grow">Other Cost</span><span class="sum-val"><small>INR</small> {{ num(wo.otherTotal(), 2) }}</span></div>
             <div class="sum-band est"><span>Total Estimated Cost</span><span>{{ aed(wo.estimatedCost(), 2) }}</span></div>
             <div class="sum-band act"><span>Actual Cost (YTD)</span><span>{{ aed(wo.actualCost(), 2) }}</span></div>
             <div class="sum-band var" [class.over]="variance() < 0">
@@ -256,7 +256,7 @@
           @if (e['time']) { <span class="field-error">{{ e['time'] }}</span> }
         </label>
         <label class="field"><span class="field-label">Rate <span class="req">*</span></span>
-          <span class="input-suffix"><input class="control" type="number" min="0" [class.invalid]="e['rate']" [(ngModel)]="laborForm.rate" /><span>AED/hr</span></span>
+          <span class="input-suffix"><input class="control" type="number" min="0" [class.invalid]="e['rate']" [(ngModel)]="laborForm.rate" /><span>INR/hr</span></span>
           @if (e['rate']) { <span class="field-error">{{ e['rate'] }}</span> }
         </label>
         <div class="field"><span class="field-label">Hours / Cost</span>
@@ -301,7 +301,7 @@
           @if (e['qty']) { <span class="field-error">{{ e['qty'] }}</span> }
         </label>
         <label class="field"><span class="field-label">Unit Cost <span class="req">*</span></span>
-          <span class="input-suffix"><input class="control" type="number" min="0" [class.invalid]="e['unitCost']" [(ngModel)]="costForm.unitCost" /><span>AED</span></span>
+          <span class="input-suffix"><input class="control" type="number" min="0" [class.invalid]="e['unitCost']" [(ngModel)]="costForm.unitCost" /><span>INR</span></span>
           @if (e['unitCost']) { <span class="field-error">{{ e['unitCost'] }}</span> }
         </label>
         <div class="field span-2"><span class="field-label">Cost</span>

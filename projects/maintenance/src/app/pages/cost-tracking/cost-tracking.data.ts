@@ -35,7 +35,7 @@ export const COST_CATEGORIES: CostCategory[] = [
   { key: 'other', short: 'Other', name: 'Other (Labor, Travel, etc.)', color: RA_COLORS.grey }
 ];
 
-/** Monthly cost (AED) per category, Jan–Nov 2026. Totals: 412,300 / 536,200 / 240,000 / 60,250 = 1,248,750 */
+/** Monthly cost (INR) per category, Jan–Nov 2026. Totals: 412,300 / 536,200 / 240,000 / 60,250 = 1,248,750 */
 export const COST_MONTHLY: Record<CostCategoryKey, number[]> = {
   corrective: [32900, 41400, 31250, 38350, 32500, 46650, 36900, 33100, 38550, 42150, 38550],
   preventive: [41750, 52700, 45850, 55900, 46300, 49500, 48650, 48500, 45200, 52650, 49200],
@@ -61,7 +61,7 @@ export const COST_PERIODS: CostPeriod[] = [
   { key: 'nov', name: 'November', from: 10, to: 10 }
 ];
 
-/** Year-to-date split by asset type (AED); scaled to the selected period */
+/** Year-to-date split by asset type (INR); scaled to the selected period */
 export const COST_BY_ASSET_TYPE: { name: string; icon: 'hvac' | 'chiller' | 'elevator' | 'generator' | 'pump' | 'others'; cost: number }[] = [
   { name: 'HVAC', icon: 'hvac', cost: 365400 },
   { name: 'Chiller', icon: 'chiller', cost: 218900 },
@@ -71,7 +71,7 @@ export const COST_BY_ASSET_TYPE: { name: string; icon: 'hvac' | 'chiller' | 'ele
   { name: 'Others', icon: 'others', cost: 256800 }
 ];
 
-/** Year-to-date split by location (AED); scaled to the selected period */
+/** Year-to-date split by location (INR); scaled to the selected period */
 export const COST_BY_LOCATION: { name: string; cost: number }[] = [
   { name: 'Main Plant', cost: 498200 },
   { name: 'Warehouse A', cost: 236450 },

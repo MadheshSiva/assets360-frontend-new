@@ -4,7 +4,7 @@ import {
   Boxes, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, CircleAlert, Copy, Database, Download, EllipsisVertical, FileText, Funnel,
   History, Info, List, LucideAngularModule, PencilRuler, Pencil, Plus, Search, Settings, SlidersHorizontal, Tag, Trash2, TriangleAlert, Upload, X
 } from 'lucide-angular';
-import { MkPageHead, MkToast, Toast, aed, dateLabel, downloadCsv, nextId, num } from '../../kit';
+import { MkPageHead, MkToast, Toast, inr, dateLabel, downloadCsv, nextId, num } from '../../kit';
 import {
   CATEGORY_ICON, CATEGORY_TONE, FALLBACK_ICON, Item, LedgerRow, LowStockRule, MasterEntry, MasterKey, PAGE_TEXT, SEED_ATTRIBUTES,
   SEED_CATEGORIES, SEED_GROUPS, SEED_UOMS, WAREHOUSES, buildItems, ledgerFor, locationsFor
@@ -37,7 +37,7 @@ export class ItemMasterPage {
     History, Info, List, PencilRuler, Pencil, Plus, Search, Settings, SlidersHorizontal, Tag, Trash2, TriangleAlert, Upload, X
   };
   protected readonly num = num;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly warehouses = WAREHOUSES;
 
   // ===== State =====

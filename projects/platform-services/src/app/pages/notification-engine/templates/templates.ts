@@ -26,7 +26,7 @@ interface TemplateForm {
   status: TemplateStatus;
 }
 
-const USER = 'Rex Kumar';
+const USER = 'Demo Admin';
 const CODE_PREFIX: Record<Channel, string> = { Email: 'EMAIL', SMS: 'SMS', 'In-App': 'APP' };
 /** Recipient names are greeting text, not detail rows in the email preview table */
 const GREETING_TOKENS = ['Assignee_Name', 'Requestor_Name'];

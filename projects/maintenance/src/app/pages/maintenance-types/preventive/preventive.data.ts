@@ -107,7 +107,7 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
   }
 ];
 
-/** AED per labour hour used for the labour cost */
+/** INR per labour hour used for the labour cost */
 export const LABOR_RATE = 120;
 export const EST_LABOR_HOURS = 4;
 
@@ -118,10 +118,10 @@ export const SPARES: SpareLine[] = [
 ];
 
 export const TEAMS = ['HVAC Team A', 'HVAC Team B', 'Mechanical Team', 'Vendor – CoolTech Services'];
-export const TECHNICIANS = ['Ahmed Khan', 'Ravi Menon', 'John Mathew', 'Sara Ali'];
-export const SUPERVISORS = ['Rex Kumar', 'Fatima Noor', 'David Lee'];
+export const TECHNICIANS = ['Rohan Desai', 'Kabir Shah', 'Rohan Desai', 'Meera Iyer'];
+export const SUPERVISORS = ['Demo Admin', 'Aarav Mehta', 'Sanjay Patil'];
 
-export const PM_ASSIGNMENT = { team: 'HVAC Team A', technician: 'Ahmed Khan', supervisor: 'Rex Kumar', leadDays: 7, autoAssign: true };
+export const PM_ASSIGNMENT = { team: 'HVAC Team A', technician: 'Rohan Desai', supervisor: 'Demo Admin', leadDays: 7, autoAssign: true };
 
 export const NOTIFICATIONS: NotificationRule[] = [
   { event: 'Work order generated', recipients: 'Assigned technician, Supervisor', channel: 'Email + In-app', enabled: true },
@@ -131,9 +131,9 @@ export const NOTIFICATIONS: NotificationRule[] = [
 ];
 
 export const PM_HISTORY: HistoryEntry[] = [
-  { date: '27 Sep 2026', title: 'Q3 PM completed', detail: 'WO-24-01562 closed for CH-00123, CH-00124, CH-00125', by: 'Ahmed Khan' },
-  { date: '12 Aug 2026', title: 'Meter interval changed', detail: 'Interval updated from 1,200 to 1,000 Hours', by: 'Rex Kumar' },
-  { date: '27 Jun 2026', title: 'Q2 PM completed', detail: 'WO-24-01288 closed with 2 findings', by: 'Ravi Menon' },
-  { date: '27 Mar 2026', title: 'Q1 PM completed', detail: 'WO-24-00941 closed', by: 'Ahmed Khan' },
-  { date: '15 Jan 2026', title: 'Maintenance type created', detail: 'Chiller – Quarterly PM (MT-PM) created from template', by: 'Rex Kumar' }
+  { date: '27 Sep 2026', title: 'Q3 PM completed', detail: 'WO-24-01562 closed for CH-00123, CH-00124, CH-00125', by: 'Rohan Desai' },
+  { date: '12 Aug 2026', title: 'Meter interval changed', detail: 'Interval updated from 1,200 to 1,000 Hours', by: 'Demo Admin' },
+  { date: '27 Jun 2026', title: 'Q2 PM completed', detail: 'WO-24-01288 closed with 2 findings', by: 'Kabir Shah' },
+  { date: '27 Mar 2026', title: 'Q1 PM completed', detail: 'WO-24-00941 closed', by: 'Rohan Desai' },
+  { date: '15 Jan 2026', title: 'Maintenance type created', detail: 'Chiller – Quarterly PM (MT-PM) created from template', by: 'Demo Admin' }
 ];

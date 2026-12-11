@@ -203,10 +203,10 @@ export class ChecklistTemplatesPage {
       const id = nextId(this.templates().map((t) => t.id), 'TPL-', 4);
       const t: ChecklistTemplate = {
         id, name: f.name.trim(), category: f.category, applicableTo: f.applicableTo, items: f.items, version: f.version.trim(), status: f.status,
-        updated: at, icon: 'clipboard', createdBy: 'Rex Kumar', createdOn: at.slice(0, 10), frequency: f.frequency, assignments: 0,
+        updated: at, icon: 'clipboard', createdBy: 'Demo Admin', createdOn: at.slice(0, 10), frequency: f.frequency, assignments: 0,
         description: f.description.trim() || `${f.frequency} ${f.category.toLowerCase()} checklist.`,
-        versions: [{ version: f.version.trim(), date: at.slice(0, 10), by: 'Rex Kumar', note: 'Initial version' }],
-        history: [{ at: at.replace('T', ' '), by: 'Rex Kumar', text: 'Template created' }]
+        versions: [{ version: f.version.trim(), date: at.slice(0, 10), by: 'Demo Admin', note: 'Initial version' }],
+        history: [{ at: at.replace('T', ' '), by: 'Demo Admin', text: 'Template created' }]
       };
       this.templates.set([t, ...this.templates()]);
       this.selectedId.set(id);
@@ -216,7 +216,7 @@ export class ChecklistTemplatesPage {
       this.update(this.selectedId(), (t) => ({
         ...t, name: f.name.trim(), category: f.category, applicableTo: f.applicableTo, version: f.version.trim(), status: f.status,
         frequency: f.frequency, items: f.items, description: f.description.trim(), updated: at,
-        history: [{ at: at.replace('T', ' '), by: 'Rex Kumar', text: 'Template details updated' }, ...t.history]
+        history: [{ at: at.replace('T', ' '), by: 'Demo Admin', text: 'Template details updated' }, ...t.history]
       }));
       this.toast.show('Template saved');
     }
@@ -233,9 +233,9 @@ export class ChecklistTemplatesPage {
     let name = `${t.name} (Copy)`;
     for (let n = 2; this.templates().some((x) => x.name === name); n++) name = `${t.name} (Copy ${n})`;
     const copy: ChecklistTemplate = {
-      ...t, id, name, status: 'Draft', version: 'v1.0', assignments: 0, updated: at, createdBy: 'Rex Kumar', createdOn: at.slice(0, 10),
-      versions: [{ version: 'v1.0', date: at.slice(0, 10), by: 'Rex Kumar', note: `Copied from ${t.name} ${t.version}` }],
-      history: [{ at: at.replace('T', ' '), by: 'Rex Kumar', text: `Duplicated from ${t.id}` }]
+      ...t, id, name, status: 'Draft', version: 'v1.0', assignments: 0, updated: at, createdBy: 'Demo Admin', createdOn: at.slice(0, 10),
+      versions: [{ version: 'v1.0', date: at.slice(0, 10), by: 'Demo Admin', note: `Copied from ${t.name} ${t.version}` }],
+      history: [{ at: at.replace('T', ' '), by: 'Demo Admin', text: `Duplicated from ${t.id}` }]
     };
     this.templates.set([copy, ...this.templates()]);
     this.selectedId.set(id);
@@ -250,8 +250,8 @@ export class ChecklistTemplatesPage {
     const at = nowIso();
     this.update(t.id, (x) => ({
       ...x, version, updated: at,
-      versions: [{ version, date: at.slice(0, 10), by: 'Rex Kumar', note: 'New major version' }, ...x.versions],
-      history: [{ at: at.replace('T', ' '), by: 'Rex Kumar', text: `Created version ${version}` }, ...x.history]
+      versions: [{ version, date: at.slice(0, 10), by: 'Demo Admin', note: 'New major version' }, ...x.versions],
+      history: [{ at: at.replace('T', ' '), by: 'Demo Admin', text: `Created version ${version}` }, ...x.history]
     }));
     this.menuFor.set(null);
     this.toast.show(`${t.name}: version ${version} created`);
@@ -260,7 +260,7 @@ export class ChecklistTemplatesPage {
   toggleActive(t: ChecklistTemplate): void {
     const status: TemplateStatus = t.status === 'Active' ? 'Inactive' : 'Active';
     const at = nowIso();
-    this.update(t.id, (x) => ({ ...x, status, updated: at, history: [{ at: at.replace('T', ' '), by: 'Rex Kumar', text: status === 'Active' ? 'Template activated' : 'Template deactivated' }, ...x.history] }));
+    this.update(t.id, (x) => ({ ...x, status, updated: at, history: [{ at: at.replace('T', ' '), by: 'Demo Admin', text: status === 'Active' ? 'Template activated' : 'Template deactivated' }, ...x.history] }));
     this.menuFor.set(null);
     this.toast.show(`${t.name} ${status === 'Active' ? 'activated' : 'deactivated'}`);
   }
@@ -309,7 +309,7 @@ export class ChecklistTemplatesPage {
 
   exportCsv(rows = this.filtered()): void {
     downloadCsv('checklist-templates', CSV_HEADERS, rows.map((t) => [t.id, t.name, t.category, t.applicableTo, t.items, t.version, t.status, stamp(t.updated)]));
-    this.jobs.set([{ file: 'checklist-templates.csv', direction: 'Export', rows: rows.length, at: nowIso(), by: 'Rex Kumar', status: 'Completed' }, ...this.jobs()]);
+    this.jobs.set([{ file: 'checklist-templates.csv', direction: 'Export', rows: rows.length, at: nowIso(), by: 'Demo Admin', status: 'Completed' }, ...this.jobs()]);
   }
 
   importCsv(event: Event): void {
@@ -328,13 +328,13 @@ export class ChecklistTemplatesPage {
           id, name, category: category || 'Maintenance', applicableTo: (APPLICABLE_TO as string[]).includes(applicable ?? '') ? (applicable as ApplicableTo) : 'Asset',
           items: Number(items) || 1, version: /^v\d+\.\d+$/.test(version ?? '') ? version! : 'v1.0',
           status: (STATUSES as readonly string[]).includes(status ?? '') ? (status as TemplateStatus) : 'Draft',
-          updated: at, icon: 'clipboard', createdBy: 'Rex Kumar', createdOn: at.slice(0, 10), frequency: 'On Demand', assignments: 0,
-          description: `Imported from ${file}`, versions: [{ version: 'v1.0', date: at.slice(0, 10), by: 'Rex Kumar', note: 'Imported' }],
-          history: [{ at: at.replace('T', ' '), by: 'Rex Kumar', text: `Imported from ${file}` }]
+          updated: at, icon: 'clipboard', createdBy: 'Demo Admin', createdOn: at.slice(0, 10), frequency: 'On Demand', assignments: 0,
+          description: `Imported from ${file}`, versions: [{ version: 'v1.0', date: at.slice(0, 10), by: 'Demo Admin', note: 'Imported' }],
+          history: [{ at: at.replace('T', ' '), by: 'Demo Admin', text: `Imported from ${file}` }]
         });
       }
       this.templates.set([...added, ...this.templates()]);
-      this.jobs.set([{ file, direction: 'Import', rows: added.length, at, by: 'Rex Kumar', status: added.length ? 'Completed' : 'Failed' }, ...this.jobs()]);
+      this.jobs.set([{ file, direction: 'Import', rows: added.length, at, by: 'Demo Admin', status: added.length ? 'Completed' : 'Failed' }, ...this.jobs()]);
       this.page.set(1);
       this.toast.show(added.length ? `${added.length} template(s) imported from ${file}` : `No templates found in ${file}`);
     });

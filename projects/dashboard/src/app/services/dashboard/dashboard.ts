@@ -383,7 +383,8 @@ export interface AssetAging {
 }
 
 /**
- * STATIC DEMO: every method answers from the in-memory demo register (dashboard.data.ts) instead of the
+ * SAMPLE DATA: every method answers from the shared sample dataset (via dashboard.data.ts, read through mockOnly(): in dataMode
+ * 'api' the register is empty, so every widget shows its empty state) instead of the
  * Asset / Asset Dashboard / Master Data / Report Analytics / Tracking services. Signatures match the former API calls.
  */
 @Injectable({

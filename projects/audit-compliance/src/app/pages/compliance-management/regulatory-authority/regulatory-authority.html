@@ -304,7 +304,7 @@
       <div class="form-grid">
         <label class="field">
           <span class="field-label">Authority Code <span class="req">*</span></span>
-          <input class="control" [class.invalid]="invalid(form.code) || codeTaken()" [(ngModel)]="form.code" placeholder="e.g. ADM-DM" />
+          <input class="control" [class.invalid]="invalid(form.code) || codeTaken()" [(ngModel)]="form.code" placeholder="e.g. MC-CBA" />
           @if (invalid(form.code)) { <span class="field-error">Code is required</span> }
           @if (codeTaken()) { <span class="field-error">Code already exists</span> }
         </label>
@@ -331,7 +331,7 @@
         </label>
         <label class="field span-2">
           <span class="field-label">Website</span>
-          <input class="control" [(ngModel)]="form.website" placeholder="www.example.gov.ae" />
+          <input class="control" [(ngModel)]="form.website" placeholder="www.example.gov.example" />
         </label>
         <label class="field span-2">
           <span class="field-label">Description</span>
@@ -354,7 +354,7 @@
       </label>
       <label class="field">
         <span class="field-label">Phone</span>
-        <input class="control" [(ngModel)]="contact.phone" placeholder="+971 ..." />
+        <input class="control" [(ngModel)]="contact.phone" placeholder="+91 ..." />
       </label>
     </ac-cm1-modal>
   }

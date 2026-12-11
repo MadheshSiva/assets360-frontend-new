@@ -32,7 +32,7 @@ import {
   Wand2,
   X,
 } from 'lucide-angular';
-import { ASSET_RECORDS, AssetStatus, Criticality, DateScopeService } from 'shared-ui';
+import { ASSET_RECORDS, AssetStatus, Criticality, DateScopeService, SAMPLE_ASSETS, SAMPLE_SITES } from 'shared-ui';
 import { AssetBulkImport, AssetExportFilters, ImportExportHistoryDto, ImportRecordDto, ImportValidateResult } from '../services/asset-bulk-import/asset-bulk-import';
 import { apiErrorMessage } from '../services/asset-api';
 
@@ -125,7 +125,7 @@ interface SavedMapping {
   at: string;
 }
 
-/** Template asset for Bulk Clone (sample; GEN-00045 per review §11). */
+/** Template asset for Bulk Clone (sample assets, per review §11). */
 interface CloneTemplate {
   tag: string;
   name: string;
@@ -138,11 +138,10 @@ interface CloneTemplate {
   serialPrefix: string;
 }
 
-const CLONE_TEMPLATES: CloneTemplate[] = [
-  { tag: 'GEN-00045', name: 'Diesel Generator 250 kVA', category: 'Power Generation', type: 'Generator', manufacturer: 'Caterpillar', model: 'C250D6E', site: 'Head Office', area: 'Building A - ER-101', serialPrefix: 'CAT-C250D6E-' },
-  { tag: 'UPS-00078', name: 'UPS 100 kVA', category: 'Electrical', type: 'UPS', manufacturer: 'Schneider Electric', model: 'Galaxy VS 100', site: 'Data Center', area: 'DC Room', serialPrefix: 'GVS100-' },
-  { tag: 'AC-00311', name: 'Split AC - 5 Ton', category: 'HVAC', type: 'Split AC', manufacturer: 'Daikin', model: 'FTKF140', site: 'Head Office', area: 'Building C - 2nd Floor', serialPrefix: 'DKN-FTKF140-' },
-];
+const CLONE_TEMPLATES: CloneTemplate[] = ['Generator', 'UPS', 'Air Conditioner']
+  .map((type) => SAMPLE_ASSETS.find((a) => a.type === type))
+  .filter((a): a is (typeof SAMPLE_ASSETS)[number] => !!a)
+  .map((a) => ({ tag: a.tag, name: a.name, category: a.category, type: a.type, manufacturer: a.manufacturer, model: a.model, site: a.siteName, area: a.area, serialPrefix: a.serial.replace(/[0-9]+$/, '') }));
 
 const VALIDATION_CATEGORIES: { key: ValidationKey; label: string; hint: string }[] = [
   { key: 'mandatory', label: 'Mandatory Fields & Formats', hint: 'Required columns filled; dates and Asset ID format valid.' },
@@ -808,18 +807,20 @@ export class AssetBulk implements OnInit, OnDestroy {
   /** Demo: builds a small sample file (with a few deliberate errors) for trying the import. */
   useSample(): void {
     const head = ['Asset Tag *', 'Asset Name *', 'Category *', 'Asset Type *', 'Manufacturer', 'Model', 'Serial Number', 'Purchase Date', 'Site', 'Status'];
+    const [plant, warehouse, office] = SAMPLE_SITES.map((x) => x.name);
+    const first = SAMPLE_ASSETS[0];
     const rows = [
-      ['GEN-00120', 'Diesel Generator 150 kVA', 'Power Generation', 'Generator', 'Perkins', 'Perkins 1106A', 'PK1106-7781', '2026-02-10', 'Head Office', 'Active'],
-      ['UPS-00090', 'UPS 250 kVA', 'Electrical', 'UPS', 'Schneider Electric', 'Galaxy VX 250', 'GVX-25-0090', '2026-03-04', 'Data Center', 'Active'],
-      ['UPS-00091', 'UPS 250 kVA', 'Electrical', 'UPS', 'Schneider Electric', 'Galaxy VX 250', 'GVX-25-0090', '2026-03-04', 'Data Center', 'Active'],
-      ['HVAC-00125', 'Air Handling Unit 2', 'HVAC', 'AHU', 'Trane', 'Trane CSAA 012', 'TR-CS-1250', '2026-03-18', 'Head Office', 'Active'],
-      ['FP-00070', 'Jockey Pump', 'Safety & Security', 'Fire System', 'Grundfos', 'Grundfos CR 5', 'CR5-26-0070', '15/04/2026', 'Head Office', 'Disposed'],
-      ['IT-00230', 'Laptop - Lenovo ThinkPad', 'IT Equipment', 'Laptop', 'Lenovo', 'T14 Gen 4', 'PF4XK2Q1', '2026-05-02', 'Head Office', 'In Storage'],
-      ['IT-00230', 'Laptop - Lenovo ThinkPad', 'IT Equipment', 'Laptop', 'Lenovo', 'T14 Gen 4', 'PF4XK2Q1', '2026-05-02', 'Head Office', 'In Storage'],
-      ['CCTV-00250', 'CCTV Camera - PTZ', 'Security', 'CCTV', 'Axis', 'Axis Q6075', 'AX-Q6075-250', '2026-13-40', 'Warehouse', 'Active'],
-      ['', 'Solar Inverter 20 kW', 'Renewable Energy', 'Inverter', 'SMA', 'SMA STP 20', 'SMA-20-0011', '2026-06-01', 'Building B', 'Active'],
-      ['TRF-00080', 'Transformer 250 kVA', 'Power Equipment', 'Transformer', 'ABB', 'ABB 250', 'ABB-250-80', '2026-06-20', 'Main Substation', 'Operational'],
-      ['GEN-00045', 'Diesel Generator 250 kVA', 'Power Generation', 'Generator', 'Caterpillar', 'C250D6E', 'CAT2026G45001', '2023-01-10', 'Head Office', 'Active'],
+      ['AST-0061', 'Diesel Generator 150 kVA', 'Power Generation', 'Generator', 'Meridian Power', 'MP-150D', 'MER-150D-7781', '2026-02-10', plant, 'Active'],
+      ['AST-0062', 'UPS 250 kVA', 'Electrical', 'UPS', 'Altair Controls', 'AC-U250', 'ALT-U250-0090', '2026-03-04', office, 'Active'],
+      ['AST-0068', 'UPS 250 kVA', 'Electrical', 'UPS', 'Altair Controls', 'AC-U250', 'ALT-U250-0090', '2026-03-04', office, 'Active'],
+      ['AST-0063', 'Air Handling Unit 2', 'HVAC', 'AHU', 'Vertex Climate', 'VC-AHU 12', 'VCL-AHU-1250', '2026-03-18', plant, 'Active'],
+      ['AST-0064', 'Jockey Pump', 'Safety & Security', 'Fire Pump', 'Flameguard', 'FG-CR5', 'FLG-CR5-0070', '15/04/2026', plant, 'Disposed'],
+      ['AST-0065', 'Business Laptop 14"', 'IT Equipment', 'Laptop', 'Quanta Devices', 'QD-L5440', 'QDV-L5440-230', '2026-05-02', office, 'In Storage'],
+      ['AST-0065', 'Business Laptop 14"', 'IT Equipment', 'Laptop', 'Quanta Devices', 'QD-L5440', 'QDV-L5440-230', '2026-05-02', office, 'In Storage'],
+      ['AST-0066', 'CCTV Camera - PTZ', 'Security', 'CCTV Camera', 'Sentinel Systems', 'SS-P6075', 'SSY-P6075-250', '2026-13-40', warehouse, 'Active'],
+      ['', 'Solar Inverter 20 kW', 'Renewable Energy', 'Inverter', 'Helios Solar', 'HS-INV20', 'HSO-INV20-0011', '2026-06-01', plant, 'Active'],
+      ['AST-0067', 'Transformer 250 kVA', 'Power Equipment', 'Transformer', 'Meridian Power', 'MP-T250', 'MPW-T250-80', '2026-06-20', plant, 'Operational'],
+      [first.tag, first.name, first.category, first.type, first.manufacturer, first.model, first.serial, first.purchaseDate, first.siteName, 'Active'],
     ];
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([head, ...rows]), 'Assets');
