@@ -110,8 +110,8 @@ export const PLAN: PlanItem[] = [
 
 export const ESCALATION: EscalationRow[] = [
   { level: 'L1', role: 'Facility Supervisor', name: 'Imran Shaikh', responseMins: 10, notified: '10:03' },
-  { level: 'L2', role: 'Maintenance Manager', name: 'Priya Nair', responseMins: 15, notified: '' },
-  { level: 'L3', role: 'Operations Head', name: 'Rex Kumar', responseMins: 30, notified: '' }
+  { level: 'L2', role: 'Maintenance Manager', name: 'Isha Verma', responseMins: 15, notified: '' },
+  { level: 'L3', role: 'Operations Head', name: 'Demo Admin', responseMins: 30, notified: '' }
 ];
 
 export const RESOURCES: EmResource[] = [

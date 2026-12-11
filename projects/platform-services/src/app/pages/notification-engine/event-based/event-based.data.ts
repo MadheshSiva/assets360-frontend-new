@@ -55,10 +55,10 @@ const hist = (...entries: [string, string, boolean][]): HistoryEntry[] => entrie
 export const EVENT_RULES: EventRule[] = [
   {
     id: 'ER-001', name: 'Asset Out of Geofence', event: 'Geofence Exit', eventType: 'Location', module: 'IoT & Tracking',
-    conditions: [c('Asset Type', '=', 'Vehicle'), c('Zone', '=', 'Yard')], actions: act('operations@company.com', '+971 50 123 4567', 'Asset Operations Team'),
+    conditions: [c('Asset Type', '=', 'Vehicle'), c('Zone', '=', 'Yard')], actions: act('operations@company.com', '+91 50 123 4567', 'Asset Operations Team'),
     status: 'Active', priority: 'High', description: 'Sends an alert when an asset moves outside the defined geofence zone.', throttle: '15 min',
     lastTriggered: '27 Nov 2026 10:41', executions7d: 214, failures7d: 1,
-    history: hist(['27 Nov 2026 10:41', 'Triggered by VH-0142 leaving Yard – 3 notifications sent', true], ['26 Nov 2026 22:05', 'Triggered by VH-0087 – SMS failed, retried OK', false], ['20 Nov 2026 09:12', 'Rule updated by Rex Kumar (zone changed to Yard)', true])
+    history: hist(['27 Nov 2026 10:41', 'Triggered by VH-0142 leaving Yard – 3 notifications sent', true], ['26 Nov 2026 22:05', 'Triggered by VH-0087 – SMS failed, retried OK', false], ['20 Nov 2026 09:12', 'Rule updated by Demo Admin (zone changed to Yard)', true])
   },
   {
     id: 'ER-002', name: 'Maintenance Overdue', event: 'WO Due / Overdue', eventType: 'Due Date', module: 'Maintenance',
@@ -69,7 +69,7 @@ export const EVENT_RULES: EventRule[] = [
   },
   {
     id: 'ER-003', name: 'Inspection Failed', event: 'Inspection Result = Fail', eventType: 'Status Change', module: 'Inspection',
-    conditions: [c('Result', '=', 'Fail'), c('Severity', '>=', 'Major')], actions: act('qhse@company.com', '+971 55 210 3344', ''),
+    conditions: [c('Result', '=', 'Fail'), c('Severity', '>=', 'Major')], actions: act('qhse@company.com', '+91 55 210 3344', ''),
     status: 'Active', priority: 'High', description: 'Alerts QHSE when an inspection fails with major or critical severity.', throttle: 'None',
     lastTriggered: '26 Nov 2026 15:22', executions7d: 7, failures7d: 0,
     history: hist(['26 Nov 2026 15:22', 'INSP-00871 failed (Major) – 2 notifications sent', true])
@@ -83,7 +83,7 @@ export const EVENT_RULES: EventRule[] = [
   },
   {
     id: 'ER-005', name: 'High Temperature Alert', event: 'Sensor Threshold Breach', eventType: 'Threshold', module: 'Environment',
-    conditions: [c('Temperature', '>', '30 °C', '5 min sustained')], actions: act('facilities@company.com', '+971 50 778 9012', 'Facilities Team'),
+    conditions: [c('Temperature', '>', '30 °C', '5 min sustained')], actions: act('facilities@company.com', '+91 50 778 9012', 'Facilities Team'),
     status: 'Active', priority: 'High', description: 'Alerts facilities when a room temperature stays above 30 °C for five minutes.', throttle: '30 min',
     lastTriggered: '27 Nov 2026 13:16', executions7d: 18, failures7d: 0,
     history: hist(['27 Nov 2026 13:16', 'Server Room B at 31.4 °C – 3 notifications sent', true])
@@ -97,7 +97,7 @@ export const EVENT_RULES: EventRule[] = [
   },
   {
     id: 'ER-007', name: 'Visitor Overstay', event: 'Visit Time Exceeded', eventType: 'Time Exceeded', module: 'Visitor Mgmt',
-    conditions: [c('Check-out', 'is', 'Not Done'), c('Elapsed', '>', '2 hrs')], actions: act('reception@company.com', '+971 52 440 9021', ''),
+    conditions: [c('Check-out', 'is', 'Not Done'), c('Elapsed', '>', '2 hrs')], actions: act('reception@company.com', '+91 52 440 9021', ''),
     status: 'Active', priority: 'Medium', description: 'Reminds the host and reception when a visitor has not checked out after two hours.', throttle: '1 hour',
     lastTriggered: '27 Nov 2026 12:30', executions7d: 11, failures7d: 0,
     history: hist(['27 Nov 2026 12:30', 'Visitor V-3321 overstay – 2 notifications sent', true])
@@ -111,7 +111,7 @@ export const EVENT_RULES: EventRule[] = [
   },
   {
     id: 'ER-009', name: 'Fire Alarm Activated', event: 'Alarm Raised', eventType: 'Security', module: 'Environment',
-    conditions: [c('Alarm Type', '=', 'Fire')], actions: act('emergency@company.com', '+971 50 900 1000', 'Emergency Response Team'),
+    conditions: [c('Alarm Type', '=', 'Fire')], actions: act('emergency@company.com', '+91 50 900 1000', 'Emergency Response Team'),
     status: 'Active', priority: 'High', description: 'Immediate alert to the emergency response team when a fire alarm is raised.', throttle: 'None',
     lastTriggered: '14 Nov 2026 03:12', executions7d: 0, failures7d: 0,
     history: hist(['14 Nov 2026 03:12', 'Drill – Building A – 3 notifications sent', true])
@@ -148,6 +148,6 @@ export const VALUE_SUGGESTIONS = ['Vehicle', 'Compressor', 'Yard', 'Today', 'Fai
 export const THROTTLES = ['None', '15 min', '30 min', '1 hour', '4 hours', '24 hours'];
 export const RECIPIENTS: Record<Channel, string[]> = {
   Email: ['operations@company.com', 'maintenance@company.com', 'qhse@company.com', 'stores@company.com', 'security@company.com', 'facilities@company.com'],
-  SMS: ['+971 50 123 4567', '+971 55 210 3344', '+971 50 778 9012', '+971 52 440 9021'],
+  SMS: ['+91 50 123 4567', '+91 55 210 3344', '+91 50 778 9012', '+91 52 440 9021'],
   'In-App': ['Asset Operations Team', 'Maintenance Supervisors', 'Inventory Team', 'Facilities Team', 'Security Desk', 'Emergency Response Team']
 };

@@ -6,7 +6,7 @@
 import { Component, ElementRef, HostListener, computed, inject, input, model, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChevronDown, ChevronUp, CloudUpload, Download, FileText, LucideAngularModule, Paperclip, Plus, ScanBarcode, Search, X } from 'lucide-angular';
-import { CatalogItem, ITEM_CATALOG, TimelineStep, Toast, aed, dateLabel, itemIcon, num } from '../../../kit';
+import { CatalogItem, ITEM_CATALOG, TimelineStep, Toast, inr, dateLabel, itemIcon, num } from '../../../kit';
 
 // ===== Locations =====
 
@@ -15,7 +15,7 @@ export interface WarehouseLoc { name: string; stores: StoreLoc[] }
 
 export const LOCATIONS: WarehouseLoc[] = [
   {
-    name: 'WH-01 – Dubai Central Warehouse',
+    name: 'WH-01 – Central Warehouse',
     stores: [
       { name: 'ST-01 – General Store', bins: ['BIN-A01 – General', 'BIN-A02 – Bulk'] },
       { name: 'ST-02 – Spare Parts Store', bins: ['BIN-B01 – Mechanical', 'BIN-B02 – Electrical', 'BIN-B03 – HVAC'] },
@@ -23,14 +23,14 @@ export const LOCATIONS: WarehouseLoc[] = [
     ]
   },
   {
-    name: 'WH-02 – Abu Dhabi Warehouse',
+    name: 'WH-02 – Riverside Plant Store',
     stores: [
       { name: 'ST-04 – Main Store', bins: ['BIN-D01 – General', 'BIN-D02 – Mechanical'] },
       { name: 'ST-05 – Chemicals Store', bins: ['BIN-D03 – Chemicals'] }
     ]
   },
   {
-    name: 'WH-03 – Sharjah Warehouse',
+    name: 'WH-03 – Tech Park Store',
     stores: [{ name: 'ST-06 – Site Store', bins: ['BIN-E01 – Site Racks', 'BIN-E02 – Yard'] }]
   }
 ];
@@ -77,7 +77,7 @@ export function workflowSteps(stages: WorkflowStage[], reached: number): Timelin
 }
 
 export const money = (v: number) => num(v, 2);
-export { aed };
+export { inr };
 
 // ===== Qty stepper =====
 
@@ -218,7 +218,7 @@ export class Lookup {
         </div>
         <div class="table-scroll">
           <table class="tbl">
-            <thead><tr><th></th><th>Item</th><th>Category</th><th>UoM</th><th class="num">Unit Cost (AED)</th></tr></thead>
+            <thead><tr><th></th><th>Item</th><th>Category</th><th>UoM</th><th class="num">Unit Cost (INR)</th></tr></thead>
             <tbody>
               @for (i of rows(); track i.code) {
                 <tr class="clickable" [class.selected]="chosen().has(i.code)" [class.off]="exclude().includes(i.code)" (click)="toggle(i.code)">

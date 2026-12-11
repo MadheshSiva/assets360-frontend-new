@@ -198,7 +198,7 @@ export class CapaPage {
 
   protected removeCapa(r: IeeRecord): void {
     const id = r.capa?.id;
-    this.store.update(r.ref, (x) => ({ ...x, capa: undefined, history: [...x.history, { at: dateTimeLabel(), text: `${id} deleted`, by: 'Rex Kumar' }] }));
+    this.store.update(r.ref, (x) => ({ ...x, capa: undefined, history: [...x.history, { at: dateTimeLabel(), text: `${id} deleted`, by: 'Demo Admin' }] }));
     this.menuRef.set(null);
     this.toast.show(`${id} deleted`);
   }
@@ -245,7 +245,7 @@ export class CapaPage {
         id, title: f.title.trim(), type, priority, status: 'Open', due: f.due, owner: f.owner, description: f.description,
         tasks: [], effectiveness: 0, observationDays: 30, recurrence: '–'
       },
-      history: [...x.history, { at: dateTimeLabel(), text: `${id} created`, by: 'Rex Kumar' }]
+      history: [...x.history, { at: dateTimeLabel(), text: `${id} created`, by: 'Demo Admin' }]
     }));
     this.store.selectedRef.set(f.ref);
     this.drawerOpen.set(false);
@@ -254,7 +254,7 @@ export class CapaPage {
 
   private patchCapa(ref: string, patch: Partial<NonNullable<IeeRecord['capa']>>, note: string): void {
     this.store.update(ref, (x) => ({
-      ...x, capa: { ...x.capa!, ...patch }, history: [...x.history, { at: dateTimeLabel(), text: note, by: 'Rex Kumar' }]
+      ...x, capa: { ...x.capa!, ...patch }, history: [...x.history, { at: dateTimeLabel(), text: note, by: 'Demo Admin' }]
     }));
   }
 

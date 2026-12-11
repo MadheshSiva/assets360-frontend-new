@@ -86,7 +86,7 @@
     @if (has('cost')) {
       <div class="panel chart" [style.--s]="span('cost')">
         <h3>Cost vs. Utilization</h3>
-        <div class="lgd"><span><i style="border-color:#7c3aed;border-top-width:8px"></i>Contract Cost (AED '000)</span><span><i style="border-color:#1d7ee8"></i>Utilization (%)</span></div>
+        <div class="lgd"><span><i style="border-color:#7c3aed;border-top-width:8px"></i>Contract Cost (INR '000)</span><span><i style="border-color:#1d7ee8"></i>Utilization (%)</span></div>
         <svg class="svgc" viewBox="0 0 300 170" role="img" aria-label="Cost versus utilization">
           @for (t of cTicks; track t.v) { <text x="34" [attr.y]="t.y + 3" text-anchor="end">{{ t.v }}</text> }
           @for (t of cRight; track t.v) { <text x="296" [attr.y]="t.y + 3" text-anchor="end">{{ t.v }}</text> }

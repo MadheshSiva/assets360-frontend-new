@@ -65,11 +65,11 @@ const L: Availability = 'On Leave';
 
 // [name, team, skill codes, availability]
 const ROSTER: [string, string, string, Availability][] = [
-  ['Ahmed Faisal', 'HVAC', 'HVAC, CH', A],
+  ['Rohan Desai', 'HVAC', 'HVAC, CH', A],
   ['Rashid Khan', 'Electrical', 'EL, PLC', A],
   ['Vijay Kumar', 'Mechanical', 'ME, PMP', A],
   ['Nabil Hassan', 'Building', 'MEP, FM', L],
-  ['Suresh Babu', 'HVAC', 'HVAC, CH', A],
+  ['Rohan Desai', 'HVAC', 'HVAC, CH', A],
   ['Imran Sheikh', 'HVAC', 'HVAC, AHU', A],
   ['Joseph Thomas', 'HVAC', 'HVAC, BMS', V],
   ['Anil Menon', 'HVAC', 'HVAC, CH', A],
@@ -79,7 +79,7 @@ const ROSTER: [string, string, string, Availability][] = [
   ['Sanjay Patel', 'Electrical', 'EL, LV', A],
   ['Hassan Raza', 'Electrical', 'EL, MV', A],
   ['Mohammed Irfan', 'Electrical', 'EL, GEN', V],
-  ['Ravi Shankar', 'Electrical', 'EL, PLC', A],
+  ['Rohan Desai', 'Electrical', 'EL, PLC', A],
   ['Bilal Yousuf', 'Electrical', 'EL, UPS', A],
   ['Dinesh Kumar', 'Electrical', 'EL, LV', V],
   ['Abdul Rahman', 'Mechanical', 'ME, PMP', A],
@@ -91,8 +91,8 @@ const ROSTER: [string, string, string, Availability][] = [
   ['Rajesh Pillai', 'Building', 'CIV, PLB', A],
   ['Yusuf Ibrahim', 'Building', 'MEP, CIV', V],
   ['Arun Das', 'Building', 'PLB, FM', A],
-  ['Khalid Mansoor', 'Emergency', 'HVAC, EL', A],
-  ['Vikram Singh', 'Emergency', 'EL, ME', A],
+  ['Isha Verma', 'Emergency', 'HVAC, EL', A],
+  ['Kabir Shah', 'Emergency', 'EL, ME', A],
   ['Faisal Qureshi', 'Emergency', 'FA, FF', V],
   ['Manoj Nair', 'Emergency', 'ME, PLB', A],
   ['Ali Abbas', 'Utilities', 'WTR, PMP', A],
@@ -114,11 +114,11 @@ export const TECHNICIANS: Technician[] = ROSTER.map(([name, team, skillCodes, av
 }));
 
 export const TEAMS: Team[] = [
-  { name: 'HVAC Team', key: 'HVAC', specialization: 'Chillers, AHU, HVAC', lead: 'Ahmed Faisal' },
+  { name: 'HVAC Team', key: 'HVAC', specialization: 'Chillers, AHU, HVAC', lead: 'Rohan Desai' },
   { name: 'Electrical Team', key: 'Electrical', specialization: 'Power, Control, LV/MV', lead: 'Rashid Khan' },
   { name: 'Mechanical Team', key: 'Mechanical', specialization: 'Pumps, Motors, Utilities', lead: 'Vijay Kumar' },
   { name: 'Building Team', key: 'Building', specialization: 'Civil, Plumbing, FM', lead: 'Omar Khalil' },
-  { name: 'Emergency Team', key: 'Emergency', specialization: 'Critical, 24×7 Response', lead: 'Khalid Mansoor' },
+  { name: 'Emergency Team', key: 'Emergency', specialization: 'Critical, 24×7 Response', lead: 'Isha Verma' },
   { name: 'Utilities Team', key: 'Utilities', specialization: 'Water, Gas, Pumps', lead: 'Ali Abbas' }
 ];
 

@@ -74,7 +74,7 @@ export function outputColumns(def: ReportDefinition): PreviewColumn[] {
 /** Formats a cell for display. */
 export function formatCell(kind: FieldKind, value: string | number | undefined): string {
   if (value === undefined || value === '') return '—';
-  if (kind === 'money') return `AED ${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  if (kind === 'money') return `INR ${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
   if (kind === 'percent') return `${Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
   if (kind === 'number') return Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 });
   if (kind === 'date') {

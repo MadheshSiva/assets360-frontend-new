@@ -73,7 +73,7 @@ export const EMPTY_CA_FORM: CaForm = {
 const STEP_TEXT = ['CAPA raised', 'Corrective action implemented', 'Implementation verified', 'CAPA closed'];
 
 function historyOf(id: string, steps: (string | null)[], owner: string, source: string): CaHistory[] {
-  return steps.flatMap((s, i) => (s ? [{ at: isoLabel(s), text: i === 0 ? `${id} raised from ${source}` : STEP_TEXT[i]!, by: i === 0 ? 'Rex Kumar' : owner }] : []));
+  return steps.flatMap((s, i) => (s ? [{ at: isoLabel(s), text: i === 0 ? `${id} raised from ${source}` : STEP_TEXT[i]!, by: i === 0 ? 'Demo Admin' : owner }] : []));
 }
 
 interface Seed {

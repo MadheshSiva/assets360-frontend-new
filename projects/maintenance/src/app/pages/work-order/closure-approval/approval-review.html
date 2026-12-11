@@ -40,7 +40,7 @@
     <div class="rv-fact"><span>Planned Date</span><strong>{{ h.plannedDate }}</strong></div>
     <div class="rv-fact"><span>Completion Date</span><strong>{{ h.completionDate }}</strong></div>
     <div class="rv-fact"><span>SLA Status</span><span class="status status--green"><lucide-icon [img]="icons.CircleCheck" [size]="14" />{{ h.sla }}</span></div>
-    <div class="rv-total"><span>Total Cost (AED)</span><strong>{{ num(total(), 2) }}</strong></div>
+    <div class="rv-total"><span>Total Cost (INR)</span><strong>{{ num(total(), 2) }}</strong></div>
   </div>
 
   <div class="row" style="grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr)">
@@ -80,7 +80,7 @@
                     <tr>
                       <th class="chk"><input type="checkbox" aria-label="Select all labor" [checked]="allChecked('labor')" (change)="toggleAll('labor')" /></th>
                       <th>#</th><th>Technician</th><th>Role</th><th class="num">Regular<br />Hours</th><th class="num">Overtime<br />(Hrs)</th>
-                      <th class="num">Hourly Rate<br />(AED)</th><th class="num">Labor Cost<br />(AED)</th><th class="center">Actions</th>
+                      <th class="num">Hourly Rate<br />(INR)</th><th class="num">Labor Cost<br />(INR)</th><th class="center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -120,7 +120,7 @@
                   <thead>
                     <tr>
                       <th class="chk"><input type="checkbox" aria-label="Select all materials" [checked]="allChecked('material')" (change)="toggleAll('material')" /></th>
-                      <th>#</th><th>Material / Part</th><th>Part Number</th><th class="num">Qty</th><th class="num">Unit Cost (AED)</th><th class="num">Line Cost (AED)</th><th class="center">Actions</th>
+                      <th>#</th><th>Material / Part</th><th>Part Number</th><th class="num">Qty</th><th class="num">Unit Cost (INR)</th><th class="num">Line Cost (INR)</th><th class="center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -155,7 +155,7 @@
                   <thead>
                     <tr>
                       <th class="chk"><input type="checkbox" aria-label="Select all tools" [checked]="allChecked('tool')" (change)="toggleAll('tool')" /></th>
-                      <th>#</th><th>Tool / Equipment</th><th>Type</th><th class="num">Usage (Hrs)</th><th class="num">Rate (AED / Hr)</th><th class="num">Cost (AED)</th><th class="center">Actions</th>
+                      <th>#</th><th>Tool / Equipment</th><th>Type</th><th class="num">Usage (Hrs)</th><th class="num">Rate (INR / Hr)</th><th class="num">Cost (INR)</th><th class="center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -187,7 +187,7 @@
                 <dt>Tool / Equipment Cost</dt><dd>{{ aed(toolTotal(), 2) }}</dd>
                 <dt>Other Cost <lucide-icon [img]="icons.Info" [size]="14" title="Contractor call-out and miscellaneous charges" /></dt>
                 <dd>
-                  <span class="other-input">AED <input type="number" min="0" aria-label="Other cost" [disabled]="locked" [ngModel]="otherCost()" (ngModelChange)="otherCost.set(+$event >= 0 ? +$event : 0)" /></span>
+                  <span class="other-input">INR <input type="number" min="0" aria-label="Other cost" [disabled]="locked" [ngModel]="otherCost()" (ngModelChange)="otherCost.set(+$event >= 0 ? +$event : 0)" /></span>
                 </dd>
               </dl>
               <div class="cost-total"><span>Total Work Order Cost</span><strong>{{ aed(total(), 2) }}</strong></div>
@@ -231,12 +231,12 @@
         <div class="row" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr)">
           <section class="card">
             <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.ChartColumn" [size]="20" />Cost Breakdown</h2></div>
-            <ra-donut-chart [slices]="costSlices()" [centerValue]="num(total())" centerLabel="AED Total" [size]="190" [showPercent]="true" />
+            <ra-donut-chart [slices]="costSlices()" [centerValue]="num(total())" centerLabel="INR Total" [size]="190" [showPercent]="true" />
           </section>
           <section class="card">
             <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.Coins" [size]="20" />Cost by Category</h2></div>
             <table class="tbl">
-              <thead><tr><th>Category</th><th class="num">Lines</th><th class="num">Cost (AED)</th><th class="num">Share</th></tr></thead>
+              <thead><tr><th>Category</th><th class="num">Lines</th><th class="num">Cost (INR)</th><th class="num">Share</th></tr></thead>
               <tbody>
                 <tr><td>Labor</td><td class="num">{{ labor().length }}</td><td class="num">{{ num(laborTotal(), 2) }}</td><td class="num">{{ num(total() ? (laborTotal() / total()) * 100 : 0, 1) }}%</td></tr>
                 <tr><td>Materials</td><td class="num">{{ materials().length }}</td><td class="num">{{ num(materialTotal(), 2) }}</td><td class="num">{{ num(total() ? (materialTotal() / total()) * 100 : 0, 1) }}%</td></tr>
@@ -410,7 +410,7 @@
               <select class="control" name="role" [(ngModel)]="line.role">@for (r of roles; track r) { <option [value]="r">{{ r }}</option> }</select>
             </label>
             <label class="field">
-              <span class="field-label">Hourly Rate (AED) <span class="req">*</span></span>
+              <span class="field-label">Hourly Rate (INR) <span class="req">*</span></span>
               <input class="control" type="number" min="0" name="rate" [class.invalid]="lineSubmitted && lineErrors()['rate']" [(ngModel)]="line.rate" />
               @if (lineSubmitted && lineErrors()['rate']) { <span class="field-error">Enter a rate of 0 or more.</span> }
             </label>
@@ -438,7 +438,7 @@
               @if (lineSubmitted && lineErrors()['qty']) { <span class="field-error">Enter a quantity above 0.</span> }
             </label>
             <label class="field">
-              <span class="field-label">Unit Cost (AED) <span class="req">*</span></span>
+              <span class="field-label">Unit Cost (INR) <span class="req">*</span></span>
               <input class="control" type="number" min="0" name="unitCost" [class.invalid]="lineSubmitted && lineErrors()['unitCost']" [(ngModel)]="line.unitCost" />
               @if (lineSubmitted && lineErrors()['unitCost']) { <span class="field-error">Enter a cost of 0 or more.</span> }
             </label>
@@ -455,7 +455,7 @@
               @if (lineSubmitted && lineErrors()['hours']) { <span class="field-error">Enter the usage hours.</span> }
             </label>
             <label class="field">
-              <span class="field-label">Rate (AED / Hr) <span class="req">*</span></span>
+              <span class="field-label">Rate (INR / Hr) <span class="req">*</span></span>
               <input class="control" type="number" min="0" name="rate" [class.invalid]="lineSubmitted && lineErrors()['rate']" [(ngModel)]="line.rate" />
               @if (lineSubmitted && lineErrors()['rate']) { <span class="field-error">Enter a rate of 0 or more.</span> }
             </label>

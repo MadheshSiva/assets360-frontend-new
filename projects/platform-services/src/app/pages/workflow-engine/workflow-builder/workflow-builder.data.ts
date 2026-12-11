@@ -94,12 +94,12 @@ export function seedNodes(): WfNode[] {
   return [
     makeNode('n1', 'start', 'Start', 'Work Order Created', 360, 10, 220, 50),
     makeNode('n2', 'system', 'Validate Work Order', 'System Task', 360, 88, 276, 52, { description: 'Check mandatory fields, asset and cost centre.' }),
-    makeNode('n3', 'decision', 'Cost > AED 10,000?', 'Decision', 360, 166, 190, 84),
+    makeNode('n3', 'decision', 'Cost > INR 10,000?', 'Decision', 360, 166, 190, 84),
     makeNode('n4', 'user', 'Supervisor Approval', 'User Task', 170, 276, 250, 52, {
-      description: 'Review and approve work order (cost ≤ AED 10,000).', priority: 'Medium', dueIn: '1 Business Day'
+      description: 'Review and approve work order (cost ≤ INR 10,000).', priority: 'Medium', dueIn: '1 Business Day'
     }),
     makeNode('n5', 'user', 'Manager Approval', 'User Task', 550, 276, 250, 52, {
-      description: 'Review and approve work order (cost > AED 10,000).', priority: 'High', dueIn: '2 Business Days', enableEscalation: true,
+      description: 'Review and approve work order (cost > INR 10,000).', priority: 'High', dueIn: '2 Business Days', enableEscalation: true,
       sendNotification: true, allowReassignment: false, assignee: 'Maintenance Manager', actions: ['Approve', 'Reject', 'Send Back']
     }),
     makeNode('n6', 'join', '', 'Merge', 360, 352, 30, 30),
@@ -143,7 +143,7 @@ export const SEED_WORKFLOWS: WorkflowSummary[] = [
 
 export const SETTINGS = {
   defaultSla: '2 Business Days',
-  calendar: 'UAE Working Calendar (Sun – Thu)',
+  calendar: 'National Working Calendar (Sun – Thu)',
   numberPrefix: 'WI-',
   retainDays: 365,
   allowParallelVersions: false,
@@ -153,4 +153,4 @@ export const SETTINGS = {
   auditTrail: true
 };
 export type WorkflowSettings = typeof SETTINGS;
-export const CALENDARS = ['UAE Working Calendar (Sun – Thu)', 'Standard Calendar (Mon – Fri)', '24 x 7 Operations'];
+export const CALENDARS = ['National Working Calendar (Sun – Thu)', 'Standard Calendar (Mon – Fri)', '24 x 7 Operations'];

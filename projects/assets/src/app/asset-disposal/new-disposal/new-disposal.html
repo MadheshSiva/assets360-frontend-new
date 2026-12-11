@@ -520,7 +520,7 @@
       <button type="button" class="icon-btn" (click)="tagDialog = false" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18"></lucide-icon></button>
     </div>
     <form class="modal-body" (ngSubmit)="confirmTags()">
-      <label class="field"><span class="field-label">Asset Tags</span><textarea class="control remarks" rows="5" name="tags" [(ngModel)]="tagText" placeholder="One per line, or separated by commas&#10;e.g. LT-000125, PR-000089"></textarea></label>
+      <label class="field"><span class="field-label">Asset Tags</span><textarea class="control remarks" rows="5" name="tags" [(ngModel)]="tagText" placeholder="One per line, or separated by commas&#10;e.g. AST-0001, PR-000089"></textarea></label>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" (click)="tagDialog = false">Cancel</button>
         <button type="submit" class="btn btn-primary" [disabled]="!tagText.trim()"><lucide-icon [img]="icons.Tag" [size]="16"></lucide-icon>Select Assets</button>

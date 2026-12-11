@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ASSET_RECORDS, AssetRecord, TODAY, allowedNextStages, assetCondition, lifecycleStage, lifecycleStages, toIsoDate } from 'shared-ui';
+import { ASSET_RECORDS, AssetRecord, SAMPLE_ASSETS, SAMPLE_DISPOSALS, SAMPLE_PEOPLE, TODAY, mockOnly, sampleDay, allowedNextStages, assetCondition, lifecycleStage, lifecycleStages, toIsoDate } from 'shared-ui';
 import { DISPOSALS, DisposalRequest, DisposalStatus } from '../asset-disposal/asset-disposal/asset-disposal';
 import { RELATIONSHIPS, isEffective } from '../asset-relationships/relationships.data';
 
@@ -15,7 +15,7 @@ import { RELATIONSHIPS, isEffective } from '../asset-relationships/relationships
  *   asset Disposed.
  */
 
-export const CURRENT_USER = 'Rex Kumar';
+export const CURRENT_USER = 'Demo Admin';
 /** Life Used at or above this share of the planned service life counts as "nearing end of life". */
 export const NEARING_EOL = 0.8;
 const DAY = 86_400_000;
@@ -42,7 +42,7 @@ export interface LifecycleRecord {
   /** Null while the asset is not yet commissioned. */
   commissioningDate: string | null;
   usefulLifeYears: number;
-  /** Acquisition cost and residual value (AED). */
+  /** Acquisition cost and residual value (INR). */
   cost: number;
   salvage: number;
   supplier: string;
@@ -82,28 +82,27 @@ export type DisposalProgress = 'Not Started' | 'Draft' | 'Pending' | 'Approved' 
 
 type Seed = [tag: string, acq: string, comm: string | null, life: number, cost: number, supplier: string, warrantyYears: number, stage: string, stageDate?: string];
 
-const SEED: Seed[] = [
-  ['GEN-00045', '2021-03-15', '2021-06-15', 10, 185000, 'Caterpillar Gulf', 3, 'IN_SERVICE'],
-  ['HVAC-00112', '2018-09-10', '2018-11-20', 9, 420000, 'Carrier Middle East', 5, 'IN_SERVICE'],
-  ['UPS-00078', '2017-04-02', '2017-05-15', 10, 96000, 'Schneider Electric', 3, 'IN_SERVICE'],
-  ['FLT-00021', '2018-01-20', '2018-02-10', 8, 78000, 'Toyota Material Handling', 2, 'IN_SERVICE'],
-  ['FP-00056', '2016-05-11', '2016-07-01', 15, 64000, 'Grundfos', 3, 'IN_SERVICE'],
-  ['AC-00311', '2022-02-14', '2022-03-01', 10, 18500, 'Daikin', 2, 'IN_SERVICE'],
-  ['IT-00189', '2023-06-01', '2023-06-05', 4, 6200, 'Dell Technologies', 3, 'IN_SERVICE'],
-  ['CCTV-00234', '2020-01-15', '2020-02-01', 7, 2400, 'Hikvision', 2, 'IN_SERVICE'],
-  ['TRF-00067', '2012-08-01', '2012-10-15', 25, 310000, 'ABB', 2, 'IN_SERVICE'],
-  ['SOL-00456', '2023-02-20', '2023-04-01', 25, 950, 'Jinko Solar', 10, 'IN_SERVICE'],
-  ['GEN-00052', '2026-10-05', null, 15, 265000, 'Cummins Arabia', 3, 'COMMISSIONING', '2026-11-12'],
-  ['HVAC-00118', '2014-03-01', '2014-05-01', 12, 135000, 'Trane', 3, 'IN_SERVICE'],
-  ['IT-00204', '2024-09-01', '2024-09-03', 4, 7400, 'HP Inc.', 3, 'IN_SERVICE'],
-  ['CCTV-00241', '2021-04-12', '2021-05-01', 7, 2900, 'Axis Communications', 2, 'IN_SERVICE'],
-  ['FLT-00033', '2017-03-01', '2017-03-15', 8, 21000, 'Jungheinrich', 2, 'DISPOSAL_PENDING', '2026-11-24'],
-  ['FP-00061', '2018-06-15', '2018-08-01', 15, 48000, 'Honeywell', 3, 'IN_SERVICE'],
-  ['UPS-00081', '2014-02-10', '2014-03-20', 10, 52000, 'Eaton', 3, 'RETIRED', '2026-10-28'],
-  ['TRF-00072', '2020-03-01', '2020-05-10', 25, 168000, 'Siemens', 2, 'IN_SERVICE'],
-  ['AC-00318', '2016-01-10', '2016-02-01', 10, 9800, 'Daikin', 2, 'IN_SERVICE'],
-  ['SOL-00462', '2019-05-01', '2019-06-01', 6, 950, 'Jinko Solar', 10, 'DISPOSED', '2026-11-18'],
-];
+/** Planned service life (years) per sample asset type. */
+const LIFE_YEARS: Record<string, number> = { gen: 15, chl: 15, ahu: 12, ac: 10, ups: 10, trf: 25, sol: 25, flt: 8, pjk: 8, trl: 8, fpm: 15, fap: 15, cdm: 7, cbl: 7, lap: 4 };
+
+/**
+ * One seed per sample asset: Disposed assets are DISPOSED, assets with an Approved disposal request DISPOSAL_PENDING
+ * (dated from the request), everything else IN_SERVICE.
+ */
+function buildSeed(): Seed[] {
+  return mockOnly<Seed[]>(
+    () =>
+      SAMPLE_ASSETS.map((a): Seed => {
+        const req = SAMPLE_DISPOSALS.find((d) => d.assetTag === a.tag && (d.status === 'Completed' || d.status === 'Approved'));
+        const stage = a.status === 'Disposed' ? 'DISPOSED' : req?.status === 'Approved' ? 'DISPOSAL_PENDING' : 'IN_SERVICE';
+        const comm = sampleDay(-Math.round((Date.now() - new Date(a.purchaseDate).getTime()) / 86_400_000) + 14);
+        return [a.tag, a.purchaseDate, comm, LIFE_YEARS[a.typeKey] ?? 10, a.cost, a.vendor, 3, stage, req ? sampleDay(-req.daysAgo) : undefined];
+      }),
+    [] as Seed[],
+  );
+}
+
+const SEED: Seed[] = buildSeed();
 
 const addYears = (iso: string, years: number) => {
   const d = new Date(`${iso}T00:00:00`);
@@ -128,7 +127,7 @@ function seedRecord([tag, acq, comm, life, cost, supplier, wy]: Seed): Lifecycle
     contract: life >= 8 ? { name: `${a.type} AMC`, vendor: supplier, end: addYears(toIsoDate(TODAY), 1).slice(0, 8) + '30' } : null,
     replacementEstimate: Math.round(cost * 1.18),
     replacementJustification: `${a.name} reaches its planned ${life}-year service life; replacement keeps ${a.department.toLowerCase()} operations within availability targets.`,
-    linkedTags: ['CCTV', 'Laptop', 'Solar Panel'].includes(a.type) ? [] : [`BLE-${String(2000 + a.id).padStart(6, '0')}`],
+    linkedTags: SAMPLE_ASSETS.find((x) => x.tag === tag)?.device ? [SAMPLE_ASSETS.find((x) => x.tag === tag)!.device!.tagId] : [],
     documents: [
       { name: `Purchase Order ${'PO-' + acq.slice(0, 4)}.pdf`, kind: 'Purchase', date: acq, by: 'Procurement' },
       { name: 'Delivery Note.pdf', kind: 'Purchase', date: acq, by: 'Stores' },
@@ -170,7 +169,7 @@ function seedEvents(): LifecycleEvent[] {
     if (overhaul) list.push(ev(tag, 'milestone', null, null, 'Major Overhaul', overhaul.date, 'Maintenance milestone recorded; lifecycle stage unchanged', 'Maintenance'));
     if (stage === 'RETIRED' || stage === 'DISPOSAL_PENDING' || stage === 'DISPOSED') {
       const retiredOn = stage === 'RETIRED' ? stageDate! : toIsoDate(new Date(new Date(`${stageDate}T00:00:00`).getTime() - 30 * DAY));
-      list.push(ev(tag, 'transition', 'IN_SERVICE', 'RETIRED', 'Retired', retiredOn, `End of useful life (${life} years); retirement assessment approved`, 'Hamad Lateef', `RET-${retiredOn.slice(0, 4)}-${String(a.id).padStart(3, '0')}`));
+      list.push(ev(tag, 'transition', 'IN_SERVICE', 'RETIRED', 'Retired', retiredOn, `End of useful life (${life} years); retirement assessment approved`, SAMPLE_PEOPLE[1].name, `RET-${retiredOn.slice(0, 4)}-${String(a.id).padStart(3, '0')}`));
     }
     if (stage === 'DISPOSAL_PENDING' || stage === 'DISPOSED') {
       const ref = disposalRequestsOf(tag).find((r) => r.status === 'Approved' || r.status === 'Completed')?.reference ?? '';

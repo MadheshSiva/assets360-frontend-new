@@ -57,7 +57,7 @@ const z = (name: string, expected: number, found = 0, missing = 0, misplaced = 0
 const CAMPAIGNS: Campaign[] = [
   { id: 'PV-2026-0034', name: 'Plant A – Q4 Full Physical Audit', site: 'Plant A', scope: 'Full Audit', methods: ['RFID', 'Barcode'], status: 'In Progress', start: '2026-12-08', end: '2026-12-12', completedOn: '', owner: 'Faisal A.', team: 'Audit Team A (4 auditors, 3 handhelds)', notes: 'Year-end statutory audit; RFID sweep followed by barcode for untagged assets.',
     zones: [z('Warehouse A', 420, 398, 2, 6, 3), z('Warehouse B', 310, 180, 0, 4, 2), z('Shop Floor › Line-01', 150, 141, 3, 6, 1), z('Assembly Station', 95)] },
-  { id: 'PV-2026-0035', name: 'HQ Floor 16 – IT Cycle Count', site: 'HQ', scope: 'Cycle Count', methods: ['Barcode'], status: 'In Progress', start: '2026-12-09', end: '2026-12-10', completedOn: '', owner: 'IT Asset Desk', team: 'Priya S., Ahmed Khan', notes: 'Monthly IT cycle count – laptops, monitors, docking stations.',
+  { id: 'PV-2026-0035', name: 'HQ Floor 16 – IT Cycle Count', site: 'HQ', scope: 'Cycle Count', methods: ['Barcode'], status: 'In Progress', start: '2026-12-09', end: '2026-12-10', completedOn: '', owner: 'IT Asset Desk', team: 'Priya S., Rohan Desai', notes: 'Monthly IT cycle count – laptops, monitors, docking stations.',
     zones: [z('Floor 16 › Workspaces', 240, 212, 1, 5, 2), z('Floor 16 › IT Store', 85, 82, 1, 2, 1)] },
   { id: 'PV-2026-0036', name: 'Hospital – Biomedical Equipment Spot Check', site: 'Hospital', scope: 'Spot Check', methods: ['BLE'], status: 'In Progress', start: '2026-12-10', end: '2026-12-10', completedOn: '', owner: 'Biomedical Engineering', team: 'BLE gateways + Dr. Reem (walk-through)', notes: 'Triggered by unauthorized movement EXC-2026-0216.',
     zones: [z('OT Block', 64, 58, 1, 2, 0), z('Ward 4B', 48, 30, 0, 1, 2), z('Biomed Store', 36)] },
@@ -67,9 +67,9 @@ const CAMPAIGNS: Campaign[] = [
     zones: [z('Floor 14 › Meeting Rooms', 62, 58, 2, 2, 1), z('Floor 14 › Open Office', 110, 108, 1, 1, 0)] },
   { id: 'PV-2026-0037', name: 'Plant B – Annual Full Physical Audit', site: 'Plant B', scope: 'Full Audit', methods: ['RFID', 'Barcode'], status: 'Planned', start: '2026-12-15', end: '2026-12-19', completedOn: '', owner: 'Store Keeper – Plant B', team: 'Audit Team B (3 auditors)', notes: 'Supersedes cancelled tool-crib count PV-2026-0031.',
     zones: [z('Utility Store', 140), z('Maintenance Workshop', 88), z('Receiving Bay', 52), z('Tool Crib', 130)] },
-  { id: 'PV-2026-0038', name: 'Airport – GSE Fleet Verification', site: 'Airport', scope: 'Cycle Count', methods: ['BLE', 'Manual'], status: 'Planned', start: '2026-12-18', end: '2026-12-18', completedOn: '', owner: 'Hassan B.', team: 'GSE Control', notes: 'Night shift – vehicles parked at yard.',
+  { id: 'PV-2026-0038', name: 'Airport – GSE Fleet Verification', site: 'Airport', scope: 'Cycle Count', methods: ['BLE', 'Manual'], status: 'Planned', start: '2026-12-18', end: '2026-12-18', completedOn: '', owner: 'Kabir S.', team: 'GSE Control', notes: 'Night shift – vehicles parked at yard.',
     zones: [z('GSE Yard Zone-A', 74), z('Apron Stands', 36), z('Hangar 2', 22)] },
-  { id: 'PV-2026-0031', name: 'Plant B – Tool Crib Cycle Count', site: 'Plant B', scope: 'Cycle Count', methods: ['Barcode'], status: 'Cancelled', start: '2026-11-20', end: '2026-11-21', completedOn: '', owner: 'Store Keeper – Plant B', team: 'Mohamed K.', notes: 'Cancelled – superseded by annual audit PV-2026-0037.',
+  { id: 'PV-2026-0031', name: 'Plant B – Tool Crib Cycle Count', site: 'Plant B', scope: 'Cycle Count', methods: ['Barcode'], status: 'Cancelled', start: '2026-11-20', end: '2026-11-21', completedOn: '', owner: 'Store Keeper – Plant B', team: 'Meera I.', notes: 'Cancelled – superseded by annual audit PV-2026-0037.',
     zones: [z('Tool Crib', 130, 44)] }
 ];
 
@@ -77,23 +77,23 @@ const S = (key: string, campaignId: string, zone: string, assetId: string, asset
   ({ key, campaignId, zone, assetId, assetName, expected, scanned, method, by, at, result, exc });
 
 const SCANS: Scan[] = [
-  S('s01', 'PV-2026-0034', 'Warehouse A', 'AST-000123', 'CNC Spindle Motor', 'Plant A › Warehouse A › Bay 03', 'Plant A › Warehouse A › Bay 03', 'RFID', 'Rakesh P.', '2026-12-10T09:12', 'Found'),
-  S('s02', 'PV-2026-0034', 'Warehouse A', 'AST-000187', 'Pallet Jack', 'Plant A › Warehouse A › Bay 01', 'Plant A › Warehouse B › Zone 03', 'RFID', 'Rakesh P.', '2026-12-10T09:20', 'Misplaced'),
+  S('s01', 'PV-2026-0034', 'Warehouse A', 'AST-000123', 'CNC Spindle Motor', 'Plant A › Warehouse A › Bay 03', 'Plant A › Warehouse A › Bay 03', 'RFID', 'Sanjay P.', '2026-12-10T09:12', 'Found'),
+  S('s02', 'PV-2026-0034', 'Warehouse A', 'AST-000187', 'Pallet Jack', 'Plant A › Warehouse A › Bay 01', 'Plant A › Warehouse B › Zone 03', 'RFID', 'Sanjay P.', '2026-12-10T09:20', 'Misplaced'),
   S('s03', 'PV-2026-0034', 'Warehouse A', 'AST-000245', 'Forklift Battery Charger', 'Plant A › Warehouse A › Charging Bay', '—', 'RFID', '—', '', 'Missing'),
-  S('s04', 'PV-2026-0034', 'Warehouse A', 'AST-000311', 'Barcode Printer (Zebra ZT411)', 'Registered: Plant A › Shop Floor › Line-02', 'Plant A › Warehouse A › Bay 05', 'RFID', 'Sami M.', '2026-12-10T09:34', 'Unexpected'),
-  S('s05', 'PV-2026-0034', 'Warehouse B', 'AST-000402', 'Hydraulic Press Die Set', 'Plant A › Warehouse B › Zone 01', 'Plant A › Warehouse B › Zone 01', 'Barcode', 'Naveen R.', '2026-12-10T10:02', 'Found'),
+  S('s04', 'PV-2026-0034', 'Warehouse A', 'AST-000311', 'Barcode Printer (Zebra ZT411)', 'Registered: Plant A › Shop Floor › Line-02', 'Plant A › Warehouse A › Bay 05', 'RFID', 'Vikram J.', '2026-12-10T09:34', 'Unexpected'),
+  S('s05', 'PV-2026-0034', 'Warehouse B', 'AST-000402', 'Hydraulic Press Die Set', 'Plant A › Warehouse B › Zone 01', 'Plant A › Warehouse B › Zone 01', 'Barcode', 'Neha K.', '2026-12-10T10:02', 'Found'),
   S('s06', 'PV-2026-0034', 'Warehouse B', 'AST-000418', 'Welding Machine (MIG)', 'Plant A › Warehouse B › Zone 02', '—', 'Barcode', '—', '', 'Pending'),
-  S('s07', 'PV-2026-0034', 'Warehouse B', 'AST-000420', 'Tool Trolley', 'Plant A › Warehouse B › Zone 04', 'Plant A › Assembly Station-S3', 'RFID', 'Naveen R.', '2026-12-10T10:11', 'Misplaced'),
+  S('s07', 'PV-2026-0034', 'Warehouse B', 'AST-000420', 'Tool Trolley', 'Plant A › Warehouse B › Zone 04', 'Plant A › Assembly Station-S3', 'RFID', 'Neha K.', '2026-12-10T10:11', 'Misplaced'),
   S('s08', 'PV-2026-0034', 'Shop Floor › Line-01', 'AST-000512', 'Torque Wrench Set', 'Plant A › Shop Floor › Line-01 › Cell 2', '—', 'RFID', '—', '', 'Missing'),
-  S('s09', 'PV-2026-0034', 'Shop Floor › Line-01', 'AST-000530', 'PLC Controller', 'Plant A › Shop Floor › Line-01 › Cell 3', 'Plant A › Shop Floor › Line-01 › Cell 3', 'Barcode', 'Sami M.', '2026-12-09T15:40', 'Found'),
-  S('s10', 'PV-2026-0034', 'Shop Floor › Line-01', 'AST-000548', 'Safety Light Curtain', 'Registered: Plant A › Maintenance Store', 'Plant A › Shop Floor › Line-01 › Cell 4', 'Manual', 'Sami M.', '2026-12-09T16:05', 'Unexpected'),
+  S('s09', 'PV-2026-0034', 'Shop Floor › Line-01', 'AST-000530', 'PLC Controller', 'Plant A › Shop Floor › Line-01 › Cell 3', 'Plant A › Shop Floor › Line-01 › Cell 3', 'Barcode', 'Vikram J.', '2026-12-09T15:40', 'Found'),
+  S('s10', 'PV-2026-0034', 'Shop Floor › Line-01', 'AST-000548', 'Safety Light Curtain', 'Registered: Plant A › Maintenance Store', 'Plant A › Shop Floor › Line-01 › Cell 4', 'Manual', 'Vikram J.', '2026-12-09T16:05', 'Unexpected'),
   S('s11', 'PV-2026-0034', 'Assembly Station', 'AST-000601', 'Assembly Fixture A-12', 'Plant A › Assembly Station-S1', '—', 'RFID', '—', '', 'Pending'),
   S('s12', 'PV-2026-0035', 'Floor 16 › Workspaces', 'AST-001024', 'Laptop (Dell Latitude 7440)', 'HQ › Floor 16 › Workspace-1624', 'HQ › Floor 16 › Workspace-1624', 'Barcode', 'Priya S.', '2026-12-10T08:45', 'Found'),
   S('s13', 'PV-2026-0035', 'Floor 16 › Workspaces', 'AST-001031', 'Monitor 27" (Dell P2723)', 'HQ › Floor 16 › Workspace-1608', 'HQ › Floor 16 › Workspace-1612', 'Barcode', 'Priya S.', '2026-12-10T08:58', 'Misplaced'),
   S('s14', 'PV-2026-0035', 'Floor 16 › Workspaces', 'AST-001045', 'Docking Station (WD19)', 'HQ › Floor 16 › Workspace-1617', '—', 'Barcode', '—', '', 'Pending'),
   S('s15', 'PV-2026-0035', 'Floor 16 › Workspaces', 'AST-001052', 'Laptop (MacBook Pro 14)', 'HQ › Floor 16 › Workspace-1631', '—', 'Barcode', '—', '', 'Missing'),
-  S('s16', 'PV-2026-0035', 'Floor 16 › IT Store', 'AST-001102', 'Network Switch (Cisco C9200)', 'HQ › Floor 16 › IT Store › Shelf B', 'HQ › Floor 16 › IT Store › Shelf B', 'Barcode', 'Ahmed Khan', '2026-12-09T16:10', 'Found'),
-  S('s17', 'PV-2026-0035', 'Floor 16 › IT Store', 'AST-001117', 'Monitor 24" (HP E24)', 'Registered: HQ › Floor 14 › Open Office', 'HQ › Floor 16 › IT Store › Shelf D', 'Barcode', 'Ahmed Khan', '2026-12-09T16:22', 'Unexpected'),
+  S('s16', 'PV-2026-0035', 'Floor 16 › IT Store', 'AST-001102', 'Network Switch (Cisco C9200)', 'HQ › Floor 16 › IT Store › Shelf B', 'HQ › Floor 16 › IT Store › Shelf B', 'Barcode', 'Rohan Desai', '2026-12-09T16:10', 'Found'),
+  S('s17', 'PV-2026-0035', 'Floor 16 › IT Store', 'AST-001117', 'Monitor 24" (HP E24)', 'Registered: HQ › Floor 14 › Open Office', 'HQ › Floor 16 › IT Store › Shelf D', 'Barcode', 'Rohan Desai', '2026-12-09T16:22', 'Unexpected'),
   S('s18', 'PV-2026-0036', 'OT Block', 'AST-002210', 'Anaesthesia Workstation', 'Hospital › OT Block › OT-03', 'Hospital › OT Block › OT-03', 'BLE', 'Auto – GW-HS-03', '2026-12-10T07:55', 'Found'),
   S('s19', 'PV-2026-0036', 'OT Block', 'AST-002233', 'Infusion Pump', 'Hospital › OT Block › OT-02', 'Hospital › Ward 4B › Bed 12', 'BLE', 'Auto – GW-HS-05', '2026-12-10T08:02', 'Misplaced'),
   S('s20', 'PV-2026-0036', 'OT Block', 'AST-002241', 'Patient Monitor', 'Hospital › OT Block › Recovery', '—', 'BLE', '—', '', 'Missing'),
@@ -139,7 +139,7 @@ export class AssetVerification {
   readonly scopes = SCOPES;
   readonly resultDefs = RESULT_DEFS;
   readonly sites = Object.keys(ZONE_CATALOG);
-  readonly owners = ['Faisal A.', 'IT Asset Desk', 'Biomedical Engineering', 'DC Operations', 'Facilities Helpdesk', 'Store Keeper – Plant B', 'Hassan B.'];
+  readonly owners = ['Faisal A.', 'IT Asset Desk', 'Biomedical Engineering', 'DC Operations', 'Facilities Helpdesk', 'Store Keeper – Plant B', 'Kabir S.'];
   readonly asOfLabel = fmt(AS_OF);
   /** Next exception number (sample data continues after EXC-2026-0231). */
   private excSeq = 232;

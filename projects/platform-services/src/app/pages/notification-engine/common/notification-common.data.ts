@@ -19,17 +19,17 @@ export interface DeliveryLog {
 
 export const DELIVERY_LOGS: DeliveryLog[] = [
   { id: 'DL-10482', time: '27 Nov 2026 10:24', rule: 'Work Order Created Alert', channel: 'Email', recipient: 'ahmed.k@company.com', status: 'Delivered', detail: '250 OK – queued as 8F21A', attempts: 1 },
-  { id: 'DL-10481', time: '27 Nov 2026 10:24', rule: 'Work Order Created Alert', channel: 'SMS', recipient: '+971 50 123 4567', status: 'Delivered', detail: 'DELIVRD', attempts: 1 },
+  { id: 'DL-10481', time: '27 Nov 2026 10:24', rule: 'Work Order Created Alert', channel: 'SMS', recipient: '+91 50 123 4567', status: 'Delivered', detail: 'DELIVRD', attempts: 1 },
   { id: 'DL-10480', time: '27 Nov 2026 10:24', rule: 'Work Order Created Alert', channel: 'In-App', recipient: 'Maintenance Supervisors', status: 'Delivered', detail: 'Pushed to 6 users', attempts: 1 },
   { id: 'DL-10479', time: '27 Nov 2026 09:10', rule: 'Inspection Due Reminder', channel: 'Email', recipient: 'inspections@company.com', status: 'Delivered', detail: '250 OK – queued as 7C02B', attempts: 1 },
   { id: 'DL-10478', time: '27 Nov 2026 09:10', rule: 'Inspection Due Reminder', channel: 'In-App', recipient: 'Inspection Team', status: 'Pending', detail: 'Awaiting next push window', attempts: 0 },
-  { id: 'DL-10477', time: '26 Nov 2026 18:42', rule: 'SLA Breach Notification', channel: 'SMS', recipient: '+971 55 987 1122', status: 'Failed', detail: 'Undeliverable – handset off', attempts: 3 },
+  { id: 'DL-10477', time: '26 Nov 2026 18:42', rule: 'SLA Breach Notification', channel: 'SMS', recipient: '+91 55 987 1122', status: 'Failed', detail: 'Undeliverable – handset off', attempts: 3 },
   { id: 'DL-10476', time: '26 Nov 2026 18:42', rule: 'SLA Breach Notification', channel: 'Email', recipient: 'ops.manager@company.com', status: 'Delivered', detail: '250 OK – queued as 6A99D', attempts: 1 },
   { id: 'DL-10475', time: '26 Nov 2026 16:15', rule: 'Asset Calibration Reminder', channel: 'Email', recipient: 'calibration@company.com', status: 'Delivered', detail: '250 OK – queued as 5E10F', attempts: 1 },
   { id: 'DL-10474', time: '25 Nov 2026 14:08', rule: 'Low Stock Alert', channel: 'Email', recipient: 'stores@company.com', status: 'Failed', detail: '550 Mailbox unavailable', attempts: 3 },
   { id: 'DL-10473', time: '25 Nov 2026 14:08', rule: 'Low Stock Alert', channel: 'In-App', recipient: 'Inventory Team', status: 'Delivered', detail: 'Pushed to 4 users', attempts: 1 },
   { id: 'DL-10472', time: '24 Nov 2026 17:27', rule: 'Approval Request', channel: 'Email', recipient: 'finance.approver@company.com', status: 'Delivered', detail: '250 OK – queued as 4D73C', attempts: 1 },
-  { id: 'DL-10471', time: '24 Nov 2026 12:20', rule: 'Approval Outcome', channel: 'SMS', recipient: '+971 52 440 9021', status: 'Delivered', detail: 'DELIVRD', attempts: 2 }
+  { id: 'DL-10471', time: '24 Nov 2026 12:20', rule: 'Approval Outcome', channel: 'SMS', recipient: '+91 52 440 9021', status: 'Delivered', detail: 'DELIVRD', attempts: 2 }
 ];
 
 export type ScheduleFrequency = 'Daily' | 'Weekly' | 'Monthly';

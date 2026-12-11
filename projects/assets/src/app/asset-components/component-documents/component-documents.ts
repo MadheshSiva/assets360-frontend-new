@@ -66,7 +66,7 @@ interface UploadForm {
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx,.csv';
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 
 let nextId = 1;
 

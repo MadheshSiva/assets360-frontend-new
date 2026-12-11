@@ -1,6 +1,6 @@
 import { EmployeeRecord } from './employee.model';
 
-export const NATIONALITIES = ['UAE', 'India', 'Pakistan', 'Philippines', 'Egypt', 'Jordan', 'United Kingdom', 'Spain', 'Brazil', 'Sri Lanka'];
+export const NATIONALITIES = ['India', 'India', 'Pakistan', 'Philippines', 'Egypt', 'Jordan', 'United Kingdom', 'Spain', 'Brazil', 'Sri Lanka'];
 
 export function blankEmployee(id: string): EmployeeRecord {
   return {

@@ -58,7 +58,7 @@ export const TODAY = '2026-12-01';
 export const CATEGORIES = ['Mechanical Spares', 'Electrical Spares', 'HVAC Spares', 'Consumables', 'Chemicals', 'Safety (PPE)', 'Cleaning', 'Utilities'];
 export const TRACKING_METHODS = ['Batch / Lot / Serial', 'Batch / Lot', 'Serial Only'];
 export const UOMS = ['Nos', 'Ltr', 'Box', 'Meter', 'Kg', 'Set'];
-export const SUPPLIERS = ['ABC Bearings LLC', 'Global Industrial FZC', 'TechParts Trading', 'Gulf Lubricants LLC', 'Emirates HVAC Supplies'];
+export const SUPPLIERS = ['ABC Bearings Ltd', 'Global Industrial Ltd', 'TechParts Trading', 'Apex Lubricants Ltd', 'Northwind Equipment Co.'];
 export const SERIAL_STATUSES: SerialStatus[] = ['In Stock', 'Issued', 'Reserved', 'Scrapped'];
 export const BINS = ['WH-01 / BIN-A01', 'WH-01 / BIN-A02', 'WH-01 / BIN-B04', 'WH-02 / BIN-C01'];
 
@@ -70,13 +70,13 @@ export const ITEM_INFO: ItemInfo[] = [
 ];
 
 export const BATCHES: Batch[] = [
-  { id: 'LOT-2026-001', itemCode: 'SP-000184', mfg: '2026-09-15', exp: '2028-09-15', received: 100, available: 80, reserved: 10, supplier: 'ABC Bearings LLC', po: 'PO-001256' },
-  { id: 'LOT-2026-002', itemCode: 'SP-000184', mfg: '2026-10-10', exp: '2028-10-10', received: 50, available: 50, reserved: 0, supplier: 'Global Industrial FZC', po: 'PO-001278' },
+  { id: 'LOT-2026-001', itemCode: 'SP-000184', mfg: '2026-09-15', exp: '2028-09-15', received: 100, available: 80, reserved: 10, supplier: 'ABC Bearings Ltd', po: 'PO-001256' },
+  { id: 'LOT-2026-002', itemCode: 'SP-000184', mfg: '2026-10-10', exp: '2028-10-10', received: 50, available: 50, reserved: 0, supplier: 'Global Industrial Ltd', po: 'PO-001278' },
   { id: 'LOT-2026-003', itemCode: 'SP-000184', mfg: '2026-11-01', exp: '2027-11-01', received: 200, available: 120, reserved: 10, supplier: 'TechParts Trading', po: 'PO-001345' },
-  { id: 'LOT-2025-118', itemCode: 'CS-000321', mfg: '2024-11-15', exp: '2026-11-15', received: 40, available: 12, reserved: 0, supplier: 'Gulf Lubricants LLC', po: 'PO-000984' },
-  { id: 'LOT-2026-004', itemCode: 'CS-000321', mfg: '2026-08-20', exp: '2029-08-20', received: 60, available: 45, reserved: 5, supplier: 'Gulf Lubricants LLC', po: 'PO-001199' },
-  { id: 'LOT-2026-005', itemCode: 'SP-000186', mfg: '2026-07-05', exp: '2029-07-05', received: 30, available: 22, reserved: 4, supplier: 'Emirates HVAC Supplies', po: 'PO-001150' },
-  { id: 'LOT-2026-006', itemCode: 'CH-000077', mfg: '2026-02-12', exp: '2027-05-12', received: 20, available: 14, reserved: 0, supplier: 'Global Industrial FZC', po: 'PO-001034' }
+  { id: 'LOT-2025-118', itemCode: 'CS-000321', mfg: '2024-11-15', exp: '2026-11-15', received: 40, available: 12, reserved: 0, supplier: 'Apex Lubricants Ltd', po: 'PO-000984' },
+  { id: 'LOT-2026-004', itemCode: 'CS-000321', mfg: '2026-08-20', exp: '2029-08-20', received: 60, available: 45, reserved: 5, supplier: 'Apex Lubricants Ltd', po: 'PO-001199' },
+  { id: 'LOT-2026-005', itemCode: 'SP-000186', mfg: '2026-07-05', exp: '2029-07-05', received: 30, available: 22, reserved: 4, supplier: 'Northwind Equipment Co.', po: 'PO-001150' },
+  { id: 'LOT-2026-006', itemCode: 'CH-000077', mfg: '2026-02-12', exp: '2027-05-12', received: 20, available: 14, reserved: 0, supplier: 'Global Industrial Ltd', po: 'PO-001034' }
 ];
 
 /** Serials that differ from the generated defaults (first rows of the design) */

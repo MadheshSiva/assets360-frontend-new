@@ -137,11 +137,11 @@ export const WIDGETS: WidgetDef[] = [
 ];
 
 export const DASHBOARDS: Dashboard[] = [
-  { id: 'DSH-001', name: 'Operations Overview', module: 'All Modules', widgets: ['utilization', 'workOrders', 'attendance', 'alerts', 'kpis', 'locations'], owner: 'Rex Kumar', visibility: 'Public', updated: '27 Nov 2026' },
-  { id: 'DSH-002', name: 'Maintenance Control Room', module: 'Maintenance', widgets: ['workOrders', 'kpis', 'alerts'], owner: 'Omar Haddad', visibility: 'Team', updated: '26 Nov 2026' },
-  { id: 'DSH-003', name: 'Asset Health', module: 'Assets', widgets: ['utilization', 'locations', 'kpis'], owner: 'Rex Kumar', visibility: 'Team', updated: '24 Nov 2026' },
-  { id: 'DSH-004', name: 'Workforce Today', module: 'People360', widgets: ['attendance', 'kpis'], owner: 'Priya Nair', visibility: 'Private', updated: '22 Nov 2026' },
-  { id: 'DSH-005', name: 'HSE Alerts Watch', module: 'Environment', widgets: ['alerts', 'locations'], owner: 'Aisha Rahman', visibility: 'Public', updated: '19 Nov 2026' }
+  { id: 'DSH-001', name: 'Operations Overview', module: 'All Modules', widgets: ['utilization', 'workOrders', 'attendance', 'alerts', 'kpis', 'locations'], owner: 'Demo Admin', visibility: 'Public', updated: '27 Nov 2026' },
+  { id: 'DSH-002', name: 'Maintenance Control Room', module: 'Maintenance', widgets: ['workOrders', 'kpis', 'alerts'], owner: 'Meera Iyer', visibility: 'Team', updated: '26 Nov 2026' },
+  { id: 'DSH-003', name: 'Asset Health', module: 'Assets', widgets: ['utilization', 'locations', 'kpis'], owner: 'Demo Admin', visibility: 'Team', updated: '24 Nov 2026' },
+  { id: 'DSH-004', name: 'Workforce Today', module: 'People360', widgets: ['attendance', 'kpis'], owner: 'Isha Verma', visibility: 'Private', updated: '22 Nov 2026' },
+  { id: 'DSH-005', name: 'HSE Alerts Watch', module: 'Environment', widgets: ['alerts', 'locations'], owner: 'Isha Verma', visibility: 'Public', updated: '19 Nov 2026' }
 ];
 
 export const ROLES = ['Administrator', 'Operations Manager', 'Maintenance Supervisor', 'Technician', 'HR Manager', 'Viewer'];

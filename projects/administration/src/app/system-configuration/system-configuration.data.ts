@@ -109,7 +109,7 @@ const TIME_ZONES = [
   '(GMT+00:00) UTC'
 ];
 const DATE_FORMATS = ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'DD-MM-YYYY', 'DD.MM.YYYY'];
-const CURRENCIES = ['AED (د.إ)', 'SAR (﷼)', 'QAR (ر.ق)', 'USD ($)', 'GBP (£)', 'EUR (€)'];
+const CURRENCIES = ['INR (₹)', 'SAR (﷼)', 'QAR (ر.ق)', 'USD ($)', 'GBP (£)', 'EUR (€)'];
 const LANGUAGES = ['English', 'Arabic', 'French', 'Hindi'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const SYNC_FREQUENCIES = ['Real-time', 'Every 15 minutes', 'Hourly', 'Daily', 'Manual'];
@@ -143,7 +143,7 @@ export function buildSections(): ConfigSection[] {
               hint: 'Name displayed across the platform.',
               description: 'The product name shown in the header, browser tab and outgoing emails.'
             }),
-            setting('organizationName', 'Organization Name', 'text', 'Purple IQ Group', {
+            setting('organizationName', 'Organization Name', 'text', 'Demo Manufacturing Co.', {
               required: true,
               hint: "Your organization's legal name.",
               description: 'Legal name of the organization, used on reports, exports and documents.'
@@ -190,10 +190,10 @@ export function buildSections(): ConfigSection[] {
               },
               description: 'How dates are displayed in lists, forms and reports.'
             }),
-            setting('currency', 'Currency', 'select', 'AED (د.إ)', {
+            setting('currency', 'Currency', 'select', 'INR (₹)', {
               options: CURRENCIES,
               hintByValue: {
-                'AED (د.إ)': 'UAE Dirham',
+                'INR (₹)': 'Indian Rupee',
                 'SAR (﷼)': 'Saudi Riyal',
                 'QAR (ر.ق)': 'Qatari Riyal',
                 'USD ($)': 'US Dollar',
@@ -294,7 +294,7 @@ export function buildSections(): ConfigSection[] {
           tabs: ['notifications'],
           settings: [
             setting('systemAnnouncements', 'System Announcements', 'toggle', true, { hint: 'Show banner announcements to all users.' }),
-            setting('adminAlertEmail', 'Admin Alert Email', 'email', 'it-admin@purpleiq.com', { required: true, hint: 'Receives critical platform alerts.' }),
+            setting('adminAlertEmail', 'Admin Alert Email', 'email', 'it-admin@example.com', { required: true, hint: 'Receives critical platform alerts.' }),
             setting('alertDigest', 'Alert Digest', 'select', 'Daily', { options: ['Immediately', 'Hourly', 'Daily', 'Weekly'] }),
             setting('maintenanceNotice', 'Maintenance Notice', 'number', 48, { min: 1, max: 336, unit: 'hours', hint: 'Advance notice before downtime.' })
           ]
@@ -327,7 +327,7 @@ export function buildSections(): ConfigSection[] {
           subtitle: 'Legal and registration information.',
           icon: 'Building2',
           settings: [
-            setting('legalName', 'Legal Name', 'text', 'Purple IQ Group LLC', { required: true }),
+            setting('legalName', 'Legal Name', 'text', 'Demo Manufacturing Co. LLC', { required: true }),
             setting('tradeLicense', 'Trade License No.', 'text', 'DED-784512', { required: true }),
             setting('taxNumber', 'Tax Registration (TRN)', 'text', '100384756200003'),
             setting('headquarters', 'Headquarters', 'select', ADMIN_LOCATIONS[0], { options: ADMIN_LOCATIONS })
@@ -340,7 +340,7 @@ export function buildSections(): ConfigSection[] {
           icon: 'Mail',
           settings: [
             setting('contactEmail', 'Contact Email', 'email', 'info@purpleiq.com', { required: true }),
-            setting('contactPhone', 'Contact Phone', 'text', '+971 4 123 4567'),
+            setting('contactPhone', 'Contact Phone', 'text', '+91 4 123 4567'),
             setting('website', 'Website', 'url', 'https://www.purpleiq.com'),
             setting('brandColor', 'Brand Colour', 'select', 'Purple #5B2AA8', {
               options: ['Purple #5B2AA8', 'Blue #2563EB', 'Pink #EC4899', 'Green #10B981']
@@ -368,8 +368,8 @@ export function buildSections(): ConfigSection[] {
             setting('rtlSupport', 'Right-to-left Support', 'toggle', true, { hint: 'Mirror the layout for Arabic.' }),
             setting('measurementUnit', 'Measurement Units', 'select', 'Metric', { options: ['Metric', 'Imperial'] }),
             setting('decimalPlaces', 'Decimal Places', 'number', 2, { min: 0, max: 6, unit: 'digits' }),
-            setting('holidayCalendar', 'Holiday Calendar', 'select', 'UAE Public Holidays', {
-              options: ['UAE Public Holidays', 'KSA Public Holidays', 'Qatar Public Holidays', 'None']
+            setting('holidayCalendar', 'Holiday Calendar', 'select', 'National Public Holidays', {
+              options: ['National Public Holidays', 'KSA Public Holidays', 'Qatar Public Holidays', 'None']
             }),
             setting('workingDays', 'Working Days', 'select', 'Monday – Friday', { options: ['Monday – Friday', 'Sunday – Thursday', 'Monday – Saturday'] })
           ]
@@ -402,7 +402,7 @@ export function buildSections(): ConfigSection[] {
           icon: 'Mail',
           settings: [
             setting('senderName', 'Sender Name', 'text', 'Asset360 Notifications', { required: true }),
-            setting('senderEmail', 'Sender Email', 'email', 'no-reply@purpleiq.com', { required: true }),
+            setting('senderEmail', 'Sender Email', 'email', 'no-reply@example.com', { required: true }),
             setting('quietHours', 'Quiet Hours (22:00 – 07:00)', 'toggle', true, { hint: 'Hold non-urgent notifications overnight.' }),
             setting('reminderLead', 'Reminder Lead Time', 'number', 24, { min: 1, max: 168, unit: 'hours' })
           ]
@@ -638,11 +638,11 @@ export const SEED_CHANGES: ConfigChange[] = [
     key: 'contactPhone',
     setting: 'Organization profile: Contact Phone',
     section: 'Organization Profile',
-    oldValue: '+971 4 123 4500',
-    newValue: '+971 4 123 4567',
-    updatedBy: 'Aisha Rahman',
+    oldValue: '+91 4 123 4500',
+    newValue: '+91 4 123 4567',
+    updatedBy: 'Isha Verma',
     date: '2024-01-16T10:42:00.000Z',
-    reason: 'New switchboard number for Dubai HQ.',
+    reason: 'New switchboard number for Tech Park Office.',
     status: 'Applied'
   },
   {
@@ -676,7 +676,7 @@ export const SEED_CHANGES: ConfigChange[] = [
     section: 'General Settings',
     oldValue: 'Light',
     newValue: 'System',
-    updatedBy: 'Omar Khalid',
+    updatedBy: 'Rohan Desai',
     date: '2024-01-10T09:12:00.000Z',
     reason: 'Follow the operating system theme to reduce eye strain for night shifts.',
     status: 'Pending'
@@ -712,7 +712,7 @@ export const SEED_CHANGES: ConfigChange[] = [
     section: 'General Settings',
     oldValue: false,
     newValue: true,
-    updatedBy: 'Omar Khalid',
+    updatedBy: 'Rohan Desai',
     date: '2024-01-02T13:30:00.000Z',
     reason: 'Help new users during the roll-out.',
     status: 'Applied'

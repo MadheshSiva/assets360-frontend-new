@@ -236,14 +236,14 @@ export const SEED_HOURS: WorkDay[] = [
 ];
 
 export const SEED_HOLIDAYS: Holiday[] = [
-  { date: '2026-12-02', name: 'Eid Al Etihad (UAE National Day)' },
+  { date: '2026-12-02', name: 'Eid Al Etihad (National National Day)' },
   { date: '2026-12-03', name: 'Eid Al Etihad Holiday' },
   { date: '2027-01-01', name: "New Year's Day" },
   { date: '2027-03-20', name: 'Eid Al Fitr' }
 ];
 
 // ===== Monitoring and breach data =====
-export const OWNERS = ['Rex Kumar', 'Vijith', 'Gaurang', 'Syed Ali', 'Mudassar', 'Priya Nair', 'Omar Haddad', 'Anita Joseph'];
+export const OWNERS = ['Demo Admin', 'Vijith', 'Gaurang', 'Syed Ali', 'Mudassar', 'Isha Verma', 'Meera Iyer', 'Anita Joseph'];
 
 /** Small deterministic PRNG so generated rows are the same on every load */
 export function seededRandom(seed: number): () => number {

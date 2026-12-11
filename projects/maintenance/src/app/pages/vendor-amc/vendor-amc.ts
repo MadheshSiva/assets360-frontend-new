@@ -220,7 +220,7 @@ export class VendorAmcPage {
   amcForm: AmcForm = this.blankAmc();
 
   private blankVendor(): VendorForm {
-    return { name: '', category: '', type: VENDOR_TYPES[0], contact: '', phone: '', email: '', location: 'Dubai, UAE', status: 'Active' };
+    return { name: '', category: '', type: VENDOR_TYPES[0], contact: '', phone: '', email: '', location: 'Pune, India', status: 'Active' };
   }
 
   private blankAmc(): AmcForm {

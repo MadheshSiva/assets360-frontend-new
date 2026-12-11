@@ -1,18 +1,17 @@
+import { mockOnly } from 'shared-ui';
 import { BfzAddress, BfzRecord, BfzSite } from '../../../organization/building-floor-zone/bfz.model';
 
 /*
  * DEMO MODE: hard-coded buildings, floors and zones until the API is wired up. Site ids and names
- * match the Site master (S01-S05).
- * Dubai Factory (DXB-B01) matches the approved design; the other buildings are generated so the
+ * match the Site master (S01-S03).
+ * Riverside Plant (S01-B01) matches the approved design; the other buildings are generated so the
  * totals match it too (28 buildings, 86 floors, 210 zones).
  */
 
 export const BFZ_SITES: BfzSite[] = [
-  { id: 'S01', name: 'Dubai Factory', prefix: 'DXB', city: 'Dubai', state: 'Dubai', country: 'United Arab Emirates', lat: 24.98605, lng: 55.07445 },
-  { id: 'S02', name: 'Abu Dhabi Office', prefix: 'AUH', city: 'Abu Dhabi', state: 'Abu Dhabi', country: 'United Arab Emirates', lat: 24.33912, lng: 54.52731 },
-  { id: 'S03', name: 'Sharjah Warehouse', prefix: 'SHJ', city: 'Sharjah', state: 'Sharjah', country: 'United Arab Emirates', lat: 25.32718, lng: 55.39134 },
-  { id: 'S04', name: 'Riyadh Plant', prefix: 'RUH', city: 'Riyadh', state: 'Riyadh', country: 'Saudi Arabia', lat: 24.60942, lng: 46.84215 },
-  { id: 'S05', name: 'Doha Office', prefix: 'DOH', city: 'Doha', state: 'Doha', country: 'Qatar', lat: 25.31863, lng: 51.52817 }
+  { id: 'S01', name: 'Riverside Plant', prefix: 'S01', city: 'Pune', state: 'Maharashtra', country: 'India', lat: 18.5204, lng: 73.8567 },
+  { id: 'S02', name: 'Central Warehouse', prefix: 'S02', city: 'Bhiwandi', state: 'Maharashtra', country: 'India', lat: 19.2813, lng: 73.0483 },
+  { id: 'S03', name: 'Tech Park Office', prefix: 'S03', city: 'Bengaluru', state: 'Karnataka', country: 'India', lat: 12.9716, lng: 77.5946 }
 ];
 
 export const COUNTRIES = ['United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Oman', 'Kuwait', 'Bahrain', 'India'];
@@ -69,21 +68,21 @@ function base(): Omit<BfzRecord, 'code' | 'name' | 'type' | 'siteId'> {
   };
 }
 
-function dubaiFactory(): BfzRecord[] {
-  const b = 'DXB-B01';
+function riversidePlant(): BfzRecord[] {
+  const b = 'S01-B01';
   const building: BfzRecord = {
     ...base(),
     code: b,
-    name: 'Dubai Factory',
+    name: 'Riverside Plant',
     type: 'Building',
     siteId: 'S01',
     description: 'Main manufacturing building with production, assembly and packaging lines.',
     area: 45000,
     capacity: 2500,
     category: 'Factory',
-    address: { line1: 'Jebel Ali Industrial Area', line2: 'Plot No. S201, Street 7', city: 'Dubai', state: 'Dubai', country: 'United Arab Emirates', postalCode: '00000' },
-    lat: 24.98605,
-    lng: 55.07445,
+    address: { line1: 'Industrial Area Phase 1', line2: 'Plot No. 21', city: 'Pune', state: 'Maharashtra', country: 'India', postalCode: '411001' },
+    lat: 18.5204,
+    lng: 73.8567,
     assets: 1245,
     people: 320,
     departments: 6
@@ -214,7 +213,7 @@ function generated(): BfzRecord[] {
 }
 
 export function initialBfz(): BfzRecord[] {
-  return [...dubaiFactory(), ...generated()];
+  return mockOnly(() => [...riversidePlant(), ...generated()], []);
 }
 
 export function blankBfz(): BfzRecord {

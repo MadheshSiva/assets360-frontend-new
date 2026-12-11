@@ -138,13 +138,13 @@ export const CRITICALITY_APPROVER_ROLES = [
 export const CRITICALITY_PEOPLE: { name: string; role: string }[] = [
   { name: 'Imran Shaikh', role: 'Maintenance Manager' },
   { name: 'Layla Hassan', role: 'Risk / Operations Authority' },
-  { name: 'Khalid Mansoori', role: 'Operations Director' },
-  { name: 'Noura Saeed', role: 'HSE Manager' },
-  { name: 'Rex Kumar', role: 'Authorized Assessor' },
-  { name: 'Sara Ahmed', role: 'Authorized Assessor' },
-  { name: 'Ahmed Basim', role: 'Asset Owner' },
-  { name: 'Rashid Ali', role: 'Asset Owner' },
-  { name: 'Ibrahim Khan', role: 'Asset Owner' },
+  { name: 'Isha Vermai', role: 'Operations Director' },
+  { name: 'Meera Iyer', role: 'HSE Manager' },
+  { name: 'Demo Admin', role: 'Authorized Assessor' },
+  { name: 'Kabir Shah', role: 'Authorized Assessor' },
+  { name: 'Kabir Shah', role: 'Asset Owner' },
+  { name: 'Vikram Joshi', role: 'Asset Owner' },
+  { name: 'Kabir Shah', role: 'Asset Owner' },
 ];
 
 const guide = (...g: string[]) => g;
@@ -164,7 +164,7 @@ export const DEFAULT_CRITICALITY_CONFIG: CriticalityConfig = {
     {
       key: 'financial', name: 'Financial Impact', status: 'Active',
       description: 'Lost revenue, repair cost, penalties and downtime cost.',
-      guide: guide('Negligible cost', 'Up to AED 10k', 'AED 10k – 100k', 'AED 100k – 1M', 'Over AED 1M'),
+      guide: guide('Negligible cost', 'Up to INR 10k', 'INR 10k – 100k', 'INR 100k – 1M', 'Over INR 1M'),
     },
     {
       key: 'environmental', name: 'Environmental Impact', status: 'Active',

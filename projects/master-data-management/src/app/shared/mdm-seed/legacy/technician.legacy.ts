@@ -9,7 +9,7 @@ export const SKILL_LEVELS: SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced
 type Seed = [string, string, string, PersonStatus];
 const SEEDS: Seed[] = [
   ['TECH001', 'Arjun Nair', 'Electrical', 'Active'],
-  ['TECH002', 'Mohammed Rashid', 'Mechanical', 'Active'],
+  ['TECH002', 'Vikram Joshi', 'Mechanical', 'Active'],
   ['TECH003', 'Carlos Mendez', 'HVAC', 'On Duty'],
   ['TECH004', 'Li Wei', 'Instrumentation', 'Active'],
   ['TECH005', 'Sanjay Patel', 'Civil', 'Active'],
@@ -47,7 +47,7 @@ function build(i: number, [id, name, primarySkill, status]: Seed): TechnicianRec
     hourlyRate: contractor ? 60 + (i % 5) * 10 : null,
     emergencyName: `${name.split(' ')[0]}'s family`,
     emergencyPhone: demoPhone(i + 801),
-    address: `Staff accommodation ${1 + (i % 6)}, Dubai`,
+    address: `Staff accommodation ${1 + (i % 6)}, Pune`,
     availableForDispatch: status === 'Active' || status === 'On Duty',
     mobileAppAccess: true,
     maxOpenWorkOrders: 5 + (i % 4),

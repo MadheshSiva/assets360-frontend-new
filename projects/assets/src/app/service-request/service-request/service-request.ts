@@ -1,3 +1,4 @@
+import { SAMPLE_TECHNICIANS } from 'shared-ui';
 import { Component, DestroyRef, HostListener, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -96,8 +97,8 @@ interface EditForm {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const CURRENT_USER = 'Rex Kumar';
-const TECHNICIANS = ['Ahmed Khan', 'Ravi Patel', 'Nisha Patel', 'Ramesh Kumar', 'Salim Ahmed', 'Khalid Mansoori', 'Priya Nair'];
+const CURRENT_USER = 'Demo Admin';
+const TECHNICIANS = SAMPLE_TECHNICIANS;
 const KIND_BY_EXT: Record<string, FileKind> = {
   jpg: 'Image', jpeg: 'Image', png: 'Image', gif: 'Image', webp: 'Image', pdf: 'PDF', doc: 'Document', docx: 'Document', txt: 'Document',
   xls: 'Spreadsheet', xlsx: 'Spreadsheet', csv: 'Spreadsheet', m4a: 'Audio', mp3: 'Audio', wav: 'Audio', mp4: 'Video', mov: 'Video',
@@ -133,7 +134,7 @@ export class ServiceRequest implements OnDestroy {
   readonly pageSizes = [10, 25, 50];
   readonly uploadAccept = UPLOAD_EXTS.map((e) => '.' + e).join(',');
 
-  asset: AssetRecord = findAsset('GEN-00045') ?? ASSET_RECORDS[0];
+  asset: AssetRecord = findAsset('AST-0001') ?? ASSET_RECORDS[0];
   data: MaintenanceData = dataFor(this.asset);
   requestId = '';
   tab: Tab = 'details';

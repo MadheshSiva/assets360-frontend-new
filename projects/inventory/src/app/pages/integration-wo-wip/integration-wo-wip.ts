@@ -5,7 +5,7 @@ import {
   ArrowDown, ArrowLeftRight, Boxes, Box, CalendarDays, ChartColumn, ChartLine, Check, CircleCheck, Download, EllipsisVertical, Eye, Link,
   LucideAngularModule, RefreshCw, Search, Wrench, X
 } from 'lucide-angular';
-import { Crumb, MkPageHead, MkToast, Toast, aed, dateLabel, downloadCsv, num, sumBy } from '../../kit';
+import { Crumb, MkPageHead, MkToast, Toast, inr, dateLabel, downloadCsv, num, sumBy } from '../../kit';
 import {
   DESIGN_KPIS, FLOW, MaterialRequest, REQUESTS, SYNC_POOL, Source, TRANSACTIONS, TXN_STATUSES, TXN_TYPES, Txn, TxnStatus, TxnType
 } from './integration-wo-wip.data';
@@ -63,7 +63,7 @@ export class IntegrationWoWipPage {
   protected readonly types = TXN_TYPES;
   protected readonly statuses = TXN_STATUSES;
   protected readonly num = num;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly tabs: { id: Tab; label: string }[] = [
     { id: 'txn', label: 'Integration Transactions' },
     { id: 'wo', label: 'WO Material Requests' },
@@ -273,7 +273,7 @@ export class IntegrationWoWipPage {
   protected exportCsv(): void {
     downloadCsv(
       'wo-wip-transactions',
-      ['Date', 'Source', 'Ref. No.', 'Transaction Type', 'Item Code', 'Item Name', 'Quantity', 'UoM', 'Unit Cost (AED)', 'Total (AED)', 'Status'],
+      ['Date', 'Source', 'Ref. No.', 'Transaction Type', 'Item Code', 'Item Name', 'Quantity', 'UoM', 'Unit Cost (INR)', 'Total (INR)', 'Status'],
       this.filtered().map((t) => [this.dateText(t.date), t.source, t.ref, t.type, t.code, t.name, t.qty, t.uom, t.unitCost.toFixed(2), (t.qty * t.unitCost).toFixed(2), t.status])
     );
     this.toast.show(`Exported ${this.filtered().length} transactions.`);

@@ -37,8 +37,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** Which module owns which kind of record (shown in the ownership table). */
 const OWNERSHIP: { entity: string; example: string; kind: string; owner: string; wip: boolean }[] = [
   { entity: 'CNC machine', example: 'CNC-00123', kind: 'Fixed asset', owner: 'Assets', wip: false },
-  { entity: 'Reusable trolley', example: 'TRL-0045', kind: 'Asset (carrier)', owner: 'Assets', wip: false },
-  { entity: 'BLE tracker', example: 'BLE-0045 on TRL-0045', kind: 'Tracking device', owner: 'IoT & Tracking', wip: false },
+  { entity: 'Reusable trolley', example: 'AST-0017', kind: 'Asset (carrier)', owner: 'Assets', wip: false },
+  { entity: 'BLE tracker', example: 'TAG-0017 on AST-0017', kind: 'Tracking device', owner: 'IoT & Tracking', wip: false },
   { entity: 'Component stock', example: 'IC-MCU-32, CAP-0402-100N', kind: 'Inventory item', owner: 'Inventory', wip: false },
   { entity: 'PCB under assembly', example: 'WIP-B27-0061', kind: 'WIP item / unit', owner: 'WIP / Operations', wip: true },
   { entity: 'Completed PCB', example: 'PCB-CTRL-220, batch B27', kind: 'Finished goods', owner: 'Inventory / ERP', wip: false },

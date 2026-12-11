@@ -91,9 +91,9 @@ export const API_LOGS: ApiLog[] = [
 ];
 
 export const EXPORT_HISTORY: ExportRecord[] = [
-  { id: 'EXP-0842', report: 'Work Order Summary', format: 'Excel', range: '01 Nov 2026 – 20 Nov 2026', by: 'Omar Haddad', at: '27 Nov 2026, 15:40', size: '1.2 MB' },
-  { id: 'EXP-0841', report: 'Asset Utilization Report', format: 'PDF', range: '01 Nov 2026 – 20 Nov 2026', by: 'Rex Kumar', at: '27 Nov 2026, 11:05', size: '840 KB' },
-  { id: 'EXP-0840', report: 'Inspection Status', format: 'CSV', range: '01 Oct 2026 – 31 Oct 2026', by: 'Priya Nair', at: '26 Nov 2026, 17:22', size: '96 KB' }
+  { id: 'EXP-0842', report: 'Work Order Summary', format: 'Excel', range: '01 Nov 2026 – 20 Nov 2026', by: 'Meera Iyer', at: '27 Nov 2026, 15:40', size: '1.2 MB' },
+  { id: 'EXP-0841', report: 'Asset Utilization Report', format: 'PDF', range: '01 Nov 2026 – 20 Nov 2026', by: 'Demo Admin', at: '27 Nov 2026, 11:05', size: '840 KB' },
+  { id: 'EXP-0840', report: 'Inspection Status', format: 'CSV', range: '01 Oct 2026 – 31 Oct 2026', by: 'Isha Verma', at: '26 Nov 2026, 17:22', size: '96 KB' }
 ];
 
 export const DATA_FEEDS: DataFeed[] = [

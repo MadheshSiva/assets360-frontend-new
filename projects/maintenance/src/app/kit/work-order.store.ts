@@ -72,7 +72,7 @@ export function otherCostTotal(c: OtherCost): number {
   return Math.round(c.qty * c.unitCost * 100) / 100;
 }
 
-const sign = (at: string) => ({ signedBy: 'Ahmed Faisal', signedAt: at });
+const sign = (at: string) => ({ signedBy: 'Rohan Desai', signedAt: at });
 
 @Injectable({ providedIn: 'root' })
 export class WorkOrderStore {
@@ -87,7 +87,7 @@ export class WorkOrderStore {
     dueDate: '28 Nov 2026, 18:00',
     actualCompletion: '27 Nov 2026, 16:30',
     assignedTo: 'HVAC Maintenance',
-    technician: 'Ahmed Faisal',
+    technician: 'Rohan Desai',
     sla: '24 Hours',
     location: 'Main Plant › Block A › Chiller Yard'
   };
@@ -109,9 +109,9 @@ export class WorkOrderStore {
   ]);
 
   readonly labor = signal<LaborEntry[]>([
-    { id: 'L1', name: 'Ahmed Faisal', empId: 'EMP-0145', role: 'HVAC Technician', date: '27 Nov 2026', start: '09:00', end: '13:00', rate: 150 },
-    { id: 'L2', name: 'Ramesh Iyer', empId: 'EMP-0188', role: 'Mechanical Technician', date: '27 Nov 2026', start: '09:00', end: '13:00', rate: 120 },
-    { id: 'L3', name: 'Sajid Khan', empId: 'EMP-0210', role: 'Assistant Technician', date: '27 Nov 2026', start: '09:00', end: '13:00', rate: 80 }
+    { id: 'L1', name: 'Rohan Desai', empId: 'EMP-0145', role: 'HVAC Technician', date: '27 Nov 2026', start: '09:00', end: '13:00', rate: 150 },
+    { id: 'L2', name: 'Kabir Shah', empId: 'EMP-0188', role: 'Mechanical Technician', date: '27 Nov 2026', start: '09:00', end: '13:00', rate: 120 },
+    { id: 'L3', name: 'Aarav Mehta', empId: 'EMP-0210', role: 'Assistant Technician', date: '27 Nov 2026', start: '09:00', end: '13:00', rate: 80 }
   ]);
 
   readonly otherCosts = signal<OtherCost[]>([
@@ -120,9 +120,9 @@ export class WorkOrderStore {
     { id: 'O3', item: 'Consumables', category: 'Consumables', description: 'Cleaning chemicals, gasket, sealant, etc.', qty: 1, unitCost: 150 }
   ]);
 
-  /** Spare parts / materials issued to this work order (AED) */
+  /** Spare parts / materials issued to this work order (INR) */
   readonly materialsCost = signal(2_350);
-  /** Planned cost at the time the work order was scheduled (AED) */
+  /** Planned cost at the time the work order was scheduled (INR) */
   readonly estimatedCost = signal(4_850);
 
   readonly laborTotal = computed(() => this.labor().reduce((t, e) => t + laborCost(e), 0));

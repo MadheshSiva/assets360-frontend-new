@@ -120,7 +120,7 @@ export const WEBHOOK_EVENTS = [
   'alert.raised',
   'sync.failed'
 ];
-export const TRANSFORMS = ['None', 'Uppercase', 'Trim', 'Date (ISO 8601)', 'Lookup', 'Currency (AED)', 'Concatenate'];
+export const TRANSFORMS = ['None', 'Uppercase', 'Trim', 'Date (ISO 8601)', 'Lookup', 'Currency (INR)', 'Concatenate'];
 export const STATUSES: IntegrationStatus[] = ['Connected', 'Active', 'Warning', 'Disabled'];
 
 /** Minutes between scheduled syncs, used for "Next Sync". 0 = not scheduled. */
@@ -262,7 +262,7 @@ function logsFor(rs: SyncRun[], testAgo: number, testPassed: boolean): LogEntry[
       message: testPassed ? 'Credential test passed (TLS 1.3)' : 'Credential test failed: invalid_client',
       actor: 'Sarah Ahmed'
     },
-    { id: nextId('LOG'), at: ago(testAgo + 4320), level: 'Info', event: 'Configuration updated', message: 'Sync frequency updated', actor: 'Omar Hassan' }
+    { id: nextId('LOG'), at: ago(testAgo + 4320), level: 'Info', event: 'Configuration updated', message: 'Sync frequency updated', actor: 'Rohan Desai' }
   ];
   return [...fromRuns, ...extra].sort((a, b) => b.at.localeCompare(a.at));
 }

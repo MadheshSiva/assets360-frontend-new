@@ -50,7 +50,7 @@ export interface Delegation {
   status: 'Active' | 'Scheduled' | 'Ended';
 }
 
-export const CURRENT_USER = 'Rex Kumar';
+export const CURRENT_USER = 'Demo Admin';
 
 /** KPI figures from the design that are not derivable from the list on screen */
 export const APPROVAL_KPI_BASE = {
@@ -66,13 +66,13 @@ export const STATUSES: ApprovalStatus[] = ['Pending', 'Approved', 'Rejected', 'S
 
 /** Who acts on each approval stage (Team Approvals tab) */
 export const STAGE_APPROVERS: Record<string, string> = {
-  'Manager Approval': 'Rex Kumar',
+  'Manager Approval': 'Demo Admin',
   'Finance Approval': 'Divya Prakash',
   'Store Approval': 'Mohammed Faisal',
   'HOD Approval': 'Sanjay Menon',
-  'Management Approval': 'Ahmed Al Mansoori',
+  'Management Approval': 'Aarav Mehta',
   'QA Approval': 'Neha Joseph',
-  'Compliance Approval': 'Fatima Noor'
+  'Compliance Approval': 'Neha Kulkarni'
 };
 
 function trail(requester: string, submitted: string, stage: string): TrailEntry[] {
@@ -150,7 +150,7 @@ export function seedApprovals(): ApprovalRequest[] {
     const n = 864 - i;
     return {
       id: `WF-000${n}`, title, module, workflow, requester, submitted, priority, stage, agingHrs,
-      refLabel: 'Request No.', refNo: `REQ-2026-0${n}`, asset: '—', requestType: workflow, location: 'Head Office',
+      refLabel: 'Request No.', refNo: `REQ-2026-0${n}`, asset: '—', requestType: workflow, location: 'Tech Park Office',
       requiredBy: '05 Dec 2026', cost: 0, description: `${title} raised by ${requester}.`
     };
   });
@@ -158,11 +158,11 @@ export function seedApprovals(): ApprovalRequest[] {
 }
 
 export const SEED_HISTORY: HistoryEntry[] = [
-  { id: 'WF-000861', title: 'HVAC Filter Replacement Approval', action: 'Approved', by: 'Rex Kumar', at: '26 Nov 2026 18:10', comment: 'Approved as per PM plan.' },
+  { id: 'WF-000861', title: 'HVAC Filter Replacement Approval', action: 'Approved', by: 'Demo Admin', at: '26 Nov 2026 18:10', comment: 'Approved as per PM plan.' },
   { id: 'WF-000858', title: 'Office Furniture Purchase', action: 'Rejected', by: 'Divya Prakash', at: '26 Nov 2026 12:45', comment: 'Not in current budget.' },
-  { id: 'WF-000855', title: 'Water Tank Cleaning Work Order', action: 'Approved', by: 'Rex Kumar', at: '25 Nov 2026 16:20', comment: '' },
+  { id: 'WF-000855', title: 'Water Tank Cleaning Work Order', action: 'Approved', by: 'Demo Admin', at: '25 Nov 2026 16:20', comment: '' },
   { id: 'WF-000852', title: 'UPS Battery Replacement', action: 'Sent Back', by: 'Sanjay Menon', at: '25 Nov 2026 10:05', comment: 'Attach vendor quotation.' },
-  { id: 'WF-000849', title: 'Elevator Modernisation CAPEX', action: 'Approved', by: 'Ahmed Al Mansoori', at: '24 Nov 2026 15:40', comment: 'Proceed with phase 1.' }
+  { id: 'WF-000849', title: 'Elevator Modernisation CAPEX', action: 'Approved', by: 'Aarav Mehta', at: '24 Nov 2026 15:40', comment: 'Proceed with phase 1.' }
 ];
 
 export const SEED_DELEGATIONS: Delegation[] = [
@@ -170,4 +170,4 @@ export const SEED_DELEGATIONS: Delegation[] = [
   { to: 'Sanjay Menon', scope: 'All Workflows', from: '2026-11-02', until: '2026-11-06', reason: 'Business travel', status: 'Ended' }
 ];
 
-export const DELEGATES = ['Divya Prakash', 'Sanjay Menon', 'Mohammed Faisal', 'Neha Joseph', 'Fatima Noor', 'Ahmed Al Mansoori'];
+export const DELEGATES = ['Divya Prakash', 'Sanjay Menon', 'Mohammed Faisal', 'Neha Joseph', 'Neha Kulkarni', 'Aarav Mehta'];

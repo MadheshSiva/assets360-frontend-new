@@ -322,7 +322,7 @@ export class SpareParts {
     this.selectedNo = p.partNo;
     this.issueForm = null;
     this.activity.emit(`Spare part issued (${p.name})`);
-    this.notify.emit(`${qty} × ${p.name} issued to ${wo.id} (AED ${(qty * p.unitCost).toLocaleString()}).`);
+    this.notify.emit(`${qty} × ${p.name} issued to ${wo.id} (INR ${(qty * p.unitCost).toLocaleString()}).`);
   }
 
   openRequest(p?: SparePart): void {
@@ -371,8 +371,8 @@ export class SpareParts {
     const rows = this.usageRows
       .filter((r) => !this.checked.size || this.checked.has(r.part.partNo))
       .map((r, i) => ({
-        '#': i + 1, 'Part Number': r.part.partNo, 'Part Name': r.part.name, Category: r.part.category, 'Used Qty': r.qty, 'Unit Cost (AED)': r.avgCost,
-        'Total Cost (AED)': r.total, 'Last Used Date': r.lastUsed, 'Related WO': r.lastWo, Stock: isStocked(r.part) ? this.status(r.part) : 'Non-stock',
+        '#': i + 1, 'Part Number': r.part.partNo, 'Part Name': r.part.name, Category: r.part.category, 'Used Qty': r.qty, 'Unit Cost (INR)': r.avgCost,
+        'Total Cost (INR)': r.total, 'Last Used Date': r.lastUsed, 'Related WO': r.lastWo, Stock: isStocked(r.part) ? this.status(r.part) : 'Non-stock',
       }));
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'Parts Usage');

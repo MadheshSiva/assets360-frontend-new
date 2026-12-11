@@ -17,10 +17,10 @@ export const INVENTORY_MANAGER: RoleBoard = {
   filters: bannerFilters('user', ALL_SITES),
   kpis: [
     { label: 'Total Items', value: '12,840', icon: Boxes, tone: 'blue', delta: '+3.2%' },
-    { label: 'Total Stock Value', value: 'AED 6.48M', icon: Boxes, tone: 'blue', delta: '+2.9%' },
+    { label: 'Total Stock Value', value: 'INR 6.48M', icon: Boxes, tone: 'blue', delta: '+2.9%' },
     { label: 'Low Stock Items', value: '320', icon: ClipboardList, tone: 'blue', delta: '+18.5%', good: false },
     { label: 'Out of Stock Items', value: '48', icon: TriangleAlert, tone: 'red', delta: '+9.1%', good: false },
-    { label: 'Pending Purchase Orders', value: '62', icon: ShoppingCart, tone: 'blue', extra: 'AED 1.24M' },
+    { label: 'Pending Purchase Orders', value: '62', icon: ShoppingCart, tone: 'blue', extra: 'INR 1.24M' },
     { label: 'Inventory Turnover', value: '4.2x', icon: Box, tone: 'purple', delta: '+0.6x' },
   ],
   panels: [
@@ -48,12 +48,12 @@ export const INVENTORY_MANAGER: RoleBoard = {
     {
       title: 'Stock Value by Category', icon: ChartColumn, span: 4,
       widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Spare Parts', value: 'AED 2.14M (33.0%)', pct: 100 },
-        { label: 'Consumables', value: 'AED 1.32M (20.4%)', pct: 67 },
-        { label: 'Tools & Instruments', value: 'AED 0.96M (14.8%)', pct: 50 },
-        { label: 'Maintenance Supplies', value: 'AED 0.72M (11.1%)', pct: 38 },
-        { label: 'IT & Network', value: 'AED 0.68M (10.5%)', pct: 35 },
-        { label: 'Other Items', value: 'AED 0.66M (10.2%)', pct: 33 },
+        { label: 'Spare Parts', value: 'INR 2.14M (33.0%)', pct: 100 },
+        { label: 'Consumables', value: 'INR 1.32M (20.4%)', pct: 67 },
+        { label: 'Tools & Instruments', value: 'INR 0.96M (14.8%)', pct: 50 },
+        { label: 'Maintenance Supplies', value: 'INR 0.72M (11.1%)', pct: 38 },
+        { label: 'IT & Network', value: 'INR 0.68M (10.5%)', pct: 35 },
+        { label: 'Other Items', value: 'INR 0.66M (10.2%)', pct: 33 },
       ] }],
     },
     {
@@ -89,7 +89,7 @@ export const INVENTORY_MANAGER: RoleBoard = {
       widgets: [{ kind: 'alerts', items: [
         { icon: TriangleAlert, tone: 'red', strong: '48', text: 'items are out of stock – immediate action required' },
         { icon: CircleAlert, tone: 'amber', strong: '320', text: 'items are below minimum stock level' },
-        { icon: Info, tone: 'blue', strong: '4', text: 'purchase orders are overdue (AED 0.32M)' },
+        { icon: Info, tone: 'blue', strong: '4', text: 'purchase orders are overdue (INR 0.32M)' },
         { icon: Truck, tone: 'blue', strong: '6', text: 'purchase orders expected in next 7 days' },
         { icon: RefreshCw, tone: 'blue', strong: '1,132', text: 'items are reserved for work orders' },
       ] }],

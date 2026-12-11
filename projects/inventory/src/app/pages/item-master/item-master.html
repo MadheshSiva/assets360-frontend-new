@@ -263,13 +263,13 @@
           }
           @case ('pricing') {
             <dl class="kvs pricing">
-              <dt>Unit Price</dt><dd class="strong">{{ aed(s.unitPrice, 2) }} / {{ s.uom }}</dd>
+              <dt>Unit Price</dt><dd class="strong">{{ inr(s.unitPrice, 2) }} / {{ s.uom }}</dd>
               <dt>Valuation Method</dt><dd>Weighted Average</dd>
-              <dt>Stock Value</dt><dd class="strong">{{ aed(s.stock * s.unitPrice, 2) }}</dd>
-              <dt>Reserved Value</dt><dd>{{ aed(s.reserved * s.unitPrice, 2) }}</dd>
-              <dt>On Order Value</dt><dd>{{ aed(s.onOrder * s.unitPrice, 2) }}</dd>
-              <dt>Reorder Value</dt><dd>{{ aed(s.reorderQty * s.unitPrice, 2) }} ({{ num(s.reorderQty) }} {{ s.uom }})</dd>
-              <dt>Currency</dt><dd>AED</dd>
+              <dt>Stock Value</dt><dd class="strong">{{ inr(s.stock * s.unitPrice, 2) }}</dd>
+              <dt>Reserved Value</dt><dd>{{ inr(s.reserved * s.unitPrice, 2) }}</dd>
+              <dt>On Order Value</dt><dd>{{ inr(s.onOrder * s.unitPrice, 2) }}</dd>
+              <dt>Reorder Value</dt><dd>{{ inr(s.reorderQty * s.unitPrice, 2) }} ({{ num(s.reorderQty) }} {{ s.uom }})</dd>
+              <dt>Currency</dt><dd>INR</dd>
             </dl>
             <button type="button" class="btn btn-sm btn-accent-outline" (click)="openEdit()"><lucide-icon [img]="icons.Pencil" [size]="15" />Edit pricing</button>
           }
@@ -389,7 +389,7 @@
         <div class="field"><label class="field-label">Reorder Qty</label><input class="control" type="number" min="0" [(ngModel)]="form.reorderQty" placeholder="2 × reorder level" /></div>
         <div class="field"><label class="field-label">Lead Time (days)</label><input class="control" type="number" min="0" [(ngModel)]="form.leadDays" /></div>
         <div class="field">
-          <label class="field-label">Unit Price (AED)</label>
+          <label class="field-label">Unit Price (INR)</label>
           <input class="control" type="number" min="0" step="0.01" [(ngModel)]="form.unitPrice" [class.invalid]="submitted() && formErrors().unitPrice" />
           @if (submitted() && formErrors().unitPrice) { <span class="field-error">{{ formErrors().unitPrice }}</span> }
         </div>

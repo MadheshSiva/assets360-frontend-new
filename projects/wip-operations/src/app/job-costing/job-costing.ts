@@ -43,11 +43,12 @@ import {
   MachineLine,
   MaterialLine
 } from './job-costing.data';
+import { rdm } from '../shared/wip-dates';
 
 type Band = 'Under' | 'On budget' | 'Over';
 type DrawerTab = 'breakdown' | 'lines' | 'variance';
 
-/** Cost figures for one line or element (AED) */
+/** Cost figures for one line or element (INR) */
 interface Calc {
   /** Estimate for the full job (standard x planned qty) */
   budget: number;
@@ -277,7 +278,7 @@ export class JobCosting implements OnDestroy {
 
   // ===== State =====
   readonly costs = signal<JobCost[]>(JOB_COSTS.map((c) => ({ ...c })));
-  readonly lastCalc = signal('18-Nov-2026 08:30');
+  readonly lastCalc = signal(rdm('18-Nov-2026 08:30'));
   readonly fJob = signal('');
   readonly fStatus = signal('');
   readonly fWc = signal('');
@@ -403,14 +404,14 @@ export class JobCosting implements OnDestroy {
   // ===== Template helpers =====
 
   aed(n: number): string {
-    return 'AED ' + Math.round(n).toLocaleString('en-US');
+    return 'INR ' + Math.round(n).toLocaleString('en-US');
   }
   aed2(n: number): string {
     return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   signed(n: number): string {
     const r = Math.round(n);
-    return (r > 0 ? '+' : r < 0 ? '−' : '') + 'AED ' + Math.abs(r).toLocaleString('en-US');
+    return (r > 0 ? '+' : r < 0 ? '−' : '') + 'INR ' + Math.abs(r).toLocaleString('en-US');
   }
   pctS(n: number): string {
     return (n > 0.05 ? '+' : n < -0.05 ? '−' : '') + Math.abs(n).toFixed(1) + '%';
@@ -470,7 +471,7 @@ export class JobCosting implements OnDestroy {
   }
 
   exportCsv(): void {
-    const head = ['Job', 'Name', 'Template', 'Period', 'Planned Qty', 'Completed Qty', 'UoM', 'Estimated (AED)', 'Actual to date (AED)', 'Committed (AED)', 'Remaining (AED)', 'EAC (AED)', 'Variance (AED)', 'Variance %', 'Cost per unit (AED)', '% Complete', 'Cost status'];
+    const head = ['Job', 'Name', 'Template', 'Period', 'Planned Qty', 'Completed Qty', 'UoM', 'Estimated (INR)', 'Actual to date (INR)', 'Committed (INR)', 'Remaining (INR)', 'EAC (INR)', 'Variance (INR)', 'Variance %', 'Cost per unit (INR)', '% Complete', 'Cost status'];
     const lines = this.rows().map((r) =>
       [r.code, r.name, r.templateCode, r.c.period, r.plannedQty, r.c.completedQty, r.uom, r.budget.toFixed(2), r.actual.toFixed(2), r.c.committed.toFixed(2), r.remaining.toFixed(2), r.eac.toFixed(2), r.variance.toFixed(2), r.variancePct.toFixed(1), r.cpu === null ? '' : r.cpu.toFixed(2), r.c.pctComplete, r.c.status]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)

@@ -123,7 +123,7 @@
           <dt>Site</dt><dd>{{ campus }}</dd>
           <dt>Geofences</dt><dd><ng-container *ngIf="geofencesHere.length; else noGf"><span *ngFor="let g of geofencesHere" class="gf-pill">Inside {{ g }}</span></ng-container><ng-template #noGf><span class="muted">Outside all geofences</span></ng-template></dd>
           <dt *ngIf="enteredAt">Entered</dt><dd *ngIf="enteredAt">{{ enteredAt }}</dd>
-          <dt>Position</dt><dd class="mono"><ng-container *ngIf="position as p">{{ fmtCoord(p[1]) }}, {{ fmtCoord(p[0]) }}</ng-container><small *ngIf="a.id === 'FL-008'" class="muted block">Moving · updates every second</small></dd>
+          <dt>Position</dt><dd class="mono"><ng-container *ngIf="position as p">{{ fmtCoord(p[1]) }}, {{ fmtCoord(p[0]) }}</ng-container><small *ngIf="a.id === 'AST-0012'" class="muted block">Moving · updates every second</small></dd>
           <dt>Nearest gateway</dt><dd><ng-container *ngIf="nearestGateway as g">{{ g.id }} · {{ g.m }} m</ng-container></dd>
           <dd class="kv-wide"><button type="button" class="btn btn-outline btn-sm" (click)="centerSelected()"><lucide-icon [img]="icons.Locate" [size]="15"></lucide-icon>Centre on map</button></dd>
         </dl>

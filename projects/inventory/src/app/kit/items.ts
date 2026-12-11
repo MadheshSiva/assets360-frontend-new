@@ -11,7 +11,7 @@ export interface CatalogItem {
   uom: string;
   category: string;
   type: 'Spare Part' | 'Consumable';
-  /** Default unit cost (AED) when a page adds the item */
+  /** Default unit cost (INR) when a page adds the item */
   unitCost: number;
   icon: LucideIconData;
 }

@@ -32,6 +32,7 @@ import {
 } from 'lucide-angular';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { JobOrder, OrderStatus, Priority } from './job-order.model';
+import { rd } from '../shared/wip-dates';
 
 type DetailTab = 'overview' | 'tasks' | 'resources' | 'materials' | 'progress' | 'issues' | 'permits' | 'attachments' | 'costs' | 'history';
 
@@ -59,19 +60,19 @@ const ORDERS: JobOrder[] = [
   mk({
     code: 'JO-000784', name: 'Conveyor Line Changeover', templateCode: 'JOB-TMP-006', templateName: 'Equipment Changeover (CoC)', operationType: 'Changeover',
     category: 'Production', assetCode: 'CNC-00123', assetName: 'CNC Machine', location: 'Production Line A', priority: 'High',
-    plannedStart: '2026-11-10T08:00', plannedEnd: '2026-11-10T16:00', actualStart: '2026-11-10T08:05', progress: 75, status: 'In Progress',
+    plannedStart: rd('2026-11-10T08:00'), plannedEnd: rd('2026-11-10T16:00'), actualStart: rd('2026-11-10T08:05'), progress: 75, status: 'In Progress',
     description: 'Changeover of production line including cleaning, setup, calibration and first-article validation.',
     estHours: 8, elapsedHours: 6.33, slaHours: 8, tasksDone: 6, tasksTotal: 8, tasksInProgress: 1, tasksNotStarted: 1, issues: 0,
-    team: 'Production Team – A', assignedTo: 'Ahmed Khan (Team Lead)', supportingTeam: '3 Members',
+    team: 'Production Team – A', assignedTo: 'Aarav Mehta (Team Lead)', supportingTeam: '3 Members',
     resources: '2 Technicians, 1 Operator', materials: '3 Items (1 Issued, 2 Pending)', tools: 'Changeover Kit, Calibration Tool',
     workOrder: 'WO-02456', linkedIssue: '', estCost: 1250, actualCost: 940, stage: 2,
-    createdAt: '2026-11-10T07:45', assignedAt: '2026-11-10T07:50',
+    createdAt: rd('2026-11-10T07:45'), assignedAt: rd('2026-11-10T07:50'),
     remarks: 'Changeover in progress. Calibration completed. Awaiting first-article validation.',
   }),
-  mk({ code: 'JO-000783', name: 'Batch Processing – Lot B27', templateCode: 'JOB-TMP-002', assetCode: 'MIX-00456', location: 'Processing Area', priority: 'Medium', plannedStart: '2026-11-10T10:00', plannedEnd: '2026-11-10T18:00', progress: 40, status: 'In Progress', stage: 2 }),
-  mk({ code: 'JO-000782', name: 'Quality Inspection – Batch B27', templateCode: 'JOB-TMP-004', assetCode: 'INS-00211', location: 'QC Lab', priority: 'High', plannedStart: '2026-11-09T14:00', plannedEnd: '2026-11-10T12:00', progress: 0, status: 'Not Started' }),
-  mk({ code: 'JO-000781', name: 'Material Replenishment', templateCode: 'JOB-TMP-003', assetCode: 'WH-00012', location: 'Main Warehouse', priority: 'Medium', plannedStart: '2026-11-09T09:00', plannedEnd: '2026-11-09T17:00', progress: 100, status: 'Completed', stage: 4 }),
-  mk({ code: 'JO-000780', name: 'Packaging & Dispatch – Lot A15', templateCode: 'JOB-TMP-005', assetCode: 'PKG-00890', location: 'Packaging Line', priority: 'Low', plannedStart: '2026-11-08T08:00', plannedEnd: '2026-11-08T16:00', progress: 100, status: 'Completed', stage: 4 }),
+  mk({ code: 'JO-000783', name: 'Batch Processing – Lot B27', templateCode: 'JOB-TMP-002', assetCode: 'MIX-00456', location: 'Processing Area', priority: 'Medium', plannedStart: rd('2026-11-10T10:00'), plannedEnd: rd('2026-11-10T18:00'), progress: 40, status: 'In Progress', stage: 2 }),
+  mk({ code: 'JO-000782', name: 'Quality Inspection – Batch B27', templateCode: 'JOB-TMP-004', assetCode: 'INS-00211', location: 'QC Lab', priority: 'High', plannedStart: rd('2026-11-09T14:00'), plannedEnd: rd('2026-11-10T12:00'), progress: 0, status: 'Not Started' }),
+  mk({ code: 'JO-000781', name: 'Material Replenishment', templateCode: 'JOB-TMP-003', assetCode: 'WH-00012', location: 'Main Warehouse', priority: 'Medium', plannedStart: rd('2026-11-09T09:00'), plannedEnd: rd('2026-11-09T17:00'), progress: 100, status: 'Completed', stage: 4 }),
+  mk({ code: 'JO-000780', name: 'Packaging & Dispatch – Lot A15', templateCode: 'JOB-TMP-005', assetCode: 'PKG-00890', location: 'Packaging Line', priority: 'Low', plannedStart: rd('2026-11-08T08:00'), plannedEnd: rd('2026-11-08T16:00'), progress: 100, status: 'Completed', stage: 4 }),
 ];
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -108,7 +109,7 @@ export class JobOrders implements OnDestroy {
   fStatus = '';
   fOperation = '';
   fCategory = '';
-  fFrom = '2026-10-01';
+  fFrom = rd('2026-10-01');
   fTo = isoDate(new Date());
   view: 'list' | 'grid' = 'list';
   selected = new Set<string>();
@@ -170,7 +171,7 @@ export class JobOrders implements OnDestroy {
 
   resetFilters(): void {
     this.search = this.fStatus = this.fOperation = this.fCategory = '';
-    this.fFrom = '2026-10-01';
+    this.fFrom = rd('2026-10-01');
     this.fTo = isoDate(new Date());
   }
 
@@ -241,7 +242,7 @@ export class JobOrders implements OnDestroy {
     return `${pad(Math.floor(m / 60))}:${pad(m % 60)} hrs`;
   }
   remaining(o: JobOrder): number { return Math.max(0, o.estHours - o.elapsedHours); }
-  money(n: number): string { return `AED ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+  money(n: number): string { return `INR ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
   /** stroke offset for the progress ring (r=52) */
   ring(p: number): number { return 2 * Math.PI * 52 * (1 - p / 100); }
   readonly ringLen = 2 * Math.PI * 52;

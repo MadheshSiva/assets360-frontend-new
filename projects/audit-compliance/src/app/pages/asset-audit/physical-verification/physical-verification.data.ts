@@ -1,4 +1,4 @@
-/** Sample data of the Physical Verification page: the 1,250 in-scope assets of campaign AUD-2026-001 (HQ – Dubai) */
+/** Sample data of the Physical Verification page: the 1,250 in-scope assets of campaign AUD-2026-001 (Riverside Plant) */
 import { ASSET_TEMPLATES, AssetKind, HQ_LOCATIONS, PEOPLE, assetId, seededRandom, shuffled } from '../aa1-common';
 
 export type VerifyStatus = 'Verified' | 'Variance' | 'Not Found' | 'Not Checked' | 'Not Applicable';
@@ -30,7 +30,7 @@ export const AUDIT_CAMPAIGNS = [
   'AUD-2026-003 – Critical Equipment Audit'
 ];
 
-export const SITE = 'HQ - Dubai';
+export const SITE = 'Riverside Plant';
 
 const a = (
   n: number, name: string, kind: AssetKind, category: string, location: string, serial: string, assignedTo: string, status: VerifyStatus,
@@ -38,17 +38,17 @@ const a = (
 ): VerifyAsset => ({ id: assetId(n), name, kind, category, location, serial, assignedTo, status, verifiedOn, verifiedBy, remarks, evidence });
 
 const FIRST: VerifyAsset[] = [
-  a(567, 'Laptop Dell Latitude 7440', 'laptop', 'IT Equipment', 'IT - Floor 16', 'CN-8F3KX4', 'Ahmed Ali', 'Verified', '2026-11-27T10:24', 'Rex Kumar', '',
+  a(567, 'Laptop Dell Latitude 7440', 'laptop', 'IT Equipment', 'IT - Floor 16', 'CN-8F3KX4', 'Rohan Desai', 'Verified', '2026-11-27T10:24', 'Demo Admin', '',
     [{ name: 'asset-tag.jpg', kind: 'tag' }, { name: 'laptop-front.jpg', kind: 'asset' }]),
-  a(568, 'Monitor 27"', 'monitor', 'IT Equipment', 'IT - Floor 16', 'MN-27Q7781', 'Ahmed Ali', 'Verified', '2026-11-27T10:31', 'Rex Kumar'),
-  a(569, 'Printer HP MFP 4301', 'printer', 'IT Equipment', 'Admin - Floor 16', 'PHB-4301-22', 'Admin Team', 'Variance', '2026-11-27T10:46', 'Rex Kumar',
+  a(568, 'Monitor 27"', 'monitor', 'IT Equipment', 'IT - Floor 16', 'MN-27Q7781', 'Rohan Desai', 'Verified', '2026-11-27T10:31', 'Demo Admin'),
+  a(569, 'Printer HP MFP 4301', 'printer', 'IT Equipment', 'Admin - Floor 16', 'PHB-4301-22', 'Admin Team', 'Variance', '2026-11-27T10:46', 'Demo Admin',
     'Toner drawer damaged; serial label partly unreadable.'),
-  a(570, 'Office Chair – Ergonomic', 'chair', 'Furniture', 'Admin - Floor 16', 'FC-ERG-0570', 'Sara Khan', 'Verified', '2026-11-27T10:52', 'Rex Kumar'),
-  a(571, 'Workstation Desk 1200', 'desk', 'Furniture', 'Admin - Floor 16', 'FD-1200-0571', 'Sara Khan', 'Verified', '2026-11-27T10:55', 'Rex Kumar'),
-  a(572, 'Projector Epson X12', 'projector', 'Audio Visual', 'Meeting Room 1', 'EPX12-55821', 'Facility Team', 'Not Found', '2026-11-27T11:08', 'Rex Kumar',
+  a(570, 'Office Chair – Ergonomic', 'chair', 'Furniture', 'Admin - Floor 16', 'FC-ERG-0570', 'Isha Verma', 'Verified', '2026-11-27T10:52', 'Demo Admin'),
+  a(571, 'Workstation Desk 1200', 'desk', 'Furniture', 'Admin - Floor 16', 'FD-1200-0571', 'Isha Verma', 'Verified', '2026-11-27T10:55', 'Demo Admin'),
+  a(572, 'Projector Epson X12', 'projector', 'Audio Visual', 'Meeting Room 1', 'EPX12-55821', 'Facility Team', 'Not Found', '2026-11-27T11:08', 'Demo Admin',
     'Not in Meeting Room 1; facility team to check storage.'),
-  a(573, 'Wi-Fi Access Point', 'wifi', 'Network', 'IT - IDF 16-A', 'AP-515-9921', 'IT Team', 'Verified', '2026-11-27T11:20', 'Rex Kumar'),
-  a(574, 'Network Switch 48-Port', 'switch', 'Network', 'IT - IDF 16-A', 'SW-48P-7710', 'IT Team', 'Verified', '2026-11-27T11:24', 'Rex Kumar')
+  a(573, 'Wi-Fi Access Point', 'wifi', 'Network', 'IT - IDF 16-A', 'AP-515-9921', 'IT Team', 'Verified', '2026-11-27T11:20', 'Demo Admin'),
+  a(574, 'Network Switch 48-Port', 'switch', 'Network', 'IT - IDF 16-A', 'SW-48P-7710', 'IT Team', 'Verified', '2026-11-27T11:24', 'Demo Admin')
 ];
 
 /** Design totals: 1,250 in scope · 1,025 verified · 56 variance · 38 not found · 131 not checked */
@@ -63,7 +63,7 @@ function generate(): VerifyAsset[] {
     (Object.keys(left) as (keyof typeof left)[]).flatMap((s) => Array.from({ length: left[s] }, () => s as VerifyStatus)),
     rand
   );
-  const auditors = ['Rex Kumar', 'Ahmed Ali', 'Priya Nair'];
+  const auditors = ['Demo Admin', 'Rohan Desai', 'Isha Verma'];
   return statuses.map((status, i) => {
     const t = ASSET_TEMPLATES[Math.floor(rand() * ASSET_TEMPLATES.length)]!;
     const n = 575 + i;

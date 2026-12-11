@@ -128,7 +128,7 @@ const SEEDS: Seed[] = [
   ['asset', 'purchase_order_no', 'Purchase Order No.', 'Text', G_FINANCIAL, false, { searchable: true }],
   ['asset', 'insured', 'Insured', 'Checkbox', G_FINANCIAL, false, { defaultValue: 'false', status: 'Inactive' }],
   ['asset', 'depreciation_method', 'Depreciation Method', 'Dropdown', G_FINANCIAL, false, { options: ['Straight Line', 'Declining Balance', 'Units of Production'] }],
-  ['asset', 'purchase_cost', 'Purchase Cost (AED)', 'Number', G_FINANCIAL, false],
+  ['asset', 'purchase_cost', 'Purchase Cost (INR)', 'Number', G_FINANCIAL, false],
   ['asset', 'maintenance_frequency', 'Maintenance Frequency', 'Dropdown', G_MAINTENANCE, false, { options: ['Weekly', 'Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'] }],
   ['asset', 'last_service_date', 'Last Service Date', 'Date', G_MAINTENANCE, false],
   ['asset', 'next_service_date', 'Next Service Date', 'Date', G_MAINTENANCE, false],

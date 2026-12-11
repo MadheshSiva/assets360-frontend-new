@@ -33,7 +33,7 @@ export const MANUFACTURER_COUNTRIES: ManufacturerCountry[] = [
   { name: 'Latvia', flag: '🇱🇻', dial: '+371' },
   { name: 'Netherlands', flag: '🇳🇱', dial: '+31' },
   { name: 'India', flag: '🇮🇳', dial: '+91' },
-  { name: 'United Arab Emirates', flag: '🇦🇪', dial: '+971' }
+  { name: 'United Arab Emirates', flag: '🇦🇪', dial: '+91' }
 ];
 
 export const PAYMENT_TERMS: PaymentTerms[] = ['Advance', 'Net 15', 'Net 30', 'Net 45', 'Net 60'];
@@ -164,14 +164,14 @@ function record(i: number, name: string, code: string, country: string, contact:
     supportPhone: phone,
     standardWarrantyMonths: [12, 24, 36][i % 3],
     slaResponseHours: [4, 8, 24, 48][i % 4],
-    defaultCurrency: country === 'USA' ? 'USD - US Dollar' : 'AED - UAE Dirham',
+    defaultCurrency: country === 'USA' ? 'USD - US Dollar' : 'INR - Indian Rupee',
     paymentTerms: (['Net 30', 'Net 45', 'Net 60', 'Net 30'] as PaymentTerms[])[i % 4],
     preferred: i < 10 || i % 4 === 0,
     warrantyRegistration: i % 3 !== 2,
     autoCreateWarranty: true,
     documents: 1 + ((i * 3) % 7),
     createdOn: i === 0 ? '2024-01-12T10:30' : stamp(i * 5),
-    createdBy: i === 0 ? 'Rex Kumar' : ['Rex Kumar', 'Aisha Rahman', 'Karthik R'][i % 3],
+    createdBy: i === 0 ? 'Demo Admin' : ['Demo Admin', 'Isha Verma', 'Rohan Desai'][i % 3],
     updatedOn: i === 0 ? '2026-10-15T14:45' : stamp(i * 5 + 180 + (i % 40) * 4)
   };
 }
@@ -243,7 +243,7 @@ export function blankManufacturer(): ManufacturerRecord {
     supportPhone: '',
     standardWarrantyMonths: 12,
     slaResponseHours: 24,
-    defaultCurrency: 'AED - UAE Dirham',
+    defaultCurrency: 'INR - Indian Rupee',
     paymentTerms: 'Net 30',
     preferred: false,
     warrantyRegistration: true,

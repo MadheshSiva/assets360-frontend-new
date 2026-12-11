@@ -31,6 +31,7 @@ import {
 } from 'lucide-angular';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { Evidence, LogStatus, ProgressEntry, ProgressJob } from './progress-log.model';
+import { rd } from '../shared/wip-dates';
 
 type DetailTab = 'overview' | 'entries' | 'stages' | 'tasks' | 'resources' | 'issues' | 'attachments' | 'history';
 
@@ -67,22 +68,22 @@ function job(p: Pick<ProgressJob, 'code' | 'title' | 'process' | 'plannedStart' 
 /** Demo progress logs, kept in memory until the WIP API is wired up. */
 const JOBS: ProgressJob[] = [
   job({
-    code: 'JO-000784', title: 'Conveyor Changeover', process: 'Production', asset: 'MTR-001 – Conveyor Motor', location: 'Production Line A', owner: 'Vijith Kumar',
-    plannedStart: '2026-11-10', plannedEnd: '2026-11-18', progress: 72, status: 'On Track', lastUpdate: '2026-11-17T14:25',
+    code: 'JO-000784', title: 'Conveyor Changeover', process: 'Production', asset: 'MTR-001 – Conveyor Motor', location: 'Production Line A', owner: 'Vikram Joshi',
+    plannedStart: rd('2026-11-10'), plannedEnd: rd('2026-11-18'), progress: 72, status: 'On Track', lastUpdate: rd('2026-11-17T14:25'),
     stage: 2, stagePct: [100, 100, 60, 0, 0], tasksDone: 12, tasksInProgress: 4, tasksPending: 2,
     entries: [
-      { at: '2026-11-17T14:25', stage: 'Installation', task: 'Conveyor Fitment', progress: 72, remarks: 'Conveyor aligned, final fixing in progress.', by: 'VK' },
-      { at: '2026-11-17T11:05', stage: 'Installation', task: 'Alignment', progress: 60, remarks: 'Alignment completed.', by: 'VK' },
-      { at: '2026-11-16T16:20', stage: 'Dismantling', task: '', progress: 100, remarks: 'Old conveyor removed.', by: 'AK' },
-      { at: '2026-11-16T10:10', stage: 'Preparation', task: 'Site Setup', progress: 100, remarks: 'Area cleared and tools mobilized.', by: 'AK' },
-      { at: '2026-11-12T09:00', stage: 'Preparation', task: 'Site Setup', progress: 25, remarks: 'Materials received.', by: 'AK' },
+      { at: rd('2026-11-17T14:25'), stage: 'Installation', task: 'Conveyor Fitment', progress: 72, remarks: 'Conveyor aligned, final fixing in progress.', by: 'VK' },
+      { at: rd('2026-11-17T11:05'), stage: 'Installation', task: 'Alignment', progress: 60, remarks: 'Alignment completed.', by: 'VK' },
+      { at: rd('2026-11-16T16:20'), stage: 'Dismantling', task: '', progress: 100, remarks: 'Old conveyor removed.', by: 'AK' },
+      { at: rd('2026-11-16T10:10'), stage: 'Preparation', task: 'Site Setup', progress: 100, remarks: 'Area cleared and tools mobilized.', by: 'AK' },
+      { at: rd('2026-11-12T09:00'), stage: 'Preparation', task: 'Site Setup', progress: 25, remarks: 'Materials received.', by: 'AK' },
     ],
     evidence: [{ kind: 'video', label: 'Fitment walkthrough' }, { kind: 'photo', label: 'Line overview' }, { kind: 'photo', label: 'Conveyor belt' }],
   }),
-  job({ code: 'JO-000783', title: 'HVAC Filter Replacement', process: 'Maintenance', asset: 'HVAC-00231', location: 'Plant Room', owner: 'Sana Iqbal', plannedStart: '2026-11-12', plannedEnd: '2026-11-17', progress: 100, status: 'Completed', lastUpdate: '2026-11-17T11:10' }),
-  job({ code: 'JO-000782', title: 'QC Inspection – Line A', process: 'Inspection', asset: 'INS-00211', location: 'QC Lab', owner: 'Ravi Menon', plannedStart: '2026-11-13', plannedEnd: '2026-11-18', progress: 58, status: 'In Progress', lastUpdate: '2026-11-17T15:40' }),
-  job({ code: 'JO-000781', title: 'Tank Cleaning', process: 'Operations', asset: 'TNK-00045', location: 'Tank Farm', owner: 'Arun Kumar', plannedStart: '2026-11-11', plannedEnd: '2026-11-16', progress: 40, status: 'At Risk', lastUpdate: '2026-11-17T10:05' }),
-  job({ code: 'JO-000780', title: 'Electrical Isolation (LOTO)', process: 'Safety / Compliance', asset: 'SWG-00012', location: 'Substation 2', owner: 'Maya Das', plannedStart: '2026-11-10', plannedEnd: '2026-11-15', progress: 25, status: 'Delayed', lastUpdate: '2026-11-16T17:20' }),
+  job({ code: 'JO-000783', title: 'HVAC Filter Replacement', process: 'Maintenance', asset: 'HVAC-00231', location: 'Plant Room', owner: 'Meera Iyer', plannedStart: rd('2026-11-12'), plannedEnd: rd('2026-11-17'), progress: 100, status: 'Completed', lastUpdate: rd('2026-11-17T11:10') }),
+  job({ code: 'JO-000782', title: 'QC Inspection – Line A', process: 'Inspection', asset: 'INS-00211', location: 'QC Lab', owner: 'Ravi Menon', plannedStart: rd('2026-11-13'), plannedEnd: rd('2026-11-18'), progress: 58, status: 'In Progress', lastUpdate: rd('2026-11-17T15:40') }),
+  job({ code: 'JO-000781', title: 'Tank Cleaning', process: 'Operations', asset: 'TNK-00045', location: 'Tank Farm', owner: 'Vikram Joshi', plannedStart: rd('2026-11-11'), plannedEnd: rd('2026-11-16'), progress: 40, status: 'At Risk', lastUpdate: rd('2026-11-17T10:05') }),
+  job({ code: 'JO-000780', title: 'Electrical Isolation (LOTO)', process: 'Safety / Compliance', asset: 'SWG-00012', location: 'Substation 2', owner: 'Maya Das', plannedStart: rd('2026-11-10'), plannedEnd: rd('2026-11-15'), progress: 25, status: 'Delayed', lastUpdate: rd('2026-11-16T17:20') }),
 ];
 
 @Component({

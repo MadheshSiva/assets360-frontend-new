@@ -29,7 +29,7 @@ export type SequenceScope = 'By Site' | 'By Organisation' | 'By Department' | 'G
 export const RESET_POLICIES: ResetPolicy[] = ['Yearly', 'Monthly', 'Daily', 'Continuous'];
 export const SEQUENCE_SCOPES: SequenceScope[] = ['By Site', 'By Organisation', 'By Department', 'Global'];
 export const PADDINGS = [3, 4, 5, 6, 7, 8, 9, 10];
-export const SITE_CODES = ['DXB', 'AUH', 'SHJ', 'RAK', 'MA1'];
+export const SITE_CODES = ['S03', 'S03', 'S02', 'RAK', 'MA1'];
 
 /** Date the design previews are rendered with (27 Nov 2026) */
 export const SAMPLE_DATE = new Date(2026, 10, 27);

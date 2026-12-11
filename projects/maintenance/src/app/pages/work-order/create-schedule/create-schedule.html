@@ -291,10 +291,10 @@
           <section class="card sec" id="sec-labor" [class.hl]="highlight() === 'sec-labor'">
             <div class="sec-head"><h2 class="sec-title"><lucide-icon [img]="Users" [size]="18" />Labor / Cost</h2></div>
             <table class="tbl tbl-mini">
-              <thead><tr><th>Cost Component</th><th class="num">Amount (AED)</th></tr></thead>
+              <thead><tr><th>Cost Component</th><th class="num">Amount (INR)</th></tr></thead>
               <tbody>
                 <tr>
-                  <td>Labor ({{ num(durationHours(), durationHours() % 1 ? 1 : 0) }} hrs x AED
+                  <td>Labor ({{ num(durationHours(), durationHours() % 1 ? 1 : 0) }} hrs x INR
                     <input class="qty rate" type="number" min="0" [ngModel]="draft().laborRate" (ngModelChange)="setNum('laborRate', $event)" aria-label="Labor rate" />)</td>
                   <td class="num">{{ num(laborCost(), 2) }}</td>
                 </tr>

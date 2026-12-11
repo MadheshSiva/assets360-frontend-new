@@ -102,7 +102,7 @@
       <div class="card-head"><h2 class="card-title"><lucide-icon [img]="icons.FileText" [size]="20" />AMC Contracts<small>{{ contracts().length }} contracts</small></h2></div>
       <div class="table-scroll">
         <table class="tbl">
-          <thead><tr><th>AMC No.</th><th>Asset / Asset Group</th><th>Contract Period</th><th class="num">Value (AED)</th><th>Status</th></tr></thead>
+          <thead><tr><th>AMC No.</th><th>Asset / Asset Group</th><th>Contract Period</th><th class="num">Value (INR)</th><th>Status</th></tr></thead>
           <tbody>
             @for (c of pagedContracts(); track c.id) {
               <tr class="clickable" [class.selected]="c.id === selectedAmc().id" (click)="selectAmc(c)">
@@ -206,7 +206,7 @@
             <input class="control" [class.invalid]="submitted() && !vendorForm.contact.trim()" [(ngModel)]="vendorForm.contact" />
             @if (submitted() && !vendorForm.contact.trim()) { <span class="field-error">Contact person is required</span> }
           </label>
-          <label class="field"><span class="field-label">Phone</span><input class="control" [(ngModel)]="vendorForm.phone" placeholder="+971 50 000 0000" /></label>
+          <label class="field"><span class="field-label">Phone</span><input class="control" [(ngModel)]="vendorForm.phone" placeholder="+91 90000 00000" /></label>
           <label class="field"><span class="field-label">Email</span>
             <input type="email" class="control" [class.invalid]="submitted() && emailInvalid" [(ngModel)]="vendorForm.email" />
             @if (submitted() && emailInvalid) { <span class="field-error">Enter a valid email</span> }
@@ -242,7 +242,7 @@
             @if (submitted() && !amcForm.end) { <span class="field-error">End date is required</span> }
             @else if (submitted() && endInvalid) { <span class="field-error">End date must be after the start date</span> }
           </label>
-          <label class="field span-2"><span class="field-label">Annual Value (AED) <span class="req">*</span></span>
+          <label class="field span-2"><span class="field-label">Annual Value (INR) <span class="req">*</span></span>
             <input type="number" min="0" class="control" [class.invalid]="submitted() && !(amcForm.value && amcForm.value > 0)" [(ngModel)]="amcForm.value" />
             @if (submitted() && !(amcForm.value && amcForm.value > 0)) { <span class="field-error">Enter a value greater than 0</span> }
           </label>

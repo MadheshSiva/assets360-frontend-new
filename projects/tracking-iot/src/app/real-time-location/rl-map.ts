@@ -45,7 +45,7 @@ export function stateColor(a: TrackedAsset): string {
 }
 
 /**
- * Leaflet indoor floor plan for Real-Time Location (Dubai Plant, Level 1). Everything drawn comes from
+ * Leaflet indoor floor plan for Real-Time Location (Riverside Plant, Level 1). Everything drawn comes from
  * facility-level1.geo.json (walls, zones, racks, machines, gateways, featured assets, the forklift route); the other
  * assets come from location-data. Runs outside Angular and reports selections / live positions through outputs.
  */
@@ -182,7 +182,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
     this.map.flyToBounds(this.planBounds, { padding: [10, 10], duration: animate ? 0.8 : 0, animate });
   }
 
-  /** Replays FL-008's recorded run (charging zone → corridor → Aisle 04) as an animated ghost marker. */
+  /** Replays AST-0012's recorded run (charging zone → corridor → Aisle 04) as an animated ghost marker. */
   replayHistory(): void {
     const L = this.L;
     const map = this.map;
@@ -343,8 +343,8 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
       this.markers.set(a.id, m);
       const card = L.marker([a.lat, a.lng], { interactive: false, keyboard: false, zIndexOffset: 700, icon: L.divIcon({ className: 'rl-card-wrap', html: this.cardHtml(a), iconSize: [0, 0] }) }).addTo(this.groups.featured);
       this.cards.set(a.id, card);
-      if (a.id === 'FL-008') {
-        // FL-008 drives its loop through Aisle 04 / 05; start where the GeoJSON places it
+      if (a.id === 'AST-0012') {
+        // AST-0012 drives its loop through Aisle 04 / 05; start where the GeoJSON places it
         const route = ROUTE_FL008;
         const mv = this.addMover(L, a.id, m, card, route, a.speed, true);
         mv.dist = 9;
@@ -416,7 +416,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
     return !this.visibleIds || this.visibleIds.has(id);
   }
 
-  /** Takes the assets outside visibleIds (and their cards / FL-008's trail) off the map; the movers keep running. */
+  /** Takes the assets outside visibleIds (and their cards / AST-0012's trail) off the map; the movers keep running. */
   private applyVisible(): void {
     if (!this.map) return;
     const toggle = (g: Leaflet.LayerGroup, layer: Leaflet.Layer | undefined, show: boolean) => {
@@ -429,7 +429,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
       const group = a.featured ? this.groups.featured : this.groups.assets;
       toggle(group, this.markers.get(a.id), show);
       toggle(group, this.cards.get(a.id), show);
-      if (a.id === 'FL-008') {
+      if (a.id === 'AST-0012') {
         toggle(this.groups.trails, this.trail, show);
         toggle(this.groups.trails, this.arrow, show);
       }
@@ -488,7 +488,7 @@ export class RlMap implements AfterViewInit, OnChanges, OnDestroy {
       mv.label?.setLatLng(pos);
       if (mv.id === this.selectedId) this.accuracy?.setLatLng(pos);
       if (mv.id === this.buzz?.id) this.buzz.marker.setLatLng(pos);
-      if (mv.id === 'FL-008') this.trackFl008(L, mv, pos, a, b, t);
+      if (mv.id === 'AST-0012') this.trackFl008(L, mv, pos, a, b, t);
     }
     if (this.replay) {
       const r = this.replay;

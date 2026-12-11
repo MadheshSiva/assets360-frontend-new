@@ -47,7 +47,7 @@ export interface FilterRule {
   value: string;
 }
 
-const OWNERS = ['Rex Kumar', 'Aisha Rahman', 'Omar Haddad', 'Priya Nair', 'Daniel Costa'];
+const OWNERS = ['Demo Admin', 'Isha Verma', 'Meera Iyer', 'Isha Verma', 'Daniel Costa'];
 
 /** The 8 standard reports on page one of the design */
 const DESIGN_STANDARD: [string, ReportModule][] = [
@@ -116,10 +116,10 @@ export const DISTRIBUTIONS: Distribution[] = [
 ];
 
 export const TEMPLATES: ReportTemplate[] = [
-  { name: 'Utilization by Location', module: 'Assets', kind: 'Analytical', fields: 8, createdBy: 'Rex Kumar' },
-  { name: 'Monthly PM Compliance', module: 'Maintenance', kind: 'Summary', fields: 6, createdBy: 'Omar Haddad' },
-  { name: 'Inspection Findings Log', module: 'Inspection', kind: 'Tabular', fields: 10, createdBy: 'Priya Nair' },
-  { name: 'Stock Below Reorder', module: 'Inventory', kind: 'Tabular', fields: 7, createdBy: 'Aisha Rahman' },
+  { name: 'Utilization by Location', module: 'Assets', kind: 'Analytical', fields: 8, createdBy: 'Demo Admin' },
+  { name: 'Monthly PM Compliance', module: 'Maintenance', kind: 'Summary', fields: 6, createdBy: 'Meera Iyer' },
+  { name: 'Inspection Findings Log', module: 'Inspection', kind: 'Tabular', fields: 10, createdBy: 'Isha Verma' },
+  { name: 'Stock Below Reorder', module: 'Inventory', kind: 'Tabular', fields: 7, createdBy: 'Isha Verma' },
   { name: 'Attendance Exceptions', module: 'People360', kind: 'Summary', fields: 5, createdBy: 'Daniel Costa' }
 ];
 

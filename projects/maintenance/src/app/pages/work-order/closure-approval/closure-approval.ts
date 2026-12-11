@@ -94,8 +94,8 @@ export class ClosureApprovalPage {
       ['Work Order', h.no], ['Title', h.title], ['Asset', `${h.asset} (${h.assetName})`], ['Status', this.statusText()],
       ['Completion Date & Time', this.form.completedAt.replace('T', ' ')], ['Total Downtime', this.form.downtime], ['Work Outcome', this.form.outcome],
       ['Work Performed', this.form.performed], ['Completion Remarks', this.form.remarks],
-      ['Tasks Completed', `${t.completed} / ${t.total}`], ['Labor Cost (AED)', this.wo.laborTotal()], ['Spare Parts / Materials (AED)', this.wo.materialsCost()],
-      ['Other Cost (AED)', this.wo.otherTotal()], ['Total Actual Cost (AED)', this.wo.actualCost()], ['Closure Documents', this.docs().map((d) => d.name).join('; ')]
+      ['Tasks Completed', `${t.completed} / ${t.total}`], ['Labor Cost (INR)', this.wo.laborTotal()], ['Spare Parts / Materials (INR)', this.wo.materialsCost()],
+      ['Other Cost (INR)', this.wo.otherTotal()], ['Total Actual Cost (INR)', this.wo.actualCost()], ['Closure Documents', this.docs().map((d) => d.name).join('; ')]
     ]);
   }
 
@@ -145,7 +145,7 @@ export class ClosureApprovalPage {
     this.finalRemarks.set(this.form.remarks.trim() || FINAL_REMARKS);
     this.state.set('closed');
     this.wo.status.set('Closed');
-    this.log('Closed & archived', 'Sajid Khan (Maintenance Manager)', this.form.outcome);
+    this.log('Closed & archived', 'Aarav Mehta (Maintenance Manager)', this.form.outcome);
     this.toast.show(`${this.wo.header.no} closed and archived.`);
   }
 
@@ -165,7 +165,7 @@ export class ClosureApprovalPage {
     this.wo.status.set('In Progress');
     this.reopenOpen.set(false);
     this.submitted = false;
-    this.log('Work order reopened', 'Sajid Khan (Maintenance Manager)', this.reopenReason.trim());
+    this.log('Work order reopened', 'Aarav Mehta (Maintenance Manager)', this.reopenReason.trim());
     this.toast.show(`${this.wo.header.no} reopened and sent back to the technician.`);
   }
 
@@ -176,7 +176,7 @@ export class ClosureApprovalPage {
     const now = dateTimeLabel();
     this.signTimes.set([now, now, '']);
     this.state.set('pending');
-    this.log('Work completed and verified', 'Ahmed Faisal (Technician)', this.form.performed.trim());
+    this.log('Work completed and verified', 'Rohan Desai (Technician)', this.form.performed.trim());
     this.toast.show('Completion submitted for manager approval.');
   }
 

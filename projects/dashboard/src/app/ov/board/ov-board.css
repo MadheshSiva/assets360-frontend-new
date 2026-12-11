@@ -75,3 +75,5 @@
 :host-context([data-theme='dark']) .head p, :host-context([data-theme='dark']) .pdelta small { color: #9ca3af; }
 :host-context([data-theme='dark']) .crumbs a { color: #e5e7eb; }
 :host-context([data-theme='dark']) .phead h2 { color: #a78bfa; }
+
+.empty-state { margin: 0; padding: 40px 16px; text-align: center; color: var(--text-muted, #64748b); font-size: 14px; border: 1px dashed var(--border, #d7dce5); border-radius: 12px; }

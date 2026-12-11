@@ -78,7 +78,7 @@
     </div>
     <div class="card kpi">
       <span class="kpi-icon kpi-icon--violet"><lucide-icon [img]="icons.Coins" [size]="22"></lucide-icon></span>
-      <div><span>Total Cost of Ownership</span><strong>AED {{ totalCost | number }}</strong></div>
+      <div><span>Total Cost of Ownership</span><strong>INR {{ totalCost | number }}</strong></div>
     </div>
   </div>
 
@@ -211,7 +211,7 @@
           <dl class="facts facts--wide">
             <dt>Expected Upgrade</dt><dd>{{ fmt(dates.expectedUpgrade) }}</dd>
             <dt>Time Until Upgrade</dt><dd>{{ dates.expectedUpgrade ? timeLeft(dates.expectedUpgrade) : '-' }}</dd>
-            <dt>Upgrade Cost to Date</dt><dd>AED {{ financial.upgrade | number }}</dd>
+            <dt>Upgrade Cost to Date</dt><dd>INR {{ financial.upgrade | number }}</dd>
           </dl>
         </div>
         <div *ngSwitchDefault class="card panel">
@@ -262,11 +262,11 @@
     <ng-container *ngTemplateOutlet="financialCard"></ng-container>
     <div class="card panel">
       <div class="card-head"><lucide-icon class="head-icon" [img]="icons.ChartColumn" [size]="20"></lucide-icon><h3 class="grow">Cost Breakdown</h3></div>
-      <div class="cost-bar" role="img" [attr.aria-label]="'Cost breakdown of AED ' + (totalCost | number)">
-        <span *ngFor="let r of costRows" [style.width.%]="costShare(r.key)" [style.background]="r.color" [title]="r.label + ': AED ' + (financial[r.key] | number)"></span>
+      <div class="cost-bar" role="img" [attr.aria-label]="'Cost breakdown of INR ' + (totalCost | number)">
+        <span *ngFor="let r of costRows" [style.width.%]="costShare(r.key)" [style.background]="r.color" [title]="r.label + ': INR ' + (financial[r.key] | number)"></span>
       </div>
       <table class="data-table data-table--plain">
-        <thead><tr><th>Cost</th><th class="num">Amount (AED)</th><th class="num">Share</th></tr></thead>
+        <thead><tr><th>Cost</th><th class="num">Amount (INR)</th><th class="num">Share</th></tr></thead>
         <tbody>
           <tr *ngFor="let r of costRows">
             <td><span class="swatch" [style.background]="r.color"></span>{{ r.label }}</td>
@@ -406,11 +406,11 @@
         <h3 class="grow">Financial Summary</h3>
       </div>
       <dl class="facts facts--money">
-        <dt>Acquisition Cost</dt><dd>AED {{ financial.acquisition | number }}</dd>
-        <dt>Operating Cost</dt><dd>AED {{ financial.operating | number }}</dd>
-        <dt>Total Maintenance Cost</dt><dd>AED {{ financial.maintenance | number }}</dd>
-        <dt>Upgrade Cost</dt><dd>AED {{ financial.upgrade | number }}</dd>
-        <dt class="total">Total Cost of Ownership</dt><dd class="total">AED {{ totalCost | number }}</dd>
+        <dt>Acquisition Cost</dt><dd>INR {{ financial.acquisition | number }}</dd>
+        <dt>Operating Cost</dt><dd>INR {{ financial.operating | number }}</dd>
+        <dt>Total Maintenance Cost</dt><dd>INR {{ financial.maintenance | number }}</dd>
+        <dt>Upgrade Cost</dt><dd>INR {{ financial.upgrade | number }}</dd>
+        <dt class="total">Total Cost of Ownership</dt><dd class="total">INR {{ totalCost | number }}</dd>
       </dl>
     </div>
   </ng-template>
@@ -567,7 +567,7 @@
           <label class="field"><span class="field-label">Type</span>
             <select class="control" name="eKind" [(ngModel)]="eventDraft.kind"><option *ngFor="let k of eventKinds" [value]="k">{{ k }}</option></select>
           </label>
-          <label class="field"><span class="field-label">By</span><input class="control" name="eBy" maxlength="60" [(ngModel)]="eventDraft.by" placeholder="Rex Kumar" /></label>
+          <label class="field"><span class="field-label">By</span><input class="control" name="eBy" maxlength="60" [(ngModel)]="eventDraft.by" placeholder="Demo Admin" /></label>
         </div>
         <span *ngIf="submitted && (!eventDraft.title.trim() || !eventDraft.date)" class="error">Event and date are required.</span>
       </div>

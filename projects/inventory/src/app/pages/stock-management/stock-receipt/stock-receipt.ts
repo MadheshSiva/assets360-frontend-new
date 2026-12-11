@@ -4,7 +4,7 @@ import { DateScopeService } from 'shared-ui';
 import {
   ChartColumn, Check, ClipboardList, Download, FileText, History, LucideAngularModule, MessageSquareText, Package, Plus, Save, ScanBarcode, Search, Trash2, Truck, Workflow, X
 } from 'lucide-angular';
-import { CatalogItem, Crumb, MkCard, MkPageHead, MkTimeline, MkToast, Toast, aed, catalogItem, downloadCsv, itemIcon, nextId, num, sumBy, toneOf } from '../../../kit';
+import { CatalogItem, Crumb, MkCard, MkPageHead, MkTimeline, MkToast, Toast, inr, catalogItem, downloadCsv, itemIcon, nextId, num, sumBy, toneOf } from '../../../kit';
 import {
   Attachments, DocFile, ItemPicker, Lookup, LookupOption, QtyStepper, ScanBar, WAREHOUSE_NAMES, binsOf, isoDate, isoLabel, money, storesOf, workflowSteps
 } from './stock-doc';
@@ -41,7 +41,7 @@ export class StockReceiptPage {
   protected readonly poOptions: LookupOption[] = PURCHASE_ORDERS.map((p) => ({ value: p.no, label: `${p.supplier} · ${p.lines.length} lines` }));
   protected readonly icon = itemIcon;
   protected readonly money = money;
-  protected readonly aed = aed;
+  protected readonly inr = inr;
   protected readonly num = num;
   protected readonly dateOf = isoLabel;
   protected readonly toneOf = toneOf;
@@ -211,7 +211,7 @@ export class StockReceiptPage {
       { no: nextId(g.map((x) => x.no), 'GRN-', 6), date: d.date, receipt: d.no, po: d.po, supplier: d.supplier, warehouse: d.warehouse, items: t.items, value: t.value, status: 'Pending QC' },
       ...g
     ]);
-    this.toast.show(`${d.no} posted (${aed(t.value, 2)}) – sent for verification`);
+    this.toast.show(`${d.no} posted (${inr(t.value, 2)}) – sent for verification`);
     this.startNew();
   }
 
@@ -271,7 +271,7 @@ export class StockReceiptPage {
   }
 
   protected exportHistory(): void {
-    downloadCsv('receipt-history', ['Receipt No.', 'Date', 'Type', 'Reference', 'Supplier', 'Warehouse', 'Items', 'Qty', 'Value (AED)', 'Status'],
+    downloadCsv('receipt-history', ['Receipt No.', 'Date', 'Type', 'Reference', 'Supplier', 'Warehouse', 'Items', 'Qty', 'Value (INR)', 'Status'],
       this.historyRows().map((h) => [h.no, isoLabel(h.date), h.type, h.po, h.supplier, h.warehouse, h.items, h.qty, h.value.toFixed(2), h.status]));
   }
 
@@ -297,7 +297,7 @@ export class StockReceiptPage {
   }
 
   protected exportGrn(): void {
-    downloadCsv('grn-inbound', ['GRN No.', 'Date', 'Receipt No.', 'Reference', 'Supplier', 'Warehouse', 'Items', 'Value (AED)', 'Status'],
+    downloadCsv('grn-inbound', ['GRN No.', 'Date', 'Receipt No.', 'Reference', 'Supplier', 'Warehouse', 'Items', 'Value (INR)', 'Status'],
       this.grnRows().map((g) => [g.no, isoLabel(g.date), g.receipt, g.po, g.supplier, g.warehouse, g.items, g.value.toFixed(2), g.status]));
   }
 }

@@ -44,7 +44,7 @@ const ROWS: Row[] = [
   [80222, 'Humidity Sensor', 'Chiller Plant Humidity', 'TMP-3003', 2, 600, null, 85, 'Room ambient', 64.8, -6, 'Active'],
   [80231, 'Temperature Probe', 'Reefer RC-02 Load Temp', 'TMP-3004', 1, 300, -25, -15, 'Product core', -19.7, 140, 'Active'],
   [80241, 'Temperature Probe', 'DG-01 Enclosure Temp', 'TMP-3005', 1, 600, null, 55, 'Enclosure', 41.6, 22, 'Attention'],
-  [80251, 'Temperature Probe', 'Reefer TS-09 Load Temp', 'TRK-1003', 1, 60, -25, -15, 'Load compartment', -16.8, 95, 'Attention'],
+  [80251, 'Temperature Probe', 'Reefer TS-09 Load Temp', 'TAG-0039', 1, 60, -25, -15, 'Load compartment', -16.8, 95, 'Attention'],
   [40311, 'Vibration Sensor', 'Pump P-14 Bearing Vibration', 'VIB-4001', 1, 600, null, 7.1, 'Pump bearing', 8.4, 48, 'Attention'],
   [40312, 'Temperature Probe', 'Pump P-14 Bearing Temp', 'VIB-4001', 2, 600, null, 80, 'Bearing housing', 61.2, 48, 'Active'],
   [40321, 'Vibration Sensor', 'Compressor AC-03 Motor DE', 'VIB-4002', 1, 600, null, 7.1, 'Motor drive end', 5.2, 110, 'Active'],

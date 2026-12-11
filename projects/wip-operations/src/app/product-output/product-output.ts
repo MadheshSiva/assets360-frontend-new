@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-angular';
 import { Production, ProductionStatus } from './production.model';
+import { rd } from '../shared/wip-dates';
 
 type Tab = 'overview' | 'output' | 'material' | 'resource' | 'quality' | 'waste' | 'cost' | 'attachments' | 'history';
 type Dialog = 'record' | 'reject' | 'adjust' | 'add' | null;
@@ -44,7 +45,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 function make(p: Pick<Production, 'id' | 'job' | 'product' | 'process' | 'line' | 'planned' | 'actual' | 'rejects' | 'status' | 'start' | 'end'> & Partial<Production>): Production {
   const day = p.start.slice(0, 10);
   return {
-    expectedEnd: p.end || `${day}T18:00`, owner: 'Vijith Kumar', unit: 'Units',
+    expectedEnd: p.end || `${day}T18:00`, owner: 'Vikram Joshi', unit: 'Units',
     trend: [
       { day: '07-Nov', planned: 2000, actual: 2020 }, { day: '08-Nov', planned: 2000, actual: 1880 }, { day: '09-Nov', planned: 2200, actual: 2100 },
       { day: '10-Nov', planned: 2700, actual: 2350 }, { day: '11-Nov', planned: 2200, actual: 1950 },
@@ -58,18 +59,18 @@ function make(p: Pick<Production, 'id' | 'job' | 'product' | 'process' | 'line' 
     oee: { availability: 91.2, performance: 87.8, quality: 94.1 },
     cost: { material: 148000, labor: 62000, overhead: 31000 },
     attachments: [`Production Sheet – ${p.id}.pdf`, `QC Report – ${p.id}.pdf`],
-    history: [{ at: p.start, by: 'Vijith Kumar', text: 'Production started.' }, { at: `${day}T07:45`, by: 'Vijith Kumar', text: 'Production order released.' }],
+    history: [{ at: p.start, by: 'Vikram Joshi', text: 'Production started.' }, { at: `${day}T07:45`, by: 'Vikram Joshi', text: 'Production order released.' }],
     ...p,
   };
 }
 
 /** Demo production records, kept in memory until the production API is wired up. */
 const RECORDS: Production[] = [
-  make({ id: 'PRO-2026-0148', job: 'JO-000784', product: 'Conveyor Assembly', process: 'Fabrication', line: 'Line A', planned: 3000, actual: 2970, rejects: 30, status: 'Completed', start: '2026-11-10T08:00', end: '2026-11-10T16:30', oee: { availability: 94.5, performance: 92.1, quality: 99 } }),
-  make({ id: 'PRO-2026-0147', job: 'JO-000783', product: 'Air Filter Unit', process: 'Assembly', line: 'Line B', planned: 2500, actual: 2340, rejects: 160, status: 'In Progress', start: '2026-11-11T08:00', end: '', expectedEnd: '2026-11-11T18:00' }),
-  make({ id: 'PRO-2026-0146', job: 'JO-000782', product: 'Pump Housing', process: 'Machining', line: 'CNC Line', planned: 2000, actual: 1982, rejects: 18, status: 'Completed', start: '2026-11-09T08:00', end: '2026-11-09T15:45', owner: 'Sana Iqbal' }),
-  make({ id: 'PRO-2026-0145', job: 'JO-000781', product: 'Valve Body', process: 'Casting', line: 'Line C', planned: 3000, actual: 2610, rejects: 390, status: 'At Risk', start: '2026-11-09T08:00', end: '2026-11-10T18:00', owner: 'Ravi Menon', oee: { availability: 82, performance: 80.4, quality: 87 } }),
-  make({ id: 'PRO-2026-0144', job: 'JO-000780', product: 'Bracket (Type-B)', process: 'Fabrication', line: 'Line A', planned: 2000, actual: 1958, rejects: 42, status: 'Completed', start: '2026-11-08T08:00', end: '2026-11-08T16:20', owner: 'Maya Das' }),
+  make({ id: 'PRO-2026-0148', job: 'JO-000784', product: 'Conveyor Assembly', process: 'Fabrication', line: 'Line A', planned: 3000, actual: 2970, rejects: 30, status: 'Completed', start: rd('2026-11-10T08:00'), end: rd('2026-11-10T16:30'), oee: { availability: 94.5, performance: 92.1, quality: 99 } }),
+  make({ id: 'PRO-2026-0147', job: 'JO-000783', product: 'Air Filter Unit', process: 'Assembly', line: 'Line B', planned: 2500, actual: 2340, rejects: 160, status: 'In Progress', start: rd('2026-11-11T08:00'), end: '', expectedEnd: rd('2026-11-11T18:00') }),
+  make({ id: 'PRO-2026-0146', job: 'JO-000782', product: 'Pump Housing', process: 'Machining', line: 'CNC Line', planned: 2000, actual: 1982, rejects: 18, status: 'Completed', start: rd('2026-11-09T08:00'), end: rd('2026-11-09T15:45'), owner: 'Meera Iyer' }),
+  make({ id: 'PRO-2026-0145', job: 'JO-000781', product: 'Valve Body', process: 'Casting', line: 'Line C', planned: 3000, actual: 2610, rejects: 390, status: 'At Risk', start: rd('2026-11-09T08:00'), end: rd('2026-11-10T18:00'), owner: 'Ravi Menon', oee: { availability: 82, performance: 80.4, quality: 87 } }),
+  make({ id: 'PRO-2026-0144', job: 'JO-000780', product: 'Bracket (Type-B)', process: 'Fabrication', line: 'Line A', planned: 2000, actual: 1958, rejects: 42, status: 'Completed', start: rd('2026-11-08T08:00'), end: rd('2026-11-08T16:20'), owner: 'Maya Das' }),
 ];
 
 @Component({
@@ -279,7 +280,7 @@ export class ProductOutput implements OnDestroy {
   }
 
   private blankAdd() {
-    return { job: '', product: '', process: PROCESSES[0], line: LINES[0], planned: 0, owner: 'Vijith Kumar' };
+    return { job: '', product: '', process: PROCESSES[0], line: LINES[0], planned: 0, owner: 'Vikram Joshi' };
   }
 
   saveAdd(): void {

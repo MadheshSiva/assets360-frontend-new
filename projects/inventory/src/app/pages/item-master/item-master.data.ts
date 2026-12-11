@@ -95,7 +95,7 @@ export const SEED_GROUPS: MasterEntry[] = [
   { name: 'Fasteners', description: 'Bolts, nuts and washers' }
 ];
 
-export const WAREHOUSES = ['Main Warehouse – A1', 'Main Warehouse – B3', 'Site Store – Plant 2', 'Workshop Store'];
+export const WAREHOUSES = ['Central Warehouse – A1', 'Central Warehouse – B3', 'Site Store – Plant 2', 'Workshop Store'];
 
 const DOCS_DEFAULT: ItemDoc[] = [
   { name: 'Datasheet.pdf', type: 'Datasheet', added: '12 Mar 2026' },

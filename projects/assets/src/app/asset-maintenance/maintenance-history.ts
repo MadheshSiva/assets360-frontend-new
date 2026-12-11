@@ -1,3 +1,4 @@
+import { SAMPLE_PEOPLE } from 'shared-ui';
 /**
  * Maintenance History side panel: the detail shown for one completed work order.
  * DEMO MODE: work orders only carry dates, costs and the technician, so the checklist, parts lines, documents and
@@ -110,7 +111,7 @@ export function buildWoDetail(w: HistOrder): WoDetail {
   return {
     start: `${w.date} ${startTime}`,
     end: addMinutes(w.date, startTime, minutes),
-    supervisor: w.technician === 'Ahmed Khan' ? 'Salim Ahmed' : 'Ahmed Khan',
+    supervisor: w.technician === SAMPLE_PEOPLE[2]?.name ? (SAMPLE_PEOPLE[1]?.name ?? '') : (SAMPLE_PEOPLE[2]?.name ?? ''),
     ...notes,
     priority: w.priority ?? (w.type === 'Corrective' ? 'High' : w.type === 'Inspection' ? 'Medium' : 'Low'),
     tasks,

@@ -16,7 +16,7 @@ import {
 // (/api/custom-reports): library filters, summary, owners, CRUD, publish / unpublish, duplicate, favourites, preview,
 // export and template import. Errors are emitted as { status, error } like HttpErrorResponse, so apiError() reads them.
 
-/** Current date-time in Asia/Dubai (UTC+4) as 'YYYY-MM-DDTHH:mm'. */
+/** Current date-time in Asia/Kolkata (UTC+4) as 'YYYY-MM-DDTHH:mm'. */
 export function dubaiNow(): string {
   return dubaiStamp();
 }

@@ -86,7 +86,7 @@ function base(d: IoTDeviceDto, version: number, status: string, createdDays: num
     note,
     connectivity: {
       protocol: d.connectivity,
-      region: lora ? (d.siteId === 'SITE-DXB-01' ? 'EU868' : 'IN865') : null,
+      region: lora ? (d.siteId === 'site-02' ? 'EU868' : 'IN865') : null,
       joinMode: lora ? 'OTAA' : null,
       appEui: lora ? '70B3D57ED0' + h.slice(0, 6) : null,
       devEui: lora ? ('24E124' + h + 'A0').slice(0, 16) : null,
@@ -124,7 +124,7 @@ export function versionsOf(d: IoTDeviceDto): ConfigurationDto[] {
   let list = CONFIG_VERSIONS.get(d.deviceId);
   if (list) return list;
   const installed = Math.max(2, Math.round((Date.now() - Date.parse(d.createdAt ?? new Date().toISOString())) / 86_400_000));
-  const v1 = base(d, 1, 'Superseded', installed, d.createdBy ?? 'arjun.mehta', 'Initial configuration at install');
+  const v1 = base(d, 1, 'Superseded', installed, d.createdBy ?? 'isha.verma', 'Initial configuration at install');
   const v2 = base(d, 2, 'Applied', Math.max(1, Math.round(installed / 3)), 'kavya.nair', 'Reporting interval tuned for battery life');
   list = [v1, v2];
   const activity: ConfigActivityDto[] = [

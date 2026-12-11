@@ -55,7 +55,7 @@ export const RESOURCE_STATUSES: BdResource['status'][] = ['Assigned', 'Available
 
 /** Restoration SLA per priority (hours) */
 export const SLA_HOURS: Record<Priority, number> = { Low: 24, Medium: 8, High: 4, Critical: 2 };
-/** Cost of lost cooling per downtime hour (AED), for the Downtime & Impact tab */
+/** Cost of lost cooling per downtime hour (INR), for the Downtime & Impact tab */
 export const DOWNTIME_COST_PER_HOUR = 1_850;
 
 export const OUTAGE_SINCE = new Date(2026, 10, 26, 9, 12);
@@ -118,19 +118,19 @@ export const READINGS: Reading[] = [
 export const AFFECTED_AREAS = ['Block A – Offices (Floors 1–4)', 'Server Room A2 (backup cooling active)', 'Cafeteria & Lobby'];
 
 export const ATTACHMENTS: Attachment[] = [
-  { name: 'alarm-E102-screenshot.png', size: '342 KB', by: 'Ahmed Faisal', at: '26 Nov, 09:25' },
-  { name: 'pressure-readings.pdf', size: '118 KB', by: 'Ahmed Faisal', at: '26 Nov, 10:10' }
+  { name: 'alarm-E102-screenshot.png', size: '342 KB', by: 'Rohan Desai', at: '26 Nov, 09:25' },
+  { name: 'pressure-readings.pdf', size: '118 KB', by: 'Rohan Desai', at: '26 Nov, 10:10' }
 ];
 
 export const APPROVALS: ApprovalStep[] = [
   { role: 'Maintenance Supervisor', name: 'Imran Shaikh', state: 'Approved', at: '26 Nov, 09:18', comment: 'Emergency mobilization approved.' },
-  { role: 'Maintenance Manager', name: 'Priya Nair', state: 'Pending', at: '', comment: '' },
-  { role: 'Operations Head', name: 'Rex Kumar', state: 'Waiting', at: '', comment: '' }
+  { role: 'Maintenance Manager', name: 'Isha Verma', state: 'Pending', at: '', comment: '' },
+  { role: 'Operations Head', name: 'Demo Admin', state: 'Waiting', at: '', comment: '' }
 ];
 
 export const HISTORY: HistoryEntry[] = [
-  { at: '26 Nov, 10:05', by: 'Ahmed Faisal', text: 'Work started: condenser cleaning and recalibration' },
-  { at: '26 Nov, 09:45', by: 'Ahmed Faisal', text: 'Technician arrived on site' },
-  { at: '26 Nov, 09:20', by: 'Imran Shaikh', text: 'Assigned to HVAC Technician – Ahmed Faisal' },
+  { at: '26 Nov, 10:05', by: 'Rohan Desai', text: 'Work started: condenser cleaning and recalibration' },
+  { at: '26 Nov, 09:45', by: 'Rohan Desai', text: 'Technician arrived on site' },
+  { at: '26 Nov, 09:20', by: 'Imran Shaikh', text: 'Assigned to HVAC Technician – Rohan Desai' },
   { at: '26 Nov, 09:12', by: 'BMS', text: 'Breakdown work order created from alarm E-102' }
 ];

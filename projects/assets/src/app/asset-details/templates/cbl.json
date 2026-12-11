@@ -1,12 +1,12 @@
 {
-  "tag": "UPS-00078",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2023-0078 issued to PowerTech Solutions LLC for the UPS.",
+      "description": "Purchase order PO-2023-0241 issued to SecureVision Systems for the CCTV camera.",
       "tags": [
         "Procurement",
         "PO"
@@ -16,16 +16,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-05-27T10:15",
-          "uploadedBy": "Rex Kumar",
-          "size": 314573,
+          "uploadedAt": "2023-09-02T10:15",
+          "uploadedBy": "Demo Admin",
+          "size": 1468006,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -33,7 +33,7 @@
       "name": "Invoice.pdf",
       "type": "Invoice",
       "stage": "Procurement",
-      "description": "Supplier invoice INV-2023-799 for the UPS, delivery and installation.",
+      "description": "Supplier invoice INV-2023-314 for the CCTV camera, delivery and installation.",
       "tags": [
         "Finance"
       ],
@@ -42,16 +42,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-05-29T11:40",
-          "uploadedBy": "Rex Kumar",
-          "size": 838861,
+          "uploadedAt": "2023-09-04T11:40",
+          "uploadedBy": "Demo Admin",
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "PowerTech Solutions LLC",
+      "issuer": "SecureVision Systems",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -59,7 +59,7 @@
       "name": "Delivery Note.pdf",
       "type": "Delivery Note",
       "stage": "Procurement",
-      "description": "Signed delivery note for the UPS.",
+      "description": "Signed delivery note for the CCTV camera.",
       "tags": [
         "Logistics"
       ],
@@ -68,16 +68,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-01T09:05",
+          "uploadedAt": "2023-09-07T09:05",
           "uploadedBy": "Store Team",
-          "size": 524288,
+          "size": 209715,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "PowerTech Solutions LLC",
+      "issuer": "SecureVision Systems",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -85,7 +85,7 @@
       "name": "GRN.pdf",
       "type": "Goods Receipt",
       "stage": "Procurement",
-      "description": "Goods received note confirming the UPS was received in good condition.",
+      "description": "Goods received note confirming the CCTV camera was received in good condition.",
       "tags": [
         "Stores"
       ],
@@ -94,16 +94,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-04T16:20",
+          "uploadedAt": "2023-09-10T16:20",
           "uploadedBy": "Store Team",
-          "size": 419430,
+          "size": 1258291,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the UPS at Data Center - Building A - DC Room.",
+      "description": "Installation report for the CCTV camera at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -120,7 +120,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-11T15:00",
+          "uploadedAt": "2023-09-17T15:00",
           "uploadedBy": "Installation Team",
           "size": 1677722,
           "note": "Initial upload"
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -137,7 +137,7 @@
       "name": "Commissioning Certificate.pdf",
       "type": "Commissioning",
       "stage": "Commissioning",
-      "description": "Commissioning certificate with functional test results for the UPS.",
+      "description": "Commissioning certificate with functional test results for the CCTV camera.",
       "tags": [
         "Certificate"
       ],
@@ -146,16 +146,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T12:10",
+          "uploadedAt": "2023-09-18T12:10",
           "uploadedBy": "Commissioning Team",
-          "size": 1153434,
+          "size": 419430,
           "note": "Initial upload"
         }
       ],
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,25 +163,25 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Schneider Electric Galaxy VS 100.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Schneider Electric"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-09-18T14:30",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
       ],
-      "pages": 26,
-      "issuer": "SCHNEIDER ELECTRIC",
-      "coverTitle": "UPS 100 KVA",
+      "pages": 44,
+      "issuer": "AXIS",
+      "coverTitle": "CCTV CAMERA - BULLET",
       "coverSubtitle": "Operation & Maintenance Manual",
       "showAssetImage": true
     },
@@ -190,34 +190,34 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the Galaxy VS 100.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Schneider Electric"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T14:35",
-          "uploadedBy": "Rex Kumar",
-          "size": 524288,
+          "uploadedAt": "2023-09-18T14:35",
+          "uploadedBy": "Demo Admin",
+          "size": 314573,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
-      "issuer": "SCHNEIDER ELECTRIC",
-      "coverTitle": "GALAXY VS 100",
+      "issuer": "AXIS",
+      "coverTitle": "{{model}}",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
     {
       "id": 9,
-      "name": "Single Line Diagram.pdf",
+      "name": "CCTV Layout.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "UPS input, bypass and output single line diagram.",
+      "description": "Camera positions and fields of view.",
       "tags": [
         "Drawing"
       ],
@@ -226,8 +226,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-09-18T14:40",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -253,15 +253,15 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-09-18T14:45",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
       ],
-      "pages": 34,
-      "issuer": "SCHNEIDER ELECTRIC",
-      "coverTitle": "UPS 100 KVA",
+      "pages": 23,
+      "issuer": "AXIS",
+      "coverTitle": "CCTV CAMERA - BULLET",
       "coverSubtitle": "Maintenance Manual",
       "showAssetImage": true
     },
@@ -270,25 +270,25 @@
       "name": "Warranty Certificate.pdf",
       "type": "Warranty",
       "stage": "Warranty",
-      "description": "Manufacturer warranty, 2 years from commissioning.",
+      "description": "Manufacturer warranty, 3 years from commissioning.",
       "tags": [
         "Warranty"
       ],
-      "expiryDate": "2025-06-12",
+      "expiryDate": "2026-09-18",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T15:00",
+          "uploadedAt": "2023-09-18T15:00",
           "uploadedBy": "Vendor",
-          "size": 1363149,
+          "size": 1258291,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "SCHNEIDER ELECTRIC",
+      "issuer": "AXIS",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -296,26 +296,26 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with PowerTech Solutions LLC.",
+      "description": "Annual maintenance contract with SecureVision Systems.",
       "tags": [
         "AMC",
         "Contract"
       ],
-      "expiryDate": "2027-06-12",
+      "expiryDate": "2027-09-18",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-06-12T15:10",
-          "uploadedBy": "Rex Kumar",
-          "size": 629146,
+          "uploadedAt": "2026-09-18T15:10",
+          "uploadedBy": "Demo Admin",
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 10,
-      "issuer": "PowerTech Solutions LLC",
+      "issuer": "SecureVision Systems",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -323,7 +323,7 @@
       "name": "Inspection Report 2025.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the UPS with findings and corrective actions.",
+      "description": "Annual inspection of the CCTV camera with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -332,16 +332,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-06-12T10:30",
+          "uploadedAt": "2025-09-18T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 1468006,
+          "size": 314573,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -349,7 +349,7 @@
       "name": "Inspection Report 2026.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the UPS with findings and corrective actions.",
+      "description": "Annual inspection of the CCTV camera with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -358,24 +358,51 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-06-12T10:30",
+          "uploadedAt": "2026-09-18T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 943718,
+          "size": 1363149,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 15,
+      "name": "Compliance Certificate.pdf",
+      "type": "Compliance",
+      "stage": "Compliance",
+      "description": "SIRA CCTV system compliance certificate.",
+      "tags": [
+        "Compliance",
+        "HSE"
+      ],
+      "expiryDate": "2027-09-23",
+      "draft": false,
+      "versions": [
+        {
+          "version": "1.0",
+          "uploadedAt": "2026-09-23T09:20",
+          "uploadedBy": "HSE Team",
+          "size": 419430,
+          "note": "Initial upload"
+        }
+      ],
+      "pages": 2,
+      "issuer": "SIRA",
+      "coverTitle": "COMPLIANCE",
+      "coverSubtitle": "{{tag}} · {{name}}",
+      "showAssetImage": false
+    },
+    {
+      "id": 16,
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the UPS at Data Center - Building A - DC Room.",
+      "description": "Photo of the CCTV camera at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -384,8 +411,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-06-12T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-09-18T16:00",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -393,11 +420,11 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
-      "id": 16,
+      "id": 17,
       "name": "Decommissioning Report.pdf",
       "type": "Decommissioning",
       "stage": "Decommissioning",
@@ -411,11 +438,11 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
-      "id": 17,
+      "id": 18,
       "name": "Disposal Certificate.pdf",
       "type": "Disposal",
       "stage": "Disposal",
@@ -429,7 +456,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "UPS-00078 · UPS 100 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -438,76 +465,77 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the UPS at Data Center - Building A - DC Room.",
+      "description": "Full view of the CCTV camera at {{location}}.",
       "type": "Asset Overview",
       "tags": [
-        "UPS",
+        "CCTV",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-06-12T09:00",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_FullView.jpg",
-      "size": 2367021,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-09-18T09:00",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
+      "size": 1979369,
       "width": 4032,
       "height": 3024,
       "remarks": "Taken at commissioning.",
-      "src": "asset-images/ups-overview.svg",
+      "src": "asset-images/cctvbullet-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-06-12T09:00"
+          "by": "Demo Admin",
+          "at": "2023-09-18T09:00"
         }
       ]
     },
     {
       "id": 2,
-      "title": "Battery Cabinet",
-      "description": "VRLA battery string in the battery cabinet.",
-      "type": "Component",
+      "title": "Wall Bracket",
+      "description": "Wall bracket and junction box.",
+      "type": "Installation",
       "tags": [
-        "Batteries"
+        "Mounting"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-06-12T10:07",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_BatteryCabinet.jpg",
-      "size": 1634121,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-09-18T10:07",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_WallBracket.jpg",
+      "size": 1890130,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ups-batteries.svg",
+      "src": "asset-images/cctvbullet-mount.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-06-12T10:07"
+          "by": "Demo Admin",
+          "at": "2023-09-18T10:07"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Display Panel",
-      "description": "UPS display showing online mode and battery runtime.",
+      "title": "Night View",
+      "description": "Infrared night view of the loading bay.",
       "type": "Component",
       "tags": [
-        "Display"
+        "Live View",
+        "IR"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-06-12T11:14",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_DisplayPanel.jpg",
-      "size": 2159726,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-09-18T11:14",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NightView.jpg",
+      "size": 1657213,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ups-display.svg",
+      "src": "asset-images/cctvbullet-view.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-06-12T11:14"
+          "by": "Demo Admin",
+          "at": "2023-09-18T11:14"
         }
       ]
     },
@@ -518,151 +546,152 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Schneider Electric"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-06-12T12:21",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_NamePlate.jpg",
-      "size": 2562246,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-09-18T12:21",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
+      "size": 2296772,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-UPS-00078.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-06-12T12:21"
+          "by": "Demo Admin",
+          "at": "2023-09-18T12:21"
         }
       ]
     },
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "UPS 100 kVA in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
-        "UPS",
+        "CCTV",
         "Installation"
       ],
       "uploadedBy": "Installation Team",
-      "uploadedAt": "2023-06-11T13:28",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_Installed.jpg",
-      "size": 1471793,
+      "uploadedAt": "2023-09-17T13:28",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
+      "size": 1960022,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ups-overview.svg",
+      "src": "asset-images/cctvbullet-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Installation Team",
-          "at": "2023-06-11T13:28"
+          "at": "2023-09-17T13:28"
         }
       ]
     },
     {
       "id": 6,
-      "title": "Battery Cabinet",
-      "description": "Battery Cabinet at the 2025 annual inspection.",
+      "title": "Wall Bracket",
+      "description": "Wall Bracket at the 2025 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Batteries",
+        "Mounting",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2025-06-12T14:35",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_Inspection2025.jpg",
-      "size": 3075729,
+      "uploadedAt": "2025-09-18T14:35",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
+      "size": 2170464,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/ups-batteries.svg",
+      "src": "asset-images/cctvbullet-mount.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2025-06-12T14:35"
+          "at": "2025-09-18T14:35"
         }
       ]
     },
     {
       "id": 7,
-      "title": "Display Panel",
-      "description": "Display Panel at the 2026 annual inspection.",
+      "title": "Night View",
+      "description": "Night View at the 2026 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Display",
+        "Live View",
+        "IR",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-06-12T15:42",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_Inspection2026.jpg",
-      "size": 1595183,
+      "uploadedAt": "2026-09-18T15:42",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
+      "size": 2360775,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/ups-display.svg",
+      "src": "asset-images/cctvbullet-view.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-06-12T15:42"
+          "at": "2026-09-18T15:42"
         }
       ]
     },
     {
       "id": 8,
-      "title": "Battery Inspection",
-      "description": "Battery terminals checked and torqued.",
-      "type": "Inspection",
+      "title": "Lens Cleaning",
+      "description": "Front glass cleaned during PM.",
+      "type": "Maintenance",
       "tags": [
-        "Batteries",
-        "Inspection"
+        "Lens",
+        "Maintenance"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-06-12T09:49",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_BatteryInspection.jpg",
-      "size": 2482781,
+      "uploadedAt": "2026-09-18T09:49",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LensCleaning.jpg",
+      "size": 2199138,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ups-batteries.svg",
+      "src": "asset-images/cctvbullet-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-06-12T09:49"
+          "at": "2026-09-18T09:49"
         }
       ]
     },
     {
       "id": 9,
       "title": "Latest View",
-      "description": "Latest photo of the UPS for the asset register.",
+      "description": "Latest photo of the CCTV camera for the asset register.",
       "type": "Asset Overview",
       "tags": [
-        "UPS",
+        "CCTV",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T10:56",
-      "location": "Data Center - Building A - DC Room",
-      "fileName": "UPS-00078_LatestView.jpg",
-      "size": 1725995,
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
+      "size": 2614449,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/ups-overview.svg",
+      "src": "asset-images/cctvbullet-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T10:56"
         }
       ]
@@ -671,209 +700,173 @@
   "headerImageId": 1,
   "status": {
     "hasData": true,
-    "availability": 97,
-    "utilization": 95,
-    "lastMaintenance": "2026-06-12",
+    "availability": 98,
+    "utilization": 98,
+    "lastMaintenance": "2026-09-18",
     "operational": {
       "status": "Active",
-      "statusSince": "2023-06-12",
-      "operatingMode": "Online (Double Conversion)",
-      "loadLabel": "Current Load",
-      "currentLoad": 62,
-      "loadUnit": "kW",
-      "capacityLabel": "Rated Capacity",
-      "ratedCapacity": 100,
-      "ratedUnit": "kVA",
+      "statusSince": "2023-09-18",
+      "operatingMode": "Continuous Recording",
+      "loadLabel": "Stream Bitrate",
+      "currentLoad": 5120,
+      "loadUnit": "kbps",
+      "capacityLabel": "Max Bitrate",
+      "ratedCapacity": 8192,
+      "ratedUnit": "kbps",
       "capacityFactor": 1,
-      "runningHours": 28895,
-      "lastStart": "2026-10-10T07:45",
+      "runningHours": 26574,
+      "lastStart": "2026-10-09T07:45",
       "lastStop": "",
-      "location": "Data Center - Building A - DC Room",
-      "controlledBy": "DCIM / BMS",
+      "location": "{{location}}",
+      "controlledBy": "VMS (Video Management)",
       "remarks": "Running normally."
     },
     "operatingModes": [
-      "Online (Double Conversion)",
-      "ECO Mode",
-      "Bypass"
+      "Continuous Recording",
+      "Motion Recording"
     ],
     "lifecycle": {
       "stage": "In Operation",
-      "commissionedOn": "2023-06-12",
-      "expectedLifeYears": 12,
-      "nextAssessment": "2026-12-12",
-      "nextMaintenance": "2026-12-10"
+      "commissionedOn": "2023-09-18",
+      "expectedLifeYears": 7,
+      "nextAssessment": "2027-03-18",
+      "nextMaintenance": "2027-01-09"
     },
     "readingsUpdatedAt": "2026-10-13T14:30",
     "readings": [
       {
-        "label": "Input Voltage (L-L)",
-        "value": 402,
-        "unit": "V",
-        "min": 360,
-        "max": 440
+        "label": "Stream Bitrate",
+        "value": 3969,
+        "unit": "kbps",
+        "max": 8192
       },
       {
-        "label": "Output Voltage (L-L)",
-        "value": 400,
-        "unit": "V",
-        "min": 392,
-        "max": 408
+        "label": "Frame Rate",
+        "value": 26,
+        "unit": "fps",
+        "min": 20
       },
       {
-        "label": "Output Load",
-        "value": 62,
+        "label": "Recording Uptime (30 d)",
+        "value": 103.1,
         "unit": "%",
-        "max": 80,
-        "scaleMax": 100
+        "min": 99,
+        "scaleMax": 100,
+        "decimals": 1
       },
       {
-        "label": "Output Power",
-        "value": 60,
-        "unit": "kW",
-        "max": 90
+        "label": "PoE Power",
+        "value": 5.9,
+        "unit": "W",
+        "max": 12.95,
+        "decimals": 1
       },
       {
-        "label": "Battery Charge",
-        "value": 96,
+        "label": "Packet Loss",
+        "value": 0.1,
         "unit": "%",
-        "min": 90,
-        "scaleMax": 100
-      },
-      {
-        "label": "Battery Runtime",
-        "value": 18,
-        "unit": "min",
-        "min": 10
-      },
-      {
-        "label": "Battery Temperature",
-        "value": 24,
-        "unit": "°C",
-        "max": 30,
-        "scaleMax": 45
-      },
-      {
-        "label": "Frequency",
-        "value": 50,
-        "unit": "Hz",
-        "min": 49.5,
-        "max": 50.5
+        "max": 1,
+        "decimals": 1
       }
     ],
     "alerts": [
       {
         "id": 1,
         "severity": "Warning",
-        "message": "Battery string 2 cell voltage imbalance",
-        "raisedAt": "2026-06-12T07:55",
+        "message": "Video loss for 3 minutes (switch reboot)",
+        "raisedAt": "2026-05-18T07:55",
         "status": "Monitoring"
       },
       {
         "id": 2,
         "severity": "Warning",
-        "message": "Transferred to battery for 42 s (mains dip)",
-        "raisedAt": "2026-02-12T07:55",
-        "status": "Resolved"
-      },
-      {
-        "id": 3,
-        "severity": "Critical",
-        "message": "Fan failure in power module 2",
-        "raisedAt": "2024-02-12T21:05",
+        "message": "Tamper alarm — view partly obstructed",
+        "raisedAt": "2026-01-18T07:55",
         "status": "Resolved"
       }
     ],
     "environment": [
       {
-        "parameter": "Room Temperature",
-        "value": 21,
+        "parameter": "Housing Temperature",
+        "value": 36,
         "unit": "°C",
-        "limit": 27,
+        "limit": 60,
         "limitType": "max",
-        "measuredOn": "2026-09-29"
+        "measuredOn": "2026-10-09"
       },
       {
         "parameter": "Relative Humidity",
-        "value": 46,
+        "value": 58,
         "unit": "%",
-        "limit": 60,
+        "limit": 95,
         "limitType": "max",
-        "measuredOn": "2026-09-27"
-      },
-      {
-        "parameter": "Battery Room Hydrogen",
-        "value": 0.1,
-        "unit": "% LEL",
-        "limit": 1,
-        "limitType": "max",
-        "measuredOn": "2026-09-28"
+        "measuredOn": "2026-10-04"
       }
     ],
-    "consumptionLabel": "Energy Through (kWh)",
+    "consumptionLabel": "Energy Used (kWh)",
     "performance": [
       {
         "month": "Apr 2026",
-        "availability": 97,
-        "utilization": 100,
-        "runningHours": 747,
-        "consumption": 43524,
-        "downtime": 22,
-        "failures": 1
+        "availability": 96,
+        "utilization": 92,
+        "runningHours": 661,
+        "consumption": 4,
+        "downtime": 29,
+        "failures": 0
       },
       {
         "month": "May 2026",
         "availability": 97,
-        "utilization": 95,
-        "runningHours": 685,
-        "consumption": 40969,
+        "utilization": 100,
+        "runningHours": 775,
+        "consumption": 4.5,
         "downtime": 22,
         "failures": 0
       },
       {
         "month": "Jun 2026",
         "availability": 98,
-        "utilization": 100,
-        "runningHours": 779,
-        "consumption": 50510,
+        "utilization": 96,
+        "runningHours": 688,
+        "consumption": 4.3,
         "downtime": 14,
         "failures": 0
       },
       {
         "month": "Jul 2026",
         "availability": 97,
-        "utilization": 91,
-        "runningHours": 655,
-        "consumption": 43030,
+        "utilization": 97,
+        "runningHours": 698,
+        "consumption": 4.4,
         "downtime": 22,
         "failures": 0
       },
       {
         "month": "Aug 2026",
-        "availability": 95,
-        "utilization": 86,
-        "runningHours": 619,
-        "consumption": 35150,
-        "downtime": 36,
-        "failures": 1
+        "availability": 100,
+        "utilization": 100,
+        "runningHours": 742,
+        "consumption": 4.7,
+        "downtime": 0,
+        "failures": 0
       },
       {
         "month": "Sep 2026",
-        "availability": 96,
+        "availability": 97,
         "utilization": 100,
-        "runningHours": 777,
-        "consumption": 45717,
-        "downtime": 29,
+        "runningHours": 784,
+        "consumption": 5.1,
+        "downtime": 22,
         "failures": 0
       }
     ],
     "assessments": [
       {
         "id": 1,
-        "date": "2023-06-12",
+        "date": "2023-09-18",
         "assessedBy": "Commissioning Team",
         "overall": "Excellent",
-        "healthScore": 98,
+        "healthScore": 97,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -881,10 +874,10 @@
       },
       {
         "id": 2,
-        "date": "2023-12-12",
+        "date": "2024-03-18",
         "assessedBy": "Maintenance Team",
         "overall": "Excellent",
-        "healthScore": 97,
+        "healthScore": 96,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -892,21 +885,21 @@
       },
       {
         "id": 3,
-        "date": "2024-06-12",
+        "date": "2024-09-18",
         "assessedBy": "HSE Team",
-        "overall": "Excellent",
-        "healthScore": 96,
-        "physical": "Excellent",
-        "performance": "Excellent",
+        "overall": "Good",
+        "healthScore": 94,
+        "physical": "Good",
+        "performance": "Good",
         "safety": "Good",
         "remarks": "Minor wear noted; monitor at next PM."
       },
       {
         "id": 4,
-        "date": "2024-12-12",
+        "date": "2025-03-18",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 93,
+        "healthScore": 92,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -914,10 +907,10 @@
       },
       {
         "id": 5,
-        "date": "2025-06-12",
+        "date": "2025-09-18",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 92,
+        "healthScore": 91,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -925,10 +918,10 @@
       },
       {
         "id": 6,
-        "date": "2025-12-12",
+        "date": "2026-03-18",
         "assessedBy": "HSE Team",
         "overall": "Good",
-        "healthScore": 90,
+        "healthScore": 89,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -936,10 +929,10 @@
       },
       {
         "id": 7,
-        "date": "2026-06-12",
+        "date": "2026-09-18",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 89,
+        "healthScore": 87,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -948,44 +941,44 @@
     ],
     "timeline": [
       {
-        "date": "2023-05-27",
+        "date": "2023-09-02",
         "title": "Asset purchased",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2023-06-12",
+        "date": "2023-09-18",
         "title": "Commissioned and handed over",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-06-12",
+        "date": "2024-09-18",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-06-12",
+        "date": "2025-09-18",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-06-12",
+        "date": "2026-09-18",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-12-12",
-        "title": "Bi-annual PM (fans, capacitors, battery test) completed",
+        "date": "2025-03-18",
+        "title": "Bi-annual PM (cleaning, focus, firmware) completed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-12-12",
-        "title": "Bi-annual PM (fans, capacitors, battery test) completed",
+        "date": "2026-03-18",
+        "title": "Bi-annual PM (cleaning, focus, firmware) completed",
         "status": "Active",
         "condition": "Good"
       }
@@ -994,425 +987,419 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-DATACENTERBU",
-        "name": "Data Center - Building A - DC Room",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Data Center - Building A - DC Room",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "LP-00078",
-        "name": "Critical Load Panel",
-        "category": "Electrical Equipment",
-        "location": "Data Center - Building A - DC Room",
+        "tag": "NVR-{{num}}",
+        "name": "Network Video Recorder",
+        "category": "Security",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Server"
       },
       {
-        "tag": "BAT-00078",
-        "name": "Battery Cabinet",
-        "category": "Electrical Equipment",
-        "location": "Data Center - Building A - DC Room",
+        "tag": "POE-{{num}}",
+        "name": "PoE Switch",
+        "category": "IT Equipment",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "BatteryCharging"
+        "icon": "Server"
       },
       {
-        "tag": "REC-00078-01",
-        "name": "Rectifier Module",
-        "category": "Electrical Component",
-        "location": "Data Center - Building A - DC Room",
+        "tag": "LNS-{{num}}-01",
+        "name": "Lens Module",
+        "category": "Security Component",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Cpu"
+        "icon": "Cctv"
       },
       {
-        "tag": "INV-00078-02",
-        "name": "Inverter Module",
-        "category": "Electrical Component",
-        "location": "Data Center - Building A - DC Room",
+        "tag": "HSG-{{num}}-02",
+        "name": "Weatherproof Housing",
+        "category": "Security Component",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Zap"
+        "icon": "Box"
       },
       {
-        "tag": "SBS-00078-03",
-        "name": "Static Bypass Switch",
-        "category": "Electrical Component",
-        "location": "Data Center - Building A - DC Room",
+        "tag": "MNT-{{num}}-03",
+        "name": "Ceiling Mount",
+        "category": "Security Component",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "ToggleRight"
+        "icon": "Box"
       }
     ],
     "links": [
       {
         "id": 1,
-        "tag": "LOC-DATACENTERBU",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
-        "since": "2023-06-11",
+        "since": "2023-09-17",
         "to": "",
         "status": "Active",
-        "description": "UPS 100 kVA is installed at Data Center - Building A - DC Room.",
-        "reference": "Site Layout - Data Center",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - Warehouse",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "LP-00078",
+        "tag": "NVR-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
-        "since": "2023-06-11",
+        "since": "2023-09-17",
         "to": "",
         "status": "Active",
-        "description": "Panel feeding the critical loads from the UPS.",
-        "reference": "Single Line Diagram - SLD-007",
+        "description": "Records the camera stream.",
+        "reference": "CCTV Schematic - SEC-301",
         "remarks": ""
       },
       {
         "id": 3,
-        "tag": "BAT-00078",
+        "tag": "POE-{{num}}",
         "type": "Supporting Asset",
         "direction": "Child",
-        "since": "2023-06-11",
+        "since": "2023-09-17",
         "to": "",
         "status": "Active",
-        "description": "Battery string giving backup autonomy.",
-        "reference": "OEM Manual",
-        "remarks": "Check cell voltages quarterly."
+        "description": "Powers the camera over Ethernet.",
+        "reference": "CCTV Schematic - SEC-301",
+        "remarks": ""
       },
       {
         "id": 4,
-        "tag": "REC-00078-01",
+        "tag": "LNS-{{num}}-01",
         "type": "Component",
         "direction": "Child",
-        "since": "2023-06-11",
+        "since": "2023-09-17",
         "to": "",
         "status": "Active",
-        "description": "Converts AC input to DC.",
-        "reference": "OEM Manual",
+        "description": "Varifocal lens and sensor.",
+        "reference": "OEM Spec",
         "remarks": ""
       },
       {
         "id": 5,
-        "tag": "INV-00078-02",
+        "tag": "HSG-{{num}}-02",
         "type": "Component",
         "direction": "Child",
-        "since": "2023-06-11",
+        "since": "2023-09-17",
         "to": "",
         "status": "Active",
-        "description": "Converts DC back to clean AC output.",
-        "reference": "OEM Manual",
+        "description": "IP67 housing with sunshield.",
+        "reference": "OEM Spec",
         "remarks": ""
       },
       {
         "id": 6,
-        "tag": "TRF-00067",
-        "type": "Supporting Asset",
-        "direction": "Parent",
-        "since": "2023-06-12",
+        "tag": "{{rel:cdm:tag}}",
+        "type": "Connected Asset",
+        "direction": "Sibling",
+        "since": "2023-09-18",
         "to": "",
         "status": "Active",
-        "description": "Normal supply to the UPS input comes from this transformer.",
+        "description": "Recorded on the same NVR.",
         "reference": "",
         "remarks": ""
       }
     ]
   },
   "criticality": {
-    "level": "Critical",
-    "score": 86,
-    "assessmentDate": "2026-04-10",
-    "validUntil": "2027-04-10",
-    "nextReview": "2026-10-10",
-    "assessedBy": "Rex Kumar",
-    "approvedBy": "IT Manager",
+    "level": "Medium",
+    "score": 48,
+    "assessmentDate": "2026-08-13",
+    "validUntil": "2027-08-13",
+    "nextReview": "2027-02-13",
+    "assessedBy": "Demo Admin",
+    "approvedBy": "Security Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
-    "department": "IT",
-    "assetGroup": "Critical Power",
-    "remarks": "Protects the critical IT load against mains disturbances.",
+    "department": "Security",
+    "assetGroup": "Surveillance",
+    "remarks": "Covers an access point.",
     "likelihood": 2,
-    "consequence": 5,
+    "consequence": 3,
     "criteria": [
       {
         "key": "operational",
         "name": "Operational Impact",
         "weight": 25,
-        "score": 5,
-        "justification": "IT services stop on loss of UPS output."
+        "score": 2.5,
+        "justification": "Gap in coverage at one location."
       },
       {
         "key": "safety",
         "name": "Safety Impact",
         "weight": 20,
-        "score": 4,
-        "justification": "Battery fire and arc-flash hazards."
+        "score": 3,
+        "justification": "Incidents may go unrecorded."
       },
       {
         "key": "financial",
         "name": "Financial Impact",
         "weight": 20,
-        "score": 4.5,
-        "justification": "Data loss and service downtime are very costly."
+        "score": 1.5,
+        "justification": "Low replacement cost."
       },
       {
         "key": "compliance",
         "name": "Compliance / Regulatory",
         "weight": 15,
-        "score": 4,
-        "justification": "Data center availability commitments (SLA)."
+        "score": 3.5,
+        "justification": "SIRA requires coverage and 31-day retention."
       },
       {
         "key": "environmental",
         "name": "Environmental Impact",
         "weight": 10,
-        "score": 2.5,
-        "justification": "Battery disposal must follow e-waste rules."
+        "score": 1,
+        "justification": "Negligible."
       },
       {
         "key": "reputation",
         "name": "Reputation Impact",
         "weight": 10,
-        "score": 5,
-        "justification": "Customer-facing systems go offline."
+        "score": 2.5,
+        "justification": "Incident evidence may be missing."
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 25000,
-      "currency": "AED",
-      "mttrHours": 6,
-      "redundancy": "Static bypass only",
-      "spares": "Power module available from vendor in 24 h",
-      "failureScenario": "UPS failure with mains disturbance: IT load drops, services restart.",
+      "downtimeCostPerHour": 2000,
+      "currency": "INR",
+      "mttrHours": 4,
+      "redundancy": "Overlapping camera coverage",
+      "spares": "Spare camera in stock",
+      "failureScenario": "Camera offline; area not recorded.",
       "affectedServices": [
-        "Servers and storage",
-        "Network core",
-        "Access control"
+        "Recording of one area"
       ]
     },
     "mitigations": [
       {
         "id": 1,
-        "action": "Bi-annual battery impedance test",
-        "owner": "Maintenance Team",
-        "dueDate": "2026-05-10",
+        "action": "Daily camera health check in VMS",
+        "owner": "Security",
+        "dueDate": "2026-09-13",
         "status": "Completed",
-        "reducesTo": "High"
+        "reducesTo": "Low"
       },
       {
         "id": 2,
-        "action": "Replace batteries at 4 years",
-        "owner": "Engineering",
-        "dueDate": "2026-07-10",
+        "action": "Keep a spare camera in stock",
+        "owner": "Stores",
+        "dueDate": "2026-11-13",
         "status": "In Progress",
-        "reducesTo": "High"
+        "reducesTo": "Low"
       },
       {
         "id": 3,
-        "action": "Monitor UPS alarms in DCIM 24/7",
-        "owner": "IT Operations",
-        "dueDate": "2026-09-10",
+        "action": "Bi-annual cleaning and focus",
+        "owner": "Maintenance Team",
+        "dueDate": "2027-01-13",
         "status": "Open",
-        "reducesTo": "High"
-      },
-      {
-        "id": 4,
-        "action": "Add second UPS module (N+1)",
-        "owner": "Engineering",
-        "dueDate": "2026-11-10",
-        "status": "Open",
-        "reducesTo": "High"
+        "reducesTo": "Low"
       }
     ],
     "history": [
       {
-        "date": "2025-10-10",
-        "score": 85.9,
-        "level": "Critical",
+        "date": "2026-02-13",
+        "score": 49.4,
+        "level": "Medium",
         "likelihood": 1,
-        "consequence": 5,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "IT Manager",
+        "consequence": 3,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "Security Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2025-04-10",
-        "score": 86.9,
-        "level": "Critical",
+        "date": "2025-08-13",
+        "score": 47.4,
+        "level": "Medium",
         "likelihood": 1,
-        "consequence": 5,
+        "consequence": 3,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "IT Manager",
+        "approvedBy": "Security Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-10-10",
-        "score": 89.1,
-        "level": "Critical",
+        "date": "2025-02-13",
+        "score": 48.1,
+        "level": "Medium",
         "likelihood": 1,
-        "consequence": 5,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "IT Manager",
+        "consequence": 3,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "Security Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-04-10",
-        "score": 90.7,
-        "level": "Critical",
+        "date": "2024-08-13",
+        "score": 48.8,
+        "level": "Medium",
         "likelihood": 2,
-        "consequence": 5,
+        "consequence": 3,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "IT Manager",
+        "approvedBy": "Security Manager",
         "remarks": "Initial criticality assessment."
       }
     ]
   },
   "health": {
-    "score": 91,
-    "status": "Healthy",
+    "score": 84,
+    "status": "Good",
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
-    "remarks": "Asset in good health; no action needed.",
+    "remarks": "Asset in fair working order; minor wear noted.",
     "breakdown": [
       {
         "key": "performance",
         "name": "Performance",
         "weight": 25,
-        "score": 94
+        "score": 86
       },
       {
         "key": "reliability",
         "name": "Reliability",
         "weight": 25,
-        "score": 92
+        "score": 86
       },
       {
         "key": "condition",
         "name": "Condition",
         "weight": 20,
-        "score": 87
+        "score": 79
       },
       {
         "key": "safety",
         "name": "Risk & Safety",
         "weight": 15,
-        "score": 94
+        "score": 85
       },
       {
         "key": "compliance",
         "name": "Compliance",
         "weight": 15,
-        "score": 89
+        "score": 83
       }
     ],
     "history": [
       {
         "date": "2026-10-01",
-        "score": 91,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-09-01",
-        "score": 89,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-08-01",
-        "score": 89,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-07-01",
-        "score": 89,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-06-01",
-        "score": 89,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-05-01",
-        "score": 88,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-04-01",
-        "score": 88,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-03-01",
-        "score": 86,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-02-01",
-        "score": 86,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-01-01",
-        "score": 87,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2025-12-01",
-        "score": 86,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2025-11-01",
         "score": 84,
         "status": "Good",
         "trigger": "Scheduled",
+        "comments": "Performance improved",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-09-01",
+        "score": 81,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-08-01",
+        "score": 82,
+        "status": "Good",
+        "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-07-01",
+        "score": 83,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-06-01",
+        "score": 83,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-05-01",
+        "score": 81,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-04-01",
+        "score": 81,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-03-01",
+        "score": 79,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-02-01",
+        "score": 77,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-01-01",
+        "score": 75,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2025-12-01",
+        "score": 73,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2025-11-01",
+        "score": 72,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [
       {
         "type": "warning",
-        "text": "1 open alarm: Battery string 2 cell voltage imbalance."
+        "text": "1 open alarm: Video loss for 3 minutes (switch reboot)."
+      },
+      {
+        "type": "warning",
+        "text": "Condition is the weakest area (79%). Consider an inspection."
       },
       {
         "type": "info",
-        "text": "Health score improved by 2 points compared to last month."
+        "text": "Health score improved by 3 points compared to last month."
       },
       {
         "type": "success",
@@ -1421,24 +1408,24 @@
     ],
     "maintenancePlan": [
       {
-        "task": "Visual check and alarm log review",
+        "task": "Camera health check in VMS",
         "frequency": "Monthly",
-        "lastDone": "2026-10-12",
-        "nextDue": "2026-11-12",
-        "owner": "IT Operations"
+        "lastDone": "2026-09-18",
+        "nextDue": "2026-10-18",
+        "owner": "Security"
       },
       {
-        "task": "Battery impedance test",
+        "task": "Cleaning and focus",
         "frequency": "Every 6 months",
-        "lastDone": "2026-06-10",
-        "nextDue": "2026-12-10",
-        "owner": "Vendor"
+        "lastDone": "2026-07-09",
+        "nextDue": "2027-01-09",
+        "owner": "Maintenance Team"
       },
       {
-        "task": "Fan and capacitor service",
-        "frequency": "Yearly",
-        "lastDone": "2026-06-12",
-        "nextDue": "2027-06-12",
+        "task": "Firmware update",
+        "frequency": "Every 6 months",
+        "lastDone": "2026-09-18",
+        "nextDue": "2027-03-18",
         "owner": "Vendor"
       }
     ]

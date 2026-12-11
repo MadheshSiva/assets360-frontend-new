@@ -128,6 +128,6 @@ export const LINKED_ASSETS: LinkedAsset[] = [
 export const CB_HISTORY: HistoryEntry[] = [
   { date: '26 Nov 2026', title: 'Threshold breach cleared', detail: 'Outlet Water Temperature back within limits on CH-00123', by: 'Monitoring' },
   { date: '19 Nov 2026', title: 'Work order auto-created', detail: 'WO-24-01702 – Vibration (RMS) > 7 mm/s on CH-00124', by: 'Automation' },
-  { date: '04 Nov 2026', title: 'Rule updated', detail: 'Motor Current threshold changed from 115% to 110% of rated', by: 'Rex Kumar' },
-  { date: '10 Oct 2026', title: 'Maintenance type created', detail: 'Chiller – Condition-Based (MT-CB)', by: 'Rex Kumar' }
+  { date: '04 Nov 2026', title: 'Rule updated', detail: 'Motor Current threshold changed from 115% to 110% of rated', by: 'Demo Admin' },
+  { date: '10 Oct 2026', title: 'Maintenance type created', detail: 'Chiller – Condition-Based (MT-CB)', by: 'Demo Admin' }
 ];

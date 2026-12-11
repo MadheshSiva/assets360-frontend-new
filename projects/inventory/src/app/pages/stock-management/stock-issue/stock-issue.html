@@ -131,7 +131,7 @@
                     <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)" aria-label="Select all items" /></th>
                     <th>#</th><th>Item Code</th><th>Item Name &amp; Specification</th><th>UoM</th>
                     <th class="num">Available Qty</th><th>Issue Qty <span class="c-bad">*</span></th>
-                    <th class="num">Unit Cost (AED)</th><th class="num">Total (AED)</th><th></th>
+                    <th class="num">Unit Cost (INR)</th><th class="num">Total (INR)</th><th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -194,7 +194,7 @@
             <dl class="sum">
               <div><dt>Total Items</dt><dd>{{ totals().items }}</dd></div>
               <div><dt>Total Issue Qty</dt><dd>{{ num(totals().qty) }}</dd></div>
-              <div class="total"><dt>Total Value (AED)</dt><dd>{{ money(totals().value) }}</dd></div>
+              <div class="total"><dt>Total Value (INR)</dt><dd>{{ money(totals().value) }}</dd></div>
             </dl>
           </mk-card>
 
@@ -216,7 +216,7 @@
           </div>
           <div class="table-scroll">
             <table class="tbl">
-              <thead><tr><th>Issue No.</th><th>Date</th><th>Type</th><th>Reference</th><th>Issued To</th><th>Requested By</th><th class="num">Qty</th><th class="num">Value (AED)</th><th>Status</th></tr></thead>
+              <thead><tr><th>Issue No.</th><th>Date</th><th>Type</th><th>Reference</th><th>Issued To</th><th>Requested By</th><th class="num">Qty</th><th class="num">Value (INR)</th><th>Status</th></tr></thead>
               <tbody>
                 @for (h of historyRows(); track h.no) {
                   <tr class="clickable" [class.selected]="h.no === historyNo()" (click)="historyNo.set(h.no)">
@@ -242,7 +242,7 @@
               <dl class="kvs kvs--muted" style="margin-bottom:12px">
                 <dt>Issued To</dt><dd>{{ r.issueTo }}</dd>
                 <dt>Bin</dt><dd>{{ r.bin }}</dd>
-                <dt>Value</dt><dd class="strong">{{ aed(valueOf(r), 2) }}</dd>
+                <dt>Value</dt><dd class="strong">{{ inr(valueOf(r), 2) }}</dd>
               </dl>
               <table class="tbl tbl-compact">
                 <thead><tr><th>Item</th><th class="num">Qty</th></tr></thead>

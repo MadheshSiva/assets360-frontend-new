@@ -145,7 +145,7 @@ export class InvestigationPage {
     const next = NEXT_PHASE[r.inv.phase];
     this.store.update(r.ref, (x) => ({
       ...x, inv: { ...x.inv!, phase: next },
-      history: [...x.history, { at: dateTimeLabel(), text: `Investigation moved to ${next}`, by: 'Rex Kumar' }]
+      history: [...x.history, { at: dateTimeLabel(), text: `Investigation moved to ${next}`, by: 'Demo Admin' }]
     }));
     this.menuRef.set(null);
     this.toast.show(`${r.ref} moved to ${next}`);
@@ -157,7 +157,7 @@ export class InvestigationPage {
     if (!r || !this.form.owner || !this.form.startTime) return;
     this.store.update(r.ref, (x) => ({
       ...x, inv: { ...x.inv!, ...this.form },
-      history: [...x.history, { at: dateTimeLabel(), text: 'Investigation details updated', by: 'Rex Kumar' }]
+      history: [...x.history, { at: dateTimeLabel(), text: 'Investigation details updated', by: 'Demo Admin' }]
     }));
     this.toast.show(`Investigation ${r.ref} saved`);
   }

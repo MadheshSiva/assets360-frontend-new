@@ -65,7 +65,7 @@ function plural(n: number, word: string): string {
 }
 
 export function aed(v: number): string {
-  return `AED ${v.toLocaleString('en-US')}`;
+  return `INR ${v.toLocaleString('en-US')}`;
 }
 
 /** Rough purchase price by asset type, so the financial figures look plausible */

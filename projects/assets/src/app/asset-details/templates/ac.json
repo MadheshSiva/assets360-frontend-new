@@ -1,12 +1,12 @@
 {
-  "tag": "CCTV-00241",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2023-0241 issued to SecureVision Systems for the CCTV camera.",
+      "description": "Purchase order PO-2024-0311 issued to CoolAir Trading for the split AC.",
       "tags": [
         "Procurement",
         "PO"
@@ -16,16 +16,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-02T10:15",
-          "uploadedBy": "Rex Kumar",
-          "size": 1468006,
+          "uploadedAt": "2024-01-29T10:15",
+          "uploadedBy": "Demo Admin",
+          "size": 1363149,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -33,7 +33,7 @@
       "name": "Invoice.pdf",
       "type": "Invoice",
       "stage": "Procurement",
-      "description": "Supplier invoice INV-2023-314 for the CCTV camera, delivery and installation.",
+      "description": "Supplier invoice INV-2024-348 for the split AC, delivery and installation.",
       "tags": [
         "Finance"
       ],
@@ -42,16 +42,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-04T11:40",
-          "uploadedBy": "Rex Kumar",
-          "size": 1048576,
+          "uploadedAt": "2024-01-31T11:40",
+          "uploadedBy": "Demo Admin",
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "SecureVision Systems",
+      "issuer": "CoolAir Trading",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -59,7 +59,7 @@
       "name": "Delivery Note.pdf",
       "type": "Delivery Note",
       "stage": "Procurement",
-      "description": "Signed delivery note for the CCTV camera.",
+      "description": "Signed delivery note for the split AC.",
       "tags": [
         "Logistics"
       ],
@@ -68,16 +68,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-07T09:05",
+          "uploadedAt": "2024-02-03T09:05",
           "uploadedBy": "Store Team",
-          "size": 209715,
+          "size": 1258291,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "SecureVision Systems",
+      "issuer": "CoolAir Trading",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -85,7 +85,7 @@
       "name": "GRN.pdf",
       "type": "Goods Receipt",
       "stage": "Procurement",
-      "description": "Goods received note confirming the CCTV camera was received in good condition.",
+      "description": "Goods received note confirming the split AC was received in good condition.",
       "tags": [
         "Stores"
       ],
@@ -94,16 +94,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-10T16:20",
+          "uploadedAt": "2024-02-06T16:20",
           "uploadedBy": "Store Team",
-          "size": 1258291,
+          "size": 943718,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the CCTV camera at Warehouse - Loading Bay.",
+      "description": "Installation report for the split AC at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -120,7 +120,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-17T15:00",
+          "uploadedAt": "2024-02-13T15:00",
           "uploadedBy": "Installation Team",
           "size": 1677722,
           "note": "Initial upload"
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -137,7 +137,7 @@
       "name": "Commissioning Certificate.pdf",
       "type": "Commissioning",
       "stage": "Commissioning",
-      "description": "Commissioning certificate with functional test results for the CCTV camera.",
+      "description": "Commissioning certificate with functional test results for the split AC.",
       "tags": [
         "Certificate"
       ],
@@ -146,16 +146,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T12:10",
+          "uploadedAt": "2024-02-14T12:10",
           "uploadedBy": "Commissioning Team",
-          "size": 419430,
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,25 +163,25 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Axis P1455-LE.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Axis"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2024-02-14T14:30",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
       ],
-      "pages": 44,
-      "issuer": "AXIS",
-      "coverTitle": "CCTV CAMERA - BULLET",
+      "pages": 36,
+      "issuer": "DAIKIN",
+      "coverTitle": "SPLIT AC - 5 TON",
       "coverSubtitle": "Operation & Maintenance Manual",
       "showAssetImage": true
     },
@@ -190,34 +190,34 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the P1455-LE.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Axis"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T14:35",
-          "uploadedBy": "Rex Kumar",
-          "size": 314573,
+          "uploadedAt": "2024-02-14T14:35",
+          "uploadedBy": "Demo Admin",
+          "size": 943718,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
-      "issuer": "AXIS",
-      "coverTitle": "P1455-LE",
+      "issuer": "DAIKIN",
+      "coverTitle": "{{model}}",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
     {
       "id": 9,
-      "name": "CCTV Layout.pdf",
+      "name": "HVAC Layout.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "Camera positions and fields of view.",
+      "description": "Indoor and outdoor unit positions with refrigerant pipe route.",
       "tags": [
         "Drawing"
       ],
@@ -226,8 +226,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2024-02-14T14:40",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -253,15 +253,15 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2024-02-14T14:45",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
       ],
-      "pages": 23,
-      "issuer": "AXIS",
-      "coverTitle": "CCTV CAMERA - BULLET",
+      "pages": 31,
+      "issuer": "DAIKIN",
+      "coverTitle": "SPLIT AC - 5 TON",
       "coverSubtitle": "Maintenance Manual",
       "showAssetImage": true
     },
@@ -270,25 +270,25 @@
       "name": "Warranty Certificate.pdf",
       "type": "Warranty",
       "stage": "Warranty",
-      "description": "Manufacturer warranty, 3 years from commissioning.",
+      "description": "Manufacturer warranty, 2 years from commissioning.",
       "tags": [
         "Warranty"
       ],
-      "expiryDate": "2026-09-18",
+      "expiryDate": "2026-02-14",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T15:00",
+          "uploadedAt": "2024-02-14T15:00",
           "uploadedBy": "Vendor",
-          "size": 1258291,
+          "size": 419430,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "AXIS",
+      "issuer": "DAIKIN",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -296,26 +296,26 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with SecureVision Systems.",
+      "description": "Annual maintenance contract with CoolAir Trading.",
       "tags": [
         "AMC",
         "Contract"
       ],
-      "expiryDate": "2027-09-18",
+      "expiryDate": "2027-02-14",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-09-18T15:10",
-          "uploadedBy": "Rex Kumar",
-          "size": 1048576,
+          "uploadedAt": "2026-02-14T15:10",
+          "uploadedBy": "Demo Admin",
+          "size": 838861,
           "note": "Initial upload"
         }
       ],
       "pages": 10,
-      "issuer": "SecureVision Systems",
+      "issuer": "CoolAir Trading",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -323,7 +323,7 @@
       "name": "Inspection Report 2025.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the CCTV camera with findings and corrective actions.",
+      "description": "Annual inspection of the split AC with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -332,16 +332,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-09-18T10:30",
+          "uploadedAt": "2025-02-14T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 314573,
+          "size": 1258291,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -349,7 +349,7 @@
       "name": "Inspection Report 2026.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the CCTV camera with findings and corrective actions.",
+      "description": "Annual inspection of the split AC with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -358,51 +358,24 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-09-18T10:30",
+          "uploadedAt": "2026-02-14T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 1363149,
+          "size": 838861,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 15,
-      "name": "Compliance Certificate.pdf",
-      "type": "Compliance",
-      "stage": "Compliance",
-      "description": "SIRA CCTV system compliance certificate.",
-      "tags": [
-        "Compliance",
-        "HSE"
-      ],
-      "expiryDate": "2027-09-23",
-      "draft": false,
-      "versions": [
-        {
-          "version": "1.0",
-          "uploadedAt": "2026-09-23T09:20",
-          "uploadedBy": "HSE Team",
-          "size": 419430,
-          "note": "Initial upload"
-        }
-      ],
-      "pages": 2,
-      "issuer": "SIRA",
-      "coverTitle": "COMPLIANCE",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
-      "showAssetImage": false
-    },
-    {
-      "id": 16,
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the CCTV camera at Warehouse - Loading Bay.",
+      "description": "Photo of the split AC at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -411,8 +384,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2023-09-18T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2024-02-14T16:00",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -420,11 +393,11 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
-      "id": 17,
+      "id": 16,
       "name": "Decommissioning Report.pdf",
       "type": "Decommissioning",
       "stage": "Decommissioning",
@@ -438,11 +411,11 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
-      "id": 18,
+      "id": 17,
       "name": "Disposal Certificate.pdf",
       "type": "Disposal",
       "stage": "Disposal",
@@ -456,7 +429,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "CCTV-00241 · CCTV Camera - Bullet",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -465,77 +438,77 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the CCTV camera at Warehouse - Loading Bay.",
+      "description": "Full view of the split AC at {{location}}.",
       "type": "Asset Overview",
       "tags": [
-        "CCTV",
+        "Air Conditioner",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-09-18T09:00",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_FullView.jpg",
-      "size": 1979369,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2024-02-14T09:00",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
+      "size": 2080982,
       "width": 4032,
       "height": 3024,
       "remarks": "Taken at commissioning.",
-      "src": "asset-images/cctvbullet-overview.svg",
+      "src": "asset-images/ac-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-09-18T09:00"
+          "by": "Demo Admin",
+          "at": "2024-02-14T09:00"
         }
       ]
     },
     {
       "id": 2,
-      "title": "Wall Bracket",
-      "description": "Wall bracket and junction box.",
-      "type": "Installation",
+      "title": "Outdoor Unit",
+      "description": "Outdoor condensing unit.",
+      "type": "Component",
       "tags": [
-        "Mounting"
+        "Outdoor Unit",
+        "Condenser"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-09-18T10:07",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_WallBracket.jpg",
-      "size": 1890130,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2024-02-14T10:07",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_OutdoorUnit.jpg",
+      "size": 2592746,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/cctvbullet-mount.svg",
+      "src": "asset-images/ac-outdoor.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-09-18T10:07"
+          "by": "Demo Admin",
+          "at": "2024-02-14T10:07"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Night View",
-      "description": "Infrared night view of the loading bay.",
+      "title": "Air Filters",
+      "description": "Indoor unit air filters.",
       "type": "Component",
       "tags": [
-        "Live View",
-        "IR"
+        "Filters"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-09-18T11:14",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_NightView.jpg",
-      "size": 1657213,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2024-02-14T11:14",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_AirFilters.jpg",
+      "size": 2545319,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/cctvbullet-view.svg",
+      "src": "asset-images/ac-filter.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-09-18T11:14"
+          "by": "Demo Admin",
+          "at": "2024-02-14T11:14"
         }
       ]
     },
@@ -546,152 +519,152 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Axis"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2023-09-18T12:21",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_NamePlate.jpg",
-      "size": 2296772,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2024-02-14T12:21",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
+      "size": 3142045,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-CCTV-00241.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2023-09-18T12:21"
+          "by": "Demo Admin",
+          "at": "2024-02-14T12:21"
         }
       ]
     },
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "CCTV Camera - Bullet in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
-        "CCTV",
+        "Air Conditioner",
         "Installation"
       ],
       "uploadedBy": "Installation Team",
-      "uploadedAt": "2023-09-17T13:28",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_Installed.jpg",
-      "size": 1960022,
+      "uploadedAt": "2024-02-13T13:28",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
+      "size": 3051333,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/cctvbullet-overview.svg",
+      "src": "asset-images/ac-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Installation Team",
-          "at": "2023-09-17T13:28"
+          "at": "2024-02-13T13:28"
         }
       ]
     },
     {
       "id": 6,
-      "title": "Wall Bracket",
-      "description": "Wall Bracket at the 2025 annual inspection.",
+      "title": "Outdoor Unit",
+      "description": "Outdoor Unit at the 2025 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Mounting",
+        "Outdoor Unit",
+        "Condenser",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2025-09-18T14:35",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_Inspection2025.jpg",
-      "size": 2170464,
+      "uploadedAt": "2025-02-14T14:35",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
+      "size": 2822619,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/cctvbullet-mount.svg",
+      "src": "asset-images/ac-outdoor.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2025-09-18T14:35"
+          "at": "2025-02-14T14:35"
         }
       ]
     },
     {
       "id": 7,
-      "title": "Night View",
-      "description": "Night View at the 2026 annual inspection.",
+      "title": "Air Filters",
+      "description": "Air Filters at the 2026 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Live View",
-        "IR",
+        "Filters",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-09-18T15:42",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_Inspection2026.jpg",
-      "size": 2360775,
+      "uploadedAt": "2026-02-14T15:42",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
+      "size": 1904701,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/cctvbullet-view.svg",
+      "src": "asset-images/ac-filter.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-09-18T15:42"
+          "at": "2026-02-14T15:42"
         }
       ]
     },
     {
       "id": 8,
-      "title": "Lens Cleaning",
-      "description": "Front glass cleaned during PM.",
+      "title": "Filter Cleaning",
+      "description": "Filters washed during PM.",
       "type": "Maintenance",
       "tags": [
-        "Lens",
+        "Filters",
         "Maintenance"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-09-18T09:49",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_LensCleaning.jpg",
-      "size": 2199138,
+      "uploadedAt": "2026-08-14T09:49",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FilterCleaning.jpg",
+      "size": 2893982,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/cctvbullet-overview.svg",
+      "src": "asset-images/ac-filter.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-09-18T09:49"
+          "at": "2026-08-14T09:49"
         }
       ]
     },
     {
       "id": 9,
       "title": "Latest View",
-      "description": "Latest photo of the CCTV camera for the asset register.",
+      "description": "Latest photo of the split AC for the asset register.",
       "type": "Asset Overview",
       "tags": [
-        "CCTV",
+        "Air Conditioner",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T10:56",
-      "location": "Warehouse - Loading Bay",
-      "fileName": "CCTV-00241_LatestView.jpg",
-      "size": 2614449,
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
+      "size": 1660285,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/cctvbullet-overview.svg",
+      "src": "asset-images/ac-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T10:56"
         }
       ]
@@ -700,72 +673,77 @@
   "headerImageId": 1,
   "status": {
     "hasData": true,
-    "availability": 98,
-    "utilization": 98,
-    "lastMaintenance": "2026-09-18",
+    "availability": 97,
+    "utilization": 41,
+    "lastMaintenance": "2026-08-14",
     "operational": {
       "status": "Active",
-      "statusSince": "2023-09-18",
-      "operatingMode": "Continuous Recording",
-      "loadLabel": "Stream Bitrate",
-      "currentLoad": 5120,
-      "loadUnit": "kbps",
-      "capacityLabel": "Max Bitrate",
-      "ratedCapacity": 8192,
-      "ratedUnit": "kbps",
+      "statusSince": "2024-02-14",
+      "operatingMode": "Cool",
+      "loadLabel": "Cooling Output",
+      "currentLoad": 10.6,
+      "loadUnit": "kW",
+      "capacityLabel": "Rated Cooling",
+      "ratedCapacity": 14,
+      "ratedUnit": "kW",
       "capacityFactor": 1,
-      "runningHours": 26574,
-      "lastStart": "2026-10-09T07:45",
+      "runningHours": 9602,
+      "lastStart": "2026-10-11T07:45",
       "lastStop": "",
-      "location": "Warehouse - Loading Bay",
-      "controlledBy": "VMS (Video Management)",
+      "location": "{{location}}",
+      "controlledBy": "Wall Thermostat",
       "remarks": "Running normally."
     },
     "operatingModes": [
-      "Continuous Recording",
-      "Motion Recording"
+      "Cool",
+      "Fan",
+      "Auto"
     ],
     "lifecycle": {
       "stage": "In Operation",
-      "commissionedOn": "2023-09-18",
-      "expectedLifeYears": 7,
-      "nextAssessment": "2027-03-18",
-      "nextMaintenance": "2027-01-09"
+      "commissionedOn": "2024-02-14",
+      "expectedLifeYears": 10,
+      "nextAssessment": "2027-02-14",
+      "nextMaintenance": "2027-01-18"
     },
     "readingsUpdatedAt": "2026-10-13T14:30",
     "readings": [
       {
-        "label": "Stream Bitrate",
-        "value": 3969,
-        "unit": "kbps",
-        "max": 8192
-      },
-      {
-        "label": "Frame Rate",
-        "value": 26,
-        "unit": "fps",
-        "min": 20
-      },
-      {
-        "label": "Recording Uptime (30 d)",
-        "value": 103.1,
-        "unit": "%",
-        "min": 99,
-        "scaleMax": 100,
+        "label": "Room Temperature",
+        "value": 24.4,
+        "unit": "°C",
+        "min": 21,
+        "max": 25,
+        "scaleMax": 35,
         "decimals": 1
       },
       {
-        "label": "PoE Power",
-        "value": 5.9,
-        "unit": "W",
-        "max": 12.95,
+        "label": "Set Point",
+        "value": 23,
+        "unit": "°C",
+        "decimals": 0
+      },
+      {
+        "label": "Supply Air Temperature",
+        "value": 13.5,
+        "unit": "°C",
+        "min": 10,
+        "max": 16,
+        "scaleMax": 30,
         "decimals": 1
       },
       {
-        "label": "Packet Loss",
-        "value": 0.1,
-        "unit": "%",
-        "max": 1,
+        "label": "Power Draw",
+        "value": 4.6,
+        "unit": "kW",
+        "max": 5.6000000000000005,
+        "decimals": 1
+      },
+      {
+        "label": "Compressor Current",
+        "value": 13,
+        "unit": "A",
+        "max": 18,
         "decimals": 1
       }
     ],
@@ -773,89 +751,89 @@
       {
         "id": 1,
         "severity": "Warning",
-        "message": "Video loss for 3 minutes (switch reboot)",
-        "raisedAt": "2026-05-18T07:55",
+        "message": "Filter cleaning reminder",
+        "raisedAt": "2026-02-14T07:55",
         "status": "Monitoring"
       },
       {
         "id": 2,
         "severity": "Warning",
-        "message": "Tamper alarm — view partly obstructed",
-        "raisedAt": "2026-01-18T07:55",
+        "message": "Room temperature above set point for 2 hours",
+        "raisedAt": "2025-10-14T07:55",
         "status": "Resolved"
       }
     ],
     "environment": [
       {
-        "parameter": "Housing Temperature",
-        "value": 36,
-        "unit": "°C",
-        "limit": 60,
+        "parameter": "Room Humidity",
+        "value": 48,
+        "unit": "%",
+        "limit": 65,
         "limitType": "max",
-        "measuredOn": "2026-10-09"
+        "measuredOn": "2026-10-13"
       },
       {
-        "parameter": "Relative Humidity",
-        "value": 58,
-        "unit": "%",
-        "limit": 95,
+        "parameter": "Outdoor Ambient",
+        "value": 40,
+        "unit": "°C",
+        "limit": 52,
         "limitType": "max",
-        "measuredOn": "2026-10-04"
+        "measuredOn": "2026-10-08"
       }
     ],
     "consumptionLabel": "Energy Used (kWh)",
     "performance": [
       {
         "month": "Apr 2026",
-        "availability": 96,
-        "utilization": 92,
-        "runningHours": 661,
-        "consumption": 4,
-        "downtime": 29,
-        "failures": 0
+        "availability": 95,
+        "utilization": 41,
+        "runningHours": 293,
+        "consumption": 1110,
+        "downtime": 36,
+        "failures": 1
       },
       {
         "month": "May 2026",
-        "availability": 97,
-        "utilization": 100,
-        "runningHours": 775,
-        "consumption": 4.5,
-        "downtime": 22,
+        "availability": 99,
+        "utilization": 42,
+        "runningHours": 301,
+        "consumption": 1385,
+        "downtime": 7,
         "failures": 0
       },
       {
         "month": "Jun 2026",
         "availability": 98,
-        "utilization": 96,
-        "runningHours": 688,
-        "consumption": 4.3,
+        "utilization": 37,
+        "runningHours": 264,
+        "consumption": 1061,
         "downtime": 14,
         "failures": 0
       },
       {
         "month": "Jul 2026",
-        "availability": 97,
-        "utilization": 97,
-        "runningHours": 698,
-        "consumption": 4.4,
-        "downtime": 22,
+        "availability": 96,
+        "utilization": 45,
+        "runningHours": 325,
+        "consumption": 1475,
+        "downtime": 29,
         "failures": 0
       },
       {
         "month": "Aug 2026",
-        "availability": 100,
-        "utilization": 100,
-        "runningHours": 742,
-        "consumption": 4.7,
-        "downtime": 0,
+        "availability": 98,
+        "utilization": 45,
+        "runningHours": 327,
+        "consumption": 1408,
+        "downtime": 14,
         "failures": 0
       },
       {
         "month": "Sep 2026",
         "availability": 97,
-        "utilization": 100,
-        "runningHours": 784,
-        "consumption": 5.1,
+        "utilization": 36,
+        "runningHours": 259,
+        "consumption": 1074,
         "downtime": 22,
         "failures": 0
       }
@@ -863,10 +841,10 @@
     "assessments": [
       {
         "id": 1,
-        "date": "2023-09-18",
+        "date": "2024-02-14",
         "assessedBy": "Commissioning Team",
         "overall": "Excellent",
-        "healthScore": 97,
+        "healthScore": 98,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -874,10 +852,10 @@
       },
       {
         "id": 2,
-        "date": "2024-03-18",
+        "date": "2024-08-14",
         "assessedBy": "Maintenance Team",
         "overall": "Excellent",
-        "healthScore": 96,
+        "healthScore": 95,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -885,10 +863,10 @@
       },
       {
         "id": 3,
-        "date": "2024-09-18",
+        "date": "2025-02-14",
         "assessedBy": "HSE Team",
         "overall": "Good",
-        "healthScore": 94,
+        "healthScore": 92,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -896,10 +874,10 @@
       },
       {
         "id": 4,
-        "date": "2025-03-18",
+        "date": "2025-08-14",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 92,
+        "healthScore": 90,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -907,10 +885,10 @@
       },
       {
         "id": 5,
-        "date": "2025-09-18",
+        "date": "2026-02-14",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 91,
+        "healthScore": 88,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -918,67 +896,50 @@
       },
       {
         "id": 6,
-        "date": "2026-03-18",
+        "date": "2026-08-14",
         "assessedBy": "HSE Team",
-        "overall": "Good",
-        "healthScore": 89,
-        "physical": "Good",
-        "performance": "Good",
-        "safety": "Good",
-        "remarks": "Operating within normal parameters."
-      },
-      {
-        "id": 7,
-        "date": "2026-09-18",
-        "assessedBy": "Maintenance Team",
         "overall": "Good",
         "healthScore": 87,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
-        "remarks": "Minor wear noted; monitor at next PM."
+        "remarks": "Operating within normal parameters."
       }
     ],
     "timeline": [
       {
-        "date": "2023-09-02",
+        "date": "2024-01-29",
         "title": "Asset purchased",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2023-09-18",
+        "date": "2024-02-14",
         "title": "Commissioned and handed over",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-09-18",
+        "date": "2025-02-14",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-09-18",
+        "date": "2026-02-14",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-09-18",
-        "title": "Annual inspection passed",
+        "date": "2025-08-14",
+        "title": "Quarterly PM (filters, coil, drain) completed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-03-18",
-        "title": "Bi-annual PM (cleaning, focus, firmware) completed",
-        "status": "Active",
-        "condition": "Good"
-      },
-      {
-        "date": "2026-03-18",
-        "title": "Bi-annual PM (cleaning, focus, firmware) completed",
+        "date": "2026-08-14",
+        "title": "Quarterly PM (filters, coil, drain) completed",
         "status": "Active",
         "condition": "Good"
       }
@@ -987,124 +948,104 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-WAREHOUSELOA",
-        "name": "Warehouse - Loading Bay",
+        "tag": "LOC-{{loc}}2ND",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Warehouse - Loading Bay",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "NVR-00241",
-        "name": "Network Video Recorder",
-        "category": "Security",
-        "location": "Warehouse - Loading Bay",
+        "tag": "THM-{{num}}",
+        "name": "Wall Thermostat",
+        "category": "HVAC",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Server"
+        "icon": "Cpu"
       },
       {
-        "tag": "POE-00241",
-        "name": "PoE Switch",
-        "category": "IT Equipment",
-        "location": "Warehouse - Loading Bay",
+        "tag": "ODU-{{num}}-01",
+        "name": "Outdoor Condensing Unit",
+        "category": "HVAC Component",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Server"
+        "icon": "Fan"
       },
       {
-        "tag": "LNS-00241-01",
-        "name": "Lens Module",
-        "category": "Security Component",
-        "location": "Warehouse - Loading Bay",
+        "tag": "CMP-{{num}}-02",
+        "name": "Compressor",
+        "category": "HVAC Component",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Cctv"
+        "icon": "Cog"
       },
       {
-        "tag": "HSG-00241-02",
-        "name": "Weatherproof Housing",
-        "category": "Security Component",
-        "location": "Warehouse - Loading Bay",
+        "tag": "FLT-{{num}}-03",
+        "name": "Air Filter Set",
+        "category": "HVAC Component",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Box"
-      },
-      {
-        "tag": "MNT-00241-03",
-        "name": "Ceiling Mount",
-        "category": "Security Component",
-        "location": "Warehouse - Loading Bay",
-        "condition": "Good",
-        "icon": "Box"
+        "icon": "AirVent"
       }
     ],
     "links": [
       {
         "id": 1,
-        "tag": "LOC-WAREHOUSELOA",
+        "tag": "LOC-{{loc}}2ND",
         "type": "Parent Asset",
         "direction": "Parent",
-        "since": "2023-09-17",
+        "since": "2024-02-13",
         "to": "",
         "status": "Active",
-        "description": "CCTV Camera - Bullet is installed at Warehouse - Loading Bay.",
-        "reference": "Site Layout - Warehouse",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "NVR-00241",
-        "type": "Connected Asset",
+        "tag": "THM-{{num}}",
+        "type": "Supporting Asset",
         "direction": "Child",
-        "since": "2023-09-17",
+        "since": "2024-02-13",
         "to": "",
         "status": "Active",
-        "description": "Records the camera stream.",
-        "reference": "CCTV Schematic - SEC-301",
+        "description": "Room thermostat controlling the unit.",
+        "reference": "HVAC Layout",
         "remarks": ""
       },
       {
         "id": 3,
-        "tag": "POE-00241",
-        "type": "Supporting Asset",
+        "tag": "ODU-{{num}}-01",
+        "type": "Component",
         "direction": "Child",
-        "since": "2023-09-17",
+        "since": "2024-02-13",
         "to": "",
         "status": "Active",
-        "description": "Powers the camera over Ethernet.",
-        "reference": "CCTV Schematic - SEC-301",
+        "description": "Outdoor unit of the split system.",
+        "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 4,
-        "tag": "LNS-00241-01",
+        "tag": "CMP-{{num}}-02",
         "type": "Component",
         "direction": "Child",
-        "since": "2023-09-17",
+        "since": "2024-02-13",
         "to": "",
         "status": "Active",
-        "description": "Varifocal lens and sensor.",
-        "reference": "OEM Spec",
+        "description": "Inverter rotary compressor.",
+        "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 5,
-        "tag": "HSG-00241-02",
-        "type": "Component",
-        "direction": "Child",
-        "since": "2023-09-17",
+        "tag": "{{rel:trf:tag}}",
+        "type": "Supporting Asset",
+        "direction": "Parent",
+        "since": "2024-02-14",
         "to": "",
         "status": "Active",
-        "description": "IP67 housing with sunshield.",
-        "reference": "OEM Spec",
-        "remarks": ""
-      },
-      {
-        "id": 6,
-        "tag": "CCTV-00234",
-        "type": "Connected Asset",
-        "direction": "Sibling",
-        "since": "2023-09-18",
-        "to": "",
-        "status": "Active",
-        "description": "Recorded on the same NVR.",
+        "description": "Fed from the {{building}} transformer.",
         "reference": "",
         "remarks": ""
       }
@@ -1112,150 +1053,142 @@
   },
   "criticality": {
     "level": "Medium",
-    "score": 48,
+    "score": 46,
     "assessmentDate": "2026-08-13",
     "validUntil": "2027-08-13",
     "nextReview": "2027-02-13",
-    "assessedBy": "Rex Kumar",
-    "approvedBy": "Security Manager",
+    "assessedBy": "Demo Admin",
+    "approvedBy": "Facilities Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
-    "department": "Security",
-    "assetGroup": "Surveillance",
-    "remarks": "Covers an access point.",
-    "likelihood": 2,
+    "department": "Facilities",
+    "assetGroup": "Comfort Cooling",
+    "remarks": "Local comfort cooling.",
+    "likelihood": 3,
     "consequence": 3,
     "criteria": [
       {
         "key": "operational",
         "name": "Operational Impact",
         "weight": 25,
-        "score": 2.5,
-        "justification": "Gap in coverage at one location."
+        "score": 3,
+        "justification": "Room is uncomfortable but usable."
       },
       {
         "key": "safety",
         "name": "Safety Impact",
         "weight": 20,
-        "score": 3,
-        "justification": "Incidents may go unrecorded."
+        "score": 1.5,
+        "justification": "Heat stress only in extreme conditions."
       },
       {
         "key": "financial",
         "name": "Financial Impact",
         "weight": 20,
-        "score": 1.5,
-        "justification": "Low replacement cost."
+        "score": 2.5,
+        "justification": "Low repair cost."
       },
       {
         "key": "compliance",
         "name": "Compliance / Regulatory",
         "weight": 15,
-        "score": 3.5,
-        "justification": "SIRA requires coverage and 31-day retention."
+        "score": 2,
+        "justification": "Refrigerant handling rules apply."
       },
       {
         "key": "environmental",
         "name": "Environmental Impact",
         "weight": 10,
-        "score": 1,
-        "justification": "Negligible."
+        "score": 2,
+        "justification": "Small refrigerant charge."
       },
       {
         "key": "reputation",
         "name": "Reputation Impact",
         "weight": 10,
         "score": 2.5,
-        "justification": "Incident evidence may be missing."
+        "justification": "Occupant complaints."
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 100,
-      "currency": "AED",
-      "mttrHours": 4,
-      "redundancy": "Overlapping camera coverage",
-      "spares": "Spare camera in stock",
-      "failureScenario": "Camera offline; area not recorded.",
+      "downtimeCostPerHour": 4000,
+      "currency": "INR",
+      "mttrHours": 6,
+      "redundancy": "Portable units available",
+      "spares": "Filters in stock",
+      "failureScenario": "Unit failure in summer.",
       "affectedServices": [
-        "Recording of one area"
+        "Room comfort"
       ]
     },
     "mitigations": [
       {
         "id": 1,
-        "action": "Daily camera health check in VMS",
-        "owner": "Security",
+        "action": "Quarterly filter cleaning",
+        "owner": "Maintenance Team",
         "dueDate": "2026-09-13",
         "status": "Completed",
         "reducesTo": "Low"
       },
       {
         "id": 2,
-        "action": "Keep a spare camera in stock",
-        "owner": "Stores",
+        "action": "Annual refrigerant check",
+        "owner": "Maintenance Team",
         "dueDate": "2026-11-13",
         "status": "In Progress",
-        "reducesTo": "Low"
-      },
-      {
-        "id": 3,
-        "action": "Bi-annual cleaning and focus",
-        "owner": "Maintenance Team",
-        "dueDate": "2027-01-13",
-        "status": "Open",
         "reducesTo": "Low"
       }
     ],
     "history": [
       {
         "date": "2026-02-13",
-        "score": 49.4,
+        "score": 45,
         "level": "Medium",
-        "likelihood": 1,
+        "likelihood": 2,
         "consequence": 3,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "Security Manager",
+        "assessedBy": "Demo Admin",
+        "approvedBy": "Facilities Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
         "date": "2025-08-13",
-        "score": 47.4,
-        "level": "Medium",
-        "likelihood": 1,
-        "consequence": 3,
-        "assessedBy": "Maintenance Team",
-        "approvedBy": "Security Manager",
-        "remarks": "Periodic review; no change to the asset role."
-      },
-      {
-        "date": "2025-02-13",
-        "score": 48.1,
-        "level": "Medium",
-        "likelihood": 1,
-        "consequence": 3,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "Security Manager",
-        "remarks": "Periodic review; no change to the asset role."
-      },
-      {
-        "date": "2024-08-13",
-        "score": 48.8,
+        "score": 43.7,
         "level": "Medium",
         "likelihood": 2,
         "consequence": 3,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "Security Manager",
+        "approvedBy": "Facilities Manager",
+        "remarks": "Periodic review; no change to the asset role."
+      },
+      {
+        "date": "2025-02-13",
+        "score": 42,
+        "level": "Medium",
+        "likelihood": 2,
+        "consequence": 3,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "Facilities Manager",
+        "remarks": "Periodic review; no change to the asset role."
+      },
+      {
+        "date": "2024-08-13",
+        "score": 45,
+        "level": "Medium",
+        "likelihood": 2,
+        "consequence": 3,
+        "assessedBy": "Maintenance Team",
+        "approvedBy": "Facilities Manager",
         "remarks": "Initial criticality assessment."
       }
     ]
   },
   "health": {
-    "score": 84,
+    "score": 82,
     "status": "Good",
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
     "remarks": "Asset in fair working order; minor wear noted.",
     "breakdown": [
@@ -1263,143 +1196,143 @@
         "key": "performance",
         "name": "Performance",
         "weight": 25,
-        "score": 86
+        "score": 83
       },
       {
         "key": "reliability",
         "name": "Reliability",
         "weight": 25,
-        "score": 86
+        "score": 83
       },
       {
         "key": "condition",
         "name": "Condition",
         "weight": 20,
-        "score": 79
+        "score": 78
       },
       {
         "key": "safety",
         "name": "Risk & Safety",
         "weight": 15,
-        "score": 85
+        "score": 87
       },
       {
         "key": "compliance",
         "name": "Compliance",
         "weight": 15,
-        "score": 83
+        "score": 82
       }
     ],
     "history": [
       {
         "date": "2026-10-01",
-        "score": 84,
+        "score": 82,
         "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Performance improved",
-        "assessedBy": "Rex Kumar"
+        "trigger": "Event",
+        "comments": "Room temperature above set point for 2 hours",
+        "assessedBy": "System"
       },
       {
         "date": "2026-09-01",
-        "score": 81,
+        "score": 84,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
-        "score": 82,
+        "score": 83,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
-        "score": 83,
+        "score": 81,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
-        "score": 83,
+        "score": 80,
         "status": "Good",
         "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "comments": "Performance improved",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
-        "score": 81,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-04-01",
-        "score": 81,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-03-01",
-        "score": 79,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-02-01",
         "score": 77,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
-        "date": "2026-01-01",
+        "date": "2026-04-01",
         "score": 75,
         "status": "Good",
         "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "comments": "Performance improved",
+        "assessedBy": "Demo Admin"
       },
       {
-        "date": "2025-12-01",
-        "score": 73,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2025-11-01",
+        "date": "2026-03-01",
         "score": 72,
         "status": "Good",
         "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-02-01",
+        "score": 70,
+        "status": "Good",
+        "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-01-01",
+        "score": 70,
+        "status": "Good",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2025-12-01",
+        "score": 69,
+        "status": "Fair",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2025-11-01",
+        "score": 68,
+        "status": "Fair",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [
       {
         "type": "warning",
-        "text": "1 open alarm: Video loss for 3 minutes (switch reboot)."
+        "text": "1 open alarm: Filter cleaning reminder."
       },
       {
         "type": "warning",
-        "text": "Condition is the weakest area (79%). Consider an inspection."
+        "text": "Condition is the weakest area (78%). Consider an inspection."
       },
       {
-        "type": "info",
-        "text": "Health score improved by 3 points compared to last month."
+        "type": "warning",
+        "text": "Health score dropped by 2 points compared to last month."
       },
       {
         "type": "success",
@@ -1408,24 +1341,24 @@
     ],
     "maintenancePlan": [
       {
-        "task": "Camera health check in VMS",
-        "frequency": "Monthly",
-        "lastDone": "2026-09-18",
-        "nextDue": "2026-10-18",
-        "owner": "Security"
-      },
-      {
-        "task": "Cleaning and focus",
-        "frequency": "Every 6 months",
-        "lastDone": "2026-07-09",
-        "nextDue": "2027-01-09",
+        "task": "Filter cleaning",
+        "frequency": "Every 3 months",
+        "lastDone": "2026-08-14",
+        "nextDue": "2026-11-14",
         "owner": "Maintenance Team"
       },
       {
-        "task": "Firmware update",
+        "task": "Coil and drain cleaning",
         "frequency": "Every 6 months",
-        "lastDone": "2026-09-18",
-        "nextDue": "2027-03-18",
+        "lastDone": "2026-07-18",
+        "nextDue": "2027-01-18",
+        "owner": "Maintenance Team"
+      },
+      {
+        "task": "Refrigerant check",
+        "frequency": "Yearly",
+        "lastDone": "2026-08-14",
+        "nextDue": "2027-08-14",
         "owner": "Vendor"
       }
     ]

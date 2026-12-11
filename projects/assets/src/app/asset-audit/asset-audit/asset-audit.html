@@ -148,7 +148,7 @@
       <button type="button" class="icon-btn" (click)="auditForm = null" aria-label="Close"><lucide-icon [img]="icons.X" [size]="18"></lucide-icon></button>
     </div>
     <form class="modal-body" (ngSubmit)="saveAudit()">
-      <label class="field"><span class="field-label">Audit Name <em>*</em></span><input class="control" [(ngModel)]="f.name" name="name" placeholder="e.g. Q1 Asset Audit - Head Office" /></label>
+      <label class="field"><span class="field-label">Audit Name <em>*</em></span><input class="control" [(ngModel)]="f.name" name="name" placeholder="e.g. Q1 Asset Audit - Riverside Plant" /></label>
       <div class="two">
         <label class="field"><span class="field-label">Audit Type</span><select class="control" [(ngModel)]="f.type" name="type"><option *ngFor="let t of types" [value]="t">{{ t }}</option></select></label>
         <label class="field"><span class="field-label">Location / Site <em>*</em></span><select class="control" [(ngModel)]="f.location" name="location"><option value="" disabled>Select location</option><option *ngFor="let l of locations" [value]="l">{{ l }}</option></select></label>

@@ -627,7 +627,7 @@ export class AssetRelationship {
       if (this.fromRelationships) {
         const links = readUserRelationships();
         if (!links.some((u) => u.mainTag === this.asset.tag && u.subTag === rel.tag)) {
-          writeUserRelationships([{ id: rel.id, mainTag: this.asset.tag, subTag: rel.tag, createdBy: 'Rex Kumar', createdAt: nowLocal() }, ...links]);
+          writeUserRelationships([{ id: rel.id, mainTag: this.asset.tag, subTag: rel.tag, createdBy: 'Demo Admin', createdAt: nowLocal() }, ...links]);
         }
       }
       this.selectedId = rel.id;

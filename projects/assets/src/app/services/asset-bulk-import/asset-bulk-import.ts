@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, delay, from, map, of, throwError } from 'rxjs';
 import * as XLSX from 'xlsx';
-import { ASSET_RECORDS, AssetIconKey, AssetRecord, AssetStatus, AuthService, Criticality, DateScopeService, assetLocation } from 'shared-ui';
+import { ASSET_RECORDS, AssetIconKey, SAMPLE_PEOPLE, SAMPLE_SITES, mockOnly, sampleDay, AssetRecord, AssetStatus, AuthService, Criticality, DateScopeService, assetLocation } from 'shared-ui';
 import { ASSET_CRITICALITIES, HISTORY_SEED, IMPORT_FIELDS } from './asset-bulk-import.data';
 
 /**
@@ -135,11 +135,18 @@ const text = (v: unknown): string => (v === null || v === undefined ? '' : Strin
 const headingOf = (h: string) => h.replace(/\s*\*+\s*$/, '').trim();
 
 /** Sample rows of the template: new assets that pass validation. */
-const SAMPLE_ROWS: Record<string, string>[] = [
-  { assetTag: 'GEN-00120', assetName: 'Diesel Generator 150 kVA', category: 'Power Generation', assetType: 'Generator', manufacturer: 'Perkins', model: '1106A', serialNumber: 'PK1106-7781', purchaseDate: '2026-02-10', site: 'Head Office', area: 'Building A - ER-102', custodian: 'Ahmed Basim', department: 'Facilities', status: 'Active', criticality: 'High', nextMaintenanceDate: '2026-08-10' },
-  { assetTag: 'UPS-00090', assetName: 'UPS 250 kVA', category: 'Electrical', assetType: 'UPS', manufacturer: 'Schneider Electric', model: 'Galaxy VX 250', serialNumber: 'GVX-25-0090', purchaseDate: '2026-03-04', site: 'Data Center', area: 'Building A - DC Room', custodian: 'Mohan Kumar', department: 'IT', status: 'Active', criticality: 'Critical', nextMaintenanceDate: '2026-09-04' },
-  { assetTag: 'HVAC-00125', assetName: 'Air Handling Unit 2', category: 'HVAC', assetType: 'AHU', manufacturer: 'Trane', model: 'CSAA 012', serialNumber: 'TR-CS-1250', purchaseDate: '2026-03-18', site: 'Head Office', area: 'Building B - Plant Room', custodian: 'Sara Ahmed', department: 'Facilities', status: 'Active', criticality: 'Medium', nextMaintenanceDate: '2026-09-18' },
-];
+const SAMPLE_ROWS: Record<string, string>[] = mockOnly(
+  () => {
+    const [plant, , office] = SAMPLE_SITES;
+    const [custodianA, , custodianB] = SAMPLE_PEOPLE.slice(2);
+    return [
+      { assetTag: 'AST-0061', assetName: 'Diesel Generator 150 kVA', category: 'Power Generation', assetType: 'Generator', manufacturer: 'Meridian Power', model: 'MP-150D', serialNumber: 'MER-150D-7781', purchaseDate: sampleDay(-60), site: plant.name, area: `${plant.building} - ${plant.zones[0]}`, custodian: custodianA.name, department: custodianA.department, status: 'Active', criticality: 'High', nextMaintenanceDate: sampleDay(30) },
+      { assetTag: 'AST-0062', assetName: 'UPS 250 kVA', category: 'Electrical', assetType: 'UPS', manufacturer: 'Altair Controls', model: 'AC-U250', serialNumber: 'ALT-U250-0090', purchaseDate: sampleDay(-45), site: office.name, area: `${office.building} - ${office.zones[0]}`, custodian: SAMPLE_PEOPLE[6].name, department: 'IT', status: 'Active', criticality: 'Critical', nextMaintenanceDate: sampleDay(60) },
+      { assetTag: 'AST-0063', assetName: 'Air Handling Unit 2', category: 'HVAC', assetType: 'AHU', manufacturer: 'Vertex Climate', model: 'VC-AHU 12', serialNumber: 'VCL-AHU-1250', purchaseDate: sampleDay(-30), site: plant.name, area: `${plant.building} - ${plant.zones[2]}`, custodian: custodianB.name, department: custodianB.department, status: 'Active', criticality: 'Medium', nextMaintenanceDate: sampleDay(75) },
+    ];
+  },
+  [] as Record<string, string>[],
+);
 
 /** yyyy-mm-dd, dd/mm/yyyy or dd-mm-yyyy → yyyy-mm-dd; null when it is not a real date. */
 function parseDate(value: string): string | null {
@@ -209,7 +216,7 @@ export class AssetBulkImport {
   private seq = 0;
 
   private get user(): string {
-    return this.auth.getUser()?.userName || 'Rex Kumar';
+    return this.auth.getUser()?.userName || 'Demo Admin';
   }
 
   /** Fields of the import file. */

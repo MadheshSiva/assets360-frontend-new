@@ -1,7 +1,8 @@
 /**
- * STATIC DEMO: the asset register, site and IoT devices behind every dashboard widget. Demo context: the Chennai Plant with
- * 10 tracked trolleys (tags Trolley_01..10), 10 motherboards, 3 gateways + 2 repeaters and zones ZONE_1..ZONE_4.
- * Every Dashboard service response is derived from these 20 assets so the KPIs, donuts, maps and drill-downs agree.
+ * STATIC DEMO: the Dashboard service's responses, derived from the shared sample dataset (shared-ui sample-data.ts):
+ * 3 sites, 60 assets (25 with an IoT tag), gateways, zones. Every response is computed from those assets so the KPIs,
+ * donuts, maps and drill-downs agree with the Asset List, Maintenance, Inspection and Disposal pages.
+ * Everything is read through mockOnly(): in dataMode 'api' the register is empty and every widget shows its empty state.
  * Times are relative to when the page loads, so "last seen", alerts and location updates always look current.
  */
 import type {
@@ -33,69 +34,16 @@ import type {
   TopSite,
   UtilizationByType,
 } from './dashboard';
+import { SAMPLE_ASSETS, SAMPLE_SITES, SAMPLE_WORK_ORDERS, SampleAsset, SampleSite, mockOnly } from 'shared-ui';
 import type { AssetRegistrationDetail, AssetRegistrationList, AssetRegistrationListItem } from '../../shared/asset-quick-view/quick-view';
 
 export type NetworkStatus = 'Online' | 'Idle' | 'Offline' | 'Unknown';
 
-export interface DemoSite {
-  id: string;
-  name: string;
-  code: string;
-  type: string;
-  city: string;
-  country: string;
-  lat: number;
-  lng: number;
-  /** Map colour and icon of the IoT overview's site cards. */
-  color: string;
-  image: 'factory' | 'warehouse';
-  gateways: string[];
-  /** Signal repeaters that extend the gateways' range. */
-  repeaters: string[];
-}
+/** A site of the sample dataset (name, code, city, map colour, gateways, repeaters, zones). */
+export type DemoSite = SampleSite;
 
-export interface DemoAsset {
-  registrationId: string;
-  tag: string;
-  name: string;
-  category: string;
-  subCategory: string;
-  type: string;
-  siteId: string;
-  building: string;
-  floor: string;
-  zone: string;
-  room: string;
-  custodian: string;
-  department: string;
-  /** Registration status as the Assets module shows it. */
-  status: 'Active' | 'Under Maintenance' | 'In Repair' | 'In Storage' | 'Checked Out' | 'Disposed';
-  criticality: 'Critical' | 'High' | 'Medium' | 'Low';
-  condition: 'Good' | 'Fair' | 'Poor';
-  /** Health score 0-100 from the latest assessment. */
-  health: number;
-  /** Health score 30 days earlier. */
-  prevHealth: number;
-  /** Share of the period the asset was running (0-100). */
-  utilization: number;
-  manufacturer: string;
-  model: string;
-  serial: string;
-  purchaseDate: string;
-  cost: number;
-  vendor: string;
-  warrantyEnd: string;
-  lastService: string;
-  nextService: string;
-  every: [number, string];
-  documents: string[];
-  image: string;
-  /** IoT tag on the asset; null when it has no tracker. */
-  device: { network: NetworkStatus; gateway: string; firmware: string; battery: number; signal: number; temperature: number; vibration: number } | null;
-  lat: number;
-  lng: number;
-  createdAt: string;
-}
+/** An asset of the sample dataset; `device` is the IoT tag, null when the asset has no tracker. */
+export type DemoAsset = SampleAsset;
 
 const NOW = new Date();
 const DAY = 86_400_000;
@@ -106,90 +54,14 @@ const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000).toIS
 const round1 = (v: number) => Math.round(v * 10) / 10;
 const pct = (n: number, total: number) => (total ? round1((n / total) * 100) : 0);
 
-export const DEMO_CLIENT_ID = 'demo-client';
 export const LATEST_FIRMWARE_VERSION = 'v4.2.1';
 
-export const DEMO_SITES: DemoSite[] = [
-  { id: 'site-chn', name: 'Chennai Plant', code: 'CHN', type: 'Manufacturing Plant', city: 'Chennai', country: 'India', lat: 13.0418, lng: 80.2341, color: '#2563eb', image: 'factory', gateways: ['GW-CHN-01', 'GW-CHN-02', 'GW-CHN-03'], repeaters: ['RPT-CHN-01', 'RPT-CHN-02'] },
-];
+export const DEMO_SITES: DemoSite[] = mockOnly(() => [...SAMPLE_SITES], []);
 
-const DOCS = ['Purchase Order.pdf', 'Invoice.pdf', 'Warranty Certificate.pdf', 'Inspection Report.pdf', 'Datasheet.pdf'];
-const dev = (network: NetworkStatus, gateway: string, firmware: string, battery: number, signal: number, temperature: number, vibration: number) => ({
-  network, gateway, firmware, battery, signal, temperature, vibration,
-});
+export const DEMO_ASSETS: DemoAsset[] = mockOnly(() => [...SAMPLE_ASSETS], []);
 
-type Row = Omit<DemoAsset, 'registrationId' | 'lat' | 'lng' | 'createdAt' | 'documents' | 'every'> & { every?: [number, string]; docs?: number; dLat: number; dLng: number };
-
-/** 'YYYY-MM-DD' `offset` days from today, so last/next service dates always look current. */
-const off = (offset: number) => isoDay(new Date(NOW.getTime() + offset * DAY));
-
-const TROLLEY_TYPES = ['Platform Trolley', 'Cage Trolley', 'Tugger Trolley'];
-const ZONES = ['ZONE_1', 'ZONE_2', 'ZONE_3', 'ZONE_4'];
-const BAY = ['Bay 1', 'Bay 2', 'Bay 3', 'Bay 4'];
-const ZONE_POS: [number, number][] = [[0.0006, -0.0009], [0.0007, 0.0008], [-0.0006, -0.0007], [-0.0007, 0.0009]];
-
-/** A tracked trolley (tag Trolley_NN). `z` is the zone 1-4. */
-function trolley(n: number, z: number, o: Partial<Row> & { purchase: string; cost: number; device: Row['device']; health: number; prevHealth: number; custodian: string }): Row {
-  const id = pad(n);
-  const type = TROLLEY_TYPES[n <= 5 ? 0 : n <= 8 ? 1 : 2];
-  return {
-    tag: `Trolley_${id}`, name: `${type} ${id}`, category: 'Material Handling', subCategory: 'Trolleys', type, siteId: 'site-chn',
-    building: 'Production Block A', floor: 'Ground Floor', zone: ZONES[z - 1], room: BAY[z - 1], department: 'Production', status: 'Active', criticality: 'Medium', condition: 'Good',
-    utilization: 70, manufacturer: 'Godrej Material Handling', model: 'MT-450', serial: `GMH-MT450-${31000 + n * 17}`, purchaseDate: o.purchase, vendor: 'Madras Industrial Supplies',
-    warrantyEnd: `${Number(o.purchase.slice(0, 4)) + 3}${o.purchase.slice(4)}`, lastService: off(-20 - n * 3), nextService: off(8 + n * 6), every: [2, 'Months'], image: 'asset-images/trolley-overview.svg',
-    dLat: ZONE_POS[z - 1][0] + (n % 3) * 0.0002, dLng: ZONE_POS[z - 1][1] + (n % 2) * 0.0002, ...o,
-  } as Row;
-}
-
-/** A motherboard (untracked: it travels on a trolley). */
-function board(n: number, z: number, o: Partial<Row> & { purchase: string; cost: number; model: string; manufacturer: string; health: number; prevHealth: number }): Row {
-  const id = String(100 + n);
-  return {
-    tag: `MB-00${id}`, name: `Motherboard ${o.model}`, category: 'Electronics', subCategory: 'PCB Assemblies', type: 'Motherboard', siteId: 'site-chn',
-    building: 'Production Block A', floor: 'Ground Floor', zone: ZONES[z - 1], room: `Line ${z}`, custodian: 'Divya Raman', department: 'Quality', status: 'Active', criticality: 'Medium', condition: 'Good',
-    utilization: 0, serial: `SN-${o.model.replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase()}-${52000 + n * 131}`, purchaseDate: o.purchase, vendor: 'Sriram Electronics',
-    warrantyEnd: `${Number(o.purchase.slice(0, 4)) + 3}${o.purchase.slice(4)}`, lastService: off(-35 - n * 4), nextService: off(20 + n * 9), every: [6, 'Months'], image: 'asset-images/motherboard-overview.svg', device: null,
-    dLat: ZONE_POS[z - 1][0] - 0.0003, dLng: ZONE_POS[z - 1][1] + 0.0003, ...o,
-  } as Row;
-}
-
-const ROWS: Row[] = [
-  // ----- 10 tracked trolleys (tags Trolley_01..10): 6 online, 2 idle, 2 offline -----
-  trolley(1, 1, { purchase: '2015-06-18', cost: 62000, health: 58, prevHealth: 66, utilization: 61, custodian: 'Arun Kumar', condition: 'Fair', criticality: 'High', device: dev('Online', 'GW-CHN-01', 'v4.2.1', 71, -58, 34.5, 3.6), model: 'MT-300' }),
-  trolley(2, 1, { purchase: '2019-08-02', cost: 71000, health: 82, prevHealth: 81, utilization: 74, custodian: 'Arun Kumar', device: dev('Online', 'GW-CHN-01', 'v4.2.1', 88, -55, 33, 2.1) }),
-  trolley(3, 1, { purchase: '2021-02-11', cost: 78000, health: 88, prevHealth: 87, utilization: 79, custodian: 'Meena Sundar', device: dev('Online', 'GW-CHN-02', 'v4.2.1', 93, -52, 32, 1.4) }),
-  trolley(4, 2, { purchase: '2022-04-25', cost: 82000, health: 90, prevHealth: 90, utilization: 83, custodian: 'Meena Sundar', criticality: 'Critical', device: dev('Online', 'GW-CHN-02', 'v4.2.1', 96, -50, 31.5, 1.1) }),
-  trolley(5, 2, { purchase: '2023-01-09', cost: 84000, health: 76, prevHealth: 80, utilization: 9, custodian: 'Karthik Rajan', status: 'In Storage', device: dev('Idle', 'GW-CHN-02', 'v4.1.0', 22, -72, 29, 0.3) }),
-  trolley(6, 3, { purchase: '2023-09-14', cost: 86000, health: 91, prevHealth: 90, utilization: 76, custodian: 'Karthik Rajan', device: dev('Online', 'GW-CHN-03', 'v4.2.1', 84, -57, 33.5, 1.8) }),
-  trolley(7, 3, { purchase: '2024-03-06', cost: 91000, health: 93, prevHealth: 92, utilization: 81, custodian: 'Lakshmi Priya', device: dev('Online', 'GW-CHN-03', 'v4.2.1', 91, -54, 32.5, 1.2) }),
-  trolley(8, 3, { purchase: '2024-11-20', cost: 94000, health: 86, prevHealth: 85, utilization: 12, custodian: 'Lakshmi Priya', status: 'Checked Out', device: dev('Idle', 'GW-CHN-03', 'v4.2.1', 67, -66, 30, 0.4) }),
-  trolley(9, 4, { purchase: '2020-10-30', cost: 69000, health: 49, prevHealth: 61, utilization: 0, custodian: 'Suresh Babu', status: 'In Repair', condition: 'Poor', criticality: 'High', device: dev('Offline', 'GW-CHN-01', 'v4.0.3', 38, 0, 36, 8.4) }),
-  trolley(10, 4, { purchase: '2025-05-12', cost: 98000, health: 64, prevHealth: 72, utilization: 0, custodian: 'Suresh Babu', status: 'Under Maintenance', condition: 'Fair', device: dev('Offline', 'GW-CHN-03', 'v4.1.0', 9, 0, 31, 0.2) }),
-  // ----- 10 motherboards (no tracker) -----
-  board(1, 1, { purchase: '2025-03-04', cost: 48500, model: 'X13-ProBoard Rev C', manufacturer: 'Supermicro', health: 92, prevHealth: 91, criticality: 'Critical' }),
-  board(2, 1, { purchase: '2025-03-04', cost: 48500, model: 'X13-ProBoard Rev C', manufacturer: 'Supermicro', health: 90, prevHealth: 90, criticality: 'Critical' }),
-  board(3, 2, { purchase: '2024-08-19', cost: 36200, model: 'B760M-Industrial', manufacturer: 'ASUS', health: 85, prevHealth: 86, criticality: 'High' }),
-  board(4, 2, { purchase: '2024-08-19', cost: 36200, model: 'B760M-Industrial', manufacturer: 'ASUS', health: 61, prevHealth: 74, criticality: 'High', status: 'Under Maintenance', condition: 'Fair', custodian: 'Divya Raman' }),
-  board(5, 3, { purchase: '2023-06-27', cost: 29800, model: 'H610-Embedded', manufacturer: 'Gigabyte', health: 83, prevHealth: 83, docs: 3 }),
-  board(6, 3, { purchase: '2022-11-15', cost: 27400, model: 'H610-Embedded', manufacturer: 'Gigabyte', health: 44, prevHealth: 57, status: 'In Repair', condition: 'Poor', custodian: 'Divya Raman', docs: 0 }),
-  board(7, 3, { purchase: '2023-06-27', cost: 29800, model: 'H610-Embedded', manufacturer: 'Gigabyte', health: 87, prevHealth: 86, status: 'Checked Out', custodian: 'Ganesh Iyer' }),
-  board(8, 4, { purchase: '2021-05-21', cost: 24600, model: 'Q570-Control', manufacturer: 'MSI', health: 79, prevHealth: 80, status: 'In Storage', custodian: '', docs: 3 }),
-  board(9, 4, { purchase: '2021-05-21', cost: 24600, model: 'Q570-Control', manufacturer: 'MSI', health: 81, prevHealth: 81, status: 'In Storage', custodian: '' }),
-  board(10, 4, { purchase: '2019-02-13', cost: 21900, model: 'Z390-Legacy', manufacturer: 'ASUS', health: 31, prevHealth: 34, status: 'Disposed', condition: 'Poor', custodian: '', criticality: 'Low', docs: 0, nextService: '' }),
-];
-
-export const DEMO_ASSETS: DemoAsset[] = ROWS.map(({ dLat, dLng, docs, every, ...r }, i) => {
-  const site = DEMO_SITES.find((s) => s.id === r.siteId)!;
-  return {
-    ...r,
-    registrationId: `AR-${r.purchaseDate.slice(0, 4)}-${String(1001 + i)}`,
-    lat: round6(site.lat + dLat),
-    lng: round6(site.lng + dLng),
-    every: every ?? [6, 'Months'],
-    documents: DOCS.slice(0, docs ?? DOCS.length),
-    createdAt: `${r.purchaseDate}T09:${pad(10 + i)}:00Z`,
-  };
-});
+/** Types of asset that move around the site (the IoT overview's movement, geofence and dwell alerts). */
+const MOBILE_TYPES = ['Trolley', 'Forklift', 'Pallet Jack'];
 
 function round6(v: number): number {
   return Math.round(v * 1e6) / 1e6;
@@ -448,7 +320,7 @@ function movesOn(a: DemoAsset, index: number, dayAgo: number): number {
   if (!a.device) return 0;
   const r = noise(index + 11, dayAgo + 3);
   if (a.device.network === 'Offline') return dayAgo < 2 ? 0 : r < 0.15 ? 1 : 0;
-  if (TROLLEY_TYPES.includes(a.type)) return a.device.network === 'Idle' ? Math.floor(r * 3) : 9 + Math.floor(r * 16);
+  if (MOBILE_TYPES.includes(a.type)) return a.device.network === 'Idle' ? Math.floor(r * 3) : 9 + Math.floor(r * 16);
   return r < 0.22 ? 1 + Math.floor(r * 6) : 0;
 }
 
@@ -563,13 +435,13 @@ export interface DemoAlert {
 }
 
 const EVENTS: { event: string; severity: DemoAlertSeverity; types?: string[] }[] = [
-  { event: 'Vibration High', severity: 'Critical', types: TROLLEY_TYPES },
+  { event: 'Vibration High', severity: 'Critical', types: MOBILE_TYPES },
   { event: 'Temperature High', severity: 'Warning' },
-  { event: 'Geofence Breach', severity: 'Critical', types: TROLLEY_TYPES },
+  { event: 'Geofence Breach', severity: 'Critical', types: MOBILE_TYPES },
   { event: 'Sensor Offline', severity: 'Warning' },
-  { event: 'Zone Dwell Exceeded', severity: 'Warning', types: TROLLEY_TYPES },
+  { event: 'Zone Dwell Exceeded', severity: 'Warning', types: MOBILE_TYPES },
   { event: 'Battery Low', severity: 'Info' },
-  { event: 'Unauthorized Movement', severity: 'Critical', types: TROLLEY_TYPES },
+  { event: 'Unauthorized Movement', severity: 'Critical', types: MOBILE_TYPES },
   { event: 'Signal Lost', severity: 'Warning' },
 ];
 
@@ -577,6 +449,7 @@ const localStamp = (d: Date) => `${isoDay(d)}T${pad(d.getHours())}:${pad(d.getMi
 
 function buildAlerts(): DemoAlert[] {
   const devices = DEMO_ASSETS.filter((a) => !!a.device);
+  if (!devices.length) return [];
   // assets in poor health raise most of the alerts
   const weighted = devices.flatMap((a) => Array.from({ length: a.health < 50 ? 5 : a.health < 70 ? 3 : 1 }, () => a));
   const out: DemoAlert[] = [];
@@ -614,8 +487,8 @@ export const deviceIdOf = (a: DemoAsset): string | null => (a.device ? `DEV-${St
 
 /** Tracker hardware on the asset. */
 function trackerModel(a: DemoAsset): string {
-  // Trolley_01..06 carry the BLE tags, Trolley_07..10 the UWB tags
-  return Number(a.tag.slice(-2)) <= 6 ? 'BLE Asset Tag BT-120' : 'UWB Asset Tag PT-300';
+  // two tag models: Bluetooth (BLE) tags on the odd-numbered assets, ultra-wideband (UWB) tags on the even ones
+  return a.id % 2 ? 'BLE Asset Tag BT-120' : 'UWB Asset Tag PT-300';
 }
 
 const healthBandOf = (h: number): string => (h >= 70 ? 'Healthy' : h >= 40 ? 'Warning' : 'Critical');
@@ -700,7 +573,7 @@ export function demoEventsTimeline(days: number, filters: DashboardFilters = {})
 }
 
 /** Temperature (degrees C) above which a reading needs attention, per asset type. */
-const TEMP_LIMIT: Record<string, number> = { 'Platform Trolley': 45, 'Cage Trolley': 45, 'Tugger Trolley': 50 };
+const TEMP_LIMIT: Record<string, number> = { Trolley: 45, Forklift: 55, 'Pallet Jack': 50 };
 
 export function demoSensorsAttention(filters: DashboardFilters = {}): SensorsAttention {
   const sensors = TRACKED.filter((a) => inFilters(a, filters)).flatMap((a) => {
@@ -722,9 +595,9 @@ export function demoSensorsAttention(filters: DashboardFilters = {}): SensorsAtt
 const ALERT_MESSAGES: Record<string, string> = {
   'Vibration High': 'Wheel / bearing vibration above the 7 mm/s alarm limit',
   'Temperature High': 'Temperature above the configured threshold',
-  'Geofence Breach': 'Trolley left its assigned zone (ZONE_1-ZONE_4)',
+  'Geofence Breach': 'Asset left its assigned zone',
   'Sensor Offline': 'No sensor reading for more than 30 minutes',
-  'Zone Dwell Exceeded': 'Trolley parked in one zone for more than 4 hours',
+  'Zone Dwell Exceeded': 'Asset parked in one zone for more than 4 hours',
   'Battery Low': 'Tag battery below 25%',
   'Unauthorized Movement': 'Movement detected outside working hours',
   'Signal Lost': 'Tag signal lost by every gateway and repeater',
@@ -767,7 +640,7 @@ export function demoMaintenanceDue(days: number, filters: DashboardFilters = {})
   const inWork = (a: DemoAsset) => a.status === 'Under Maintenance' || a.status === 'In Repair';
   const assets = DEMO_ASSETS.filter((a) => a.status !== 'Disposed' && !!a.nextService && a.nextService <= dueBefore)
     .sort((x, y) => x.nextService.localeCompare(y.nextService))
-    .map((a, i) => ({
+    .map((a) => ({
       assetRegistrationId: a.registrationId,
       assetTag: a.tag,
       assetName: a.name,
@@ -779,10 +652,9 @@ export function demoMaintenanceDue(days: number, filters: DashboardFilters = {})
       siteName: siteOf(a).name,
       dueDate: a.nextService,
       dueSource: inWork(a) ? 'Work Order' : 'Maintenance Schedule',
-      workOrderId: inWork(a) ? `WO-${NOW.getFullYear()}-${String(212 + i * 3).padStart(4, '0')}` : null,
-      openWorkOrders: inWork(a) ? 1 : 0,
+      workOrderId: SAMPLE_WORK_ORDERS.find((w) => w.assetTag === a.tag && w.status !== 'Completed')?.code ?? null,
+      openWorkOrders: SAMPLE_WORK_ORDERS.filter((w) => w.assetTag === a.tag && w.status !== 'Completed').length,
     }))
-    // work order ids above are numbered over every site, so they stay the same whichever site is in scope
     .filter((r) => inSites(DEMO_ASSETS.find((a) => a.registrationId === r.assetRegistrationId), filters));
   return { days, dueBefore, count: assets.length, totalAssets: DEMO_ASSETS.filter((a) => inSites(a, filters)).length, assets };
 }

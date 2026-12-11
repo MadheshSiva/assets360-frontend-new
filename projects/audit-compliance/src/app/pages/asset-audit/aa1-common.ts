@@ -15,7 +15,7 @@ export const AA_CRUMBS: Crumb[] = [
 
 /** Fixed "today" of the sample data */
 export const AA_TODAY = '2026-12-02';
-export const AA_USER = 'Rex Kumar';
+export const AA_USER = 'Demo Admin';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -105,7 +105,7 @@ export const ASSET_TEMPLATES: AssetTemplate[] = [
 ];
 
 export const HQ_LOCATIONS = ['IT - Floor 16', 'Admin - Floor 16', 'Meeting Room 1', 'IT - IDF 16-A', 'Finance - Floor 15', 'HR - Floor 15', 'Reception - Floor 14'];
-export const PEOPLE = ['Ahmed Ali', 'Rex Kumar', 'Sara Khan', 'Omar Haddad', 'Priya Nair', 'John Mathew', 'Fatima Noor', 'Facility Team', 'IT Team'];
+export const PEOPLE = ['Rohan Desai', 'Demo Admin', 'Isha Verma', 'Meera Iyer', 'Isha Verma', 'Rohan Desai', 'Isha Verma', 'Facility Team', 'IT Team'];
 
 /** "A-000567" style asset ID */
 export function assetId(n: number): string {

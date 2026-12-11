@@ -3,7 +3,7 @@ import { OrganizationRecord, OrganizationSettings } from './organization.model';
 /* Option lists for the organization forms (also used by other masters). */
 
 export const COUNTRIES = [
-  { name: 'United Arab Emirates', dial: '+971', flag: '🇦🇪' },
+  { name: 'United Arab Emirates', dial: '+91', flag: '🇦🇪' },
   { name: 'Saudi Arabia', dial: '+966', flag: '🇸🇦' },
   { name: 'Qatar', dial: '+974', flag: '🇶🇦' },
   { name: 'Oman', dial: '+968', flag: '🇴🇲' },
@@ -15,7 +15,7 @@ export const COUNTRIES = [
 ];
 
 export const CURRENCIES = [
-  'AED - UAE Dirham',
+  'INR - Indian Rupee',
   'SAR - Saudi Riyal',
   'QAR - Qatari Riyal',
   'OMR - Omani Rial',
@@ -41,7 +41,7 @@ export const LANGUAGES = ['English', 'Arabic', 'Hindi'];
 export const DATE_FORMATS = ['DD-MMM-YYYY', 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'];
 
 const GULF_SETTINGS: OrganizationSettings = {
-  currency: 'AED - UAE Dirham',
+  currency: 'INR - Indian Rupee',
   timeZone: '(GMT+04:00) Dubai',
   language: 'English',
   dateFormat: 'DD-MMM-YYYY',

@@ -65,7 +65,7 @@ export const EMPTY_PA_FORM: PaForm = {
 const STEP_TEXT = ['Risk identified', 'Action planned', 'Implementation completed', 'Action closed'];
 
 function historyOf(id: string, dates: string[], stage: number, owner: string, source: string): PaHistory[] {
-  return dates.slice(0, stage).map((d, i) => ({ at: isoLabel(d), text: i === 0 ? `${id} raised from ${source}` : STEP_TEXT[i]!, by: i === 0 ? 'Rex Kumar' : owner }));
+  return dates.slice(0, stage).map((d, i) => ({ at: isoLabel(d), text: i === 0 ? `${id} raised from ${source}` : STEP_TEXT[i]!, by: i === 0 ? 'Demo Admin' : owner }));
 }
 
 type Seed = Omit<PreventiveAction, 'history' | 'effectiveness'> & { effectiveness?: PaEffectiveness };

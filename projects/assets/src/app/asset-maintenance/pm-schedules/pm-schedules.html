@@ -159,7 +159,7 @@
         <dt>Status</dt><dd><span class="pm-st" [ngClass]="statusClass(status(s))">{{ status(s) }}</span></dd>
         <dt>Assigned To</dt><dd>{{ s.assignedTo }}</dd>
         <dt>Estimated Duration</dt><dd>{{ s.durationHours }} {{ s.durationHours === 1 ? 'Hour' : 'Hours' }}</dd>
-        <dt>Estimated Cost (AED)</dt><dd>{{ s.estCost | number }}</dd>
+        <dt>Estimated Cost (INR)</dt><dd>{{ s.estCost | number }}</dd>
         <dt>Template</dt><dd class="pm-due"><lucide-icon [img]="icons.Link" [size]="14"></lucide-icon>{{ s.template || 'Not linked' }}<small *ngIf="templateName(s.template)" class="muted pm-block">{{ templateName(s.template) }}</small></dd>
       </dl>
 
@@ -207,7 +207,7 @@
         <label class="field"><span class="field-label">Last Performed</span><input class="control" type="date" [(ngModel)]="f.lastPerformed" name="last" (ngModelChange)="onFormDates()" /></label>
         <label class="field"><span class="field-label">Next Due Date <em>*</em></span><input class="control" type="date" [(ngModel)]="f.nextDue" name="next" /></label>
         <label class="field"><span class="field-label">Estimated Duration (hours)</span><input class="control" type="number" min="0" step="0.5" [(ngModel)]="f.durationHours" name="dur" /></label>
-        <label class="field"><span class="field-label">Estimated Cost (AED)</span><input class="control" type="number" min="0" step="10" [(ngModel)]="f.estCost" name="cost" /></label>
+        <label class="field"><span class="field-label">Estimated Cost (INR)</span><input class="control" type="number" min="0" step="10" [(ngModel)]="f.estCost" name="cost" /></label>
       </div>
       <label class="field"><span class="field-label">Template</span><select class="control" [(ngModel)]="f.template" name="template"><option value="">Not linked</option><option *ngFor="let t of templates" [value]="t.code">{{ t.code }} · {{ t.name }}</option></select></label>
       <datalist id="pm-assignees"><option *ngFor="let a of assignees" [value]="a"></option></datalist>

@@ -101,9 +101,9 @@ const EVENTS: ConsoleEvent[] = [
   { id: 6, station: 'ST-03 Assembly', time: '08:35', text: 'Consumed 60 pcs IC-MCU-32 · batch L-4471', source: 'Operator · Inventory', ds: 'FE', tone: 'blue' },
   { id: 5, station: 'ST-03 Assembly', time: '08:30', text: 'Output recorded: 40 good', source: 'Operator', ds: 'FE', tone: 'green' },
   { id: 4, station: 'ST-03 Assembly', time: '08:18', text: `Assembly started by ${OPERATOR}`, source: 'Operator', ds: 'FE', tone: 'purple' },
-  { id: 3, station: 'ST-03 Assembly', time: '08:16', text: 'Trolley TRL-0045 / JO-000785 verified', source: 'Barcode scanner', ds: 'FD', tone: 'blue' },
-  { id: 2, station: 'ST-03 Assembly', time: '08:15', text: 'Trolley TRL-0045 entered Assembly Station 03', source: 'BLE AoA · IoT & Tracking', ds: 'FD', tone: 'blue' },
-  { id: 1, station: 'ST-03 Assembly', time: '08:05', text: 'PCBs linked to trolley TRL-0045', source: 'Barcode', ds: 'FD', tone: 'blue' },
+  { id: 3, station: 'ST-03 Assembly', time: '08:16', text: 'Trolley AST-0017 / JO-000785 verified', source: 'Barcode scanner', ds: 'FD', tone: 'blue' },
+  { id: 2, station: 'ST-03 Assembly', time: '08:15', text: 'Trolley AST-0017 entered Assembly Station 03', source: 'BLE AoA · IoT & Tracking', ds: 'FD', tone: 'blue' },
+  { id: 1, station: 'ST-03 Assembly', time: '08:05', text: 'PCBs linked to trolley AST-0017', source: 'Barcode', ds: 'FD', tone: 'blue' },
   { id: 0, station: '*', time: '07:00', text: 'Shift A handover – station ready', source: 'Operator', ds: 'FE', tone: 'grey' },
 ];
 

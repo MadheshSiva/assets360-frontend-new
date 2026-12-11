@@ -406,7 +406,7 @@ export class TasksInstancesPage {
       this.commentError = true;
       return;
     }
-    const entry = { by: 'Rex Kumar', at: stampLabel(new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)), text: this.comment.trim() };
+    const entry = { by: 'Demo Admin', at: stampLabel(new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)), text: this.comment.trim() };
     this.patch(r.id, { comments: [...r.comments, entry] });
     this.comment = '';
     this.commentError = false;
@@ -446,7 +446,7 @@ export class TasksInstancesPage {
     const created = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     const inst: WorkflowInstance = {
       id, workflow: f.workflow.trim(), task: f.task.trim(), module: f.module, relatedCode: f.relatedCode.trim() || '—', relatedName: f.relatedName.trim(),
-      relatedKind: 'clipboard', assignee: f.assignee, assigneeRole: roleOf(f.assignee), requester: 'Rex Kumar', status: 'Pending', priority: f.priority,
+      relatedKind: 'clipboard', assignee: f.assignee, assigneeRole: roleOf(f.assignee), requester: 'Demo Admin', status: 'Pending', priority: f.priority,
       due: f.due, created, workOrder: '—', stages: ['Task Created', 'System Validation', f.task.trim(), 'Final Review', 'Closed'], stageIndex: 1,
       description: f.description.trim() || `${f.task.trim()} for ${f.workflow.trim()}.`, attachments: [], comments: []
     };
@@ -489,7 +489,7 @@ export class TasksInstancesPage {
         const assignee = c[a] || ASSIGNEES[0];
         return {
           id, workflow: c[w], task: c[t], module: 'Maintenance', relatedCode: '—', relatedName: '', relatedKind: 'clipboard' as const, assignee,
-          assigneeRole: roleOf(assignee), requester: 'Rex Kumar', status: 'Pending' as const, priority, due: c[d] || created, created, workOrder: '—',
+          assigneeRole: roleOf(assignee), requester: 'Demo Admin', status: 'Pending' as const, priority, due: c[d] || created, created, workOrder: '—',
           stages: ['Task Created', 'System Validation', c[t], 'Final Review', 'Closed'], stageIndex: 1, description: `${c[t]} (imported).`, attachments: [], comments: []
         };
       });

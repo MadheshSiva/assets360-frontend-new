@@ -62,9 +62,9 @@ export function isNumericType(type: ColumnType | undefined): boolean {
   return !!type && type !== 'text' && type !== 'date' && type !== 'datetime';
 }
 
-/** "AED 480,000" */
-export function aed(value: CellValue, type: ColumnType = 'money'): string {
-  return value === null || value === undefined || value === '' ? '-' : `AED ${formatCell(value, type)}`;
+/** "INR 480,000" */
+export function inr(value: CellValue, type: ColumnType = 'money'): string {
+  return value === null || value === undefined || value === '' ? '-' : `INR ${formatCell(value, type)}`;
 }
 
 /** Hours between two "10 Nov 2026 08:30" times (0 when either is missing) */

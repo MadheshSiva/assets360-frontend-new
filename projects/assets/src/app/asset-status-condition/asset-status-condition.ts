@@ -70,7 +70,7 @@ const SCORE_MAX = 100;
 /** Chart geometry in SVG user units; the SVG scales to its container width. */
 const CHART = { w: 560, h: 210, left: 64, right: 18, top: 14, bottom: 30 };
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 @Component({

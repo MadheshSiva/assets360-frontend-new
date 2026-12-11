@@ -1,19 +1,19 @@
 import { ChartColumn, CircleCheck, Clock, Coins, FileText, HardHat, List, MapPin, Snowflake, SquareCheck, TriangleAlert, Users, Wrench, Settings } from 'lucide-angular';
 import { FinPageConfig, Row } from '../shared/fin.models';
-import { aed, daysInclusive, toNumber } from '../shared/fin-format';
+import { inr, daysInclusive, toNumber } from '../shared/fin-format';
 import { CATEGORIES } from './common';
 
 const RAW: [string, string, string, string, string, string, number, string, string, string][] = [
-  ['INS-2026-0142', 'AST-000245 – Chiller – 300 TR', 'HVAC', 'Tower A – Plant Room', 'Installation & Commissioning', 'CoolTech LLC', 85_000, '02 Nov 2026', '06 Nov 2026', 'Completed'],
-  ['INS-2026-0139', 'AST-000318 – AHU Unit – 03', 'HVAC', 'Tower B – L16', 'Installation', 'PowerCare FZE', 28_000, '30 Oct 2026', '31 Oct 2026', 'Completed'],
-  ['INS-2026-0136', 'AST-000411 – DG Set – 500 kVA', 'Electrical', 'Main Site – Utility', 'Installation & Testing', 'LiftServ LLC', 120_000, '25 Oct 2026', '29 Oct 2026', 'Completed'],
-  ['INS-2026-0131', 'AST-000275 – Elevator – 01', 'ELV', 'Tower A – Core', 'Installation', 'SecureVision', 65_000, '20 Oct 2026', '24 Oct 2026', 'Completed'],
-  ['INS-2026-0128', 'AST-000522 – CCTV System', 'Security', 'Campus – Zone 1', 'Installation & Configuration', 'Identech', 42_000, '18 Oct 2026', '21 Oct 2026', 'Completed'],
-  ['INS-2026-0125', 'AST-000633 – Compressor – 02', 'Mechanical', 'Central Plant', 'Installation & Commissioning', 'MetroMaintain', 32_000, '15 Oct 2026', '19 Oct 2026', 'In Progress'],
-  ['INS-2026-0122', 'AST-000246 – Fire Panel', 'Fire & Safety', 'Tower B – L10', 'Installation & Testing', 'SafeGuard', 18_500, '12 Oct 2026', '16 Oct 2026', 'In Progress'],
-  ['INS-2026-0119', 'AST-000601 – UPS – 60 kVA', 'Electrical', 'Data Center', 'Installation', 'PowerCare FZE', 26_000, '10 Oct 2026', '13 Oct 2026', 'Completed'],
-  ['INS-2026-0117', 'AST-000297 – Door Controller', 'Access Control', 'Main Gate', 'Installation & Integration', 'BuildLink Services', 15_000, '08 Oct 2026', '11 Oct 2026', 'Delayed'],
-  ['INS-2026-0113', 'AST-000189 – Server – 03', 'IT', 'Data Center', 'Rack Setup & Installation', 'MetroMaintain', 21_500, '05 Oct 2026', '07 Oct 2026', 'Completed']
+  ['INS-2026-0142', 'AST-0004 – HVAC Chiller 120 TR', 'HVAC', 'Riverside Plant – Zone A', 'Installation & Commissioning', 'CoolTech Ltd', 85_000, '02 Nov 2026', '06 Nov 2026', 'Completed'],
+  ['INS-2026-0139', 'AST-0006 – Air Handling Unit', 'HVAC', 'Riverside Plant – Zone C', 'Installation', 'PowerCare Ltd', 28_000, '30 Oct 2026', '31 Oct 2026', 'Completed'],
+  ['INS-2026-0136', 'AST-0002 – Diesel Generator 500 kVA', 'Electrical', 'Riverside Plant – Zone B', 'Installation & Testing', 'LiftServ Ltd', 120_000, '25 Oct 2026', '29 Oct 2026', 'Completed'],
+  ['INS-2026-0131', 'AST-0008 – Transformer 1 MVA', 'ELV', 'Riverside Plant – Zone A', 'Installation', 'SecureVision', 65_000, '20 Oct 2026', '24 Oct 2026', 'Completed'],
+  ['INS-2026-0128', 'AST-0028 – CCTV Camera - Dome', 'Security', 'Riverside Plant – Zone A', 'Installation & Configuration', 'Identech', 42_000, '18 Oct 2026', '21 Oct 2026', 'Completed'],
+  ['INS-2026-0125', 'AST-0012 – Electric Forklift 2 Ton', 'Mechanical', 'Riverside Plant – Zone A', 'Installation & Commissioning', 'MetroMaintain', 32_000, '15 Oct 2026', '19 Oct 2026', 'In Progress'],
+  ['INS-2026-0122', 'AST-0027 – Fire Alarm Panel', 'Fire & Safety', 'Riverside Plant – Zone A', 'Installation & Testing', 'SafeGuard', 18_500, '12 Oct 2026', '16 Oct 2026', 'In Progress'],
+  ['INS-2026-0119', 'AST-0054 – UPS 60 kVA', 'Electrical', 'Tech Park Office – Floor 2', 'Installation', 'PowerCare Ltd', 26_000, '10 Oct 2026', '13 Oct 2026', 'Completed'],
+  ['INS-2026-0117', 'AST-0045 – CCTV Camera - Bullet', 'Access Control', 'Central Warehouse – Zone B', 'Installation & Integration', 'BuildLink Services', 15_000, '08 Oct 2026', '11 Oct 2026', 'Delayed'],
+  ['INS-2026-0113', 'AST-0049 – Business Laptop 14"', 'IT', 'Tech Park Office – Floor 2', 'Rack Setup & Installation', 'MetroMaintain', 21_500, '05 Oct 2026', '07 Oct 2026', 'Completed']
 ];
 
 function compute(row: Row): Row {
@@ -37,9 +37,9 @@ export const INSTALLATION_COST: FinPageConfig = {
   actions: ['import', 'export'],
   kpis: [
     { label: 'Total Installations', value: '1,248', icon: HardHat, tone: 'purple' },
-    { label: 'Total Installation Cost', value: 'AED 8,460,000', icon: Coins, tone: 'green' },
-    { label: 'This Year (YTD)', value: 'AED 2,750,000', icon: Coins, tone: 'purple' },
-    { label: 'Avg. Installation per Asset', value: 'AED 6,782', icon: ChartColumn, tone: 'purple' },
+    { label: 'Total Installation Cost', value: 'INR 8,460,000', icon: Coins, tone: 'green' },
+    { label: 'This Year (YTD)', value: 'INR 2,750,000', icon: Coins, tone: 'purple' },
+    { label: 'Avg. Installation per Asset', value: 'INR 6,782', icon: ChartColumn, tone: 'purple' },
     { label: 'Completed', value: '1,186', suffix: ' (95.0%)', icon: CircleCheck, tone: 'green' },
     { label: 'In Progress', value: '38', suffix: ' (3.0%)', icon: Clock, tone: 'amber' },
     { label: 'Delayed', value: '24', suffix: ' (2.0%)', icon: TriangleAlert, tone: 'red' }
@@ -59,7 +59,7 @@ export const INSTALLATION_COST: FinPageConfig = {
       { key: 'site', label: 'Site / Location', required: true },
       { key: 'installationType', label: 'Installation Type', options: ['Installation', 'Installation & Commissioning', 'Installation & Testing', 'Installation & Configuration', 'Installation & Integration', 'Rack Setup & Installation'] },
       { key: 'vendor', label: 'Vendor / Team', required: true },
-      { key: 'cost', label: 'Install Cost (AED)', type: 'money', bold: true, required: true },
+      { key: 'cost', label: 'Install Cost (INR)', type: 'money', bold: true, required: true },
       { key: 'startDate', label: 'Start Date', type: 'date', required: true },
       { key: 'endDate', label: 'End Date', type: 'date' },
       { key: 'status', label: 'Status', status: true, options: ['Completed', 'In Progress', 'Delayed', 'Scheduled'] },
@@ -99,13 +99,13 @@ export const INSTALLATION_COST: FinPageConfig = {
             fields: [
               { label: 'Asset', value: r['asset'] }, { label: 'Site / Location', value: r['site'] },
               { label: 'Installation Type', value: r['installationType'] }, { label: 'Vendor', value: r['vendor'] },
-              { label: 'Installation Cost', value: aed(r['cost']) },
+              { label: 'Installation Cost', value: inr(r['cost']) },
               { label: 'Duration', value: `${r['startDate']} – ${r['endDate'] || '…'}${days ? ` (${days} Days)` : ''}` }
             ]
           };
         },
         (r) => r && {
-          type: 'table', title: 'Cost Breakdown (AED)', icon: Coins,
+          type: 'table', title: 'Cost Breakdown (INR)', icon: Coins,
           columns: [{ label: 'Cost Component' }, { label: 'Amount', type: 'money' }],
           rows: breakdown(toNumber(r['cost'])),
           total: ['Total Installation Cost', toNumber(r['cost'])]

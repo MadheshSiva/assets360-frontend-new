@@ -98,7 +98,7 @@ export class RelationshipsPage {
   selectedId: number | null = null;
   /** Asset highlighted in the diagram. */
   focusTag = '';
-  impactTag = 'GEN-00045';
+  impactTag = RELATIONSHIPS[0]?.source ?? '';
   menuOpen = '';
 
   formOpen = false;
@@ -386,7 +386,7 @@ export class RelationshipsPage {
   downloadTemplate(): void {
     this.menuOpen = '';
     const book = XLSX.utils.book_new();
-    const sample = [{ 'Source Asset ID': 'GEN-00045', 'Relationship Type': 'Supplies Power To', 'Target Asset ID': 'UPS-00078', Status: 'Active', Criticality: 'Critical', 'Dependency Type': 'Hard Dependency', 'Effective From': '2026-01-01', 'Effective To': '', Description: '' }];
+    const sample = [{ 'Source Asset ID': 'AST-0001', 'Relationship Type': 'Supplies Power To', 'Target Asset ID': 'AST-0011', Status: 'Active', Criticality: 'Critical', 'Dependency Type': 'Hard Dependency', 'Effective From': '2026-01-01', 'Effective To': '', Description: '' }];
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(sample), 'Relationships');
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(RELATIONSHIP_TYPES.map((t) => ({ Type: t.name, Direction: t.directional ? 'Directional' : 'Bidirectional', Inverse: t.inverse, Example: t.example }))), 'Relationship Types');
     XLSX.writeFile(book, 'Asset_Relationships_Import_Template.xlsx');

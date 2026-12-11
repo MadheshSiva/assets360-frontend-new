@@ -201,7 +201,7 @@
       <label class="row"><span class="lbl"><em>*</em> Role / Skill</span><input class="control" [(ngModel)]="addDraft.role" name="aRole" [class.is-invalid]="showErrors && !addDraft.role.trim()" /></label>
       <label class="row"><span class="lbl">Department</span><select class="control" [(ngModel)]="addDraft.department" name="aDept"><option *ngFor="let x of departments" [value]="x">{{ x }}</option></select></label>
       <label class="row"><span class="lbl">Location / Site</span><select class="control" [(ngModel)]="addDraft.location" name="aLoc"><option *ngFor="let x of locations" [value]="x">{{ x }}</option></select></label>
-      <label class="row"><span class="lbl">Hourly Rate (AED)</span><input type="number" min="0" class="control" [(ngModel)]="addDraft.hourlyRate" name="aRate" /></label>
+      <label class="row"><span class="lbl">Hourly Rate (INR)</span><input type="number" min="0" class="control" [(ngModel)]="addDraft.hourlyRate" name="aRate" /></label>
       <div class="form-foot"><span class="grow"></span><button type="button" class="btn btn-outline" (click)="createOpen = false">Cancel</button><button type="button" class="btn btn-primary" (click)="createResource()">Add {{ addDraft.type }}</button></div>
     </div>
   </div>

@@ -41,12 +41,12 @@ export const PRIORITIES: Priority[] = ['Low', 'Medium', 'High', 'Critical'];
 export const ISSUE_SOURCES = ['Work Order / Request', 'Inspection Finding', 'BMS / IoT Alarm', 'Operator Report', 'Customer Complaint'];
 export const RESOURCE_TYPES: Resource['type'][] = ['Technician', 'Spare Part', 'Tool'];
 export const RESOURCE_STATUSES: Resource['status'][] = ['Assigned', 'Available', 'Requested', 'Picking'];
-export const TECHNICIANS = ['Ahmed Faisal', 'Ramesh Iyer', 'Sajid Khan', 'Rashid K.'];
+export const TECHNICIANS = ['Rohan Desai', 'Kabir Shah', 'Aarav Mehta', 'Rashid K.'];
 
 /** SLA target hours per priority */
 export const SLA_HOURS: Record<Priority, number> = { Low: 48, Medium: 8, High: 4, Critical: 2 };
 
-/** Labour rate used for the cost tab (AED / hour) */
+/** Labour rate used for the cost tab (INR / hour) */
 export const LABOR_RATE = 150;
 
 /** Fixed "now" of the design, so the remaining time reads 5 h 42 min for Medium (10:24 + 8 h − 12:42) */
@@ -61,7 +61,7 @@ export const FORM_SEED: CorrectiveForm = {
   priority: 'Medium',
   active: true,
   issueSource: 'Work Order / Request',
-  reportedBy: 'Ahmed Faisal',
+  reportedBy: 'Rohan Desai',
   reportedAt: '2026-11-26T10:24',
   issueDescription: 'Chiller not reaching set temperature, cooling capacity reduced.'
 };
@@ -91,10 +91,10 @@ export const TIMELINE_TIMES = ['26 Nov, 10:24', '26 Nov, 11:05', '26 Nov, 11:30'
 export const STAGE_TO_STEP = [1, 2, 2, 3, 5];
 
 export const TASKS: WorkTask[] = [
-  { id: 'T1', task: 'Check refrigerant charge and pressures', assignee: 'Ahmed Faisal', hours: 1.5, done: true },
-  { id: 'T2', task: 'Inspect condenser coils and fans', assignee: 'Ramesh Iyer', hours: 1, done: true },
-  { id: 'T3', task: 'Replace faulty expansion valve', assignee: 'Ahmed Faisal', hours: 2.5, done: false },
-  { id: 'T4', task: 'Run performance test and record readings', assignee: 'Sajid Khan', hours: 1, done: false }
+  { id: 'T1', task: 'Check refrigerant charge and pressures', assignee: 'Rohan Desai', hours: 1.5, done: true },
+  { id: 'T2', task: 'Inspect condenser coils and fans', assignee: 'Kabir Shah', hours: 1, done: true },
+  { id: 'T3', task: 'Replace faulty expansion valve', assignee: 'Rohan Desai', hours: 2.5, done: false },
+  { id: 'T4', task: 'Run performance test and record readings', assignee: 'Aarav Mehta', hours: 1, done: false }
 ];
 
 export const RESOURCES: Resource[] = [
@@ -105,18 +105,18 @@ export const RESOURCES: Resource[] = [
 ];
 
 export const ATTACHMENTS: Attachment[] = [
-  { name: 'chiller-alarm-log.pdf', size: '214 KB', by: 'Ahmed Faisal', at: '26 Nov, 10:30' },
-  { name: 'condenser-photo.jpg', size: '1,380 KB', by: 'Ramesh Iyer', at: '26 Nov, 11:20' }
+  { name: 'chiller-alarm-log.pdf', size: '214 KB', by: 'Rohan Desai', at: '26 Nov, 10:30' },
+  { name: 'condenser-photo.jpg', size: '1,380 KB', by: 'Kabir Shah', at: '26 Nov, 11:20' }
 ];
 
 export const APPROVALS: ApprovalStep[] = [
   { role: 'Maintenance Supervisor', name: 'Imran Shaikh', state: 'Approved', at: '26 Nov, 11:02', comment: 'Proceed with diagnosis.' },
-  { role: 'Maintenance Manager', name: 'Priya Nair', state: 'Pending', at: '', comment: '' },
-  { role: 'Facility Manager', name: 'Rex Kumar', state: 'Waiting', at: '', comment: '' }
+  { role: 'Maintenance Manager', name: 'Isha Verma', state: 'Pending', at: '', comment: '' },
+  { role: 'Facility Manager', name: 'Demo Admin', state: 'Waiting', at: '', comment: '' }
 ];
 
 export const HISTORY: HistoryEntry[] = [
-  { at: '26 Nov, 11:30', by: 'Ahmed Faisal', text: 'Diagnosis started on site' },
-  { at: '26 Nov, 11:05', by: 'Imran Shaikh', text: 'Assigned to HVAC Maintenance – Ahmed Faisal' },
-  { at: '26 Nov, 10:24', by: 'Ahmed Faisal', text: 'Issue reported: chiller not reaching set temperature' }
+  { at: '26 Nov, 11:30', by: 'Rohan Desai', text: 'Diagnosis started on site' },
+  { at: '26 Nov, 11:05', by: 'Imran Shaikh', text: 'Assigned to HVAC Maintenance – Rohan Desai' },
+  { at: '26 Nov, 10:24', by: 'Rohan Desai', text: 'Issue reported: chiller not reaching set temperature' }
 ];

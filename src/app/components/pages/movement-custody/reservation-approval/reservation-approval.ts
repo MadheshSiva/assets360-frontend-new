@@ -41,11 +41,11 @@ export class ReservationApproval {
   }
 
   readonly rows = signal<Reservation[]>([
-    mk('RV-2026-0146', 'PR-00218', 'Sami M.', 'IT Department', 'Training Session', '2026-11-20', '09:00 AM', '05:00 PM', '8 Hours', 'Pending Approval', 'HQ › Meeting Rm-1', 'CC-IT-002', 'TRN-2026-019', 'Sami M. (Asset Manager)'),
-    mk('RV-2026-0145', 'LT-00341', 'Naveen R.', 'Operations', 'Client Presentation', '2026-11-19', '09:00 AM', '05:30 PM', '8.5 Hours', 'Approved', 'HQ › Floor 5', 'CC-OP-001', 'PRJ-2026-014', 'Sami M. (Asset Manager)'),
-    mk('RV-2026-0144', 'CM-00125', 'Ahmed Khan', 'Marketing', 'Event Coverage', '2026-11-18', '08:30 AM', '06:00 PM', '9.5 Hours', 'Booked', 'HQ › Marketing', 'CC-MK-003', 'EVT-2026-007', 'Sami M. (Asset Manager)'),
-    mk('RV-2026-0143', 'TK-00127', 'Rakesh P.', 'Maintenance', 'Plant Maintenance', '2026-11-17', '09:00 AM', '04:00 PM', '7 Hours', 'Approved', 'Plant A › Store', 'CC-MN-004', 'MNT-2026-031', 'Sami M. (Asset Manager)'),
-    mk('RV-2026-0142', 'AV-00056', 'Mohamed K.', 'IT Department', 'Townhall Meeting', '2026-11-16', '10:00 AM', '04:00 PM', '6 Hours', 'Rejected', 'HQ › Auditorium', 'CC-IT-002', 'TWN-2026-002', 'Sami M. (Asset Manager)')
+    mk('RV-2026-0146', 'PR-00218', 'Vikram J.', 'IT Department', 'Training Session', '2026-11-20', '09:00 AM', '05:00 PM', '8 Hours', 'Pending Approval', 'HQ › Meeting Rm-1', 'CC-IT-002', 'TRN-2026-019', 'Vikram J. (Asset Manager)'),
+    mk('RV-2026-0145', 'LT-00341', 'Neha K.', 'Operations', 'Client Presentation', '2026-11-19', '09:00 AM', '05:30 PM', '8.5 Hours', 'Approved', 'HQ › Floor 5', 'CC-OP-001', 'PRJ-2026-014', 'Vikram J. (Asset Manager)'),
+    mk('RV-2026-0144', 'CM-00125', 'Rohan Desai', 'Marketing', 'Event Coverage', '2026-11-18', '08:30 AM', '06:00 PM', '9.5 Hours', 'Booked', 'HQ › Marketing', 'CC-MK-003', 'EVT-2026-007', 'Vikram J. (Asset Manager)'),
+    mk('RV-2026-0143', 'TK-00127', 'Sanjay P.', 'Maintenance', 'Plant Maintenance', '2026-11-17', '09:00 AM', '04:00 PM', '7 Hours', 'Approved', 'Plant A › Store', 'CC-MN-004', 'MNT-2026-031', 'Vikram J. (Asset Manager)'),
+    mk('RV-2026-0142', 'AV-00056', 'Meera I.', 'IT Department', 'Townhall Meeting', '2026-11-16', '10:00 AM', '04:00 PM', '6 Hours', 'Rejected', 'HQ › Auditorium', 'CC-IT-002', 'TWN-2026-002', 'Vikram J. (Asset Manager)')
   ]);
   readonly kpis = [
     { label: 'Total Requests', value: '356', tone: 'lilac' }, { label: 'Approved', value: '248', tone: 'green' }, { label: 'Pending Approval', value: '36', tone: 'blue' },
@@ -92,9 +92,9 @@ export class ReservationApproval {
     const s = this.selected().status;
     const l1 = 'Approved', l2 = s === 'Pending Approval' ? 'Pending' : s === 'Rejected' ? 'Rejected' : 'Approved';
     return [
-      { title: 'Level 1 – Department Head', who: 'Naveen R. (IT Head)', when: '19 Nov 2026, 11:30 AM', state: l1 },
-      { title: 'Level 2 – Asset Manager', who: 'Sami M. (Asset Manager)', when: '', state: l2 },
-      { title: 'Level 3 – Operations (Optional)', who: 'Rakesh P. (Operations)', when: '', state: 'Not Required' }
+      { title: 'Level 1 – Department Head', who: 'Neha K. (IT Head)', when: '19 Nov 2026, 11:30 AM', state: l1 },
+      { title: 'Level 2 – Asset Manager', who: 'Vikram J. (Asset Manager)', when: '', state: l2 },
+      { title: 'Level 3 – Operations (Optional)', who: 'Sanjay P. (Operations)', when: '', state: 'Not Required' }
     ];
   });
   readonly monthLabel = computed(() => new Date(this.month().y, this.month().m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
@@ -150,7 +150,7 @@ export class ReservationApproval {
     if (waitPosition(w, all) !== 1) { this.flash(`${w.id}: only position #1 can be promoted first.`); return; }
     const rv = `RV-2026-${String(148 + all.filter((x) => x.status === 'Promoted').length).padStart(4, '0')}`;
     const hrs = (+w.end.slice(0, 2) * 60 + +w.end.slice(3) - (+w.start.slice(0, 2) * 60 + +w.start.slice(3))) / 60;
-    this.rows.update((l) => [mk(rv, w.assetId, w.requestor, w.dept, w.purpose, w.date, to12(w.start), to12(w.end), `${hrs} Hours`, 'Pending Approval', anyResAsset(w.assetId).location, '—', '—', 'Sami M. (Asset Manager)'), ...l]);
+    this.rows.update((l) => [mk(rv, w.assetId, w.requestor, w.dept, w.purpose, w.date, to12(w.start), to12(w.end), `${hrs} Hours`, 'Pending Approval', anyResAsset(w.assetId).location, '—', '—', 'Vikram J. (Asset Manager)'), ...l]);
     this.waitlist.update((l) => l.map((x) => (x.id === w.id ? { ...x, status: 'Promoted' as const, promotedRv: rv } : x)));
     this.flash(`${w.id} promoted to ${rv} (Pending Approval) – ${w.requestor} notified; remaining waitlist positions moved up.`);
   }

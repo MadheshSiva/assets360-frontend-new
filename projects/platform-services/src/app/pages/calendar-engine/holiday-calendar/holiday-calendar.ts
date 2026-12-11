@@ -44,7 +44,7 @@ export class HolidayCalendarPage {
   readonly holidays = this.store.holidays;
   readonly calendars = this.store.calendars;
   readonly year = signal(2026);
-  readonly country = signal('UAE');
+  readonly country = signal('India');
   readonly countryAll = computed(() => `All (${this.country()})`);
   readonly applicableOptions = computed(() => [this.countryAll(), ...APPLICABLE_SCOPES]);
 
@@ -240,13 +240,13 @@ export class HolidayCalendarPage {
         country: this.country(), status: 'Active', description: f.description.trim(),
         // Applied to the same calendars as the country's other holidays (default calendar otherwise)
         calendars: [...(this.yearHolidays().find((h) => h.calendars.length)?.calendars ?? this.store.calendars().filter((c) => c.isDefault).map((c) => c.code))],
-        audit: [{ at, by: 'Rex Kumar', text: 'Holiday created' }]
+        audit: [{ at, by: 'Demo Admin', text: 'Holiday created' }]
       };
       this.holidays.set([...this.holidays(), saved]);
       this.toast.show(`Holiday "${saved.name}" added`);
     } else {
       const cur = this.selected()!;
-      saved = { ...cur, name: f.name.trim(), date: f.date, type, applicableTo: f.applicableTo, description: f.description.trim(), audit: [{ at, by: 'Rex Kumar', text: 'Holiday details updated' }, ...cur.audit] };
+      saved = { ...cur, name: f.name.trim(), date: f.date, type, applicableTo: f.applicableTo, description: f.description.trim(), audit: [{ at, by: 'Demo Admin', text: 'Holiday details updated' }, ...cur.audit] };
       this.holidays.set(this.holidays().map((h) => (h.id === saved.id ? saved : h)));
       this.toast.show('Holiday saved');
     }
@@ -260,7 +260,7 @@ export class HolidayCalendarPage {
   duplicate(h: Holiday): void {
     const copy: Holiday = {
       ...h, id: nextId(this.holidays().map((x) => x.id), 'HOL-', 4), name: `${h.name} (Copy)`, applicableTo: [...h.applicableTo], calendars: [...h.calendars],
-      audit: [{ at: nowStamp(), by: 'Rex Kumar', text: `Duplicated from ${h.name}` }]
+      audit: [{ at: nowStamp(), by: 'Demo Admin', text: `Duplicated from ${h.name}` }]
     };
     this.holidays.set([...this.holidays(), copy]);
     this.select(copy);
@@ -269,7 +269,7 @@ export class HolidayCalendarPage {
   }
 
   setStatusOf(h: Holiday, status: HolidayStatus): void {
-    this.holidays.set(this.holidays().map((x) => (x.id === h.id ? { ...x, status, audit: [{ at: nowStamp(), by: 'Rex Kumar', text: status === 'Cancelled' ? 'Holiday cancelled' : 'Holiday reinstated' }, ...x.audit] } : x)));
+    this.holidays.set(this.holidays().map((x) => (x.id === h.id ? { ...x, status, audit: [{ at: nowStamp(), by: 'Demo Admin', text: status === 'Cancelled' ? 'Holiday cancelled' : 'Holiday reinstated' }, ...x.audit] } : x)));
     this.menuFor.set(null);
     this.toast.show(`${h.name} ${status === 'Cancelled' ? 'cancelled' : 'reinstated'}`);
   }
@@ -305,7 +305,7 @@ export class HolidayCalendarPage {
     const on = h.calendars.includes(code);
     const name = this.store.calendarName(code);
     this.holidays.set(this.holidays().map((x) => (x.id === h.id
-      ? { ...x, calendars: on ? x.calendars.filter((c) => c !== code) : [...x.calendars, code], audit: [{ at: nowStamp(), by: 'Rex Kumar', text: `${on ? 'Unlinked from' : 'Linked to'} ${name}` }, ...x.audit] }
+      ? { ...x, calendars: on ? x.calendars.filter((c) => c !== code) : [...x.calendars, code], audit: [{ at: nowStamp(), by: 'Demo Admin', text: `${on ? 'Unlinked from' : 'Linked to'} ${name}` }, ...x.audit] }
       : x)));
     this.toast.show(`${h.name} ${on ? 'removed from' : 'applied to'} ${name}`);
   }

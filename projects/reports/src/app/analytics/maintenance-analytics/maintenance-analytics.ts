@@ -59,7 +59,7 @@ export class MaintenanceAnalyticsPage extends ScopedAnalyticsPage {
   readonly maintenanceTypes = MAINTENANCE_TYPES;
   readonly colors = RA_COLORS;
   readonly rowMenu = ['View details', 'Escalate'];
-  readonly costFormat = (v: number) => `AED ${compactNumber(v)}`;
+  readonly costFormat = (v: number) => `INR ${compactNumber(v)}`;
   readonly percentFormat = (v: number) => `${v}%`;
   readonly pctFormat = (v: number) => percent(v);
   protected readonly fileStem = 'maintenance-analytics';
@@ -371,7 +371,7 @@ export class MaintenanceAnalyticsPage extends ScopedAnalyticsPage {
       title: 'Emergency maintenance cost',
       subtitle: target === null ? `Period total ${money(v.emergencyCost)}.` : `Period total ${money(v.emergencyCost)} against a target of ${money(target)}.`,
       columns: [
-        { key: 'month', label: 'Month' }, { key: 'emergency', label: 'Emergency (AED)', num: true }, { key: 'total', label: 'Total (AED)', num: true },
+        { key: 'month', label: 'Month' }, { key: 'emergency', label: 'Emergency (INR)', num: true }, { key: 'total', label: 'Total (INR)', num: true },
         { key: 'share', label: 'Share of spend %', num: true }
       ],
       rows: v.labels.map((l, i) => ({

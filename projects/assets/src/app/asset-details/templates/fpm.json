@@ -1,12 +1,12 @@
 {
-  "tag": "HVAC-00112",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2022-0112 issued to Gulf Cooling Systems LLC for the chiller.",
+      "description": "Purchase order PO-2021-0056 issued to SafeGuard Fire Systems for the fire pump.",
       "tags": [
         "Procurement",
         "PO"
@@ -16,16 +16,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-02T10:15",
-          "uploadedBy": "Rex Kumar",
-          "size": 1048576,
+          "uploadedAt": "2021-11-04T10:15",
+          "uploadedBy": "Demo Admin",
+          "size": 419430,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -33,7 +33,7 @@
       "name": "Invoice.pdf",
       "type": "Invoice",
       "stage": "Procurement",
-      "description": "Supplier invoice INV-2022-666 for the chiller, delivery and installation.",
+      "description": "Supplier invoice INV-2021-737 for the fire pump, delivery and installation.",
       "tags": [
         "Finance"
       ],
@@ -42,16 +42,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-04T11:40",
-          "uploadedBy": "Rex Kumar",
-          "size": 734003,
+          "uploadedAt": "2021-11-06T11:40",
+          "uploadedBy": "Demo Admin",
+          "size": 1153434,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "Gulf Cooling Systems LLC",
+      "issuer": "SafeGuard Fire Systems",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -59,7 +59,7 @@
       "name": "Delivery Note.pdf",
       "type": "Delivery Note",
       "stage": "Procurement",
-      "description": "Signed delivery note for the chiller.",
+      "description": "Signed delivery note for the fire pump.",
       "tags": [
         "Logistics"
       ],
@@ -68,16 +68,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-07T09:05",
+          "uploadedAt": "2021-11-09T09:05",
           "uploadedBy": "Store Team",
           "size": 838861,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "Gulf Cooling Systems LLC",
+      "issuer": "SafeGuard Fire Systems",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -85,7 +85,7 @@
       "name": "GRN.pdf",
       "type": "Goods Receipt",
       "stage": "Procurement",
-      "description": "Goods received note confirming the chiller was received in good condition.",
+      "description": "Goods received note confirming the fire pump was received in good condition.",
       "tags": [
         "Stores"
       ],
@@ -94,16 +94,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-10T16:20",
+          "uploadedAt": "2021-11-12T16:20",
           "uploadedBy": "Store Team",
-          "size": 1048576,
+          "size": 629146,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the chiller at Head Office - Building B - Roof.",
+      "description": "Installation report for the fire pump at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -120,7 +120,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-17T15:00",
+          "uploadedAt": "2021-11-19T15:00",
           "uploadedBy": "Installation Team",
           "size": 1677722,
           "note": "Initial upload"
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -137,7 +137,7 @@
       "name": "Commissioning Certificate.pdf",
       "type": "Commissioning",
       "stage": "Commissioning",
-      "description": "Commissioning certificate with functional test results for the chiller.",
+      "description": "Commissioning certificate with functional test results for the fire pump.",
       "tags": [
         "Certificate"
       ],
@@ -146,16 +146,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T12:10",
+          "uploadedAt": "2021-11-20T12:10",
           "uploadedBy": "Commissioning Team",
-          "size": 209715,
+          "size": 943718,
           "note": "Initial upload"
         }
       ],
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,25 +163,25 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Carrier 30XA 400.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Carrier"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2021-11-20T14:30",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
       ],
-      "pages": 45,
-      "issuer": "CARRIER",
-      "coverTitle": "HVAC CHILLER",
+      "pages": 42,
+      "issuer": "GRUNDFOS",
+      "coverTitle": "FIRE PUMP",
       "coverSubtitle": "Operation & Maintenance Manual",
       "showAssetImage": true
     },
@@ -190,34 +190,34 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the 30XA 400.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Carrier"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T14:35",
-          "uploadedBy": "Rex Kumar",
-          "size": 838861,
+          "uploadedAt": "2021-11-20T14:35",
+          "uploadedBy": "Demo Admin",
+          "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
-      "issuer": "CARRIER",
-      "coverTitle": "30XA 400",
+      "issuer": "GRUNDFOS",
+      "coverTitle": "{{model}}",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
     {
       "id": 9,
-      "name": "HVAC Schematic.pdf",
+      "name": "Fire Water Schematic.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "Chilled water and condenser piping schematic.",
+      "description": "Fire pump room piping and valve schematic.",
       "tags": [
         "Drawing"
       ],
@@ -226,8 +226,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2021-11-20T14:40",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -253,15 +253,15 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2021-11-20T14:45",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
       ],
-      "pages": 23,
-      "issuer": "CARRIER",
-      "coverTitle": "HVAC CHILLER",
+      "pages": 18,
+      "issuer": "GRUNDFOS",
+      "coverTitle": "FIRE PUMP",
       "coverSubtitle": "Maintenance Manual",
       "showAssetImage": true
     },
@@ -274,21 +274,21 @@
       "tags": [
         "Warranty"
       ],
-      "expiryDate": "2024-05-18",
+      "expiryDate": "2023-11-20",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T15:00",
+          "uploadedAt": "2021-11-20T15:00",
           "uploadedBy": "Vendor",
-          "size": 524288,
+          "size": 943718,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "CARRIER",
+      "issuer": "GRUNDFOS",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -296,34 +296,34 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with Gulf Cooling Systems LLC.",
+      "description": "Annual maintenance contract with SafeGuard Fire Systems.",
       "tags": [
         "AMC",
         "Contract"
       ],
-      "expiryDate": "2027-05-18",
+      "expiryDate": "2026-11-20",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-05-18T15:10",
-          "uploadedBy": "Rex Kumar",
-          "size": 1258291,
+          "uploadedAt": "2025-11-20T15:10",
+          "uploadedBy": "Demo Admin",
+          "size": 1363149,
           "note": "Initial upload"
         }
       ],
       "pages": 10,
-      "issuer": "Gulf Cooling Systems LLC",
+      "issuer": "SafeGuard Fire Systems",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 13,
-      "name": "Inspection Report 2025.pdf",
+      "name": "Inspection Report 2024.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the chiller with findings and corrective actions.",
+      "description": "Annual inspection of the fire pump with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -332,24 +332,24 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-05-18T10:30",
+          "uploadedAt": "2024-11-20T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 524288,
+          "size": 629146,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 14,
-      "name": "Inspection Report 2026.pdf",
+      "name": "Inspection Report 2025.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the chiller with findings and corrective actions.",
+      "description": "Annual inspection of the fire pump with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -358,16 +358,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-05-18T10:30",
+          "uploadedAt": "2025-11-20T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 314573,
+          "size": 1468006,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -375,26 +375,26 @@
       "name": "Compliance Certificate.pdf",
       "type": "Compliance",
       "stage": "Compliance",
-      "description": "Refrigerant handling and F-gas compliance certificate.",
+      "description": "Civil Defence fire system maintenance certificate.",
       "tags": [
         "Compliance",
         "HSE"
       ],
-      "expiryDate": "2027-05-23",
+      "expiryDate": "2026-11-25",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-05-23T09:20",
+          "uploadedAt": "2025-11-25T09:20",
           "uploadedBy": "HSE Team",
-          "size": 419430,
+          "size": 629146,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "Dubai Municipality",
+      "issuer": "UAE Civil Defence",
       "coverTitle": "COMPLIANCE",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -402,7 +402,7 @@
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the chiller at Head Office - Building B - Roof.",
+      "description": "Photo of the fire pump at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -411,8 +411,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2022-05-18T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2021-11-20T16:00",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -420,11 +420,38 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
       "id": 17,
+      "name": "Work Order WO-26056.pdf",
+      "type": "Work Order",
+      "stage": "Maintenance",
+      "description": "Mechanical seal leak on the pump; seal replacement in progress.",
+      "tags": [
+        "Work Order",
+        "Corrective"
+      ],
+      "expiryDate": "",
+      "draft": false,
+      "versions": [
+        {
+          "version": "1.0",
+          "uploadedAt": "2026-10-02T08:40",
+          "uploadedBy": "Maintenance Team",
+          "size": 734003,
+          "note": "Initial upload"
+        }
+      ],
+      "pages": 2,
+      "issuer": "Purple IQ",
+      "coverTitle": "WORK ORDER",
+      "coverSubtitle": "{{tag}} · {{name}}",
+      "showAssetImage": false
+    },
+    {
+      "id": 18,
       "name": "Decommissioning Report.pdf",
       "type": "Decommissioning",
       "stage": "Decommissioning",
@@ -438,11 +465,11 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
-      "id": 18,
+      "id": 19,
       "name": "Disposal Certificate.pdf",
       "type": "Disposal",
       "stage": "Disposal",
@@ -456,7 +483,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "HVAC-00112 · HVAC Chiller",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -465,77 +492,77 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the chiller at Head Office - Building B - Roof.",
+      "description": "Full view of the fire pump at {{location}}.",
       "type": "Asset Overview",
       "tags": [
-        "Chiller",
+        "Fire System",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2022-05-18T09:00",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_FullView.jpg",
-      "size": 2009374,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2021-11-20T09:00",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
+      "size": 3004797,
       "width": 4032,
       "height": 3024,
       "remarks": "Taken at commissioning.",
-      "src": "asset-images/chiller-overview.svg",
+      "src": "asset-images/firepump-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2022-05-18T09:00"
+          "by": "Demo Admin",
+          "at": "2021-11-20T09:00"
         }
       ]
     },
     {
       "id": 2,
-      "title": "Compressor",
-      "description": "Screw compressor of circuit A.",
+      "title": "Pump Controller",
+      "description": "Fire pump controller in auto mode.",
       "type": "Component",
       "tags": [
-        "Compressor",
-        "Refrigeration"
+        "Controller"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2022-05-18T10:07",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_Compressor.jpg",
-      "size": 2831721,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2021-11-20T10:07",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_PumpController.jpg",
+      "size": 1801217,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/chiller-compressor.svg",
+      "src": "asset-images/firepump-controller.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2022-05-18T10:07"
+          "by": "Demo Admin",
+          "at": "2021-11-20T10:07"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Control Panel",
-      "description": "Chiller controller showing leaving and entering water temperatures.",
+      "title": "Gauges & Valves",
+      "description": "Discharge pressure gauge and isolation valve.",
       "type": "Component",
       "tags": [
-        "Control Panel"
+        "Valves",
+        "Pressure"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2022-05-18T11:14",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_ControlPanel.jpg",
-      "size": 2778009,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2021-11-20T11:14",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_GaugesValves.jpg",
+      "size": 3006559,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/chiller-control.svg",
+      "src": "asset-images/firepump-gauges.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2022-05-18T11:14"
+          "by": "Demo Admin",
+          "at": "2021-11-20T11:14"
         }
       ]
     },
@@ -546,153 +573,179 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Carrier"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2022-05-18T12:21",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_NamePlate.jpg",
-      "size": 2475592,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2021-11-20T12:21",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
+      "size": 2663487,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-HVAC-00112.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2022-05-18T12:21"
+          "by": "Demo Admin",
+          "at": "2021-11-20T12:21"
         }
       ]
     },
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "HVAC Chiller in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
-        "Chiller",
+        "Fire System",
         "Installation"
       ],
       "uploadedBy": "Installation Team",
-      "uploadedAt": "2022-05-17T13:28",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_Installed.jpg",
-      "size": 2203211,
+      "uploadedAt": "2021-11-19T13:28",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
+      "size": 1824886,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/chiller-overview.svg",
+      "src": "asset-images/firepump-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Installation Team",
-          "at": "2022-05-17T13:28"
+          "at": "2021-11-19T13:28"
         }
       ]
     },
     {
       "id": 6,
-      "title": "Compressor",
-      "description": "Compressor at the 2025 annual inspection.",
+      "title": "Pump Controller",
+      "description": "Pump Controller at the 2024 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Compressor",
-        "Refrigeration",
+        "Controller",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2025-05-18T14:35",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_Inspection2025.jpg",
-      "size": 2310164,
+      "uploadedAt": "2024-11-20T14:35",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2024.jpg",
+      "size": 2395632,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/chiller-compressor.svg",
+      "src": "asset-images/firepump-controller.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2025-05-18T14:35"
+          "at": "2024-11-20T14:35"
         }
       ]
     },
     {
       "id": 7,
-      "title": "Control Panel",
-      "description": "Control Panel at the 2026 annual inspection.",
+      "title": "Gauges & Valves",
+      "description": "Gauges & Valves at the 2025 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Control Panel",
+        "Valves",
+        "Pressure",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-05-18T15:42",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_Inspection2026.jpg",
-      "size": 1468728,
+      "uploadedAt": "2025-11-20T15:42",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
+      "size": 2597628,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/chiller-control.svg",
+      "src": "asset-images/firepump-gauges.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-05-18T15:42"
+          "at": "2025-11-20T15:42"
         }
       ]
     },
     {
       "id": 8,
-      "title": "Condenser Fans",
-      "description": "Condenser fans and coils after cleaning.",
+      "title": "Seal Leak",
+      "description": "Water leaking at the mechanical seal.",
       "type": "Maintenance",
       "tags": [
-        "Condenser",
-        "Fans"
+        "Leak",
+        "Seal"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-05-18T09:49",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_CondenserFans.jpg",
-      "size": 1696205,
+      "uploadedAt": "2026-05-20T09:49",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_SealLeak.jpg",
+      "size": 2796835,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/chiller-overview.svg",
+      "src": "asset-images/firepump-gauges.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-05-18T09:49"
+          "at": "2026-05-20T09:49"
         }
       ]
     },
     {
       "id": 9,
-      "title": "Latest View",
-      "description": "Latest photo of the chiller for the asset register.",
-      "type": "Asset Overview",
+      "title": "Defect Found",
+      "description": "Mechanical seal leak on the pump; seal replacement in progress.",
+      "type": "Damage / Defect",
       "tags": [
-        "Chiller",
-        "Exterior"
+        "Defect",
+        "Fire System"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2026-09-24T10:56",
-      "location": "Head Office - Building B - Roof",
-      "fileName": "HVAC-00112_LatestView.jpg",
-      "size": 2812686,
+      "uploadedBy": "Maintenance Team",
+      "uploadedAt": "2026-10-02T10:56",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Defect.jpg",
+      "size": 2179923,
       "width": 4032,
       "height": 3024,
-      "remarks": "",
-      "src": "asset-images/chiller-overview.svg",
+      "remarks": "Raised with the work order.",
+      "src": "asset-images/firepump-gauges.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2026-09-24T10:56"
+          "by": "Maintenance Team",
+          "at": "2026-10-02T10:56"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Latest View",
+      "description": "Latest photo of the fire pump for the asset register.",
+      "type": "Asset Overview",
+      "tags": [
+        "Fire System",
+        "Exterior"
+      ],
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2026-09-24T11:03",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
+      "size": 1575988,
+      "width": 4032,
+      "height": 3024,
+      "remarks": "",
+      "src": "asset-images/firepump-overview.svg",
+      "history": [
+        {
+          "action": "Image uploaded",
+          "by": "Demo Admin",
+          "at": "2026-09-24T11:03"
         }
       ]
     }
@@ -700,223 +753,181 @@
   "headerImageId": 1,
   "status": {
     "hasData": true,
-    "availability": 97,
-    "utilization": 72,
-    "lastMaintenance": "2026-05-18",
+    "availability": 98,
+    "utilization": 1,
+    "lastMaintenance": "2026-05-20",
     "operational": {
-      "status": "Active",
-      "statusSince": "2022-05-18",
-      "operatingMode": "Automatic",
-      "loadLabel": "Cooling Load",
-      "currentLoad": 280,
-      "loadUnit": "TR",
-      "capacityLabel": "Rated Capacity",
-      "ratedCapacity": 400,
-      "ratedUnit": "TR",
+      "status": "Under Maintenance",
+      "statusSince": "2026-10-02",
+      "operatingMode": "Manual",
+      "loadLabel": "Flow",
+      "currentLoad": 0,
+      "loadUnit": "m³/h",
+      "capacityLabel": "Rated Flow",
+      "ratedCapacity": 150,
+      "ratedUnit": "m³/h",
       "capacityFactor": 1,
-      "runningHours": 27539,
-      "lastStart": "2026-10-11T07:45",
-      "lastStop": "",
-      "location": "Head Office - Building B - Roof",
-      "controlledBy": "BMS",
-      "remarks": "Running normally."
+      "runningHours": 235,
+      "lastStart": "2026-09-02T07:45",
+      "lastStop": "2026-10-02T08:00",
+      "location": "{{location}}",
+      "controlledBy": "{{name}} Controller",
+      "remarks": "Mechanical seal leak on the pump; seal replacement in progress."
     },
     "operatingModes": [
       "Automatic",
-      "Manual",
-      "Standby"
+      "Manual"
     ],
     "lifecycle": {
       "stage": "In Operation",
-      "commissionedOn": "2022-05-18",
+      "commissionedOn": "2021-11-20",
       "expectedLifeYears": 20,
-      "nextAssessment": "2026-11-18",
-      "nextMaintenance": "2026-11-15"
+      "nextAssessment": "2027-04-03",
+      "nextMaintenance": "2026-10-05"
     },
-    "readingsUpdatedAt": "2026-10-13T14:30",
+    "readingsUpdatedAt": "2026-10-02T08:00",
     "readings": [
       {
-        "label": "Leaving Chilled Water",
-        "value": 6.7,
-        "unit": "°C",
-        "min": 5.5,
-        "max": 8,
-        "scaleMax": 15,
+        "label": "System Pressure",
+        "value": 6.4,
+        "unit": "bar",
+        "min": 7,
+        "max": 10,
+        "scaleMax": 12,
         "decimals": 1
       },
       {
-        "label": "Entering Chilled Water",
-        "value": 12.5,
-        "unit": "°C",
-        "min": 10,
-        "max": 14,
-        "scaleMax": 20,
+        "label": "Discharge Pressure (churn)",
+        "value": 11.4,
+        "unit": "bar",
+        "max": 12,
+        "scaleMax": 14,
         "decimals": 1
       },
       {
-        "label": "Cooling Load",
-        "value": 273,
-        "unit": "TR",
-        "max": 400
-      },
-      {
-        "label": "Compressor Current",
-        "value": 323,
+        "label": "Motor Current (test)",
+        "value": 0,
         "unit": "A",
-        "max": 420
+        "max": 210
       },
       {
-        "label": "Suction Pressure",
-        "value": 3.5,
-        "unit": "bar",
-        "min": 2.8,
-        "max": 4.2,
-        "scaleMax": 6,
-        "decimals": 1
+        "label": "Fire Water Tank Level",
+        "value": 99,
+        "unit": "%",
+        "min": 90,
+        "scaleMax": 100
       },
       {
-        "label": "Discharge Pressure",
-        "value": 14.6,
-        "unit": "bar",
-        "max": 18,
-        "scaleMax": 22,
-        "decimals": 1
-      },
-      {
-        "label": "Oil Pressure",
-        "value": 2.8,
-        "unit": "bar",
-        "min": 2,
-        "max": 4,
-        "scaleMax": 5,
-        "decimals": 1
-      },
-      {
-        "label": "COP",
-        "value": 5.7,
-        "unit": "",
-        "min": 4.5,
-        "decimals": 1
+        "label": "Pump Room Temperature",
+        "value": 28,
+        "unit": "°C",
+        "min": 5,
+        "max": 40,
+        "scaleMax": 50
       }
     ],
     "alerts": [
       {
         "id": 1,
         "severity": "Warning",
-        "message": "High condenser pressure on circuit B",
-        "raisedAt": "2026-05-18T07:55",
-        "status": "Monitoring"
+        "message": "Weekly churn test missed",
+        "raisedAt": "2026-03-20T07:55",
+        "status": "Resolved"
       },
       {
         "id": 2,
         "severity": "Warning",
-        "message": "Chilled water flow below setpoint",
-        "raisedAt": "2026-01-18T07:55",
+        "message": "Jockey pump running more than 10 starts/hour",
+        "raisedAt": "2025-11-20T07:55",
         "status": "Resolved"
       },
       {
         "id": 3,
         "severity": "Critical",
-        "message": "Compressor A tripped on high discharge temperature",
-        "raisedAt": "2023-01-18T21:05",
-        "status": "Resolved"
+        "message": "Water leaking at the mechanical seal",
+        "raisedAt": "2026-10-01T21:05",
+        "status": "Open"
       }
     ],
     "environment": [
       {
-        "parameter": "Ambient Temperature",
-        "value": 41,
+        "parameter": "Pump Room Temperature",
+        "value": 28,
         "unit": "°C",
-        "limit": 52,
-        "limitType": "max",
-        "measuredOn": "2026-09-27"
-      },
-      {
-        "parameter": "Noise Level (at 10 m)",
-        "value": 70,
-        "unit": "dB(A)",
-        "limit": 80,
+        "limit": 40,
         "limitType": "max",
         "measuredOn": "2026-10-02"
       },
       {
-        "parameter": "Refrigerant Leak (R-134a)",
-        "value": 0,
-        "unit": "ppm",
-        "limit": 50,
-        "limitType": "max",
-        "measuredOn": "2026-09-25"
-      },
-      {
         "parameter": "Relative Humidity",
-        "value": 57,
+        "value": 62,
         "unit": "%",
-        "limit": 90,
+        "limit": 85,
         "limitType": "max",
-        "measuredOn": "2026-09-30"
+        "measuredOn": "2026-10-02"
       }
     ],
     "consumptionLabel": "Energy Used (kWh)",
     "performance": [
       {
         "month": "Apr 2026",
-        "availability": 100,
-        "utilization": 78,
-        "runningHours": 559,
-        "consumption": 139199,
-        "downtime": 0,
-        "failures": 0
-      },
-      {
-        "month": "May 2026",
-        "availability": 97,
-        "utilization": 73,
-        "runningHours": 528,
-        "consumption": 138494,
-        "downtime": 22,
-        "failures": 0
-      },
-      {
-        "month": "Jun 2026",
-        "availability": 96,
-        "utilization": 74,
-        "runningHours": 534,
-        "consumption": 127407,
-        "downtime": 29,
-        "failures": 1
-      },
-      {
-        "month": "Jul 2026",
         "availability": 98,
-        "utilization": 63,
-        "runningHours": 456,
-        "consumption": 119959,
+        "utilization": 1,
+        "runningHours": 4,
+        "consumption": 293,
         "downtime": 14,
         "failures": 0
       },
       {
+        "month": "May 2026",
+        "availability": 99,
+        "utilization": 1,
+        "runningHours": 4,
+        "consumption": 298,
+        "downtime": 7,
+        "failures": 0
+      },
+      {
+        "month": "Jun 2026",
+        "availability": 98,
+        "utilization": 1,
+        "runningHours": 4,
+        "consumption": 299,
+        "downtime": 14,
+        "failures": 0
+      },
+      {
+        "month": "Jul 2026",
+        "availability": 100,
+        "utilization": 1,
+        "runningHours": 4,
+        "consumption": 310,
+        "downtime": 0,
+        "failures": 0
+      },
+      {
         "month": "Aug 2026",
-        "availability": 94,
-        "utilization": 71,
-        "runningHours": 511,
-        "consumption": 134699,
-        "downtime": 43,
+        "availability": 93,
+        "utilization": 1,
+        "runningHours": 3,
+        "consumption": 245,
+        "downtime": 50,
         "failures": 1
       },
       {
         "month": "Sep 2026",
-        "availability": 99,
-        "utilization": 72,
-        "runningHours": 519,
-        "consumption": 131706,
-        "downtime": 7,
+        "availability": 98,
+        "utilization": 1,
+        "runningHours": 4,
+        "consumption": 287,
+        "downtime": 14,
         "failures": 0
       }
     ],
     "assessments": [
       {
         "id": 1,
-        "date": "2022-05-18",
+        "date": "2021-11-20",
         "assessedBy": "Commissioning Team",
         "overall": "Excellent",
         "healthScore": 96,
@@ -927,7 +938,7 @@
       },
       {
         "id": 2,
-        "date": "2023-11-18",
+        "date": "2024-05-20",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
         "healthScore": 93,
@@ -938,10 +949,10 @@
       },
       {
         "id": 3,
-        "date": "2024-05-18",
+        "date": "2024-11-20",
         "assessedBy": "HSE Team",
         "overall": "Good",
-        "healthScore": 90,
+        "healthScore": 91,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -949,7 +960,7 @@
       },
       {
         "id": 4,
-        "date": "2024-11-18",
+        "date": "2025-05-20",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
         "healthScore": 88,
@@ -960,10 +971,10 @@
       },
       {
         "id": 5,
-        "date": "2025-05-18",
+        "date": "2025-11-20",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 85,
+        "healthScore": 86,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -971,10 +982,10 @@
       },
       {
         "id": 6,
-        "date": "2025-11-18",
+        "date": "2026-05-20",
         "assessedBy": "HSE Team",
         "overall": "Fair",
-        "healthScore": 83,
+        "healthScore": 84,
         "physical": "Fair",
         "performance": "Fair",
         "safety": "Fair",
@@ -982,391 +993,424 @@
       },
       {
         "id": 7,
-        "date": "2026-05-18",
+        "date": "2026-10-03",
         "assessedBy": "Maintenance Team",
-        "overall": "Good",
-        "healthScore": 85,
-        "physical": "Good",
-        "performance": "Good",
-        "safety": "Good",
-        "remarks": "Minor wear noted; monitor at next PM."
+        "overall": "Fair",
+        "healthScore": 78,
+        "physical": "Fair",
+        "performance": "Poor",
+        "safety": "Fair",
+        "remarks": "Mechanical seal leak on the pump; seal replacement in progress."
       }
     ],
     "timeline": [
       {
-        "date": "2022-05-02",
+        "date": "2021-11-04",
         "title": "Asset purchased",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2022-05-18",
+        "date": "2021-11-20",
         "title": "Commissioned and handed over",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2023-05-18",
+        "date": "2022-11-20",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-05-18",
+        "date": "2023-11-20",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-05-18",
+        "date": "2024-11-20",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-05-18",
+        "date": "2025-11-20",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-11-18",
-        "title": "Quarterly PM (coil cleaning, oil and refrigerant checks) completed",
+        "date": "2025-05-20",
+        "title": "Weekly churn test and monthly PM completed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-11-18",
-        "title": "Quarterly PM (coil cleaning, oil and refrigerant checks) completed",
+        "date": "2026-05-20",
+        "title": "Weekly churn test and monthly PM completed",
         "status": "Active",
         "condition": "Good"
+      },
+      {
+        "date": "2026-10-02",
+        "title": "Taken out for corrective maintenance",
+        "status": "Under Maintenance",
+        "condition": "Fair",
+        "by": "Demo Admin"
+      },
+      {
+        "date": "2026-10-03",
+        "title": "Condition changed to Fair",
+        "by": "Maintenance Team",
+        "condition": "Fair"
       }
     ]
   },
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-HEADOFFICEBU",
-        "name": "Head Office - Building B - Roof",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Head Office - Building B - Roof",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "CT-00112",
-        "name": "Cooling Tower",
-        "category": "HVAC",
-        "location": "Head Office - Building B - Roof",
+        "tag": "FAI-{{num}}",
+        "name": "Fire Alarm Interface",
+        "category": "Safety & Security",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Fan"
+        "icon": "Cpu"
       },
       {
-        "tag": "CHWP-00112",
-        "name": "Chilled Water Pump",
-        "category": "Mechanical Equipment",
-        "location": "Head Office - Building B - Roof",
+        "tag": "FWT-{{num}}",
+        "name": "Fire Water Tank",
+        "category": "Safety & Security",
+        "location": "{{location}}",
         "condition": "Good",
+        "icon": "Box"
+      },
+      {
+        "tag": "MOT-{{num}}-01",
+        "name": "Pump Motor",
+        "category": "Safety & Security",
+        "location": "{{location}}",
+        "condition": "Fair",
         "icon": "Cog"
       },
       {
-        "tag": "CMP-00112-01",
-        "name": "Compressor",
-        "category": "HVAC Component",
-        "location": "Head Office - Building B - Roof",
+        "tag": "CTL-{{num}}-02",
+        "name": "Pump Controller",
+        "category": "Safety & Security",
+        "location": "{{location}}",
+        "condition": "Good",
+        "icon": "Cpu"
+      },
+      {
+        "tag": "JP-{{num}}-03",
+        "name": "Jockey Pump",
+        "category": "Safety & Security",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cog"
-      },
-      {
-        "tag": "CND-00112-02",
-        "name": "Condenser Coil",
-        "category": "HVAC Component",
-        "location": "Head Office - Building B - Roof",
-        "condition": "Good",
-        "icon": "Fan"
-      },
-      {
-        "tag": "EVP-00112-03",
-        "name": "Evaporator",
-        "category": "HVAC Component",
-        "location": "Head Office - Building B - Roof",
-        "condition": "Good",
-        "icon": "Fan"
       }
     ],
     "links": [
       {
         "id": 1,
-        "tag": "LOC-HEADOFFICEBU",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
-        "since": "2022-05-17",
+        "since": "2021-11-19",
         "to": "",
         "status": "Active",
-        "description": "HVAC Chiller is installed at Head Office - Building B - Roof.",
-        "reference": "Site Layout - Head Office",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "CT-00112",
+        "tag": "FAI-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
-        "since": "2022-05-17",
+        "since": "2021-11-19",
         "to": "",
         "status": "Active",
-        "description": "Rejects condenser heat for the chiller.",
-        "reference": "HVAC Schematic - HV-201",
+        "description": "Starts the pump on a fire alarm signal.",
+        "reference": "Fire Schematic - FS-110",
         "remarks": ""
       },
       {
         "id": 3,
-        "tag": "CHWP-00112",
+        "tag": "FWT-{{num}}",
         "type": "Supporting Asset",
         "direction": "Child",
-        "since": "2022-05-17",
+        "since": "2021-11-19",
         "to": "",
         "status": "Active",
-        "description": "Circulates chilled water to the AHUs.",
-        "reference": "HVAC Schematic - HV-201",
-        "remarks": ""
+        "description": "Dedicated fire water storage.",
+        "reference": "Fire Schematic - FS-110",
+        "remarks": "Keep level above the reserve mark."
       },
       {
         "id": 4,
-        "tag": "CMP-00112-01",
+        "tag": "MOT-{{num}}-01",
         "type": "Component",
         "direction": "Child",
-        "since": "2022-05-17",
+        "since": "2021-11-19",
         "to": "",
         "status": "Active",
-        "description": "Screw compressor of the refrigeration circuit.",
+        "description": "Electric drive of the fire pump.",
         "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 5,
-        "tag": "CND-00112-02",
+        "tag": "CTL-{{num}}-02",
         "type": "Component",
         "direction": "Child",
-        "since": "2022-05-17",
+        "since": "2021-11-19",
         "to": "",
         "status": "Active",
-        "description": "Condenser heat exchanger.",
+        "description": "Fire pump controller with auto-start.",
         "reference": "OEM Manual",
         "remarks": ""
       },
       {
         "id": 6,
-        "tag": "HVAC-00118",
+        "tag": "{{rel:fap:tag}}",
         "type": "Connected Asset",
         "direction": "Sibling",
-        "since": "2022-05-25",
+        "since": "2021-11-25",
         "to": "",
         "status": "Active",
-        "description": "Supplies chilled water to the Building B AHU.",
+        "description": "Fire alarm panel starts the pump on alarm.",
+        "reference": "",
+        "remarks": ""
+      },
+      {
+        "id": 7,
+        "tag": "{{rel:gen:tag}}",
+        "type": "Supporting Asset",
+        "direction": "Parent",
+        "since": "2023-01-26",
+        "to": "",
+        "status": "Active",
+        "description": "Emergency power from the standby generator.",
         "reference": "",
         "remarks": ""
       }
     ]
   },
   "criticality": {
-    "level": "High",
-    "score": 74,
-    "assessmentDate": "2026-05-20",
-    "validUntil": "2027-05-20",
-    "nextReview": "2026-11-20",
-    "assessedBy": "Rex Kumar",
-    "approvedBy": "Facilities Manager",
+    "level": "Critical",
+    "score": 85,
+    "assessmentDate": "2026-06-18",
+    "validUntil": "2027-06-18",
+    "nextReview": "2026-12-18",
+    "assessedBy": "Demo Admin",
+    "approvedBy": "HSE Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
-    "department": "Facilities",
-    "assetGroup": "Central Cooling",
-    "remarks": "Serves chilled water to all Building B air handling units.",
-    "likelihood": 2,
-    "consequence": 4,
+    "department": "Safety",
+    "assetGroup": "Fire Protection",
+    "remarks": "Main fire pump for the {{site}} sprinkler and hydrant system.",
+    "likelihood": 4,
+    "consequence": 5,
     "criteria": [
       {
         "key": "operational",
         "name": "Operational Impact",
         "weight": 25,
         "score": 4,
-        "justification": "Loss of cooling across Building B within an hour."
+        "justification": "Sprinklers and hydrants depend on it."
       },
       {
         "key": "safety",
         "name": "Safety Impact",
         "weight": 20,
-        "score": 2.5,
-        "justification": "Heat stress risk for occupants in summer."
+        "score": 5,
+        "justification": "No fire fighting water pressure if it fails."
       },
       {
         "key": "financial",
         "name": "Financial Impact",
         "weight": 20,
-        "score": 5,
-        "justification": "Compressor rebuilds are costly; long lead time."
+        "score": 4,
+        "justification": "Fire damage exposure is very high."
       },
       {
         "key": "compliance",
         "name": "Compliance / Regulatory",
         "weight": 15,
-        "score": 3,
-        "justification": "F-gas handling and leak reporting obligations."
+        "score": 5,
+        "justification": "Civil Defence requires it to be available at all times."
       },
       {
         "key": "environmental",
         "name": "Environmental Impact",
         "weight": 10,
-        "score": 4.5,
-        "justification": "Refrigerant leak has high global warming potential."
+        "score": 2.5,
+        "justification": "Uncontrolled fire spread."
       },
       {
         "key": "reputation",
         "name": "Reputation Impact",
         "weight": 10,
-        "score": 3,
-        "justification": "Occupant complaints during outages."
+        "score": 4.5,
+        "justification": "Serious if a fire is not contained."
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 6500,
-      "currency": "AED",
-      "mttrHours": 24,
-      "redundancy": "Partial (one circuit can run)",
-      "spares": "Contactors and sensors in stock; compressor 6 weeks",
-      "failureScenario": "Chiller trip in peak summer: space temperatures exceed 28°C in under two hours.",
+      "downtimeCostPerHour": 180000,
+      "currency": "INR",
+      "mttrHours": 10,
+      "redundancy": "Jockey pump only (no standby)",
+      "spares": "Mechanical seal kit 5 days",
+      "failureScenario": "Fire pump unavailable during a fire event.",
       "affectedServices": [
-        "Building B comfort cooling",
-        "AHU HVAC-00118",
-        "Meeting rooms"
+        "Sprinkler system",
+        "Hydrants",
+        "Fire hose reels"
       ]
     },
     "mitigations": [
       {
         "id": 1,
-        "action": "Quarterly coil cleaning and refrigerant leak check",
+        "action": "Weekly churn test with record",
         "owner": "Maintenance Team",
-        "dueDate": "2026-06-20",
+        "dueDate": "2026-07-18",
         "status": "Completed",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
       },
       {
         "id": 2,
-        "action": "Install vibration monitoring on compressors",
-        "owner": "Engineering",
-        "dueDate": "2026-08-20",
+        "action": "Notify Civil Defence and set fire watch during outages",
+        "owner": "HSE",
+        "dueDate": "2026-09-18",
         "status": "In Progress",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
       },
       {
         "id": 3,
-        "action": "Agree emergency rental chiller with vendor",
-        "owner": "Facilities",
-        "dueDate": "2026-10-20",
+        "action": "Keep seal kit and impeller in stores",
+        "owner": "Stores",
+        "dueDate": "2026-11-18",
         "status": "Open",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
+      },
+      {
+        "id": 4,
+        "action": "Annual flow test",
+        "owner": "Maintenance Team",
+        "dueDate": "2027-01-18",
+        "status": "Open",
+        "reducesTo": "High"
       }
     ],
     "history": [
       {
-        "date": "2025-11-20",
-        "score": 74.2,
-        "level": "High",
-        "likelihood": 1,
-        "consequence": 4,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "Facilities Manager",
+        "date": "2025-12-18",
+        "score": 86.3,
+        "level": "Critical",
+        "likelihood": 4,
+        "consequence": 5,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "HSE Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2025-05-20",
-        "score": 73.6,
-        "level": "High",
-        "likelihood": 1,
-        "consequence": 4,
-        "assessedBy": "Maintenance Team",
-        "approvedBy": "Facilities Manager",
-        "remarks": "Periodic review; no change to the asset role."
-      },
-      {
-        "date": "2024-11-20",
-        "score": 71.3,
-        "level": "High",
+        "date": "2025-06-18",
+        "score": 83.3,
+        "level": "Critical",
         "likelihood": 2,
-        "consequence": 4,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "Facilities Manager",
+        "consequence": 5,
+        "assessedBy": "Maintenance Team",
+        "approvedBy": "HSE Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-05-20",
-        "score": 68.8,
-        "level": "High",
-        "likelihood": 1,
-        "consequence": 4,
+        "date": "2024-12-18",
+        "score": 83.4,
+        "level": "Critical",
+        "likelihood": 2,
+        "consequence": 5,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "HSE Manager",
+        "remarks": "Periodic review; no change to the asset role."
+      },
+      {
+        "date": "2024-06-18",
+        "score": 84.3,
+        "level": "Critical",
+        "likelihood": 2,
+        "consequence": 5,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "Facilities Manager",
+        "approvedBy": "HSE Manager",
         "remarks": "Initial criticality assessment."
       }
     ]
   },
   "health": {
-    "score": 85,
-    "status": "Healthy",
-    "grade": "Good",
+    "score": 63,
+    "status": "Fair",
+    "grade": "Fair",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
-    "remarks": "Asset in good health; no action needed.",
+    "remarks": "Mechanical seal leak on the pump; seal replacement in progress.",
     "breakdown": [
       {
         "key": "performance",
         "name": "Performance",
         "weight": 25,
-        "score": 86
+        "score": 58
       },
       {
         "key": "reliability",
         "name": "Reliability",
         "weight": 25,
-        "score": 86
+        "score": 58
       },
       {
         "key": "condition",
         "name": "Condition",
         "weight": 20,
-        "score": 81
+        "score": 63
       },
       {
         "key": "safety",
         "name": "Risk & Safety",
         "weight": 15,
-        "score": 86
+        "score": 72
       },
       {
         "key": "compliance",
         "name": "Compliance",
         "weight": 15,
-        "score": 83
+        "score": 73
       }
     ],
     "history": [
       {
         "date": "2026-10-01",
-        "score": 85,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "score": 63,
+        "status": "Fair",
+        "trigger": "Event",
+        "comments": "Mechanical seal leak on the pump; seal replacement in progress.",
+        "assessedBy": "System"
       },
       {
         "date": "2026-09-01",
-        "score": 84,
+        "score": 83,
         "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "trigger": "Event",
+        "comments": "Jockey pump running more than 10 starts/hour",
+        "assessedBy": "System"
       },
       {
         "date": "2026-08-01",
@@ -1374,23 +1418,23 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
-        "score": 84,
-        "status": "Good",
+        "score": 85,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
-        "score": 83,
-        "status": "Good",
+        "score": 85,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
@@ -1398,102 +1442,91 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
-        "score": 82,
-        "status": "Good",
+        "score": 85,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-03-01",
-        "score": 81,
-        "status": "Good",
+        "score": 86,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-02-01",
-        "score": 79,
-        "status": "Good",
+        "score": 86,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
-        "score": 79,
-        "status": "Good",
+        "score": 87,
+        "status": "Healthy",
         "trigger": "Scheduled",
-        "comments": "After maintenance",
-        "assessedBy": "Rex Kumar"
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-12-01",
-        "score": 76,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "score": 88,
+        "status": "Healthy",
+        "trigger": "Event",
+        "comments": "Jockey pump running more than 10 starts/hour",
+        "assessedBy": "System"
       },
       {
         "date": "2025-11-01",
-        "score": 76,
-        "status": "Good",
+        "score": 90,
+        "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [
       {
         "type": "warning",
-        "text": "1 open alarm: High condenser pressure on circuit B."
+        "text": "1 open alarm: Water leaking at the mechanical seal."
       },
       {
         "type": "warning",
-        "text": "Condition is the weakest area (81%). Consider an inspection."
+        "text": "Performance is the weakest area (58%). Consider an inspection."
       },
       {
-        "type": "info",
-        "text": "Health score improved by 1 points compared to last month."
-      },
-      {
-        "type": "success",
-        "text": "No critical issues found."
+        "type": "warning",
+        "text": "Health score dropped by 20 points compared to last month."
       }
     ],
     "maintenancePlan": [
       {
-        "task": "Condenser coil cleaning",
-        "frequency": "Every 3 months",
-        "lastDone": "2026-08-18",
-        "nextDue": "2026-11-18",
-        "owner": "Maintenance Team"
+        "task": "Weekly churn test review",
+        "frequency": "Monthly",
+        "lastDone": "2026-09-20",
+        "nextDue": "2026-10-20",
+        "owner": "Safety"
       },
       {
-        "task": "Refrigerant leak check",
+        "task": "Quarterly system test",
         "frequency": "Every 3 months",
-        "lastDone": "2026-08-15",
-        "nextDue": "2026-11-15",
-        "owner": "Maintenance Team"
-      },
-      {
-        "task": "Compressor oil analysis",
-        "frequency": "Every 6 months",
-        "lastDone": "2026-05-18",
-        "nextDue": "2026-11-18",
+        "lastDone": "2026-07-05",
+        "nextDue": "2026-10-05",
         "owner": "Vendor"
       },
       {
-        "task": "Annual inspection",
+        "task": "Annual flow / full test",
         "frequency": "Yearly",
-        "lastDone": "2026-05-18",
-        "nextDue": "2027-05-18",
+        "lastDone": "2026-05-20",
+        "nextDue": "2027-05-20",
         "owner": "Vendor"
       }
     ]

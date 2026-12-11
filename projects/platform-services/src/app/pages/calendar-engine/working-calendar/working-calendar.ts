@@ -117,7 +117,7 @@ export class WorkingCalendarPage {
     this.calendars.set(this.calendars().map((c) => {
       if (c.code !== code) return c;
       const next = fn(c);
-      return auditText ? { ...next, audit: [{ at: nowStamp(), by: 'Rex Kumar', text: auditText }, ...next.audit] } : next;
+      return auditText ? { ...next, audit: [{ at: nowStamp(), by: 'Demo Admin', text: auditText }, ...next.audit] } : next;
     }));
   }
 
@@ -149,7 +149,7 @@ export class WorkingCalendarPage {
     const copy: WorkCalendar = {
       ...src, code, name: `${src.name} (Copy)`, isDefault: false, status: 'Active',
       schedule: src.schedule.map((d) => ({ ...d })), breaks: src.breaks.map((b) => ({ ...b })), exceptions: src.exceptions.map((e) => ({ ...e })),
-      audit: [{ at: nowStamp(), by: 'Rex Kumar', text: `Duplicated from ${src.code}` }]
+      audit: [{ at: nowStamp(), by: 'Demo Admin', text: `Duplicated from ${src.code}` }]
     };
     this.calendars.set([...this.calendars(), copy]);
     this.selectCal(copy);
@@ -283,7 +283,7 @@ export class WorkingCalendarPage {
     const cal: WorkCalendar = {
       code: f.code, name: f.name.trim(), isDefault: false, status: 'Active', scope: f.scope, timezone: f.timezone,
       schedule: src.schedule.map((d) => ({ ...d })), breaks: src.breaks.map((b) => ({ ...b })), exceptions: [], applicability: [],
-      audit: [{ at: nowStamp(), by: 'Rex Kumar', text: `Calendar created (schedule copied from ${src.name})` }]
+      audit: [{ at: nowStamp(), by: 'Demo Admin', text: `Calendar created (schedule copied from ${src.name})` }]
     };
     this.calendars.set([...this.calendars(), cal]);
     this.selectCal(cal);

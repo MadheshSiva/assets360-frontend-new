@@ -73,7 +73,7 @@ export function initialCriticalities(): CriticalityRecord[] {
     assets: { total, underMaintenance, retired },
     documents: [4, 3, 2, 2, 1][i],
     createdOn: i === 0 ? '2024-01-12T10:30' : stamp(i),
-    createdBy: 'Rex Kumar',
+    createdBy: 'Demo Admin',
     updatedOn: i === 0 ? '2026-10-15T14:45' : stamp(400 + i * 30)
   }));
 }

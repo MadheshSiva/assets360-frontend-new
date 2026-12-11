@@ -29,7 +29,7 @@ export interface ClosedCampaign {
 
 export const VARIANCE_TYPES: VarianceType[] = ['Location Mismatch', 'Not Found', 'Condition Variance', 'Found (Not in System)', 'Quantity Variance'];
 export const CATEGORIES = ['Furniture', 'IT Equipment', 'AV Equipment', 'Mobile Devices', 'Network'];
-export const LOCATIONS = ['HQ – Floor 1', 'HQ – Floor 2', 'HQ – Floor 3', 'Warehouse A', 'Data Center'];
+export const LOCATIONS = ['HQ – Floor 1', 'HQ – Floor 2', 'HQ – Floor 3', 'Warehouse A', 'Tech Park Office – Floor 2'];
 
 /** Proposed actions offered for each variance type */
 export const ACTIONS: Record<VarianceType, string[]> = {
@@ -46,7 +46,7 @@ export const CAMPAIGN = {
   name: 'Critical Equipment Audit',
   type: 'Physical Audit',
   period: '15 Nov 2026 – 20 Nov 2026',
-  preparedBy: 'Ahmed Ali',
+  preparedBy: 'Rohan Desai',
   approvers: 'Facilities Manager, IT Manager',
   totalAssets: 1250,
   matched: 1025,

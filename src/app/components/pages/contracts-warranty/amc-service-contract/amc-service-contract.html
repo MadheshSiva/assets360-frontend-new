@@ -44,7 +44,7 @@
         @if (view() === 'list') {
           <div class="table-wrap">
             <table>
-              <thead><tr><th><input type="checkbox" [checked]="allChecked()" (change)="toggleAll()" /></th><th>#</th><th>Contract No.</th><th>Contract Name</th><th>Vendor</th><th>Asset / Scope</th><th>Period</th><th>Value (AED)</th><th>Status</th><th>Next Service</th><th>Actions</th></tr></thead>
+              <thead><tr><th><input type="checkbox" [checked]="allChecked()" (change)="toggleAll()" /></th><th>#</th><th>Contract No.</th><th>Contract Name</th><th>Vendor</th><th>Asset / Scope</th><th>Period</th><th>Value (INR)</th><th>Status</th><th>Next Service</th><th>Actions</th></tr></thead>
               <tbody>
                 @for (a of visible(); track a.id; let i = $index) {
                   <tr class="row" [class.sel]="a.id === selectedId()" (click)="selectedId.set(a.id)">

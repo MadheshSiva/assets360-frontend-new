@@ -208,7 +208,7 @@ export class RootCausePage {
 
   private patchRca(ref: string, patch: Partial<NonNullable<IeeRecord['rca']>>, note: string): void {
     this.store.update(ref, (x) => ({
-      ...x, rca: { ...x.rca!, ...patch }, history: [...x.history, { at: dateTimeLabel(), text: note, by: 'Rex Kumar' }]
+      ...x, rca: { ...x.rca!, ...patch }, history: [...x.history, { at: dateTimeLabel(), text: note, by: 'Demo Admin' }]
     }));
   }
 }

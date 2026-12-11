@@ -1,3 +1,4 @@
+import { SAMPLE_TECHNICIANS, SAMPLE_VENDORS } from 'shared-ui';
 import { Component, HostListener, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -170,8 +171,8 @@ const TEMPLATES: Template[] = [
   },
 ];
 
-const VENDORS = ['Caterpillar UAE', 'DCS Service'];
-const TECHNICIANS = ['John Mathew', 'Rashid Ali', 'Hamad Lateef', 'Ramesh Kumar'];
+const VENDORS = [SAMPLE_VENDORS[2], SAMPLE_VENDORS[0]];
+const TECHNICIANS = SAMPLE_TECHNICIANS;
 
 /** Deterministic sample log for a component: one record roughly every 3–7 months, newest first. */
 export function buildMockServiceHistory(c: AssetComponent): ServiceRecord[] {

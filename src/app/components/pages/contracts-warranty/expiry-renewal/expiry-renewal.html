@@ -96,7 +96,7 @@
         </div>
       } @else if (tab() === 'history') {
         <div class="table-wrap"><table>
-          <thead><tr><th>Contract No.</th><th>Asset / Service</th><th>Vendor</th><th>Previous End</th><th>New End</th><th>Value (AED)</th><th>Renewed By</th><th>Date</th></tr></thead>
+          <thead><tr><th>Contract No.</th><th>Asset / Service</th><th>Vendor</th><th>Previous End</th><th>New End</th><th>Value (INR)</th><th>Renewed By</th><th>Date</th></tr></thead>
           <tbody>@for (h of history; track h.no) { <tr><td>{{ h.no }}</td><td>{{ h.asset }}</td><td>{{ h.vendor }}</td><td>{{ h.oldEnd }}</td><td>{{ h.newEnd }}</td><td>{{ h.value.toLocaleString('en-US') }}</td><td>{{ h.by }}</td><td>{{ h.date }}</td></tr> }</tbody>
         </table></div>
       } @else if (tab() === 'rules') {

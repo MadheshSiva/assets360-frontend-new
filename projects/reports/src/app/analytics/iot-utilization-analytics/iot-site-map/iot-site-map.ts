@@ -9,12 +9,12 @@ export interface MapPoint {
 }
 
 const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-/** UAE + KSA view used when nothing narrower is selected */
-const GULF_CENTER: [number, number] = [24.6, 52.2];
+/** India view used when nothing narrower is selected */
+const GULF_CENTER: [number, number] = [16.5, 76.0];
 
 /**
- * OpenStreetMap with coloured pins (Leaflet). Fits the pins in the Gulf region; sites far away
- * (London, Singapore) stay on the map and are reachable by zooming out.
+ * OpenStreetMap with coloured pins (Leaflet). Fits the pins around the sample sites; sites far away
+ * (overseas) stay on the map and are reachable by zooming out.
  */
 @Component({
   selector: 'app-ra-site-map',

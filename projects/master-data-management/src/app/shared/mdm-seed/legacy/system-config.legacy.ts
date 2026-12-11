@@ -96,7 +96,7 @@ export function blankUpdateSource(): UpdateSourceRecord {
 }
 
 /* System Settings choices */
-export const TIME_ZONES = ['(UTC+04:00) Dubai, Abu Dhabi', '(UTC+03:00) Riyadh, Kuwait', '(UTC+03:00) Doha', '(UTC+05:30) Mumbai, Chennai', '(UTC+00:00) London', '(UTC-05:00) New York'];
+export const TIME_ZONES = ['(UTC+04:00) Dubai, Abu Dhabi', '(UTC+03:00) Riyadh, Kuwait', '(UTC+03:00) Doha', '(UTC+05:30) Mumbai, Pune', '(UTC+00:00) London', '(UTC-05:00) New York'];
 export const DATE_FORMATS = ['dd-MMM-yyyy (26-Oct-2026)', 'dd/MM/yyyy (26/10/2026)', 'MM/dd/yyyy (10/26/2026)', 'yyyy-MM-dd (2026-10-26)'];
 export const TIME_FORMATS = ['24 Hour (14:30)', '12 Hour (2:30 PM)'];
 export const LANGUAGES = ['English', 'Arabic', 'Hindi', 'French'];
@@ -119,7 +119,7 @@ export function initialSettings(): SystemSettings {
       dateFormat: DATE_FORMATS[0],
       timeFormat: TIME_FORMATS[0],
       language: 'English',
-      currency: 'AED - UAE Dirham',
+      currency: 'INR - Indian Rupee',
       recordsPerPage: 10,
       auditLog: true,
       offlineMode: true,
@@ -145,6 +145,6 @@ export function initialSettings(): SystemSettings {
     numbering: { prefix: 'AST', pattern: '{PREFIX}-{YY}-{0000}', startNumber: 1, digits: 4, resetYearly: true, includeSite: false },
     integration: { erp: 'None', apiEnabled: true, rateLimitPerMinute: 120, webhookUrl: '', syncIntervalMinutes: 60, sources: ['SRC-005', 'SRC-007', 'SRC-008'], failedSyncStatus: 'SYNC-003' },
     backup: { frequency: 'Daily', time: '02:00', retentionDays: 30, auditRetentionMonths: 24, deletedRetentionDays: 90 },
-    other: { betaFeatures: false, helpdeskEmail: 'support@purpleiq.com', supportPhone: '+971 4 000 0000', termsUrl: '' }
+    other: { betaFeatures: false, helpdeskEmail: 'support@purpleiq.com', supportPhone: '+91 4 000 0000', termsUrl: '' }
   };
 }

@@ -46,7 +46,7 @@ type StatusFilter = '' | AssetState | 'alerts';
 type LocateAction = 'zoom' | 'signal';
 interface AlertForm { assetId: string; rule: 'enter' | 'exit' | 'dwell' | 'boundary'; zone: string; minutes: number; notify: string }
 
-const SITES = ['Dubai Plant', 'Abu Dhabi', 'Sharjah Warehouse'];
+const SITES = ['Riverside Plant', 'Central Warehouse', 'Tech Park Office'];
 const RULE_LABEL: Record<AlertForm['rule'], string> = { enter: 'Enters zone', exit: 'Leaves zone', dwell: 'Dwells longer than', boundary: 'Comes within 3 m of boundary' };
 
 @Component({
@@ -102,7 +102,7 @@ export class RealTimeLocation implements OnDestroy {
   statusFilter: StatusFilter = '';
   zoneFilter = '';
 
-  selectedId = 'FL-008';
+  selectedId = 'AST-0012';
   flPos: LivePosition | null = null;
   replaying = false;
   eventsAll = false;
@@ -168,13 +168,13 @@ export class RealTimeLocation implements OnDestroy {
 
   // ===== asset list =====
 
-  /** Current position: live for FL-008, otherwise the last fix. */
+  /** Current position: live for AST-0012, otherwise the last fix. */
   posOf(a: TrackedAsset): { lng: number; lat: number } {
-    return a.id === 'FL-008' && this.flPos ? this.flPos : a;
+    return a.id === 'AST-0012' && this.flPos ? this.flPos : a;
   }
 
   zoneName(a: TrackedAsset): string {
-    if (a.id === 'FL-008' && this.flPos) return placeOf(this.flPos.lng, this.flPos.lat).split(' / ')[0];
+    if (a.id === 'AST-0012' && this.flPos) return placeOf(this.flPos.lng, this.flPos.lat).split(' / ')[0];
     return placeOf(a.lng, a.lat).split(' / ')[0];
   }
 
@@ -264,12 +264,12 @@ export class RealTimeLocation implements OnDestroy {
     return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} ${this.clock(d.getTime(), true)}`;
   }
 
-  /** Device fix vs the asset's own registered fix (for FL-008 both are live; others use their last checkpoint). */
+  /** Device fix vs the asset's own registered fix (for AST-0012 both are live; others use their last checkpoint). */
   get comparison(): { dev: { lng: number; lat: number; acc: number; sec: number }; reg: { lng: number; lat: number; acc: number; sec: number }; dist: number } | null {
     const a = this.selected;
     if (!a) return null;
     const dev = { ...this.posOf(a), acc: a.accuracy, sec: this.seenSec(a) };
-    const reg = a.id === 'FL-008' && this.flPos
+    const reg = a.id === 'AST-0012' && this.flPos
       ? { lng: this.flPos.regLng, lat: this.flPos.regLat, acc: 4.1, sec: this.seenSec(a) + 1 }
       : { lng: a.lng + 0.000012, lat: a.lat - 0.000009, acc: Math.round((a.accuracy + 0.9) * 10) / 10, sec: this.seenSec(a) + 7 };
     return { dev, reg, dist: Math.round(distanceM(dev, reg) * 10) / 10 };
@@ -279,11 +279,11 @@ export class RealTimeLocation implements OnDestroy {
     return n.toFixed(6);
   }
 
-  /** Last 30 minutes: FL-008's recorded run; other assets stayed where they are. */
+  /** Last 30 minutes: AST-0012's recorded run; other assets stayed where they are. */
   get trailPoints(): { at: number; place: string; moved: boolean }[] {
     const a = this.selected;
     if (!a) return [];
-    if (a.id === 'FL-008') return this.trail.map((p, i) => ({ at: p.at, place: p.place, moved: i > 0 && p.place !== this.trail[i - 1].place }));
+    if (a.id === 'AST-0012') return this.trail.map((p, i) => ({ at: p.at, place: p.place, moved: i > 0 && p.place !== this.trail[i - 1].place }));
     const place = placeOf(a.lng, a.lat);
     return this.trail.map((p) => ({ at: p.at, place, moved: false }));
   }
@@ -396,13 +396,13 @@ export class RealTimeLocation implements OnDestroy {
   }
 
   trackHistory(a: TrackedAsset): void {
-    if (a.id !== 'FL-008') {
+    if (a.id !== 'AST-0012') {
       this.showToast(`${a.id} has not moved in the last 30 minutes. Its trail is a single point.`);
       return;
     }
     this.replaying = true;
     this.mapRef?.replayHistory();
-    this.showToast('Replaying FL-008: Charging Zone → Main Corridor → Warehouse A / Aisle 04 (4× speed).');
+    this.showToast('Replaying AST-0012: Charging Zone → Main Corridor → Warehouse A / Aisle 04 (4× speed).');
   }
 
   onReplayDone(): void {

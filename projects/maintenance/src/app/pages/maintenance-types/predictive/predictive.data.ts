@@ -161,7 +161,7 @@ export const PD_AUTOMATION = { template: 'Chiller – Predictive Inspection', te
 export const PD_HISTORY: HistoryEntry[] = [
   { date: '25 Nov 2026', title: 'Anomaly detected', detail: 'Vibration and bearing temperature spike on CH-00123', by: 'Prediction engine' },
   { date: '18 Nov 2026', title: 'Model retrained', detail: 'Chiller Bearing Failure v2.3 – accuracy 92.4%', by: 'Data Science' },
-  { date: '02 Nov 2026', title: 'Condition added', detail: 'Current Deviation > 20% added to failure conditions', by: 'Rex Kumar' },
+  { date: '02 Nov 2026', title: 'Condition added', detail: 'Current Deviation > 20% added to failure conditions', by: 'Demo Admin' },
   { date: '14 Oct 2026', title: 'Predictive WO generated', detail: 'WO-24-01611 for CH-00124 condenser fouling', by: 'Automation' },
-  { date: '01 Sep 2026', title: 'Maintenance type created', detail: 'Chiller – Predictive Maintenance (MT-PD)', by: 'Rex Kumar' }
+  { date: '01 Sep 2026', title: 'Maintenance type created', detail: 'Chiller – Predictive Maintenance (MT-PD)', by: 'Demo Admin' }
 ];

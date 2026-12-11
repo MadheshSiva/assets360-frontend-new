@@ -42,7 +42,7 @@
                 <td class="nowrap"><span class="st st--green"><lucide-icon [img]="icons.CircleCheck" [size]="14" />{{ dLabel(r.newExpiry) }}</span></td>
                 <td class="nowrap">{{ dLabel(r.completed) }}</td>
                 <td>{{ r.by }}</td>
-                <td class="num">{{ r.cost ? aed(r.cost) : '–' }}</td>
+                <td class="num">{{ r.cost ? inr(r.cost) : '–' }}</td>
               </tr>
             } @empty {
               <tr><td colspan="8" class="empty">No renewals recorded yet.</td></tr>
@@ -225,7 +225,7 @@
                         <input type="date" class="control" [class.invalid]="renewExpiryBad()" [(ngModel)]="renewExpiry" />
                         @if (renewExpiryBad()) { <span class="field-error">Pick a date after {{ dLabel(today) }}</span> }
                       </label>
-                      <label class="field"><span class="field-label">Renewal Cost (AED)</span>
+                      <label class="field"><span class="field-label">Renewal Cost (INR)</span>
                         <input type="number" min="0" class="control" [(ngModel)]="renewCost" placeholder="0" />
                       </label>
                     </div>

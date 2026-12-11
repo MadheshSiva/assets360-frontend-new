@@ -40,12 +40,9 @@ setUserRoles(seedRoles());
 export const ALL_LOCATIONS = 'All Locations';
 
 export const LOCATION_TIME_ZONES: Record<string, string> = {
-  'Dubai HQ': '(GMT+4) Dubai, UAE',
-  'Abu Dhabi Office': '(GMT+4) Dubai, UAE',
-  'Sharjah Facility': '(GMT+4) Dubai, UAE',
-  'Riyadh Office': '(GMT+3) Riyadh, KSA',
-  'London Office': '(GMT+0) London, UK',
-  'Singapore Office': '(GMT+8) Singapore'
+  'Riverside Plant': '(GMT+5:30) Pune, India',
+  'Central Warehouse': '(GMT+5:30) Bhiwandi, India',
+  'Tech Park Office': '(GMT+5:30) Bengaluru, India'
 };
 
 export const TIME_ZONES = [...new Set(Object.values(LOCATION_TIME_ZONES))];
@@ -101,15 +98,15 @@ type Seed = Omit<AdminUser, 'id' | 'username' | 'loginAccountId' | 'photo' | 'su
 
 // The accounts shown in the design; the signed-in administrator is one of them
 const NAMED: Seed[] = [
-  { name: 'Aisha Rahman', email: 'aisha.rahman@purpleiq.com', employeeId: 'EMP-1024', department: 'Operations', jobTitle: 'Operations Manager', phone: '+971 50 214 3381', location: 'Dubai HQ', primaryRole: 'Operations Manager', status: 'Active', lastLogin: at(0, 9, 42), created: fixed(2024, 3, 4, 10, 5) },
-  { name: 'Omar Hassan', email: 'omar.hassan@purpleiq.com', employeeId: 'EMP-1088', department: 'Maintenance', jobTitle: 'Maintenance Lead', phone: '+971 52 778 1904', location: 'Abu Dhabi Office', primaryRole: 'Maintenance Lead', status: 'Active', lastLogin: at(1, 14, 18), created: fixed(2024, 6, 17, 9, 40) },
-  { name: 'Fatima Noor', email: 'fatima.noor@purpleiq.com', employeeId: 'EMP-1102', department: 'Finance', jobTitle: 'Finance Analyst', phone: '+971 55 610 2287', location: 'Dubai HQ', primaryRole: 'Finance Controller', status: 'Pending', lastLogin: at(4, 10, 21), created: fixed(2026, 9, 30, 11, 15), invitedAt: at(4, 10, 21) },
-  { name: 'John Mathew', email: 'john.mathew@purpleiq.com', employeeId: 'EMP-0987', department: 'IT', jobTitle: 'IT Administrator', phone: '+971 50 993 4410', location: 'Dubai HQ', primaryRole: 'System Administrator', status: 'Suspended', lastLogin: at(10, 16, 5), created: fixed(2023, 11, 8, 14, 30), suspendReason: 'Under access review after a role change.' },
-  { name: CURRENT_USER.name, email: CURRENT_USER.email, employeeId: 'EMP-0001', department: 'Administration', jobTitle: 'System Administrator', phone: '+971 50 123 4567', location: 'Dubai HQ', primaryRole: 'System Administrator', secondaryRoles: ['Report Viewer', 'Auditor'], status: 'Active', lastLogin: at(0, 9, 42), created: fixed(2024, 1, 12, 11, 20) }
+  { name: 'Aarav Mehta', email: 'aarav.mehta@example.com', employeeId: 'EMP-1024', department: 'Operations', jobTitle: 'Operations Manager', phone: '+91 50 214 3381', location: 'Tech Park Office', primaryRole: 'Operations Manager', status: 'Active', lastLogin: at(0, 9, 42), created: fixed(2024, 3, 4, 10, 5) },
+  { name: 'Kabir Shah', email: 'kabir.shah@example.com', employeeId: 'EMP-1088', department: 'Maintenance', jobTitle: 'Maintenance Lead', phone: '+91 52 778 1904', location: 'Tech Park Office', primaryRole: 'Maintenance Lead', status: 'Active', lastLogin: at(1, 14, 18), created: fixed(2024, 6, 17, 9, 40) },
+  { name: 'Neha Kulkarni', email: 'neha.kulkarni@example.com', employeeId: 'EMP-1102', department: 'Finance', jobTitle: 'Finance Analyst', phone: '+91 55 610 2287', location: 'Tech Park Office', primaryRole: 'Finance Controller', status: 'Pending', lastLogin: at(4, 10, 21), created: fixed(2026, 9, 30, 11, 15), invitedAt: at(4, 10, 21) },
+  { name: 'Rohan Desai', email: 'rohan.desai@example.com', employeeId: 'EMP-0987', department: 'IT', jobTitle: 'IT Administrator', phone: '+91 50 993 4410', location: 'Tech Park Office', primaryRole: 'System Administrator', status: 'Suspended', lastLogin: at(10, 16, 5), created: fixed(2023, 11, 8, 14, 30), suspendReason: 'Under access review after a role change.' },
+  { name: CURRENT_USER.name, email: CURRENT_USER.email, employeeId: 'EMP-0001', department: 'Administration', jobTitle: 'System Administrator', phone: '+91 50 123 4567', location: 'Tech Park Office', primaryRole: 'System Administrator', secondaryRoles: ['Report Viewer', 'Auditor'], status: 'Active', lastLogin: at(0, 9, 42), created: fixed(2024, 1, 12, 11, 20) }
 ];
 
-const FIRST = ['Ahmed', 'Priya', 'Daniel', 'Layla', 'Rahul', 'Mariam', 'James', 'Noura', 'Michael', 'Sara', 'Khalid', 'Lisa', 'Yousef', 'Hana', 'Arjun', 'Reem', 'David', 'Amira', 'Vikram', 'Huda', 'Thomas', 'Zainab', 'Ravi', 'Nadia', 'Samuel', 'Leena', 'Faisal', 'Grace', 'Imran', 'Maya'];
-const LAST = ['Khan', 'Sharma', 'Kim', 'Al Mansoori', 'Mehta', 'Al Hashimi', 'Tan', 'Wong', 'Chen', 'Nair', 'Al Marri', 'Wilson', 'Haddad', 'Pillai', 'Saleh', 'Fernandes', 'Al Suwaidi', 'Iyer', 'Qureshi', 'Mathew', 'Abdullah', 'George', 'Rao'];
+const FIRST = ['Aditya', 'Priyanka', 'Rahul', 'Sneha', 'Arjun', 'Pooja', 'Nikhil', 'Divya', 'Varun', 'Kavya', 'Manish', 'Anjali', 'Siddharth', 'Tanvi', 'Harsh', 'Ritu', 'Yash', 'Shreya', 'Mihir', 'Pallavi', 'Gaurav', 'Swati', 'Ishaan', 'Nisha'];
+const LAST = ['Sharma', 'Kulkarni', 'Mehta', 'Patil', 'Nair', 'Rao', 'Iyer', 'Joshi', 'Desai', 'Shah', 'Verma', 'Pillai', 'Menon', 'Bhat', 'Kapoor', 'Gupta', 'Reddy', 'Jain', 'Chopra', 'Naik', 'Pawar', 'Singh', 'Das'];
 
 const DEPT_ROLES: Record<string, string[]> = {
   Administration: ['Asset Manager'],
@@ -169,7 +166,7 @@ export function seedUsers(): AdminUser[] {
       employeeId: `EMP-${1103 + i}`,
       department,
       jobTitle: JOB_TITLES[primaryRole],
-      phone: `+971 5${i % 6} ${String(100 + ((i * 389) % 900))} ${String(1000 + ((i * 7919) % 9000))}`,
+      phone: `+91 5${i % 6} ${String(100 + ((i * 389) % 900))} ${String(1000 + ((i * 7919) % 9000))}`,
       location,
       primaryRole,
       secondaryRoles: i % 6 === 0 ? ['Report Viewer'] : [],
