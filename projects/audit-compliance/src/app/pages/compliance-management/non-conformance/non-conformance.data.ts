@@ -39,7 +39,7 @@ export const SEVERITIES: Severity[] = ['High', 'Medium', 'Low'];
 export const NC_CATEGORIES = ['Safety', 'Calibration', 'HSE', 'Asset Control', 'Regulatory', 'Maintenance'];
 export const SOURCE_TYPES: SourceType[] = ['Asset Audit', 'Internal Audit', 'Regulatory Inspection', 'Safety Walk', 'Calibration Check', 'Self-Report'];
 export const NC_LOCATIONS = ['Block A, Level 2', 'Block B, Level 1', 'Plant A', 'Zone B', 'Pump House', 'Warehouse 1', 'Main Building'];
-export const PEOPLE = ['Auditor – Rahul S.', 'Fatima A.', 'Imran K.', 'Omar H.', 'Priya N.', 'Rex Kumar'];
+export const PEOPLE = ['Auditor – Neha K.', 'Meera I.', 'Kabir S.', 'Meera I.', 'Isha V.', 'Demo Admin'];
 export const RCA_METHODS = ['5 Whys', 'Fishbone (Ishikawa)', 'Fault Tree', 'Pareto'];
 export const CLOSURE_STEPS = ['Replacement completed', 'Certificate / inspection updated', 'Record updated in Asset360', 'Verify & close NC'];
 
@@ -78,46 +78,46 @@ const SEED: Nc[] = [
   makeNc({
     id: 'NC-2026-0087', title: 'Fire Extinguisher Expired', description: 'Fire extinguisher expired', kind: 'extinguisher', category: 'Safety', severity: 'High',
     raisedOn: '2026-11-18T10:24', due: '2026-11-25', status: 'In Progress', asset: 'A-000572', location: 'Block A, Level 2', sourceType: 'Asset Audit',
-    sourceRef: 'Asset Audit (AUD-0345)', raisedBy: 'Auditor – Rahul S.', photoTag: 'EXPIRY : NOV 2026',
+    sourceRef: 'Asset Audit (AUD-0345)', raisedBy: 'Auditor – Neha K.', photoTag: 'EXPIRY : NOV 2026',
     rootCause: { method: '5 Whys', cause: 'Expiry reminder was not configured for the extinguisher after it was relocated to Block A.', factors: ['Asset relocation', 'Missing reminder'] },
-    capa: { action: 'Replace the expired fire extinguisher with a valid, certified unit and update records.', owner: 'Fatima A.', due: '2026-11-25', progress: 50 },
+    capa: { action: 'Replace the expired fire extinguisher with a valid, certified unit and update records.', owner: 'Meera I.', due: '2026-11-25', progress: 50 },
     checklist: [true, false, false, false]
   }),
   makeNc({
     id: 'NC-2026-0088', title: 'Calibration Overdue – Flow Meter', description: 'Calibration overdue – flow meter', kind: 'gauge', category: 'Calibration', severity: 'Medium',
     raisedOn: '2026-11-18T14:10', due: '2026-11-28', status: 'Open', asset: 'A-001623', location: 'Pump House', sourceType: 'Calibration Check',
-    sourceRef: 'Calibration Check (CAL-0219)', raisedBy: 'Priya N.', photoTag: 'CAL DUE : OCT 2026',
+    sourceRef: 'Calibration Check (CAL-0219)', raisedBy: 'Isha V.', photoTag: 'CAL DUE : OCT 2026',
     rootCause: { method: '5 Whys', cause: '', factors: [] },
-    capa: { action: 'Send the flow meter to the accredited lab for calibration and update the certificate.', owner: 'Imran K.', due: '2026-11-28', progress: 0 }
+    capa: { action: 'Send the flow meter to the accredited lab for calibration and update the certificate.', owner: 'Kabir S.', due: '2026-11-28', progress: 0 }
   }),
   makeNc({
     id: 'NC-2026-0089', title: 'Missing Safety Signage in Zone B', description: 'Missing safety signage in Zone B', kind: 'signage', category: 'HSE', severity: 'Medium',
     raisedOn: '2026-11-17T09:40', due: '2026-11-24', status: 'In Progress', asset: 'Zone B', location: 'Zone B', sourceType: 'Safety Walk',
-    sourceRef: 'Safety Walk (SW-0112)', raisedBy: 'Omar H.',
+    sourceRef: 'Safety Walk (SW-0112)', raisedBy: 'Meera I.',
     rootCause: { method: 'Fishbone (Ishikawa)', cause: 'Signage removed during painting works and not reinstated.', factors: ['Contractor works', 'No handover check'] },
-    capa: { action: 'Install hazard and emergency exit signage in Zone B and add signage to the handover checklist.', owner: 'Omar H.', due: '2026-11-24', progress: 60 },
+    capa: { action: 'Install hazard and emergency exit signage in Zone B and add signage to the handover checklist.', owner: 'Meera I.', due: '2026-11-24', progress: 60 },
     checklist: [true, true, false, false]
   }),
   makeNc({
     id: 'NC-2026-0090', title: 'Asset Not Tagged (Pump P-102)', description: 'Asset not tagged (Pump P-102)', kind: 'tag', category: 'Asset Control', severity: 'Low',
     raisedOn: '2026-11-16T11:05', due: '2026-11-23', status: 'Open', asset: 'P-102', location: 'Pump House', sourceType: 'Asset Audit',
-    sourceRef: 'Asset Audit (AUD-0345)', raisedBy: 'Auditor – Rahul S.',
+    sourceRef: 'Asset Audit (AUD-0345)', raisedBy: 'Auditor – Neha K.',
     rootCause: { method: '5 Whys', cause: '', factors: [] },
-    capa: { action: 'Print and fix an RFID asset tag on Pump P-102 and verify it in Asset360.', owner: 'Imran K.', due: '2026-11-23', progress: 0 }
+    capa: { action: 'Print and fix an RFID asset tag on Pump P-102 and verify it in Asset360.', owner: 'Kabir S.', due: '2026-11-23', progress: 0 }
   }),
   makeNc({
     id: 'NC-2026-0091', title: 'Permit Not Available on Site', description: 'Permit not available on site', kind: 'permit', category: 'Regulatory', severity: 'High',
     raisedOn: '2026-11-15T08:30', due: '2026-11-22', status: 'Overdue', asset: 'Boiler-01', location: 'Plant A', sourceType: 'Regulatory Inspection',
-    sourceRef: 'Regulatory Inspection (RI-0031)', raisedBy: 'Fatima A.',
+    sourceRef: 'Regulatory Inspection (RI-0031)', raisedBy: 'Meera I.',
     rootCause: { method: '5 Whys', cause: 'Permit copy kept in the site office instead of at the work point.', factors: ['Procedure not followed'] },
-    capa: { action: 'Display the hot work permit at the work point and brief supervisors on permit display rules.', owner: 'Omar H.', due: '2026-11-22', progress: 20 }
+    capa: { action: 'Display the hot work permit at the work point and brief supervisors on permit display rules.', owner: 'Meera I.', due: '2026-11-22', progress: 20 }
   }),
   makeNc({
     id: 'NC-2026-0092', title: 'Incomplete Maintenance Record', description: 'Incomplete maintenance record', kind: 'maintenance', category: 'Maintenance', severity: 'Medium',
     raisedOn: '2026-11-14T15:20', due: '2026-11-21', status: 'In Progress', asset: 'Chiller CH-3', location: 'Main Building', sourceType: 'Internal Audit',
-    sourceRef: 'Internal Audit (IA-0087)', raisedBy: 'Priya N.',
+    sourceRef: 'Internal Audit (IA-0087)', raisedBy: 'Isha V.',
     rootCause: { method: '5 Whys', cause: 'Technician closed the work order without filling the checklist.', factors: ['Mobile app sync issue'] },
-    capa: { action: 'Complete the missing PM checklist entries and make the checklist mandatory before closing work orders.', owner: 'Imran K.', due: '2026-11-21', progress: 75 },
+    capa: { action: 'Complete the missing PM checklist entries and make the checklist mandatory before closing work orders.', owner: 'Kabir S.', due: '2026-11-21', progress: 75 },
     checklist: [true, true, true, false]
   })
 ];
@@ -208,5 +208,5 @@ export interface NcForm {
 }
 
 export const EMPTY_NC_FORM: NcForm = {
-  title: '', category: '', severity: '', asset: '', location: '', sourceType: '', sourceRef: '', raisedBy: 'Rex Kumar', due: '', action: '', owner: ''
+  title: '', category: '', severity: '', asset: '', location: '', sourceType: '', sourceRef: '', raisedBy: 'Demo Admin', due: '', action: '', owner: ''
 };

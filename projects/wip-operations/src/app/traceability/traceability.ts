@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-angular';
 import { Trace, TraceStatus, TraceType } from './trace.model';
+import { rd } from '../shared/wip-dates';
 
 type Tab = 'overview' | 'lineage' | 'history' | 'forward' | 'backward' | 'quality' | 'documents';
 
@@ -45,7 +46,7 @@ function build(p: Pick<Trace, 'id' | 'batch' | 'product' | 'job' | 'process' | '
   const day = p.createdOn.slice(0, 10);
   const done = p.status === 'Complete';
   return {
-    type: 'Batch Trace', unit: 'Units', productionDate: day, serial: '–', createdBy: 'Vijith Kumar',
+    type: 'Batch Trace', unit: 'Units', productionDate: day, serial: '–', createdBy: 'Vikram Joshi',
     flow: [
       { label: 'Raw Material', sub: '(Intake)', done: true }, { label: 'Sub-Assembly', sub: '(Filter & Housing)', done: true },
       { label: 'Assembly', sub: `(${p.product})`, done: p.status !== 'Exception' }, { label: 'Quality Inspection', sub: '', done: done },
@@ -78,11 +79,11 @@ function build(p: Pick<Trace, 'id' | 'batch' | 'product' | 'job' | 'process' | '
 
 /** Demo traces, kept in memory until the traceability API is wired up. */
 const TRACES: Trace[] = [
-  build({ id: 'TRC-2026-0058', batch: 'BATCH-0148', product: 'Air Filter Unit', job: 'JO-000783', process: 'Assembly', qty: 2340, status: 'Complete', createdOn: '2026-11-11T14:20', serial: 'AFU-280001 – AFU-282340' }),
-  build({ id: 'TRC-2026-0057', batch: 'BATCH-0147', product: 'Conveyor Roller', job: 'JO-000782', process: 'Machining', qty: 1982, status: 'Complete', createdOn: '2026-11-10T17:10', type: 'Serial Trace', serial: 'CRL-150001 – CRL-151982', createdBy: 'Sana Iqbal' }),
-  build({ id: 'TRC-2026-0056', batch: 'BATCH-0146', product: 'Pump Housing', job: 'JO-000781', process: 'Casting', qty: 2610, status: 'Partial', createdOn: '2026-11-09T16:05', serial: 'PMH-410001 – PMH-412610', createdBy: 'Ravi Menon' }),
-  build({ id: 'TRC-2026-0055', batch: 'BATCH-0145', product: 'Valve Body', job: 'JO-000780', process: 'Fabrication', qty: 1958, status: 'Complete', createdOn: '2026-11-08T12:30', type: 'Material Trace', serial: 'VLB-330001 – VLB-331958', createdBy: 'Maya Das' }),
-  build({ id: 'TRC-2026-0054', batch: 'BATCH-0144', product: 'Bracket (Type-B)', job: 'JO-000779', process: 'Fabrication', qty: 2000, status: 'Exception', createdOn: '2026-11-07T11:15', serial: 'BRK-220001 – BRK-222000', createdBy: 'Arun Kumar' }),
+  build({ id: 'TRC-2026-0058', batch: 'BATCH-0148', product: 'Air Filter Unit', job: 'JO-000783', process: 'Assembly', qty: 2340, status: 'Complete', createdOn: rd('2026-11-11T14:20'), serial: 'AFU-280001 – AFU-282340' }),
+  build({ id: 'TRC-2026-0057', batch: 'BATCH-0147', product: 'Conveyor Roller', job: 'JO-000782', process: 'Machining', qty: 1982, status: 'Complete', createdOn: rd('2026-11-10T17:10'), type: 'Serial Trace', serial: 'CRL-150001 – CRL-151982', createdBy: 'Meera Iyer' }),
+  build({ id: 'TRC-2026-0056', batch: 'BATCH-0146', product: 'Pump Housing', job: 'JO-000781', process: 'Casting', qty: 2610, status: 'Partial', createdOn: rd('2026-11-09T16:05'), serial: 'PMH-410001 – PMH-412610', createdBy: 'Ravi Menon' }),
+  build({ id: 'TRC-2026-0055', batch: 'BATCH-0145', product: 'Valve Body', job: 'JO-000780', process: 'Fabrication', qty: 1958, status: 'Complete', createdOn: rd('2026-11-08T12:30'), type: 'Material Trace', serial: 'VLB-330001 – VLB-331958', createdBy: 'Maya Das' }),
+  build({ id: 'TRC-2026-0054', batch: 'BATCH-0144', product: 'Bracket (Type-B)', job: 'JO-000779', process: 'Fabrication', qty: 2000, status: 'Exception', createdOn: rd('2026-11-07T11:15'), serial: 'BRK-220001 – BRK-222000', createdBy: 'Vikram Joshi' }),
 ];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

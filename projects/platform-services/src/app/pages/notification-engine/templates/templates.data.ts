@@ -102,13 +102,13 @@ export interface VersionEntry {
 }
 
 export const VERSIONS: VersionEntry[] = [
-  { code: 'TPL-EMAIL-001', version: 3, changedBy: 'Rex Kumar', date: '27 Nov 2026 10:24', note: 'Added priority and due date table' },
+  { code: 'TPL-EMAIL-001', version: 3, changedBy: 'Demo Admin', date: '27 Nov 2026 10:24', note: 'Added priority and due date table' },
   { code: 'TPL-SMS-002', version: 2, changedBy: 'Sara Ali', date: '27 Nov 2026 09:10', note: 'Shortened message to one SMS segment' },
-  { code: 'TPL-APP-003', version: 4, changedBy: 'Rex Kumar', date: '26 Nov 2026 18:42', note: 'Included request type' },
+  { code: 'TPL-APP-003', version: 4, changedBy: 'Demo Admin', date: '26 Nov 2026 18:42', note: 'Included request type' },
   { code: 'TPL-EMAIL-004', version: 2, changedBy: 'Ahmed Khan', date: '26 Nov 2026 16:15', note: 'Changed subject wording' },
   { code: 'TPL-EMAIL-001', version: 2, changedBy: 'Sara Ali', date: '12 Nov 2026 14:02', note: 'New Asset360 header banner' },
   { code: 'TPL-APP-003', version: 3, changedBy: 'Ahmed Khan', date: '08 Nov 2026 11:30', note: 'Added request number' },
-  { code: 'TPL-EMAIL-001', version: 1, changedBy: 'Rex Kumar', date: '02 Oct 2026 09:00', note: 'Initial version' }
+  { code: 'TPL-EMAIL-001', version: 1, changedBy: 'Demo Admin', date: '02 Oct 2026 09:00', note: 'Initial version' }
 ];
 
 export const FONTS = ['Segoe UI', 'Arial', 'Georgia', 'Verdana'];

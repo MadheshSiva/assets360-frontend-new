@@ -71,7 +71,7 @@ export function makeItem(p: Omit<ExpItem, 'docs' | 'history' | 'stage' | 'stageD
     ],
     history: [
       { date: p.issueDate, text: `${p.expiryType} issued by ${p.authority} (${p.certNo})`, by: 'Compliance Team' },
-      { date: addDays(p.issueDate, -2), text: 'Item registered for expiry tracking', by: 'Rex Kumar' }
+      { date: addDays(p.issueDate, -2), text: 'Item registered for expiry tracking', by: 'Demo Admin' }
     ]
   };
 }

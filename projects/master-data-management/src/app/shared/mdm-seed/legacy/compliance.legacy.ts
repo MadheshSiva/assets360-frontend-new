@@ -6,7 +6,7 @@ export const CERT_CATEGORIES = ['Management System', 'Environmental', 'Health & 
 export const APPLICABLE_TO = ['Asset', 'Vendor', 'People'];
 export const PERMIT_CATEGORIES = ['Safety', 'Electrical', 'Civil', 'Mechanical', 'Regulatory'];
 export const APPROVER_ROLES = ['Supervisor', 'Area Owner', 'HSE Officer', 'Maintenance Manager', 'Site Manager', 'Radiation Safety Officer'];
-export const REGULATION_COUNTRIES = ['UAE', 'Saudi Arabia', 'Qatar', 'Oman', 'USA', 'EU', 'United Kingdom', 'International'];
+export const REGULATION_COUNTRIES = ['India', 'Saudi Arabia', 'Qatar', 'Oman', 'USA', 'EU', 'United Kingdom', 'International'];
 export const REGULATION_CATEGORIES = ['Safety', 'Environment', 'Municipal', 'Electrical', 'Machinery', 'Fire Safety', 'Health', 'Data Protection'];
 export const STANDARD_ORGANIZATIONS = ['ISO', 'IEC', 'NFPA', 'ASHRAE', 'API', 'ASME', 'BSI', 'ANSI'];
 export const STANDARD_CATEGORIES = ['Quality Management', 'Environmental', 'Occupational Health', 'Electrical', 'Functional Safety', 'HVAC', 'Mechanical', 'Information Security'];
@@ -80,10 +80,10 @@ export function initialPermitTypes(): PermitTypeRecord[] {
 
 // [code, name, country, category, description, authority, standards]
 const REGS: [string, string, string, string, string, string, string[]][] = [
-  ['REG-001', 'UAE Fire & Life Safety Code', 'UAE', 'Safety', 'Fire safety requirements for buildings', 'UAE Civil Defence', ['STD-006']],
-  ['REG-002', 'UAE Environmental Law', 'UAE', 'Environment', 'Environmental protection and emissions', 'Ministry of Climate Change & Environment', ['STD-002']],
-  ['REG-003', 'Dubai Municipality Guidelines', 'UAE', 'Municipal', 'Building and facility compliance', 'Dubai Municipality', []],
-  ['REG-004', 'ESMA Electrical Regulations', 'UAE', 'Electrical', 'Electrical installation standards', 'Emirates Authority for Standardization & Metrology', ['STD-004']],
+  ['REG-001', 'National Fire & Life Safety Code', 'India', 'Safety', 'Fire safety requirements for buildings', 'National Civil Defence', ['STD-006']],
+  ['REG-002', 'National Environmental Law', 'India', 'Environment', 'Environmental protection and emissions', 'Ministry of Climate Change & Environment', ['STD-002']],
+  ['REG-003', 'Municipal Authority Guidelines', 'India', 'Municipal', 'Building and facility compliance', 'Municipal Authority', []],
+  ['REG-004', 'ESMA Electrical Regulations', 'India', 'Electrical', 'Electrical installation standards', 'India Authority for Standardization & Metrology', ['STD-004']],
   ['REG-005', 'OSHA Regulations', 'USA', 'Safety', 'Occupational safety and health', 'Occupational Safety and Health Administration', ['STD-003']],
   ['REG-006', 'EU Machinery Directive', 'EU', 'Machinery', 'Machinery safety requirements', 'European Commission', ['STD-005']],
   ['REG-007', 'IEC Regulations', 'International', 'Electrical', 'International electrotechnical rules', 'International Electrotechnical Commission', ['STD-004', 'STD-005']],

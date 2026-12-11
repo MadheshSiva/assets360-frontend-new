@@ -10,11 +10,11 @@ export interface ResAsset {
 }
 
 export const RES_ASSETS: ResAsset[] = [
-  { id: 'LT-00341', name: 'Laptop (ThinkPad T14)', category: 'IT Equipment', icon: '💻', status: 'Available', location: 'HQ › IT Dept.', owner: 'IT Department', custodian: 'Ahmed Khan' },
-  { id: 'PR-00218', name: 'Projector (HP M506)', category: 'Office Equipment', icon: '📽️', status: 'Available', location: 'HQ › Meeting Rm-1', owner: 'Admin Department', custodian: 'Sami M.' },
-  { id: 'CM-00125', name: 'Camera (4K)', category: 'AV Equipment', icon: '📷', status: 'Available', location: 'Plant A › AV Store', owner: 'Marketing', custodian: 'Ahmed Khan' },
-  { id: 'TK-00127', name: 'Tool Kit (Heavy Duty)', category: 'Tools', icon: '🧰', status: 'Available', location: 'Plant B › Maintenance', owner: 'Maintenance', custodian: 'Rakesh P.' },
-  { id: 'AV-00056', name: 'AV System', category: 'AV Equipment', icon: '🔊', status: 'Reserved', location: 'HQ › Auditorium', owner: 'IT Department', custodian: 'Mohamed K.' }
+  { id: 'LT-00341', name: 'Laptop (ThinkPad T14)', category: 'IT Equipment', icon: '💻', status: 'Available', location: 'HQ › IT Dept.', owner: 'IT Department', custodian: 'Rohan Desai' },
+  { id: 'PR-00218', name: 'Projector (HP M506)', category: 'Office Equipment', icon: '📽️', status: 'Available', location: 'HQ › Meeting Rm-1', owner: 'Admin Department', custodian: 'Vikram J.' },
+  { id: 'CM-00125', name: 'Camera (4K)', category: 'AV Equipment', icon: '📷', status: 'Available', location: 'Plant A › AV Store', owner: 'Marketing', custodian: 'Rohan Desai' },
+  { id: 'TK-00127', name: 'Tool Kit (Heavy Duty)', category: 'Tools', icon: '🧰', status: 'Available', location: 'Plant B › Maintenance', owner: 'Maintenance', custodian: 'Sanjay P.' },
+  { id: 'AV-00056', name: 'AV System', category: 'AV Equipment', icon: '🔊', status: 'Reserved', location: 'HQ › Auditorium', owner: 'IT Department', custodian: 'Meera I.' }
 ];
 
 export function resAsset(id: string): ResAsset {
@@ -22,11 +22,11 @@ export function resAsset(id: string): ResAsset {
 }
 
 export const RES_PEOPLE: { name: string; dept: string }[] = [
-  { name: 'Ahmed Khan', dept: 'Marketing' },
-  { name: 'Naveen R.', dept: 'Operations' },
-  { name: 'Sami M.', dept: 'IT Department' },
-  { name: 'Rakesh P.', dept: 'Maintenance' },
-  { name: 'Mohamed K.', dept: 'IT Department' }
+  { name: 'Rohan Desai', dept: 'Marketing' },
+  { name: 'Neha K.', dept: 'Operations' },
+  { name: 'Vikram J.', dept: 'IT Department' },
+  { name: 'Sanjay P.', dept: 'Maintenance' },
+  { name: 'Meera I.', dept: 'IT Department' }
 ];
 
 export const RES_DEPARTMENTS = ['IT Department', 'Operations', 'Marketing', 'Maintenance'];
@@ -40,19 +40,19 @@ export interface ResScheduleEntry { id: number; assetId: string; date: string; s
 
 export const RES_SCHEDULE: ResScheduleEntry[] = [
   { id: 1, assetId: 'LT-00341', date: '2026-11-17', start: '09:00', end: '18:00', kind: 'reserved', rv: 'RV-2026-0141' },
-  { id: 2, assetId: 'LT-00341', date: '2026-11-19', start: '08:30', end: '17:30', kind: 'inuse', rv: 'RV-2026-0145', note: 'Checked-out to Naveen R. (CO-2026-0456)' },
-  { id: 3, assetId: 'PR-00218', date: '2026-11-16', start: '09:00', end: '12:00', kind: 'inuse', note: 'Checked-out to Sami M.' },
+  { id: 2, assetId: 'LT-00341', date: '2026-11-19', start: '08:30', end: '17:30', kind: 'inuse', rv: 'RV-2026-0145', note: 'Checked-out to Neha K. (CO-2026-0456)' },
+  { id: 3, assetId: 'PR-00218', date: '2026-11-16', start: '09:00', end: '12:00', kind: 'inuse', note: 'Checked-out to Vikram J.' },
   { id: 4, assetId: 'PR-00218', date: '2026-11-18', start: '14:00', end: '17:00', kind: 'reserved' },
   { id: 5, assetId: 'PR-00218', date: '2026-11-20', start: '09:00', end: '17:00', kind: 'reserved', rv: 'RV-2026-0146' },
   { id: 6, assetId: 'CM-00125', date: '2026-11-17', start: '', end: '', kind: 'maint', note: 'Preventive maintenance – WO-2026-0871' },
   { id: 7, assetId: 'CM-00125', date: '2026-11-19', start: '10:00', end: '16:00', kind: 'reserved' },
   { id: 8, assetId: 'TK-00127', date: '2026-11-21', start: '08:00', end: '17:00', kind: 'multi' },
-  { id: 9, assetId: 'AV-00056', date: '2026-11-16', start: '08:00', end: '13:00', kind: 'inuse', note: 'Checked-out to Mohamed K.' },
+  { id: 9, assetId: 'AV-00056', date: '2026-11-16', start: '08:00', end: '13:00', kind: 'inuse', note: 'Checked-out to Meera I.' },
   { id: 10, assetId: 'AV-00056', date: '2026-11-16', start: '14:00', end: '18:00', kind: 'reserved' },
   { id: 11, assetId: 'AV-00056', date: '2026-11-21', start: '10:00', end: '16:00', kind: 'reserved', rv: 'RV-2026-0147' },
   { id: 12, assetId: 'LT-00341', date: '2026-11-24', start: '09:00', end: '17:00', kind: 'reserved' },
   { id: 13, assetId: 'CM-00125', date: '2026-11-25', start: '09:00', end: '13:00', kind: 'reserved' },
-  { id: 14, assetId: 'PR-00218', date: '2026-11-26', start: '10:00', end: '15:00', kind: 'inuse', note: 'Checked-out to Ahmed Khan' },
+  { id: 14, assetId: 'PR-00218', date: '2026-11-26', start: '10:00', end: '15:00', kind: 'inuse', note: 'Checked-out to Rohan Desai' },
   { id: 15, assetId: 'CM-00125', date: '2026-11-20', start: '', end: '', kind: 'maint', note: 'Sensor calibration – WO-2026-0884' },
   { id: 16, assetId: 'TK-00127', date: '2026-11-19', start: '', end: '', kind: 'maint', note: 'Tool inspection – WO-2026-0879' },
   { id: 17, assetId: 'AV-00056', date: '2026-11-23', start: '', end: '', kind: 'maint', note: 'Firmware upgrade – WO-2026-0890' },
@@ -97,10 +97,10 @@ export type DsTag = 'FE' | 'BE' | 'FD' | 'LM';
 export const RES_ALT_ASSETS: ResAsset[] = [
   { id: 'LT-00352', name: 'Laptop (ThinkPad T14)', category: 'IT Equipment', icon: '💻', status: 'Available', location: 'HQ › IT Dept.', owner: 'IT Department', custodian: 'IT Store' },
   { id: 'LT-00377', name: 'Laptop (Latitude 7440)', category: 'IT Equipment', icon: '💻', status: 'Available', location: 'Plant A › IT Desk', owner: 'IT Department', custodian: 'IT Store' },
-  { id: 'PR-00231', name: 'Projector (Epson EB-L200)', category: 'Office Equipment', icon: '📽️', status: 'Available', location: 'HQ › Meeting Rm-3', owner: 'Admin Department', custodian: 'Sami M.' },
-  { id: 'CM-00131', name: 'Camera (4K)', category: 'AV Equipment', icon: '📷', status: 'Available', location: 'HQ › AV Store', owner: 'Marketing', custodian: 'Ahmed Khan' },
-  { id: 'TK-00140', name: 'Tool Kit (Heavy Duty)', category: 'Tools', icon: '🧰', status: 'In Use', location: 'Plant A › Tool Crib', owner: 'Maintenance', custodian: 'Rakesh P.' },
-  { id: 'TK-00146', name: 'Tool Kit (Standard)', category: 'Tools', icon: '🧰', status: 'Available', location: 'Plant B › Tool Crib', owner: 'Maintenance', custodian: 'Rakesh P.' }
+  { id: 'PR-00231', name: 'Projector (Epson EB-L200)', category: 'Office Equipment', icon: '📽️', status: 'Available', location: 'HQ › Meeting Rm-3', owner: 'Admin Department', custodian: 'Vikram J.' },
+  { id: 'CM-00131', name: 'Camera (4K)', category: 'AV Equipment', icon: '📷', status: 'Available', location: 'HQ › AV Store', owner: 'Marketing', custodian: 'Rohan Desai' },
+  { id: 'TK-00140', name: 'Tool Kit (Heavy Duty)', category: 'Tools', icon: '🧰', status: 'In Use', location: 'Plant A › Tool Crib', owner: 'Maintenance', custodian: 'Sanjay P.' },
+  { id: 'TK-00146', name: 'Tool Kit (Standard)', category: 'Tools', icon: '🧰', status: 'Available', location: 'Plant B › Tool Crib', owner: 'Maintenance', custodian: 'Sanjay P.' }
 ];
 
 /** Asset Master lookup across calendar assets and alternative candidates. */
@@ -130,10 +130,10 @@ export interface ResWaitEntry {
   joined: string; blockingRv: string; status: WaitStatus; promotedRv?: string;
 }
 export const RES_WAITLIST = signal<ResWaitEntry[]>([
-  { id: 'WL-2026-0031', assetId: 'PR-00218', date: '2026-11-20', start: '09:00', end: '17:00', requestor: 'Naveen R.', dept: 'Operations', purpose: 'Training Session', joined: '18 Nov 2026, 10:12 AM', blockingRv: 'RV-2026-0146', status: 'Waiting' },
-  { id: 'WL-2026-0032', assetId: 'PR-00218', date: '2026-11-20', start: '10:00', end: '13:00', requestor: 'Rakesh P.', dept: 'Maintenance', purpose: 'Client Presentation', joined: '18 Nov 2026, 02:40 PM', blockingRv: 'RV-2026-0146', status: 'Waiting' },
-  { id: 'WL-2026-0029', assetId: 'AV-00056', date: '2026-11-16', start: '10:00', end: '16:00', requestor: 'Ahmed Khan', dept: 'Marketing', purpose: 'Townhall Meeting', joined: '14 Nov 2026, 09:05 AM', blockingRv: 'RV-2026-0142', status: 'Waiting' },
-  { id: 'WL-2026-0030', assetId: 'LT-00341', date: '2026-11-19', start: '09:00', end: '17:00', requestor: 'Sami M.', dept: 'IT Department', purpose: 'Project Work', joined: '17 Nov 2026, 11:30 AM', blockingRv: 'RV-2026-0145', status: 'Waiting' }
+  { id: 'WL-2026-0031', assetId: 'PR-00218', date: '2026-11-20', start: '09:00', end: '17:00', requestor: 'Neha K.', dept: 'Operations', purpose: 'Training Session', joined: '18 Nov 2026, 10:12 AM', blockingRv: 'RV-2026-0146', status: 'Waiting' },
+  { id: 'WL-2026-0032', assetId: 'PR-00218', date: '2026-11-20', start: '10:00', end: '13:00', requestor: 'Sanjay P.', dept: 'Maintenance', purpose: 'Client Presentation', joined: '18 Nov 2026, 02:40 PM', blockingRv: 'RV-2026-0146', status: 'Waiting' },
+  { id: 'WL-2026-0029', assetId: 'AV-00056', date: '2026-11-16', start: '10:00', end: '16:00', requestor: 'Rohan Desai', dept: 'Marketing', purpose: 'Townhall Meeting', joined: '14 Nov 2026, 09:05 AM', blockingRv: 'RV-2026-0142', status: 'Waiting' },
+  { id: 'WL-2026-0030', assetId: 'LT-00341', date: '2026-11-19', start: '09:00', end: '17:00', requestor: 'Vikram J.', dept: 'IT Department', purpose: 'Project Work', joined: '17 Nov 2026, 11:30 AM', blockingRv: 'RV-2026-0145', status: 'Waiting' }
 ]);
 /** 1-based queue position among active (Waiting) entries for the same asset and date, in joining order. */
 export function waitPosition(e: ResWaitEntry, all: ResWaitEntry[]): number {

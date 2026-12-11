@@ -127,7 +127,7 @@
             <section class="card">
               <div class="card-head"><h3 class="card-title"><lucide-icon [img]="I.Layers" [size]="20" /> Spend Summary</h3></div>
               <div class="spend">
-                <div class="spend-box"><lucide-icon [img]="I.Coins" [size]="26" /><div><span>Spend (YTD)</span><strong>{{ aed(sel().spendYtd) }}</strong></div></div>
+                <div class="spend-box"><lucide-icon [img]="I.Coins" [size]="26" /><div><span>Spend (YTD)</span><strong>{{ inr(sel().spendYtd) }}</strong></div></div>
                 <div class="spend-box"><lucide-icon [img]="I.ShoppingCart" [size]="26" /><div><span>Total Orders</span><strong>{{ sel().totalOrders }}</strong></div></div>
                 <div class="spend-box good"><lucide-icon [img]="I.Truck" [size]="26" /><div><span>On-time Delivery</span><strong>{{ sel().onTime }}%</strong></div></div>
               </div>
@@ -187,7 +187,7 @@
             <div class="card-head"><h3 class="card-title"><lucide-icon [img]="I.Package" [size]="20" /> Supplied Items ({{ suppliedItems().length }})</h3></div>
             <div class="table-scroll">
               <table class="tbl">
-                <thead><tr><th>Item</th><th>Category</th><th>UoM</th><th class="num">Unit Price (AED)</th><th class="num">Lead Time</th></tr></thead>
+                <thead><tr><th>Item</th><th>Category</th><th>UoM</th><th class="num">Unit Price (INR)</th><th class="num">Lead Time</th></tr></thead>
                 <tbody>
                   @for (r of suppliedItems(); track r.item.code) {
                     <tr>
@@ -230,7 +230,7 @@
 <ng-template #poTable>
   <div class="table-scroll">
     <table class="tbl tbl-compact">
-      <thead><tr><th>PO No.</th><th>Date</th><th class="center">Item Count</th><th class="num">Amount (AED)</th><th>Status</th></tr></thead>
+      <thead><tr><th>PO No.</th><th>Date</th><th class="center">Item Count</th><th class="num">Amount (INR)</th><th>Status</th></tr></thead>
       <tbody>
         @for (p of visiblePos(); track p.no) {
           <tr><td class="link">{{ p.no }}</td><td>{{ p.date }}</td><td class="center">{{ p.items }}</td><td class="num">{{ num(p.amount, 2) }}</td>
@@ -265,9 +265,9 @@
           <label class="field"><span class="field-label">Contact Person <span class="req">*</span></span>
             <input class="control" [class.invalid]="errors()['contact']" [(ngModel)]="form.contact" />
             @if (errors()['contact']; as e) { <span class="field-error">{{ e }}</span> }</label>
-          <label class="field"><span class="field-label">Phone</span><input class="control" type="tel" [(ngModel)]="form.phone" placeholder="+971 ..." /></label>
+          <label class="field"><span class="field-label">Phone</span><input class="control" type="tel" [(ngModel)]="form.phone" placeholder="+91 ..." /></label>
           <label class="field span-2"><span class="field-label">Email <span class="req">*</span></span>
-            <input class="control" type="email" [class.invalid]="errors()['email']" [(ngModel)]="form.email" placeholder="sales@company.ae" />
+            <input class="control" type="email" [class.invalid]="errors()['email']" [(ngModel)]="form.email" placeholder="sales@company.example" />
             @if (errors()['email']; as e) { <span class="field-error">{{ e }}</span> }</label>
           <label class="field span-2"><span class="field-label">Address</span><input class="control" [(ngModel)]="form.address" /></label>
           <div class="form-section">Contract</div>

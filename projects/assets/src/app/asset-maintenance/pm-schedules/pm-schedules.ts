@@ -451,7 +451,7 @@ export class PmSchedules {
       .filter((s) => !this.checked.size || this.checked.has(s.id))
       .map((s, i) => ({
         '#': i + 1, 'PM Name': s.name, 'Asset Component': s.component, Category: s.category, Frequency: s.frequency, 'Next Due Date': s.nextDue,
-        'Last Performed': s.lastPerformed, Status: this.status(s), 'Assigned To': s.assignedTo, 'Est. Duration (h)': s.durationHours, 'Est. Cost (AED)': s.estCost, Template: s.template,
+        'Last Performed': s.lastPerformed, Status: this.status(s), 'Assigned To': s.assignedTo, 'Est. Duration (h)': s.durationHours, 'Est. Cost (INR)': s.estCost, Template: s.template,
       }));
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), 'PM Schedules');

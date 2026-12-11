@@ -43,9 +43,9 @@ export const WORKFLOW: WorkflowStage[] = [
 
 /** Stock on hand at a location; other combinations get a stable generated level */
 export const SEED_STOCK: Record<string, number> = {
-  'WH-01 – Dubai Central Warehouse|SP-000184': 200,
-  'WH-01 – Dubai Central Warehouse|CS-000321': 80,
-  'WH-01 – Dubai Central Warehouse|SP-000186': 40,
+  'WH-01 – Central Warehouse|SP-000184': 200,
+  'WH-01 – Central Warehouse|CS-000321': 80,
+  'WH-01 – Central Warehouse|SP-000186': 40,
   'ST-01 – General Store|SP-000184': 120,
   'ST-01 – General Store|CS-000321': 60,
   'ST-01 – General Store|SP-000186': 30
@@ -54,7 +54,7 @@ export const SEED_STOCK: Record<string, number> = {
 export const SEED_DOC: TransferDoc = {
   no: 'ST-000184',
   date: '2026-11-27',
-  from: 'WH-01 – Dubai Central Warehouse',
+  from: 'WH-01 – Central Warehouse',
   to: 'ST-01 – General Store',
   type: 'Internal Transfer',
   reference: 'PO-001256',

@@ -394,7 +394,7 @@ export class StockAdjustmentPage {
   }
 
   // ---- Import / export ----
-  private readonly csvHeaders = ['#', 'Item Code', 'Item Name', 'Specification', 'UoM', 'System Qty', 'Adjustment Qty', 'Adjusted Qty', 'Unit Cost (AED)', 'Value Change (AED)', 'Remarks'];
+  private readonly csvHeaders = ['#', 'Item Code', 'Item Name', 'Specification', 'UoM', 'System Qty', 'Adjustment Qty', 'Adjusted Qty', 'Unit Cost (INR)', 'Value Change (INR)', 'Remarks'];
 
   protected exportCsv(): void {
     downloadCsv(`${this.form.no}-items`, this.csvHeaders, this.items().map((l, i) => [

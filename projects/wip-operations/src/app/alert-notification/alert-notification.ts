@@ -32,6 +32,7 @@ import {
 } from 'lucide-angular';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { Alert, AlertCategory, AlertRule, AlertSeverity, AlertStatus, Channel } from './alert.model';
+import { rd } from '../shared/wip-dates';
 
 type Tab = 'active' | 'acknowledged' | 'in-progress' | 'resolved' | 'all';
 
@@ -41,12 +42,12 @@ const CATEGORIES: AlertCategory[] = ['IoT / Tracking', 'Maintenance', 'SLA / Del
 
 /** Demo alerts, kept in memory until the alerts API is wired up. */
 const ALERTS: Alert[] = [
-  { id: 'ALT-10587', title: 'Asset Temperature High', detail: '(85°C > 70°C)', category: 'IoT / Tracking', severity: 'Critical', relatedTo: 'MTR-001', location: 'Plant – Line A', at: '2026-11-17T14:25', status: 'Open' },
-  { id: 'ALT-10586', title: 'PM Overdue – Conveyor Motor', detail: '', category: 'Maintenance', severity: 'High', relatedTo: 'JO-000784', location: 'Assembly A', at: '2026-11-17T13:50', status: 'In Progress' },
-  { id: 'ALT-10585', title: 'SLA Breach – Work Order', detail: '(> 4 hrs)', category: 'SLA / Delay', severity: 'High', relatedTo: 'JO-000783', location: 'Production', at: '2026-11-17T13:10', status: 'Open' },
-  { id: 'ALT-10584', title: 'Permit Expiring in 2 Days', detail: '(Hot Work)', category: 'Compliance', severity: 'Medium', relatedTo: 'PRM-0145', location: 'Utility Area', at: '2026-11-17T11:40', status: 'Open' },
-  { id: 'ALT-10583', title: 'Low Inventory – Filter Media', detail: '(Stock < Min)', category: 'Operations', severity: 'Medium', relatedTo: 'INV-00321', location: 'Main Store', at: '2026-11-17T10:25', status: 'In Progress' },
-  { id: 'ALT-10582', title: 'Asset Offline – BLE Tracker', detail: '(No data for 30 min)', category: 'IoT / Tracking', severity: 'Low', relatedTo: 'TRK-0981', location: 'Yard – Zone B', at: '2026-11-17T09:50', status: 'Acknowledged' },
+  { id: 'ALT-10587', title: 'Asset Temperature High', detail: '(85°C > 70°C)', category: 'IoT / Tracking', severity: 'Critical', relatedTo: 'MTR-001', location: 'Plant – Line A', at: rd('2026-11-17T14:25'), status: 'Open' },
+  { id: 'ALT-10586', title: 'PM Overdue – Conveyor Motor', detail: '', category: 'Maintenance', severity: 'High', relatedTo: 'JO-000784', location: 'Assembly A', at: rd('2026-11-17T13:50'), status: 'In Progress' },
+  { id: 'ALT-10585', title: 'SLA Breach – Work Order', detail: '(> 4 hrs)', category: 'SLA / Delay', severity: 'High', relatedTo: 'JO-000783', location: 'Production', at: rd('2026-11-17T13:10'), status: 'Open' },
+  { id: 'ALT-10584', title: 'Permit Expiring in 2 Days', detail: '(Hot Work)', category: 'Compliance', severity: 'Medium', relatedTo: 'PRM-0145', location: 'Utility Area', at: rd('2026-11-17T11:40'), status: 'Open' },
+  { id: 'ALT-10583', title: 'Low Inventory – Filter Media', detail: '(Stock < Min)', category: 'Operations', severity: 'Medium', relatedTo: 'INV-00321', location: 'Main Store', at: rd('2026-11-17T10:25'), status: 'In Progress' },
+  { id: 'ALT-10582', title: 'Asset Offline – BLE Tracker', detail: '(No data for 30 min)', category: 'IoT / Tracking', severity: 'Low', relatedTo: 'TRK-0981', location: 'Yard – Zone B', at: rd('2026-11-17T09:50'), status: 'Acknowledged' },
 ];
 
 const RULES: AlertRule[] = [

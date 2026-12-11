@@ -14,7 +14,7 @@ export const TRIGGER_EVENTS = [
   'Scheduled (Daily)', 'Scheduled (Monthly)', 'Field Value Changed', 'Device Alert Raised'
 ];
 
-export const CONDITION_FIELDS = ['Asset Criticality', 'Asset Value (AED)', 'Work Order Priority', 'Request Amount (AED)', 'Department', 'Location', 'Asset Category', 'Days to Expiry'];
+export const CONDITION_FIELDS = ['Asset Criticality', 'Asset Value (INR)', 'Work Order Priority', 'Request Amount (INR)', 'Department', 'Location', 'Asset Category', 'Days to Expiry'];
 export const OPERATORS = ['=', '!=', '>', '>=', '<', '<=', 'contains'];
 export const APPROVAL_TYPES = ['Single Approval', 'Sequential Approval', 'Parallel - All Must Approve', 'Parallel - Any One Approves'];
 export const APPROVER_SOURCES = ['Role Based', 'Specific User', 'Reporting Manager', 'Dynamic (Field Value)'];
@@ -107,7 +107,7 @@ function assetMovementGraph(): WfGraph {
       n('n1', 'trigger', 'Movement Request Created', 20, { triggerEvent: 'Movement Request Created', triggerModule: 'Movement & Custody' }),
       n('n2', 'condition', 'Asset Criticality = High?', 130, { conditionField: 'Asset Criticality', operator: '=', conditionValue: 'High' }),
       n('n3', 'approval', 'Line Manager Approval', 260, { approverRole: 'Line Manager' }),
-      n('n4', 'condition', 'Value > AED 50,000?', 370, { conditionField: 'Asset Value (AED)', operator: '>', conditionValue: '50000' }),
+      n('n4', 'condition', 'Value > INR 50,000?', 370, { conditionField: 'Asset Value (INR)', operator: '>', conditionValue: '50000' }),
       n('n5', 'approval', 'Finance Approval', 500, { approverRole: 'Finance Manager', slaHours: 48, escalationHours: 72 }),
       n('n6', 'action', 'Update Asset Custody', 610, { actionType: 'Update Field', actionTarget: 'Asset Custody', actionValue: 'New custodian' }),
       n('n7', 'notification', 'Send Confirmation', 720, { template: 'Send Confirmation', channel: 'Email + In-App', recipient: 'Requestor' }),
@@ -136,7 +136,7 @@ function purchaseGraph(): WfGraph {
     nodes: [
       n('n1', 'trigger', 'Requisition Submitted', 20, { triggerEvent: 'Purchase Requisition Submitted', triggerModule: 'Inventory' }),
       n('n2', 'approval', 'Department Head Approval', 140, { approverRole: 'Department Head' }),
-      n('n3', 'condition', 'Amount > AED 10,000?', 260, { conditionField: 'Request Amount (AED)', operator: '>', conditionValue: '10000' }),
+      n('n3', 'condition', 'Amount > INR 10,000?', 260, { conditionField: 'Request Amount (INR)', operator: '>', conditionValue: '10000' }),
       n('n4', 'approval', 'Procurement Approval', 400, { approverRole: 'Procurement Officer', approvalType: 'Parallel - All Must Approve', requiredApprovals: 2 }),
       n('n5', 'action', 'Create Purchase Order', 520, { actionType: 'Create Record', actionTarget: 'Purchase Order' }),
       n('n6', 'notification', 'Notify Requestor', 640, { template: 'Send Confirmation', recipient: 'Requestor' }),
@@ -182,28 +182,28 @@ const ROWS: Row[] = [
   ['Asset Movement Approval', 'Asset Management', 'Sarah Ahmed', '2026-03-12', 'Active', 18, 3, 'zap', 'purple'],
   ['Work Order Approval', 'Maintenance', 'James Wilson', '2026-03-10', 'Draft', 0, 0, 'circle', 'blue'],
   ['Purchase Requisition', 'Inventory', 'Fatima Al Mansoori', '2026-03-08', 'Active', 14, 2, 'cart', 'green'],
-  ['Compliance Renewal', 'Compliance', 'Omar Hassan', '2026-03-05', 'Active', 9, 1, 'shield', 'pink'],
+  ['Compliance Renewal', 'Compliance', 'Rohan Desai', '2026-03-05', 'Active', 9, 1, 'shield', 'pink'],
   ['Inventory Reorder', 'Inventory', 'Priya Sharma', '2026-02-28', 'Inactive', 0, 0, 'package', 'orange'],
   ['User Access Request', 'Administration', 'Ahmed Khan', '2026-02-25', 'Active', 11, 2, 'user', 'blue'],
   ['Asset Disposal Approval', 'Asset Management', 'Michael Chen', '2026-02-22', 'Active', 4, 1, 'file', 'red'],
   ['Preventive Maintenance Schedule', 'Maintenance', 'Daniel Kim', '2026-02-20', 'Active', 12, 0, 'wrench', 'blue'],
   ['Asset Check-out Request', 'Asset Management', 'Lisa Wong', '2026-02-18', 'Active', 8, 1, 'truck', 'purple'],
   ['Vendor Onboarding', 'Procurement', 'Rahul Mehta', '2026-02-15', 'Draft', 0, 0, 'clipboard', 'orange'],
-  ['Warranty Claim', 'Contracts & Warranty', 'John Mathew', '2026-02-13', 'Active', 3, 1, 'shield', 'green'],
-  ['Inspection Failure Escalation', 'Inspection', 'Aisha Rahman', '2026-02-11', 'Active', 5, 0, 'clipboard', 'red'],
-  ['Stock Transfer Approval', 'Inventory', 'Priya Nair', '2026-02-09', 'Active', 7, 1, 'package', 'green'],
-  ['Contract Renewal', 'Contracts & Warranty', 'Fatima Noor', '2026-02-06', 'Active', 2, 1, 'file', 'purple'],
-  ['Audit Finding Remediation', 'Compliance', 'Omar Khalid', '2026-02-04', 'Active', 6, 1, 'shield', 'pink'],
-  ['Asset Transfer Between Sites', 'Asset Management', 'Mohammed Ali', '2026-02-01', 'Draft', 0, 0, 'truck', 'blue'],
+  ['Warranty Claim', 'Contracts & Warranty', 'Rohan Desai', '2026-02-13', 'Active', 3, 1, 'shield', 'green'],
+  ['Inspection Failure Escalation', 'Inspection', 'Isha Verma', '2026-02-11', 'Active', 5, 0, 'clipboard', 'red'],
+  ['Stock Transfer Approval', 'Inventory', 'Isha Verma', '2026-02-09', 'Active', 7, 1, 'package', 'green'],
+  ['Contract Renewal', 'Contracts & Warranty', 'Neha Kulkarni', '2026-02-06', 'Active', 2, 1, 'file', 'purple'],
+  ['Audit Finding Remediation', 'Compliance', 'Rohan Desai', '2026-02-04', 'Active', 6, 1, 'shield', 'pink'],
+  ['Asset Transfer Between Sites', 'Asset Management', 'Vikram Joshi', '2026-02-01', 'Draft', 0, 0, 'truck', 'blue'],
   ['Spare Parts Request', 'Inventory', 'Daniel Tan', '2026-01-29', 'Active', 9, 1, 'cart', 'orange'],
   ['Breakdown Work Order', 'Maintenance', 'James Tan', '2026-01-27', 'Active', 7, 0, 'wrench', 'red'],
-  ['Capex Request', 'Financial', 'Ahmed Al Marri', '2026-01-24', 'Active', 3, 1, 'file', 'green'],
+  ['Capex Request', 'Financial', 'Sanjay Patil', '2026-01-24', 'Active', 3, 1, 'file', 'green'],
   ['Asset Registration', 'Asset Management', 'Sarah Khan', '2026-01-21', 'Active', 5, 0, 'zap', 'purple'],
   ['Calibration Due Reminder', 'Maintenance', 'Priya Sharma', '2026-01-18', 'Active', 4, 0, 'wrench', 'orange'],
   ['Role Change Approval', 'Administration', 'Sarah Ahmed', '2026-01-15', 'Draft', 0, 0, 'user', 'purple'],
   ['Lost Asset Report', 'Asset Management', 'Fatima Ali', '2026-01-12', 'Active', 2, 1, 'circle', 'red'],
-  ['Insurance Claim', 'Financial', 'John Mathew', '2026-01-09', 'Active', 1, 0, 'shield', 'blue'],
-  ['Safety Permit to Work', 'Compliance', 'Omar Hassan', '2026-01-06', 'Active', 3, 1, 'clipboard', 'pink'],
+  ['Insurance Claim', 'Financial', 'Rohan Desai', '2026-01-09', 'Active', 1, 0, 'shield', 'blue'],
+  ['Safety Permit to Work', 'Compliance', 'Rohan Desai', '2026-01-06', 'Active', 3, 1, 'clipboard', 'pink'],
   ['Asset Revaluation', 'Financial', 'Michael Chen', '2026-01-03', 'Draft', 0, 0, 'file', 'orange'],
   ['Goods Receipt Inspection', 'Inventory', 'Lisa Wong', '2025-12-30', 'Active', 2, 0, 'package', 'green'],
   ['Tracking Device Alert', 'Tracking & IoT', 'Rahul Mehta', '2025-12-27', 'Active', 1, 0, 'zap', 'blue'],

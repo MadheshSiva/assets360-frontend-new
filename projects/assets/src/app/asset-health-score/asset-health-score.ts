@@ -41,7 +41,7 @@ interface TrendPoint {
   r: HealthRecord;
 }
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 
 /** Trend chart geometry in SVG user units; the SVG scales to its container. */
 const CHART = { w: 600, h: 230, left: 40, right: 20, top: 20, bottom: 30 };

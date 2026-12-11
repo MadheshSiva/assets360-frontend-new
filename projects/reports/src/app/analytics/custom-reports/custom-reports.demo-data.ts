@@ -27,7 +27,7 @@ export const SOURCE_SPECS: SourceSpec[] = [
 const CONDITIONS = ['Excellent', 'Good', 'Fair', 'Poor'];
 const ASSET_STATUSES = ['Active', 'Under Maintenance', 'Idle', 'Retired'];
 const RESULTS = ['Pass', 'Pass with findings', 'Fail'];
-const SITES = ['Dubai HQ', 'Abu Dhabi Office', 'Sharjah Facility', 'Riyadh Office', 'Jebel Ali Warehouse', 'Al Ain Depot'];
+const SITES = ['Tech Park Office', 'Tech Park Office', 'Central Warehouse', 'Tech Park Office', 'Central Warehouse', 'Central Warehouse'];
 
 const CATALOG_MODELS: Record<string, { names: string[]; makers: string[]; cost: [number, number]; life: number }> = {
   'Vehicles': { names: ['Toyota Hilux Pickup', 'Forklift 3T', 'Nissan Urvan Van', 'Mitsubishi Canter Truck'], makers: ['Toyota', 'Nissan', 'Mitsubishi', 'Hyster'], cost: [85_000, 240_000], life: 8 },
@@ -113,11 +113,11 @@ export function daysFromToday(days: number): string {
 }
 
 const SITE_CODES: Record<string, string> = {
-  'Dubai HQ': 'DXB', 'Abu Dhabi Office': 'AUH', 'Sharjah Facility': 'SHJ', 'Riyadh Office': 'RUH', 'Jebel Ali Warehouse': 'JEA', 'Al Ain Depot': 'AAN'
+  'Riverside Plant': 'S01', 'Central Warehouse': 'S02', 'Tech Park Office': 'S03'
 };
 
-const TECHNICIANS = ['Rahul Mehta', 'Ahmed Khan', 'John Mathew', 'Omar Khalid', 'Michael Chen', 'Daniel Tan'];
-const INSPECTORS = ['Fatima Noor', 'Mohammed Ali', 'Lisa Wong', 'Priya Nair', 'Ahmed Al Marri'];
+const TECHNICIANS = ['Rahul Mehta', 'Ahmed Khan', 'Rohan Desai', 'Rohan Desai', 'Michael Chen', 'Daniel Tan'];
+const INSPECTORS = ['Neha Kulkarni', 'Vikram Joshi', 'Lisa Wong', 'Isha Verma', 'Sanjay Patil'];
 
 function assetId(siteCode: string, n: number): string {
   return `AST-${siteCode}-${String(n).padStart(5, '0')}`;
@@ -187,13 +187,13 @@ export const ASSET_ROWS: ReportRow[] = buildAssetRows(84);
 /** Owners of the seeded reports; reports of other owners are read-only (canEdit false). */
 export const DEMO_OWNERS = [
   DEMO_USER,
-  { id: 'USR-000134', name: 'Omar Hassan' },
-  { id: 'USR-000142', name: 'Aisha Rahman' },
+  { id: 'USR-000134', name: 'Rohan Desai' },
+  { id: 'USR-000142', name: 'Isha Verma' },
   { id: 'USR-000157', name: 'James Tan' },
   { id: 'USR-000163', name: 'Priya Sharma' }
 ];
 
-/** 'YYYY-MM-DDTHH:mm' in Asia/Dubai (UTC+4), `days` from now. */
+/** 'YYYY-MM-DDTHH:mm' in Asia/Kolkata (UTC+4), `days` from now. */
 export function dubaiStamp(days = 0): string {
   return new Date(Date.now() + days * 86_400_000 + 4 * 3_600_000).toISOString().slice(0, 16);
 }

@@ -32,13 +32,14 @@ import {
 } from 'lucide-angular';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { Permit, PermitStatus } from './permit.model';
+import { rd } from '../shared/wip-dates';
 
 type DetailTab = 'details' | 'checklist' | 'approvals' | 'linked' | 'documents' | 'activity';
 
 const TYPES = ['Hot Work Permit', 'Work at Height', 'Confined Space', 'Electrical Permit', 'Lifting Permit'];
 const CATEGORIES = ['Health & Safety', 'HSE / Site Safety', 'Regulatory', 'Safety / LOTO', 'Operations / HSE'];
 const LOCATIONS = ['Production Line A', 'Roof – Block B', 'Utility Area', 'Main Plant', 'Yard – Zone 2'];
-const OWNERS = ['Ahmed Khan', 'Fatima Ali', 'Vijith Kumar', 'Sana Iqbal'];
+const OWNERS = ['Aarav Mehta', 'Neha Kulkarni', 'Vikram Joshi', 'Meera Iyer'];
 
 const CHECKS = [
   'Risk assessment (JSA) attached', 'Fire watch arrangement', 'Gas test (LEL) within limits', 'Work area barricaded / signages',
@@ -48,21 +49,21 @@ const CHECKS = [
 function permit(p: Pick<Permit, 'id' | 'title' | 'type' | 'category' | 'job' | 'jobTitle' | 'location' | 'validFrom' | 'validTo' | 'status'> & { done: number } & Partial<Permit>): Permit {
   const { done, ...rest } = p;
   return {
-    owner: 'Ahmed Khan', description: `${p.title} as part of ${p.jobTitle.toLowerCase()}.`, maxDuration: '10 Hours', area: p.location,
+    owner: 'Aarav Mehta', description: `${p.title} as part of ${p.jobTitle.toLowerCase()}.`, maxDuration: '10 Hours', area: p.location,
     conditions: ['Continuous fire watch during work', 'No flammable material within 5 m', 'Gas test before and after work'],
     checklist: CHECKS.map((item, i) => ({ item, done: i < done })),
     approvals: [
-      { step: 'Requested by', by: 'Ahmed Khan', at: p.validFrom.slice(0, 10) + 'T08:15', done: true },
-      { step: 'Reviewed (HSE)', by: 'Fatima Ali', at: p.validFrom.slice(0, 10) + 'T09:00', done: true },
-      { step: 'Approved (Operations)', by: 'Vijith Kumar', at: p.validFrom.slice(0, 10) + 'T09:40', done: done > 0 },
+      { step: 'Requested by', by: 'Aarav Mehta', at: p.validFrom.slice(0, 10) + 'T08:15', done: true },
+      { step: 'Reviewed (HSE)', by: 'Neha Kulkarni', at: p.validFrom.slice(0, 10) + 'T09:00', done: true },
+      { step: 'Approved (Operations)', by: 'Vikram Joshi', at: p.validFrom.slice(0, 10) + 'T09:40', done: done > 0 },
       { step: 'Issued', by: 'System', at: p.validFrom.slice(0, 10) + 'T10:00', done: p.status === 'Active' || p.status === 'Closed' },
     ],
     assets: [{ code: 'CONV-001', name: 'Main Conveyor' }, { code: 'WLD-001', name: 'Welding Machine' }],
     docs: [{ name: 'JSA – Hot Work.pdf', size: '1.2 MB' }, { name: 'Gas Test Report.pdf', size: '560 KB' }, { name: 'Risk Assessment.pdf', size: '980 KB' }],
     activity: [
       { at: p.validFrom.slice(0, 10) + 'T10:00', by: 'System', text: 'Permit issued.' },
-      { at: p.validFrom.slice(0, 10) + 'T09:40', by: 'Vijith Kumar', text: 'Approved by Operations.' },
-      { at: p.validFrom.slice(0, 10) + 'T08:15', by: 'Ahmed Khan', text: 'Permit requested.' },
+      { at: p.validFrom.slice(0, 10) + 'T09:40', by: 'Vikram Joshi', text: 'Approved by Operations.' },
+      { at: p.validFrom.slice(0, 10) + 'T08:15', by: 'Aarav Mehta', text: 'Permit requested.' },
     ],
     ...rest,
   };
@@ -70,11 +71,11 @@ function permit(p: Pick<Permit, 'id' | 'title' | 'type' | 'category' | 'job' | '
 
 /** Demo permits, kept in memory until the permit API is wired up. */
 const PERMITS: Permit[] = [
-  permit({ id: 'PRM-2026-0145', title: 'Hot Work – Pipe Welding', type: 'Hot Work Permit', category: 'Health & Safety', job: 'JO-000784', jobTitle: 'Conveyor Changeover', location: 'Production Line A', validFrom: '2026-11-17T08:00', validTo: '2026-11-17T18:00', status: 'Active', done: 8 }),
-  permit({ id: 'PRM-2026-0144', title: 'Work at Height – HVAC', type: 'Work at Height', category: 'HSE / Site Safety', job: 'JO-000783', jobTitle: 'HVAC Filter Replacement', location: 'Roof – Block B', validFrom: '2026-11-16T08:00', validTo: '2026-11-20T18:00', status: 'Active', owner: 'Sana Iqbal', done: 8, maxDuration: '10 Hours', conditions: ['Full-body harness anchored at all times', 'No work in wind above 30 km/h', 'Rescue plan in place'], assets: [{ code: 'HVAC-00231', name: 'Rooftop HVAC Unit' }], docs: [{ name: 'Height Work Plan.pdf', size: '740 KB' }] }),
-  permit({ id: 'PRM-2026-0143', title: 'Confined Space – Tank Cleaning', type: 'Confined Space', category: 'Regulatory', job: 'JO-000782', jobTitle: 'Tank Cleaning', location: 'Utility Area', validFrom: '2026-11-15T07:00', validTo: '2026-11-15T17:00', status: 'In Progress', owner: 'Vijith Kumar', done: 6, conditions: ['Attendant stationed at entry', 'Continuous atmospheric monitoring', 'Rescue equipment on standby'], assets: [{ code: 'TNK-00045', name: 'Storage Tank 45' }] }),
-  permit({ id: 'PRM-2026-0142', title: 'Electrical Isolation (LOTO)', type: 'Electrical Permit', category: 'Safety / LOTO', job: 'JO-000781', jobTitle: 'Electrical Isolation', location: 'Main Plant', validFrom: '2026-11-14T08:00', validTo: '2026-11-14T16:00', status: 'Closed', owner: 'Fatima Ali', done: 8, conditions: ['Lock and tag on all sources', 'Zero-energy verified before start', 'Only authorized electricians'], assets: [{ code: 'SWG-00012', name: 'Main Switchgear' }] }),
-  permit({ id: 'PRM-2026-0141', title: 'Crane Lifting Operation', type: 'Lifting Permit', category: 'Operations / HSE', job: 'JO-000780', jobTitle: 'Equipment Lift', location: 'Yard – Zone 2', validFrom: '2026-11-14T08:00', validTo: '2026-11-16T18:00', status: 'Active', owner: 'Sana Iqbal', done: 8, conditions: ['Lift plan approved', 'Exclusion zone barricaded', 'Certified rigger and signaller'], assets: [{ code: 'CRN-00007', name: 'Mobile Crane' }] }),
+  permit({ id: 'PRM-2026-0145', title: 'Hot Work – Pipe Welding', type: 'Hot Work Permit', category: 'Health & Safety', job: 'JO-000784', jobTitle: 'Conveyor Changeover', location: 'Production Line A', validFrom: rd('2026-11-17T08:00'), validTo: rd('2026-11-17T18:00'), status: 'Active', done: 8 }),
+  permit({ id: 'PRM-2026-0144', title: 'Work at Height – HVAC', type: 'Work at Height', category: 'HSE / Site Safety', job: 'JO-000783', jobTitle: 'HVAC Filter Replacement', location: 'Roof – Block B', validFrom: rd('2026-11-16T08:00'), validTo: rd('2026-11-20T18:00'), status: 'Active', owner: 'Meera Iyer', done: 8, maxDuration: '10 Hours', conditions: ['Full-body harness anchored at all times', 'No work in wind above 30 km/h', 'Rescue plan in place'], assets: [{ code: 'HVAC-00231', name: 'Rooftop HVAC Unit' }], docs: [{ name: 'Height Work Plan.pdf', size: '740 KB' }] }),
+  permit({ id: 'PRM-2026-0143', title: 'Confined Space – Tank Cleaning', type: 'Confined Space', category: 'Regulatory', job: 'JO-000782', jobTitle: 'Tank Cleaning', location: 'Utility Area', validFrom: rd('2026-11-15T07:00'), validTo: rd('2026-11-15T17:00'), status: 'In Progress', owner: 'Vikram Joshi', done: 6, conditions: ['Attendant stationed at entry', 'Continuous atmospheric monitoring', 'Rescue equipment on standby'], assets: [{ code: 'TNK-00045', name: 'Storage Tank 45' }] }),
+  permit({ id: 'PRM-2026-0142', title: 'Electrical Isolation (LOTO)', type: 'Electrical Permit', category: 'Safety / LOTO', job: 'JO-000781', jobTitle: 'Electrical Isolation', location: 'Main Plant', validFrom: rd('2026-11-14T08:00'), validTo: rd('2026-11-14T16:00'), status: 'Closed', owner: 'Neha Kulkarni', done: 8, conditions: ['Lock and tag on all sources', 'Zero-energy verified before start', 'Only authorized electricians'], assets: [{ code: 'SWG-00012', name: 'Main Switchgear' }] }),
+  permit({ id: 'PRM-2026-0141', title: 'Crane Lifting Operation', type: 'Lifting Permit', category: 'Operations / HSE', job: 'JO-000780', jobTitle: 'Equipment Lift', location: 'Yard – Zone 2', validFrom: rd('2026-11-14T08:00'), validTo: rd('2026-11-16T18:00'), status: 'Active', owner: 'Meera Iyer', done: 8, conditions: ['Lift plan approved', 'Exclusion zone barricaded', 'Certified rigger and signaller'], assets: [{ code: 'CRN-00007', name: 'Mobile Crane' }] }),
 ];
 
 @Component({

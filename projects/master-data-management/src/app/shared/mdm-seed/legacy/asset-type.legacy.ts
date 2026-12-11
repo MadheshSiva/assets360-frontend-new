@@ -25,7 +25,7 @@ export const ASSET_CLASSES = [
 export const MAINTENANCE_TYPES: MaintenanceType[] = ['Preventive + Corrective', 'Preventive + Predictive', 'Preventive', 'Corrective', 'Condition Based'];
 export const CUSTOM_FIELD_TYPES: CustomFieldType[] = ['Text', 'Number', 'Date', 'Dropdown', 'Yes / No'];
 
-// Cost center, service provider and capitalization threshold (AED) for each category
+// Cost center, service provider and capitalization threshold (INR) for each category
 const CATEGORY_DEFAULTS: Record<string, [string, string, number]> = {
   'IT Equipment': ['IT-001', 'IT Vendor (Default)', 5000],
   'Network Equipment': ['NET-001', 'Network Integrator (Default)', 5000],
@@ -131,7 +131,7 @@ const SEEDS: Seed[] = [
   ['Coffee Machine', 'AT-COF-001', 'Office Equipment', 'Movable Asset', 'coffee', 5, 12],
   ['Water Dispenser', 'AT-WDS-001', 'Office Equipment', 'Movable Asset', 'droplets', 5, 12, true],
   ['Microscope', 'AT-MIC-001', 'Laboratory Equipment', 'Movable Asset', 'microscope', 10, 24],
-  ['Defibrillator', 'AT-AED-001', 'Medical Equipment', 'Movable Asset', 'medical', 8, 24],
+  ['Defibrillator', 'AT-INR-001', 'Medical Equipment', 'Movable Asset', 'medical', 8, 24],
   ['Patient Monitor', 'AT-PTM-001', 'Medical Equipment', 'Movable Asset', 'activity', 7, 24, true],
   ['Software License', 'AT-SWL-001', 'Software', 'Intangible Asset', 'software', 3, 12],
   ['Toner Cartridge', 'AT-TNR-001', 'IT Equipment', 'Consumable', 'conveyor', 1, 0, true],
@@ -202,7 +202,7 @@ export function initialAssetTypes(): AssetTypeRecord[] {
       usefulLifeMonths: lifecycleYears * 12,
       residualPercent: heavy ? 10 : expensed ? 0 : 5,
       costCenter,
-      currency: 'AED - UAE Dirham',
+      currency: 'INR - Indian Rupee',
       capitalizationThreshold: threshold,
       procurementType: expensed ? 'OPEX' : 'CAPEX',
       defaultCondition: 'New',
@@ -217,7 +217,7 @@ export function initialAssetTypes(): AssetTypeRecord[] {
       openWorkOrders: i === 0 ? 12 : inactive ? 0 : (i * 7) % 19,
       documents: i === 0 ? 8 : 1 + ((i * 5) % 9),
       createdOn: i === 0 ? '2024-01-12T10:30' : stamp(i * 4),
-      createdBy: ['Rex Kumar', 'Aisha Rahman', 'Karthik R'][i % 3],
+      createdBy: ['Demo Admin', 'Isha Verma', 'Rohan Desai'][i % 3],
       updatedOn: i === 0 ? '2026-10-15T14:45' : stamp(i * 4 + 200 + (i % 50) * 3)
     };
   });
@@ -244,7 +244,7 @@ export function blankAssetType(): AssetTypeRecord {
     usefulLifeMonths: 60,
     residualPercent: 5,
     costCenter: '',
-    currency: 'AED - UAE Dirham',
+    currency: 'INR - Indian Rupee',
     capitalizationThreshold: 5000,
     procurementType: 'CAPEX',
     defaultCondition: 'New',

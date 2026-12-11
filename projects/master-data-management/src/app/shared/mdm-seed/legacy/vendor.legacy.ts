@@ -3,7 +3,6 @@ import { VendorAddress, VendorBase, VendorDocument } from '../../../vendor/vendo
 /* DEMO MODE: lists shared by the Vendor masters until they come from the API. */
 
 export const VENDOR_COUNTRIES = [
-  { name: 'UAE', flag: '🇦🇪', dial: '+971' },
   { name: 'Saudi Arabia', flag: '🇸🇦', dial: '+966' },
   { name: 'Qatar', flag: '🇶🇦', dial: '+974' },
   { name: 'Oman', flag: '🇴🇲', dial: '+968' },
@@ -27,7 +26,7 @@ export const DOCUMENT_TYPES = ['Trade Licence', 'VAT Certificate', 'Insurance', 
 export const VENDOR_PALETTE = ['#2563eb', '#0f766e', '#b45309', '#7c3aed', '#be123c', '#0369a1', '#4d7c0f', '#c2410c', '#334155', '#9333ea'];
 
 // Name parts for generated vendors
-export const NAME_PREFIXES = ['Gulf', 'Emirates', 'Al Noor', 'Delta', 'Prime', 'Apex', 'Crescent', 'Desert', 'Falcon', 'Horizon', 'Oasis', 'Pearl', 'Royal', 'Summit', 'Unity', 'Arabian', 'Bluewave', 'Coastal'];
+export const NAME_PREFIXES = ['Summit', 'India', 'Apex', 'Delta', 'Prime', 'Apex', 'Crescent', 'Desert', 'Falcon', 'Horizon', 'Oasis', 'Pearl', 'Royal', 'Summit', 'Unity', 'Arabian', 'Bluewave', 'Coastal'];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -42,7 +41,7 @@ export function countryFlag(name: string): string {
 }
 
 export function countryDial(name: string): string {
-  return VENDOR_COUNTRIES.find((c) => c.name === name)?.dial ?? '+971';
+  return VENDOR_COUNTRIES.find((c) => c.name === name)?.dial ?? '+91';
 }
 
 export function vendorPhone(country: string, n: number): string {
@@ -51,7 +50,7 @@ export function vendorPhone(country: string, n: number): string {
 
 /** Website domain from a name: "TechCare Solutions" gives techcaresolutions.ae for UAE firms. */
 export function domainFor(name: string, country: string): string {
-  const tld = { UAE: 'ae', Oman: 'om', Qatar: 'qa', 'Saudi Arabia': 'sa', Kuwait: 'kw', Bahrain: 'bh' }[country] ?? 'com';
+  const tld = { India: 'in', Oman: 'om', Qatar: 'qa', 'Saudi Arabia': 'sa', Kuwait: 'kw', Bahrain: 'bh' }[country] ?? 'com';
   return `${name.toLowerCase().replace(/\b(llc|co)\b/g, '').replace(/[^a-z0-9]/g, '')}.${tld}`;
 }
 

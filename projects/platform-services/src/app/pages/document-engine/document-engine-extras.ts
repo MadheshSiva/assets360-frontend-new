@@ -133,7 +133,7 @@ export class DocEngineExtras {
   protected readonly draft = signal<DocSettings>(this.copySettings());
   protected readonly settingsTried = signal(false);
   protected readonly sizeInvalid = computed(() => !(this.draft().maxSizeMb >= 1 && this.draft().maxSizeMb <= 2048));
-  protected readonly providers = ['Azure Blob Storage (UAE North)', 'Amazon S3 (me-central-1)', 'On-premise NAS'];
+  protected readonly providers = ['Azure Blob Storage (National North)', 'Amazon S3 (me-central-1)', 'On-premise NAS'];
   protected readonly retentionOptions = ['1 year', '3 years', '5 years', '7 years', '10 years', 'Forever'];
 
   private copySettings(): DocSettings {

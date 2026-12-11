@@ -7,6 +7,8 @@ const HOST = 'http://localhost';
 
 export const environment = {
   production: false,
+  /** 'mock' = the shared sample dataset (sales demo); 'api' = backend data only, empty states, no mock fallback. */
+  dataMode: 'mock' as 'mock' | 'api',
   apiUrl: `${HOST}:5039/`,
   reportsApiUrl: `${HOST}:5480/`,
 

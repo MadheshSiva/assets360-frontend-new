@@ -2,6 +2,7 @@ import { Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { SAMPLE_ASSETS, SAMPLE_VENDORS, mockOnly } from 'shared-ui';
 import {
   LucideAngularModule,
   ArrowRight,
@@ -31,6 +32,16 @@ import {
   X,
   HeartPulse,
 } from 'lucide-angular';
+
+const REL_ANCHOR = Date.UTC(2026, 9, 15);
+/** Shifts a template date so the demo data is relative to today (the template was written on REL_ANCHOR). */
+function rel(iso: string): string {
+  const t = new Date();
+  const shift = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - REL_ANCHOR) / 86_400_000);
+  const d = new Date(Date.parse(iso) + shift * 86_400_000);
+  return d.toISOString().slice(0, 10);
+}
+const GEN = mockOnly(() => SAMPLE_ASSETS.find((a) => a.typeKey === 'gen'), undefined);
 
 type StageKey =
   | 'planning'
@@ -210,22 +221,22 @@ export class AssetLifecycle {
   readonly image = 'asset-generator.svg';
 
   asset: AssetInfo = {
-    tag: 'GEN-00045',
-    name: 'Generator 250 kVA',
+    tag: GEN?.tag ?? '',
+    name: GEN?.name ?? '',
     category: 'Power Equipment',
-    typeModel: 'Caterpillar C9.3',
-    serial: 'CATC083KLB12345',
-    location: 'Main Plant - Block A',
+    typeModel: GEN ? `${GEN.manufacturer} ${GEN.model}` : '',
+    serial: GEN?.serial ?? '',
+    location: GEN ? `${GEN.siteName} - ${GEN.area}` : '',
     custodian: 'Engineering Team',
     criticality: 'Critical',
   };
 
   dates: KeyDates = {
-    purchase: '2023-01-10',
-    installation: '2023-01-25',
-    operationalSince: '2023-01-26',
-    expectedUpgrade: '2028-01-26',
-    expectedDisposal: '2033-01-26',
+    purchase: rel('2023-01-10'),
+    installation: rel('2023-01-25'),
+    operationalSince: rel('2023-01-26'),
+    expectedUpgrade: rel('2028-01-26'),
+    expectedDisposal: rel('2033-01-26'),
   };
 
   status: StatusInfo = {
@@ -234,19 +245,19 @@ export class AssetLifecycle {
     health: 85,
     utilization: 72,
     availability: 98,
-    lastMaintenance: '2024-03-12',
-    nextMaintenance: '2025-03-12',
-    lastAssessment: '2025-09-01',
-    nextAssessment: '2026-03-01',
+    lastMaintenance: rel('2024-03-12'),
+    nextMaintenance: rel('2025-03-12'),
+    lastAssessment: rel('2025-09-01'),
+    nextAssessment: rel('2026-03-01'),
   };
 
   stages: Stage[] = [
-    { key: 'planning', label: 'Planning', status: 'Completed', date: '2023-01-05', owner: 'Engineering Team', notes: 'Capacity study approved for Block A backup power.' },
-    { key: 'procurement', label: 'Procurement', status: 'Completed', date: '2023-01-10', owner: 'Procurement Team', notes: 'PO-2023-0012 raised with Cummins Arabia.' },
-    { key: 'received', label: 'Received', status: 'Completed', date: '2023-01-18', owner: 'Store Team', notes: 'GRN-2023-0145; no transit damage.' },
-    { key: 'installation', label: 'Installation', status: 'Completed', date: '2023-01-25', owner: 'Installation Team', notes: 'Installed on plinth P-04, Block A.' },
-    { key: 'commissioning', label: 'Commissioning', status: 'Completed', date: '2023-01-26', owner: 'Engineering Team', notes: 'Load bank test passed at 100% for 4 hours.' },
-    { key: 'operation', label: 'In Operation', status: 'Current', date: '2023-01-26', owner: 'Operations Team', notes: '' },
+    { key: 'planning', label: 'Planning', status: 'Completed', date: rel('2023-01-05'), owner: 'Engineering Team', notes: 'Capacity study approved for standby power.' },
+    { key: 'procurement', label: 'Procurement', status: 'Completed', date: rel('2023-01-10'), owner: 'Procurement Team', notes: 'PO-2023-0012 raised with the approved vendor.' },
+    { key: 'received', label: 'Received', status: 'Completed', date: rel('2023-01-18'), owner: 'Store Team', notes: 'GRN-2023-0145; no transit damage.' },
+    { key: 'installation', label: 'Installation', status: 'Completed', date: rel('2023-01-25'), owner: 'Installation Team', notes: 'Installed on its plinth.' },
+    { key: 'commissioning', label: 'Commissioning', status: 'Completed', date: rel('2023-01-26'), owner: 'Engineering Team', notes: 'Load bank test passed at 100% for 4 hours.' },
+    { key: 'operation', label: 'In Operation', status: 'Current', date: rel('2023-01-26'), owner: 'Operations Team', notes: '' },
     { key: 'maintenance', label: 'Maintenance', status: 'Planned', date: '', owner: 'Maintenance Team', notes: 'Planned preventive maintenance every 12 months.' },
     { key: 'upgrade', label: 'Upgrade', status: 'Planned', date: '', owner: 'Engineering Team', notes: 'Control panel upgrade planned for 2028.' },
     { key: 'decommissioning', label: 'Decommissioning', status: 'Not Started', date: '', owner: '', notes: '' },
@@ -254,28 +265,28 @@ export class AssetLifecycle {
   ];
 
   events: LifecycleEvent[] = [
-    { id: 1, date: '2023-01-05', title: 'Capacity planning approved', by: 'Engineering Team', kind: 'Procurement' },
-    { id: 2, date: '2023-01-10', title: 'Purchase order received (PO-2023-0012)', by: 'Procurement Team', kind: 'Procurement' },
-    { id: 3, date: '2023-01-18', title: 'Asset received (GRN-2023-0145)', by: 'Store Team', kind: 'Installation' },
-    { id: 4, date: '2023-01-25', title: 'Installed at Main Plant - Block A', by: 'Installation Team', kind: 'Installation' },
-    { id: 5, date: '2023-01-26', title: 'Commissioned and handed over', by: 'Engineering Team', kind: 'Installation' },
-    { id: 6, date: '2023-01-26', title: 'Put into operation', by: 'Operations Team', kind: 'Operation' },
-    { id: 7, date: '2024-03-12', title: 'Preventive maintenance completed (WO-2024-0032)', by: 'Maintenance Team', kind: 'Maintenance' },
-    { id: 8, date: '2025-08-15', title: 'Minor repair completed (WO-2025-0121)', by: 'Maintenance Team', kind: 'Repair' },
+    { id: 1, date: rel('2023-01-05'), title: 'Capacity planning approved', by: 'Engineering Team', kind: 'Procurement' },
+    { id: 2, date: rel('2023-01-10'), title: 'Purchase order received (PO-2023-0012)', by: 'Procurement Team', kind: 'Procurement' },
+    { id: 3, date: rel('2023-01-18'), title: 'Asset received (GRN-2023-0145)', by: 'Store Team', kind: 'Installation' },
+    { id: 4, date: rel('2023-01-25'), title: 'Installed on site', by: 'Installation Team', kind: 'Installation' },
+    { id: 5, date: rel('2023-01-26'), title: 'Commissioned and handed over', by: 'Engineering Team', kind: 'Installation' },
+    { id: 6, date: rel('2023-01-26'), title: 'Put into operation', by: 'Operations Team', kind: 'Operation' },
+    { id: 7, date: rel('2024-03-12'), title: 'Preventive maintenance completed (WO-2024-0032)', by: 'Maintenance Team', kind: 'Maintenance' },
+    { id: 8, date: rel('2025-08-15'), title: 'Minor repair completed (WO-2025-0121)', by: 'Maintenance Team', kind: 'Repair' },
   ];
   private nextEventId = 9;
 
   conditionHistory: ConditionPoint[] = [
-    { date: '2023-01-26', condition: 'Excellent', notes: 'Commissioning inspection' },
-    { date: '2023-07-20', condition: 'Excellent', notes: '' },
-    { date: '2024-01-18', condition: 'Good', notes: 'Minor oil seepage noted' },
-    { date: '2024-07-22', condition: 'Good', notes: '' },
-    { date: '2025-01-15', condition: 'Fair', notes: 'Alternator bearing noise; repair scheduled' },
-    { date: '2025-09-01', condition: 'Good', notes: 'After minor repair (WO-2025-0121)' },
+    { date: rel('2023-01-26'), condition: 'Excellent', notes: 'Commissioning inspection' },
+    { date: rel('2023-07-20'), condition: 'Excellent', notes: '' },
+    { date: rel('2024-01-18'), condition: 'Good', notes: 'Minor oil seepage noted' },
+    { date: rel('2024-07-22'), condition: 'Good', notes: '' },
+    { date: rel('2025-01-15'), condition: 'Fair', notes: 'Alternator bearing noise; repair scheduled' },
+    { date: rel('2025-09-01'), condition: 'Good', notes: 'After minor repair (WO-2025-0121)' },
   ];
 
   readonly financial = { acquisition: 220_000, operating: 50_000, maintenance: 45_000, upgrade: 35_000 };
-  readonly warranty = { end: '2026-01-26', provider: 'Cummins Arabia', amcEnd: '2027-01-26', amcProvider: 'Al Masaood Power' };
+  readonly warranty = { end: rel('2026-01-26'), provider: SAMPLE_VENDORS[0], amcEnd: rel('2027-01-26'), amcProvider: SAMPLE_VENDORS[2] };
   readonly maintenanceSummary = { workOrders: 12, openWorkOrders: 1, breakdowns: 2, downtimeHours: 16 };
 
   activeTab: LifecycleTab = 'overview';
@@ -519,7 +530,7 @@ export class AssetLifecycle {
       ...this.stages.map((s) => ['Stage', s.label, s.date, s.status, s.owner]),
       ...this.sortedEvents.map((e) => ['Event', e.title, e.date, e.kind, e.by]),
       ...this.sortedConditions.map((c) => ['Condition', 'Assessment', c.date, c.condition, c.notes]),
-      ...this.costRows.map((r) => ['Financial', r.label, '', this.financial[r.key], 'AED']),
+      ...this.costRows.map((r) => ['Financial', r.label, '', this.financial[r.key], 'INR']),
     ];
     const url = URL.createObjectURL(new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' }));
     const link = document.createElement('a');
@@ -626,7 +637,7 @@ export class AssetLifecycle {
     this.submitted = true;
     const d = this.eventDraft;
     if (!d.date || !d.title.trim()) return;
-    this.addEvent({ ...d, title: d.title.trim(), by: d.by.trim() || 'Rex Kumar' });
+    this.addEvent({ ...d, title: d.title.trim(), by: d.by.trim() || 'Demo Admin' });
     this.closeModal();
     this.showToast('Lifecycle event added.');
   }
@@ -653,7 +664,7 @@ export class AssetLifecycle {
     }
     const becameCurrent = d.status === 'Current' && target.status !== 'Current';
     Object.assign(target, { status: d.status, date: d.date, owner: d.owner.trim(), notes: d.notes.trim() });
-    if (becameCurrent) this.addEvent({ date: d.date, title: `Moved to ${target.label} stage`, by: 'Rex Kumar', kind: 'Stage' });
+    if (becameCurrent) this.addEvent({ date: d.date, title: `Moved to ${target.label} stage`, by: 'Demo Admin', kind: 'Stage' });
     this.closeModal();
     this.showToast(`${target.label} stage updated.`);
   }
@@ -665,7 +676,7 @@ export class AssetLifecycle {
     if (current) current.status = 'Completed';
     next.status = 'Current';
     next.date = this.todayIso;
-    this.addEvent({ date: this.todayIso, title: `Moved to ${next.label} stage`, by: 'Rex Kumar', kind: 'Stage' });
+    this.addEvent({ date: this.todayIso, title: `Moved to ${next.label} stage`, by: 'Demo Admin', kind: 'Stage' });
     this.closeModal();
     this.showToast(`${this.asset.tag} moved to ${next.label}.`);
   }

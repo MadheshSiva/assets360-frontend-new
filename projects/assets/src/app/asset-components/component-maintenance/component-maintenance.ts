@@ -1,3 +1,4 @@
+import { SAMPLE_TECHNICIANS } from 'shared-ui';
 import { Component, HostListener, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -157,7 +158,7 @@ function templatesFor(c: AssetComponent): Template[] {
   }
 }
 
-const TECHNICIANS = ['Rashid Ali', 'Hamad Lateef', 'Ramesh Kumar', 'Faisal Ahmed'];
+const TECHNICIANS = SAMPLE_TECHNICIANS;
 
 /** Deterministic sample data for a component, laid out relative to today. */
 export function buildMockMaintenance(c: AssetComponent): MaintenanceData {

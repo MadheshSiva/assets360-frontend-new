@@ -57,7 +57,7 @@ export const CATEGORY_TONE: Record<string, string> = {
 export const ITEM_TYPES: ItemType[] = ['Numeric', 'Single Select', 'Yes / No', 'Text', 'Attachment', 'Signature'];
 export const APPLICABLE_TO: ApplicableTo[] = ['Asset', 'Location', 'Project'];
 export const FREQUENCIES = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually', 'On Demand'];
-export const PEOPLE = ['Ananth S.', 'Priya M.', 'Rahul K.', 'Fatima A.', 'Omar H.', 'Rex Kumar'];
+export const PEOPLE = ['Ananth S.', 'Priya M.', 'Rahul K.', 'Fatima A.', 'Omar H.', 'Demo Admin'];
 
 type Seed = [name: string, category: string, applicableTo: ApplicableTo, items: number, version: string, status: TemplateStatus, updated: string, icon: TemplateIconKey, assignments: number, frequency: string];
 

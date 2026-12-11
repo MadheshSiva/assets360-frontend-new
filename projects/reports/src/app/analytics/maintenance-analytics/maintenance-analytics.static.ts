@@ -20,7 +20,7 @@ const DEFAULT_COMPLIANCE_TARGET = 90;
 const DEFAULT_FAILURE_HEALTH = 40;
 const DEFAULT_BACKLOG_SIZE = 10;
 const DEFAULT_TECHNICIAN_LIMIT = 10;
-/** Maintenance budget per asset per year (AED) */
+/** Maintenance budget per asset per year (INR) */
 const BUDGET_PER_ASSET_YEAR = 34_000;
 /** Default emergency cost target: share of the budget */
 const EMERGENCY_SHARE_TARGET = 0.2;
@@ -304,7 +304,7 @@ function flag(q: AnalyticsQuery, key: string): boolean {
   return v === true || String(v ?? '').toLowerCase() === 'true';
 }
 
-const money = (v: number) => `AED ${Math.round(v).toLocaleString('en-US')}`;
+const money = (v: number) => `INR ${Math.round(v).toLocaleString('en-US')}`;
 const pct = (part: number, whole: number) => (whole ? round1((part / whole) * 100) : 0);
 
 /** Scope of a query: assets in the filter, their work orders, and the period. */

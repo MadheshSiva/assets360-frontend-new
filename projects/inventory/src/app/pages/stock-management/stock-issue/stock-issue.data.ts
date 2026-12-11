@@ -74,9 +74,9 @@ export const REFERENCES: LookupOption[] = [
 export const ISSUE_TARGETS: Record<string, LookupOption[]> = {
   'Work Order': REFERENCES.filter((r) => r.value.startsWith('WO-')),
   User: [
-    { value: 'Ahmed Khan', label: 'Maintenance Technician' },
-    { value: 'Priya Nair', label: 'HVAC Engineer' },
-    { value: 'Omar Siddiqui', label: 'Electrical Supervisor' }
+    { value: 'Kabir Shah', label: 'Maintenance Technician' },
+    { value: 'Isha Verma', label: 'HVAC Engineer' },
+    { value: 'Meera Iyer', label: 'Electrical Supervisor' }
   ],
   Department: DEPARTMENTS.map((d) => ({ value: d, label: 'Department' })),
   Project: PROJECTS.map((p) => ({ value: p.split(' – ')[0], label: p.split(' – ')[1] }))
@@ -95,12 +95,12 @@ export const SEED_DOC: IssueDoc = {
   date: '2026-11-27',
   type: 'General Issue',
   reference: 'WO-001256',
-  warehouse: 'WH-01 – Dubai Central Warehouse',
+  warehouse: 'WH-01 – Central Warehouse',
   store: 'ST-02 – Spare Parts Store',
   bin: 'BIN-B01 – Mechanical',
   issueToType: 'Work Order',
   issueTo: 'WO-001256',
-  requestedBy: 'Ahmed Khan',
+  requestedBy: 'Kabir Shah',
   department: 'Maintenance',
   project: '',
   remarks: 'Issue of spare parts for chiller maintenance (WO-001256).',
@@ -114,21 +114,21 @@ export const SEED_DOC: IssueDoc = {
 
 export const ISSUE_HISTORY: IssueRecord[] = [
   {
-    no: 'SI-000783', date: '2026-11-26', type: 'Work Order Issue', reference: 'WO-001262', bin: 'BIN-B03 – HVAC', issueTo: 'Work Order · WO-001262', requestedBy: 'Priya Nair', status: 'Issued',
+    no: 'SI-000783', date: '2026-11-26', type: 'Work Order Issue', reference: 'WO-001262', bin: 'BIN-B03 – HVAC', issueTo: 'Work Order · WO-001262', requestedBy: 'Isha Verma', status: 'Issued',
     lines: [
       { code: 'SP-000186', name: 'Air Filter AF-200', spec: 'For HVAC units', uom: 'Nos', qty: 6, unitCost: 55 },
       { code: 'SP-000191', name: 'Fan Motor 0.5 HP', spec: 'For AHU / FCU', uom: 'Nos', qty: 1, unitCost: 420 }
     ]
   },
   {
-    no: 'SI-000782', date: '2026-11-25', type: 'Department Issue', reference: 'MR-000318', bin: 'BIN-C02 – PPE', issueTo: 'Department · Facilities', requestedBy: 'Omar Siddiqui', status: 'Issued',
+    no: 'SI-000782', date: '2026-11-25', type: 'Department Issue', reference: 'MR-000318', bin: 'BIN-C02 – PPE', issueTo: 'Department · Facilities', requestedBy: 'Meera Iyer', status: 'Issued',
     lines: [
       { code: 'CS-000322', name: 'Nitrile Gloves (Box)', spec: 'Powder-free, Size L (100 pcs)', uom: 'Box', qty: 10, unitCost: 18 },
       { code: 'CS-000325', name: 'Reflective Vest', spec: 'Hi-vis, Class 2', uom: 'Nos', qty: 12, unitCost: 15 }
     ]
   },
   {
-    no: 'SI-000781', date: '2026-11-24', type: 'Work Order Issue', reference: 'WO-001270', bin: 'BIN-B01 – Mechanical', issueTo: 'Work Order · WO-001270', requestedBy: 'Ahmed Khan', status: 'Issued',
+    no: 'SI-000781', date: '2026-11-24', type: 'Work Order Issue', reference: 'WO-001270', bin: 'BIN-B01 – Mechanical', issueTo: 'Work Order · WO-001270', requestedBy: 'Kabir Shah', status: 'Issued',
     lines: [
       { code: 'FL-000144', name: 'Fuel Filter FF-120', spec: 'For Diesel Engines', uom: 'Nos', qty: 2, unitCost: 42 },
       { code: 'CS-000321', name: 'Engine Oil 5L', spec: 'SAE 15W-40, 5 Liter', uom: 'Ltr', qty: 4, unitCost: 68 },

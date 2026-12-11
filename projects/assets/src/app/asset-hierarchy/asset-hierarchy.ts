@@ -177,14 +177,11 @@ export class AssetHierarchy {
   private readonly siteScope = inject(SiteScopeService);
 
   constructor(private readonly router: Router) {
-    const chiller = this.findBy((n) => n.tag === 'HVAC-00112') ?? this.root;
+    const chiller = this.findBy((n) => n.kind === 'asset' && n.type === 'Chiller') ?? this.root;
     this.selectedId = chiller.id;
-    // Match the design: open the path to the HVAC Chiller plus the neighbouring branches.
+    // Open the path to the first chiller plus each site.
     this.lineage(chiller.id).slice(0, -1).forEach((n) => this.expanded.add(n.id));
-    ['HO-BA', 'WH', 'MS'].forEach((tag) => {
-      const n = this.findBy((x) => x.tag === tag);
-      if (n) this.expanded.add(n.id);
-    });
+    this.root.children.forEach((site) => this.expanded.add(site.id));
     // New header site: a selection under another site goes back to "All Assets"
     effect(() => {
       this.siteScope.selected();
@@ -586,7 +583,7 @@ export class AssetHierarchy {
     return out;
   }
 
-  /** "Head Office / Building A / Floor 1 / HVAC System" preview of where the new node lands. */
+  /** "Riverside Plant / Production Block 1 / Zone A" preview of where the new node lands. */
   get nodePreview(): string {
     const parent = this.find(Number(this.nodeForm.parentId)) ?? this.root;
     const names = this.lineage(parent.id).slice(1).map((a) => a.name);
@@ -657,7 +654,7 @@ export class AssetHierarchy {
 
   /**
    * Registered assets (asset register) not in the hierarchy yet, as Move destinations:
-   * "HVAC Chiller (HVAC-00112) · HVAC · Chiller". Their option id is the negative register id.
+   * "HVAC Chiller 120 TR (AST-0004) · HVAC · Chiller". Their option id is the negative register id.
    */
   get registeredMoveOptions(): { id: number; label: string }[] {
     return ASSET_RECORDS.filter((a) => !this.hierarchyNodeForAsset(a))

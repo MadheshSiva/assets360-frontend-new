@@ -161,7 +161,7 @@ export class CostTrackingPage {
       const values = this.categories.map((c) => this.slice(COST_MONTHLY[c.key])[i]);
       return [`${m} ${COST_YEAR}`, ...values, sum(values)];
     });
-    downloadCsv(`maintenance-cost-${this.periodKey()}`, ['Month', ...this.categories.map((c) => `${c.name} (AED)`), 'Total (AED)'], rows);
+    downloadCsv(`maintenance-cost-${this.periodKey()}`, ['Month', ...this.categories.map((c) => `${c.name} (INR)`), 'Total (INR)'], rows);
     this.toast.show(`Exported ${rows.length} months of cost data`);
   }
 

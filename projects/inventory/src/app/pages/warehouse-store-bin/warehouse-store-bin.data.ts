@@ -45,17 +45,17 @@ export const WAREHOUSE_TYPES = ['Central Warehouse', 'Regional Warehouse', 'Sate
 export const STORE_TYPES = ['General Store', 'Spare Parts Store', 'Consumables Store', 'Chemical Store'];
 
 export const WAREHOUSES: Warehouse[] = [
-  { code: 'WH-01', name: 'Dubai Central Warehouse', location: 'Dubai, UAE', type: 'Central Warehouse', inCharge: 'Ahmed Khan', contact: '+971 50 123 4567', capacityVolume: 5000, capacityItems: 50000, status: 'Active', belowReorder: 420, outOfStock: 220 },
-  { code: 'WH-02', name: 'Abu Dhabi Warehouse', location: 'Abu Dhabi, UAE', type: 'Regional Warehouse', inCharge: 'Fatima Al Mansoori', contact: '+971 50 234 5678', capacityVolume: 3200, capacityItems: 30000, status: 'Active', belowReorder: 185, outOfStock: 64 },
-  { code: 'WH-03', name: 'Sharjah Warehouse', location: 'Sharjah, UAE', type: 'Satellite Warehouse', inCharge: 'Rahul Nair', contact: '+971 55 345 6789', capacityVolume: 1800, capacityItems: 15000, status: 'Active', belowReorder: 96, outOfStock: 38 }
+  { code: 'WH-01', name: 'Central Warehouse', location: 'Pune, India', type: 'Central Warehouse', inCharge: 'Kabir Shah', contact: '+91 50 123 4567', capacityVolume: 5000, capacityItems: 50000, status: 'Active', belowReorder: 420, outOfStock: 220 },
+  { code: 'WH-02', name: 'Riverside Plant Store', location: 'Bhiwandi, India', type: 'Regional Warehouse', inCharge: 'Neha Kulkarni', contact: '+91 50 234 5678', capacityVolume: 3200, capacityItems: 30000, status: 'Active', belowReorder: 185, outOfStock: 64 },
+  { code: 'WH-03', name: 'Tech Park Store', location: 'Bengaluru, India', type: 'Satellite Warehouse', inCharge: 'Ananya Rao', contact: '+91 55 345 6789', capacityVolume: 1800, capacityItems: 15000, status: 'Active', belowReorder: 96, outOfStock: 38 }
 ];
 
 export const STORES: Store[] = [
-  { code: 'ST-01', name: 'General Store', warehouse: 'WH-01', type: 'General Store', inCharge: 'Ahmed Khan', status: 'Active' },
+  { code: 'ST-01', name: 'General Store', warehouse: 'WH-01', type: 'General Store', inCharge: 'Kabir Shah', status: 'Active' },
   { code: 'ST-02', name: 'Spare Parts Store', warehouse: 'WH-01', type: 'Spare Parts Store', inCharge: 'Imran Siddiqui', status: 'Active' },
-  { code: 'ST-03', name: 'Consumables Store', warehouse: 'WH-02', type: 'Consumables Store', inCharge: 'Fatima Al Mansoori', status: 'Active' },
-  { code: 'ST-04', name: 'Electrical Store', warehouse: 'WH-02', type: 'Spare Parts Store', inCharge: 'Omar Haddad', status: 'Active' },
-  { code: 'ST-05', name: 'Chemical Store', warehouse: 'WH-03', type: 'Chemical Store', inCharge: 'Rahul Nair', status: 'Active' }
+  { code: 'ST-03', name: 'Consumables Store', warehouse: 'WH-02', type: 'Consumables Store', inCharge: 'Neha Kulkarni', status: 'Active' },
+  { code: 'ST-04', name: 'Electrical Store', warehouse: 'WH-02', type: 'Spare Parts Store', inCharge: 'Meera Iyer', status: 'Active' },
+  { code: 'ST-05', name: 'Chemical Store', warehouse: 'WH-03', type: 'Chemical Store', inCharge: 'Ananya Rao', status: 'Active' }
 ];
 
 export const BINS: Bin[] = [

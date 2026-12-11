@@ -44,7 +44,7 @@ export const LINKED_ASSETS = [
 ];
 
 export const statusClass = (s: string) => (s === 'Active' ? 'ok' : s === 'Expiring' ? 'warn' : 'bad');
-export const aed = (n: number) => 'AED ' + n.toLocaleString('en-US');
+export const aed = (n: number) => 'INR ' + n.toLocaleString('en-US');
 
 export interface Vendor {
   id: string; code: string; name: string; category: string; contracts: number; perf: number; status: 'Active' | 'Under Evaluation' | 'Non-Compliant';
@@ -54,7 +54,7 @@ export interface Vendor {
 }
 const v = (i: number, name: string, category: string, contracts: number, perf: number, cap: string[], extra: Partial<Vendor> = {}): Vendor => ({
   id: 'v' + i, code: 'VND-' + String(i).padStart(3, '0'), name, category, contracts, perf, status: 'Active',
-  businessType: 'Service & Maintenance', regNo: String(784000 + i * 37), vat: '10052347890000' + (i % 10), address: 'Al Quoz Industrial Area, Dubai, UAE',
+  businessType: 'Service & Maintenance', regNo: String(784000 + i * 37), vat: '10052347890000' + (i % 10), address: 'Industrial Area, Pune, India',
   website: 'www.' + name.split(' ')[0].toLowerCase() + '.ae', contact: 'Ahmed Raza', designation: 'Service Manager', phone: '+971 50 123 45' + (60 + i),
   email: 'ahmed.raza@' + name.split(' ')[0].toLowerCase() + '.ae', quality: perf + 2, onTimeResp: perf - 1, onTimeRes: perf, sla: perf - 1, capabilities: cap,
   assets: 6 + i * 2, documents: 4 + i, contacts: 2 + (i % 3), ...extra
@@ -235,7 +235,7 @@ export const RENEWAL_HISTORY = [
 export interface AutoRule { id: string; name: string; scope: string; notice: string; term: string; cap: string; active: boolean; }
 export const AUTO_RULES: AutoRule[] = [
   { id: 'r1', name: 'AMC – Standard Auto-Renew', scope: 'All AMC contracts', notice: '60 days before expiry', term: '12 months', cap: 'Up to 5% uplift', active: true },
-  { id: 'r2', name: 'Service Contract – Auto-Renew', scope: 'Service contracts < AED 100,000', notice: '45 days before expiry', term: '12 months', cap: 'Up to 3% uplift', active: true },
+  { id: 'r2', name: 'Service Contract – Auto-Renew', scope: 'Service contracts < INR 100,000', notice: '45 days before expiry', term: '12 months', cap: 'Up to 3% uplift', active: true },
   { id: 'r3', name: 'Critical Assets – Manual Review', scope: 'Criticality: High', notice: '90 days before expiry', term: 'Manual', cap: 'No auto-approval', active: false },
   { id: 'r4', name: 'Warranty – Extension Alert', scope: 'All warranties', notice: '30 days before expiry', term: 'Alert only', cap: '—', active: true }
 ];

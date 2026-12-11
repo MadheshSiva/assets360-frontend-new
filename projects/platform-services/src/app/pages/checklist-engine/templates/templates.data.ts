@@ -19,20 +19,20 @@ export const STATUSES = ['Active', 'Draft', 'Inactive'] as const;
 
 /** Where templates are assigned (Usage tab) */
 export const USAGE_TARGETS = [
-  { name: 'Air Compressor AC-01', site: 'Abu Dhabi Plant' },
-  { name: 'Air Compressor AC-02', site: 'Abu Dhabi Plant' },
-  { name: 'Dubai Head Office – Level 3', site: 'Dubai Head Office' },
-  { name: 'Jebel Ali Warehouse – Zone B', site: 'Jebel Ali Warehouse' },
-  { name: 'Sharjah Depot – Workshop', site: 'Sharjah Depot' },
-  { name: 'Chiller CH-04', site: 'Dubai Head Office' },
-  { name: 'Fire Pump FP-02', site: 'Al Ain Site' },
-  { name: 'RAK Facility – Utility Block', site: 'Ras Al Khaimah Facility' }
+  { name: 'Air Compressor AC-01', site: 'Riverside Plant' },
+  { name: 'Air Compressor AC-02', site: 'Riverside Plant' },
+  { name: 'Tech Park Office – Level 3', site: 'Tech Park Office' },
+  { name: 'Central Warehouse – Zone B', site: 'Central Warehouse' },
+  { name: 'Central Warehouse – Workshop', site: 'Central Warehouse' },
+  { name: 'Chiller CH-04', site: 'Tech Park Office' },
+  { name: 'Fire Pump FP-02', site: 'Central Warehouse' },
+  { name: 'Riverside – Utility Block', site: 'Riverside Plant' }
 ];
 
 export interface IoJob { file: string; direction: 'Import' | 'Export'; rows: number; at: string; by: string; status: 'Completed' | 'Failed'; }
 
 export const IO_JOBS: IoJob[] = [
-  { file: 'checklist_templates_nov.csv', direction: 'Export', rows: 36, at: '2026-11-27T09:12', by: 'Rex Kumar', status: 'Completed' },
+  { file: 'checklist_templates_nov.csv', direction: 'Export', rows: 36, at: '2026-11-27T09:12', by: 'Demo Admin', status: 'Completed' },
   { file: 'hse_templates_v2.csv', direction: 'Import', rows: 4, at: '2026-11-20T15:40', by: 'Priya M.', status: 'Completed' },
   { file: 'legacy_cmms_templates.csv', direction: 'Import', rows: 0, at: '2026-11-12T11:05', by: 'Omar H.', status: 'Failed' }
 ];

@@ -139,7 +139,7 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   layers: MapLayers = { assets: true, devices: true, gateways: true, geofences: true };
   satellite = true;
   drawMap: Leaflet.Map | null = null;
-  selectedId = 'FL-008';
+  selectedId = 'AST-0012';
   tab: Tab = 'live';
   show: Record<Metric, boolean> = { temp: true, vib: true, battery: false };
   hoverIdx: number | null = null;
@@ -169,13 +169,13 @@ export class TrackingTelemetry implements AfterViewInit, OnDestroy {
   constructor() {
     // the forklift's temperature alert sits on the chart at the most recent 02:14; keep the alert and history in step
     const spike = spikeMinsAgo(new Date());
-    const fl = ASSETS.find((a) => a.id === 'FL-008');
+    const fl = ASSETS.find((a) => a.id === 'AST-0012');
     if (fl) {
       fl.alerts.forEach((x) => (x.minsAgo = spike));
       fl.history.forEach((h) => h.text.startsWith('High temperature') && (h.minsAgo = spike));
     }
     for (const a of ASSETS) {
-      this.ago[a.id] = a.silentMins ? a.silentMins * 60 : a.id === 'FL-008' ? 10 : 5 + (a.id.length * 7) % 40;
+      this.ago[a.id] = a.silentMins ? a.silentMins * 60 : a.id === 'AST-0012' ? 10 : 5 + (a.id.length * 7) % 40;
       this.spark[a.id] = {
         temp: a.live.temp === null ? [] : sparkSeed(a.id, 'temp', a.live.temp),
         vib: a.live.vib === null ? [] : sparkSeed(a.id, 'vib', a.live.vib),

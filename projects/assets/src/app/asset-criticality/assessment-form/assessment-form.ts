@@ -126,7 +126,7 @@ export class CriticalityAssessmentForm implements OnDestroy {
 
   constructor() {
     const user = this.auth.getUser();
-    this.actor = { name: user?.userName || 'Rex Kumar', role: user?.roleName || 'Administrator' };
+    this.actor = { name: user?.userName || 'Demo Admin', role: user?.roleName || 'Administrator' };
     const q = inject(ActivatedRoute).snapshot.queryParamMap;
     const id = q.get('id');
     const from = id ? this.api.assessment(id) : null;
@@ -470,7 +470,7 @@ export class CriticalityAssessmentForm implements OnDestroy {
 
 function blankRisk(): CriticalityRiskInfo {
   return {
-    failureConsequences: '', alternativeAvailable: '', downtimeHours: null, financialLoss: null, currency: 'AED',
+    failureConsequences: '', alternativeAvailable: '', downtimeHours: null, financialLoss: null, currency: 'INR',
     safetyEnvConsequences: '', documents: [], riskReference: '', nextReviewDate: '', remarks: '',
   };
 }

@@ -34,7 +34,7 @@
               <div><h2>1. Basic Information</h2><p>Provide the key details for this audit.</p></div>
             </div>
             <div class="grid3">
-              <label class="field"><span class="field-label">Audit Name <em>*</em></span><input class="control" [(ngModel)]="d.name" placeholder="e.g. Q4 Asset Audit - Main Plant" /></label>
+              <label class="field"><span class="field-label">Audit Name <em>*</em></span><input class="control" [(ngModel)]="d.name" placeholder="e.g. Q4 Asset Audit - Riverside Plant" /></label>
               <label class="field"><span class="field-label">Audit Type <em>*</em></span>
                 <select class="control" [(ngModel)]="d.type"><option value="" disabled>Select audit type</option><option *ngFor="let t of types" [value]="t">{{ t }}</option></select>
               </label>
@@ -76,8 +76,8 @@
               <span class="muted">{{ d.tags.length }} asset{{ d.tags.length === 1 ? '' : 's' }} picked</span>
             </div>
             <div *ngIf="d.selection === 'range'" class="sel-extra">
-              <label class="field"><span class="field-label">From Tag</span><input class="control" [(ngModel)]="d.rangeFrom" placeholder="e.g. GEN-00001" /></label>
-              <label class="field"><span class="field-label">To Tag</span><input class="control" [(ngModel)]="d.rangeTo" placeholder="e.g. GEN-00100" /></label>
+              <label class="field"><span class="field-label">From Tag</span><input class="control" [(ngModel)]="d.rangeFrom" placeholder="e.g. AST-0001" /></label>
+              <label class="field"><span class="field-label">To Tag</span><input class="control" [(ngModel)]="d.rangeTo" placeholder="e.g. AST-0060" /></label>
             </div>
             <div *ngIf="d.selection === 'filter'" class="sel-extra">
               <label class="field"><span class="field-label">Asset Status</span>

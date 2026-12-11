@@ -184,8 +184,8 @@ const SEED_REPORTS: StandardReportDto[] = [
   { reportId: 'SR-1008', reportName: 'IoT Device Health', description: 'Offline devices, battery levels and signal quality.', category: 'Tracking & IoT', reportType: 'Device Health', frequency: 'Daily', status: 'Scheduled', createdBy: 'sneha.reddy@assets360.com', reportPeriodFrom: daysFromToday(-1, '00:00'), reportPeriodTo: daysFromToday(-1, '23:59'), generatedOn: daysFromToday(0, '05:00'), nextScheduledOn: daysFromToday(1, '05:00'), createdAt: daysFromToday(-15), updatedAt: daysFromToday(0), schedule: { frequency: 'Daily', days: [], time: '05:00', format: 'CSV', recipients: ['iot.ops@assets360.com'] } },
   { reportId: 'SR-1009', reportName: 'Asset Movement Log', description: 'Tag readings and zone changes for tracked assets.', category: 'Movement & Custody', reportType: MOVEMENT_TYPE, frequency: 'Weekly', status: 'Ready', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-7, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '18:00'), nextScheduledOn: daysFromToday(6, '18:00'), createdAt: daysFromToday(-25), updatedAt: daysFromToday(-1) },
   { reportId: 'SR-1010', reportName: 'Warranty Expiry Summary', description: 'Contracts and warranties ending this quarter.', category: 'Contracts & Warranty', reportType: 'Warranties', frequency: 'On demand', status: 'Ready', createdBy: 'priya.sharma@assets360.com', reportPeriodFrom: daysFromToday(-14, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-1, '16:20'), createdAt: daysFromToday(-10), updatedAt: daysFromToday(-1) },
-  { reportId: 'SR-1011', reportName: 'Warehouse Zone Movements', description: 'Asset movements between zones at Jebel Ali Warehouse.', category: 'Tracking & IoT', reportType: MOVEMENT_TYPE, frequency: 'Daily', status: 'Ready', createdBy: 'sneha.reddy@assets360.com', reportPeriodFrom: daysFromToday(-2, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(0, '07:00'), nextScheduledOn: daysFromToday(1, '07:00'), createdAt: daysFromToday(-12), updatedAt: daysFromToday(0) },
-  { reportId: 'SR-1012', reportName: 'High-Value Asset Trail', description: 'Movement trail of IT and medical equipment above AED 50K.', category: 'Assets', reportType: MOVEMENT_TYPE, frequency: 'Monthly', status: 'Needs review', createdBy: 'arjun.menon@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-2, '11:40'), reviewDueOn: daysFromToday(2, '00:00'), createdAt: daysFromToday(-70), updatedAt: daysFromToday(-2) },
+  { reportId: 'SR-1011', reportName: 'Warehouse Zone Movements', description: 'Asset movements between zones at Central Warehouse.', category: 'Tracking & IoT', reportType: MOVEMENT_TYPE, frequency: 'Daily', status: 'Ready', createdBy: 'sneha.reddy@assets360.com', reportPeriodFrom: daysFromToday(-2, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(0, '07:00'), nextScheduledOn: daysFromToday(1, '07:00'), createdAt: daysFromToday(-12), updatedAt: daysFromToday(0) },
+  { reportId: 'SR-1012', reportName: 'High-Value Asset Trail', description: 'Movement trail of IT and medical equipment above INR 50K.', category: 'Assets', reportType: MOVEMENT_TYPE, frequency: 'Monthly', status: 'Needs review', createdBy: 'arjun.menon@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), generatedOn: daysFromToday(-2, '11:40'), reviewDueOn: daysFromToday(2, '00:00'), createdAt: daysFromToday(-70), updatedAt: daysFromToday(-2) },
   { reportId: 'SR-1013', reportName: 'Breakdown & Reliability', description: 'Breakdowns, downtime, MTBF and MTTR by asset class.', category: 'Maintenance', reportType: 'Work Orders', frequency: 'Monthly', status: 'Draft', createdBy: 'rahul.verma@assets360.com', reportPeriodFrom: daysFromToday(-30, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), createdAt: daysFromToday(-4), updatedAt: daysFromToday(-4) },
   { reportId: 'SR-1014', reportName: 'Custody Check-out Register', description: 'Assets checked out to staff, with return dates.', category: 'Movement & Custody', reportType: MOVEMENT_TYPE, frequency: 'On demand', status: 'Draft', createdBy: 'meera.pillai@assets360.com', reportPeriodFrom: daysFromToday(-14, '00:00'), reportPeriodTo: daysFromToday(0, '23:59'), createdAt: daysFromToday(-3), updatedAt: daysFromToday(-3) }
 ];
@@ -193,14 +193,14 @@ const SEED_REPORTS: StandardReportDto[] = [
 // ----- Asset Movement readings -----
 
 const TAGGED_ASSETS = [
-  { assetId: 'AST-DXB-0101', reg: 'REG-24-0101', name: 'Dell Latitude 7440', category: 'IT Equipment', sub: 'Laptops' },
-  { assetId: 'AST-DXB-0108', reg: 'REG-24-0108', name: 'Forklift 3T F-12', category: 'Vehicles', sub: 'Material Handling' },
-  { assetId: 'AST-JAW-0115', reg: 'REG-23-0115', name: 'Pallet Jack PJ-04', category: 'Machinery', sub: 'Material Handling' },
-  { assetId: 'AST-JAW-0122', reg: 'REG-23-0122', name: 'Reach Truck RT-02', category: 'Vehicles', sub: 'Material Handling' },
-  { assetId: 'AST-SHJ-0129', reg: 'REG-22-0129', name: 'Portable Ultrasound', category: 'Medical Equipment', sub: 'Diagnostics' },
-  { assetId: 'AST-AUH-0136', reg: 'REG-24-0136', name: 'Projector Epson EB-L', category: 'IT Equipment', sub: 'AV Equipment' },
-  { assetId: 'AST-DXB-0143', reg: 'REG-21-0143', name: 'Gas Detector Kit G-3', category: 'Safety & PPE', sub: 'Detection' },
-  { assetId: 'AST-JAW-0150', reg: 'REG-24-0150', name: 'Scissor Lift SL-08', category: 'Machinery', sub: 'Access Equipment' },
+  { assetId: 'AST-S03-0101', reg: 'REG-24-0101', name: 'Dell Latitude 7440', category: 'IT Equipment', sub: 'Laptops' },
+  { assetId: 'AST-S03-0108', reg: 'REG-24-0108', name: 'Forklift 3T F-12', category: 'Vehicles', sub: 'Material Handling' },
+  { assetId: 'AST-S02-0115', reg: 'REG-23-0115', name: 'Pallet Jack PJ-04', category: 'Machinery', sub: 'Material Handling' },
+  { assetId: 'AST-S02-0122', reg: 'REG-23-0122', name: 'Reach Truck RT-02', category: 'Vehicles', sub: 'Material Handling' },
+  { assetId: 'AST-S02-0129', reg: 'REG-22-0129', name: 'Portable Ultrasound', category: 'Medical Equipment', sub: 'Diagnostics' },
+  { assetId: 'AST-S03-0136', reg: 'REG-24-0136', name: 'Projector Epson EB-L', category: 'IT Equipment', sub: 'AV Equipment' },
+  { assetId: 'AST-S03-0143', reg: 'REG-21-0143', name: 'Gas Detector Kit G-3', category: 'Safety & PPE', sub: 'Detection' },
+  { assetId: 'AST-S02-0150', reg: 'REG-24-0150', name: 'Scissor Lift SL-08', category: 'Machinery', sub: 'Access Equipment' },
   { assetId: null, reg: null, name: null, category: null, sub: null }
 ];
 
@@ -241,7 +241,7 @@ function movementData(report: StandardReport): { totalRecords: number; truncated
       const zone = ZONES[Math.floor(noise(k, 3) * ZONES.length)];
       const minutes = Math.floor(((i + noise(k, 4)) / count) * 24 * 60);
       const local = `${date} ${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}:${pad(Math.floor(noise(k, 5) * 60))}`;
-      // Asia/Dubai is UTC+4
+      // Asia/Kolkata is UTC+4
       const utc = new Date(Date.parse(`${local.replace(' ', 'T')}Z`) - 4 * 3_600_000).toISOString();
       if (kept < MAX_RECORDS) {
         records.push({

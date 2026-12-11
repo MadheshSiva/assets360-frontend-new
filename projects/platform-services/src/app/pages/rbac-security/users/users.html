@@ -237,7 +237,7 @@
           @if (tried && errors().fullName) { <span class="field-error">{{ errors().fullName }}</span> }
         </label>
         <label class="field span-2"><span class="field-label">Email <span class="req">*</span></span>
-          <input class="control" type="email" [(ngModel)]="form.email" placeholder="name@dcs.ae" [class.invalid]="tried && errors().email" />
+          <input class="control" type="email" [(ngModel)]="form.email" placeholder="name@example.com" [class.invalid]="tried && errors().email" />
           @if (tried && errors().email) { <span class="field-error">{{ errors().email }}</span> }
         </label>
         <label class="field"><span class="field-label">Department <span class="req">*</span></span>
@@ -255,7 +255,7 @@
           @if (tried && errors().role) { <span class="field-error">{{ errors().role }}</span> }
         </label>
         <label class="field"><span class="field-label">Designation</span><input class="control" [(ngModel)]="form.designation" /></label>
-        <label class="field"><span class="field-label">Mobile</span><input class="control" type="tel" [(ngModel)]="form.mobile" placeholder="+971 5X XXX XXXX" /></label>
+        <label class="field"><span class="field-label">Mobile</span><input class="control" type="tel" [(ngModel)]="form.mobile" placeholder="+91 5X XXX XXXX" /></label>
         <label class="field span-2"><span class="field-label">Time Zone</span>
           <select class="control" [(ngModel)]="form.timeZone">@for (z of timeZones; track z) { <option [value]="z">{{ z }}</option> }</select>
         </label>

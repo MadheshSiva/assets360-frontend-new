@@ -13,7 +13,7 @@ import { AUTO_NUMBERING_FIGURES, BUILDER_TOKENS, MORE_TOKENS, PAGE_SIZES } from 
 type RuleForm = Omit<NumberingRule, 'id'>;
 
 const BLANK_RULE: RuleForm = {
-  name: '', module: '', format: 'WO-{SITE}-{####}', current: 0, start: 1, padding: 6, reset: 'Yearly', scope: 'By Site', status: 'Active', site: 'DXB'
+  name: '', module: '', format: 'WO-{SITE}-{####}', current: 0, start: 1, padding: 6, reset: 'Yearly', scope: 'By Site', status: 'Active', site: 'S03'
 };
 
 @Component({
@@ -266,7 +266,7 @@ function addCode(format: string, code: string, warn: (m: string) => void): strin
   return insertToken(format, code);
 }
 
-/** "WO-DXB-000001, WO-DXB-000002, …, WO-DXB-999999" */
+/** "WO-S03-000001, WO-S03-000002, …, WO-S03-999999" */
 function exampleOutput(r: Pick<NumberingRule, 'format' | 'start' | 'padding' | 'site'>): string {
   const at = (n: number) => nextNumber({ ...r, current: n - 1 });
   const start = Math.max(0, Number(r.start) || 0);

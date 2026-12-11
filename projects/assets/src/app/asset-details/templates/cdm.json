@@ -1,5 +1,5 @@
 {
-  "tag": "CCTV-00234",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
@@ -17,7 +17,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-02-20T10:15",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 629146,
           "note": "Initial upload"
         }
@@ -25,7 +25,7 @@
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -43,7 +43,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-02-22T11:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 1258291,
           "note": "Initial upload"
         }
@@ -51,7 +51,7 @@
       "pages": 2,
       "issuer": "SecureVision Systems",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -77,7 +77,7 @@
       "pages": 2,
       "issuer": "SecureVision Systems",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -103,7 +103,7 @@
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the CCTV camera at Building A - Ground Floor.",
+      "description": "Installation report for the CCTV camera at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -155,7 +155,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,10 +163,10 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Hikvision DS-2CD2143.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Hikvision"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -174,7 +174,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-03-08T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
@@ -190,10 +190,10 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the DS-2CD2143.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Hikvision"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -201,14 +201,14 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-03-08T14:35",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 1048576,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
       "issuer": "HIKVISION",
-      "coverTitle": "DS-2CD2143",
+      "coverTitle": "{{model}}",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
@@ -227,7 +227,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-03-08T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -254,7 +254,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-03-08T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
@@ -288,7 +288,7 @@
       "pages": 2,
       "issuer": "HIKVISION",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -307,7 +307,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2026-03-08T15:10",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 419430,
           "note": "Initial upload"
         }
@@ -315,7 +315,7 @@
       "pages": 10,
       "issuer": "SecureVision Systems",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -341,7 +341,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -367,7 +367,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -394,7 +394,7 @@
       "pages": 2,
       "issuer": "SIRA",
       "coverTitle": "COMPLIANCE",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -402,7 +402,7 @@
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the CCTV camera at Building A - Ground Floor.",
+      "description": "Photo of the CCTV camera at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -412,7 +412,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2023-03-08T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -420,7 +420,7 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
@@ -438,7 +438,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -456,7 +456,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "CCTV-00234 · CCTV Camera - Dome",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -465,16 +465,16 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the CCTV camera at Building A - Ground Floor.",
+      "description": "Full view of the CCTV camera at {{location}}.",
       "type": "Asset Overview",
       "tags": [
         "CCTV",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2023-03-08T09:00",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_FullView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
       "size": 1914232,
       "width": 4032,
       "height": 3024,
@@ -483,7 +483,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-03-08T09:00"
         }
       ]
@@ -497,10 +497,10 @@
         "Mounting",
         "Cabling"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2023-03-08T10:07",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_Mounting.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Mounting.jpg",
       "size": 1588800,
       "width": 4032,
       "height": 3024,
@@ -509,7 +509,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-03-08T10:07"
         }
       ]
@@ -522,10 +522,10 @@
       "tags": [
         "Live View"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2023-03-08T11:14",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_LiveView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LiveView.jpg",
       "size": 1587818,
       "width": 4032,
       "height": 3024,
@@ -534,7 +534,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-03-08T11:14"
         }
       ]
@@ -546,21 +546,21 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Hikvision"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2023-03-08T12:21",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_NamePlate.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
       "size": 1767692,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-CCTV-00234.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2023-03-08T12:21"
         }
       ]
@@ -568,7 +568,7 @@
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "CCTV Camera - Dome in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
         "CCTV",
@@ -576,8 +576,8 @@
       ],
       "uploadedBy": "Installation Team",
       "uploadedAt": "2023-03-07T13:28",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_Installed.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
       "size": 2804346,
       "width": 4032,
       "height": 3024,
@@ -603,8 +603,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2025-03-08T14:35",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_Inspection2025.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
       "size": 2103445,
       "width": 4032,
       "height": 3024,
@@ -629,8 +629,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-03-08T15:42",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_Inspection2026.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
       "size": 1611346,
       "width": 4032,
       "height": 3024,
@@ -655,8 +655,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-09-08T09:49",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_LensCleaning.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LensCleaning.jpg",
       "size": 1921606,
       "width": 4032,
       "height": 3024,
@@ -679,10 +679,10 @@
         "CCTV",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T10:56",
-      "location": "Building A - Ground Floor",
-      "fileName": "CCTV-00234_LatestView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
       "size": 2491835,
       "width": 4032,
       "height": 3024,
@@ -691,7 +691,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T10:56"
         }
       ]
@@ -717,7 +717,7 @@
       "runningHours": 31168,
       "lastStart": "2026-10-13T07:45",
       "lastStop": "",
-      "location": "Building A - Ground Floor",
+      "location": "{{location}}",
       "controlledBy": "VMS (Video Management)",
       "remarks": "Running normally."
     },
@@ -987,50 +987,50 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-BUILDINGAGRO",
-        "name": "Building A - Ground Floor",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Building A - Ground Floor",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "NVR-00234",
+        "tag": "NVR-{{num}}",
         "name": "Network Video Recorder",
         "category": "Security",
-        "location": "Building A - Ground Floor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Server"
       },
       {
-        "tag": "POE-00234",
+        "tag": "POE-{{num}}",
         "name": "PoE Switch",
         "category": "IT Equipment",
-        "location": "Building A - Ground Floor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Server"
       },
       {
-        "tag": "LNS-00234-01",
+        "tag": "LNS-{{num}}-01",
         "name": "Lens Module",
         "category": "Security Component",
-        "location": "Building A - Ground Floor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cctv"
       },
       {
-        "tag": "HSG-00234-02",
+        "tag": "HSG-{{num}}-02",
         "name": "Dome Housing",
         "category": "Security Component",
-        "location": "Building A - Ground Floor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Box"
       },
       {
-        "tag": "MNT-00234-03",
+        "tag": "MNT-{{num}}-03",
         "name": "Ceiling Mount",
         "category": "Security Component",
-        "location": "Building A - Ground Floor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Box"
       }
@@ -1038,19 +1038,19 @@
     "links": [
       {
         "id": 1,
-        "tag": "LOC-BUILDINGAGRO",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
         "since": "2023-03-07",
         "to": "",
         "status": "Active",
-        "description": "CCTV Camera - Dome is installed at Building A - Ground Floor.",
-        "reference": "Site Layout - Building A",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "NVR-00234",
+        "tag": "NVR-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
         "since": "2023-03-07",
@@ -1062,7 +1062,7 @@
       },
       {
         "id": 3,
-        "tag": "POE-00234",
+        "tag": "POE-{{num}}",
         "type": "Supporting Asset",
         "direction": "Child",
         "since": "2023-03-07",
@@ -1074,7 +1074,7 @@
       },
       {
         "id": 4,
-        "tag": "LNS-00234-01",
+        "tag": "LNS-{{num}}-01",
         "type": "Component",
         "direction": "Child",
         "since": "2023-03-07",
@@ -1086,7 +1086,7 @@
       },
       {
         "id": 5,
-        "tag": "HSG-00234-02",
+        "tag": "HSG-{{num}}-02",
         "type": "Component",
         "direction": "Child",
         "since": "2023-03-07",
@@ -1098,7 +1098,7 @@
       },
       {
         "id": 6,
-        "tag": "CCTV-00241",
+        "tag": "{{rel:cbl:tag}}",
         "type": "Connected Asset",
         "direction": "Sibling",
         "since": "2023-09-18",
@@ -1116,7 +1116,7 @@
     "assessmentDate": "2026-07-10",
     "validUntil": "2027-07-10",
     "nextReview": "2027-01-10",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "approvedBy": "Security Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
@@ -1170,8 +1170,8 @@
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 100,
-      "currency": "AED",
+      "downtimeCostPerHour": 2000,
+      "currency": "INR",
       "mttrHours": 4,
       "redundancy": "Overlapping camera coverage",
       "spares": "Spare camera in stock",
@@ -1213,7 +1213,7 @@
         "level": "Medium",
         "likelihood": 2,
         "consequence": 3,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "Security Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1233,7 +1233,7 @@
         "level": "Medium",
         "likelihood": 2,
         "consequence": 3,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "Security Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1255,7 +1255,7 @@
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
     "remarks": "Asset in good health; no action needed.",
     "breakdown": [
@@ -1297,7 +1297,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-09-01",
@@ -1305,7 +1305,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "After maintenance",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
@@ -1313,7 +1313,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
@@ -1321,7 +1321,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
@@ -1329,7 +1329,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
@@ -1337,7 +1337,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
@@ -1345,7 +1345,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-03-01",
@@ -1353,7 +1353,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-02-01",
@@ -1361,7 +1361,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Performance improved",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
@@ -1369,7 +1369,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-12-01",
@@ -1377,7 +1377,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-11-01",
@@ -1385,7 +1385,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [

@@ -220,14 +220,14 @@ const SEEDS: Seed[] = [
     description: 'Work orders, preventive maintenance and inspections for the maintenance crews.',
     roles: ['Maintenance Lead', 'Field Technician'], levels: { Dashboard: 'read', Assets: 'read', Maintenance: 'full', Inspection: 'full', Inventory: 'limited', 'Reports & Analytics': 'read' },
     scopes: { Maintenance: 'Assigned Locations', Inspection: 'Assigned Teams', Inventory: 'Selected Locations' },
-    dataScope: 'Assigned Teams', landing: 'Maintenance', timeout: 120, mfa: false, updated: '2024-04-02T14:05:00', by: 'Omar Hassan'
+    dataScope: 'Assigned Teams', landing: 'Maintenance', timeout: 120, mfa: false, updated: '2024-04-02T14:05:00', by: 'Rohan Desai'
   },
   {
     name: 'Inventory Team', code: 'INV-TEAM-001', type: 'Team', icon: 'box', tone: 'green', users: 18,
     description: 'Stores, stock movements and cycle counts.',
     roles: ['Inventory Manager', 'Storekeeper'], levels: { Dashboard: 'read', Assets: 'read', Inventory: 'full', 'Movement & Custody': 'limited', 'Reports & Analytics': 'read' },
     scopes: { Inventory: 'Selected Locations' },
-    dataScope: 'Assigned Locations', landing: 'Inventory', timeout: 120, mfa: false, updated: '2024-04-18T11:40:00', by: 'Aisha Rahman'
+    dataScope: 'Assigned Locations', landing: 'Inventory', timeout: 120, mfa: false, updated: '2024-04-18T11:40:00', by: 'Isha Verma'
   },
   {
     name: 'Compliance Team', code: 'CMP-TEAM-001', type: 'Team', icon: 'shield', tone: 'pink', users: 14,
@@ -259,7 +259,7 @@ const SEEDS: Seed[] = [
     description: 'Mobile access to assigned work orders and inspections.',
     roles: ['Field Technician'], levels: { Dashboard: 'read', Assets: 'read', Maintenance: 'limited', Inspection: 'limited' },
     scopes: { Maintenance: 'Assigned Teams', Inspection: 'Assigned Teams' },
-    dataScope: 'Own Records', landing: 'Maintenance', timeout: 240, mfa: false, updated: '2024-08-14T07:45:00', by: 'Omar Hassan'
+    dataScope: 'Own Records', landing: 'Maintenance', timeout: 240, mfa: false, updated: '2024-08-14T07:45:00', by: 'Rohan Desai'
   },
   {
     name: 'Contractor Access', code: 'CNTR-USR-001', type: 'User', icon: 'badge', tone: 'pink', users: 9,
@@ -272,14 +272,14 @@ const SEEDS: Seed[] = [
     name: 'Auditor Access', code: 'AUD-USR-001', type: 'User', icon: 'search', tone: 'purple', users: 6,
     description: 'Named internal and external auditors with read access to registers and reports.',
     roles: ['Auditor'], levels: { Dashboard: 'read', Assets: 'read', Inventory: 'read', 'Audit & Compliance': 'read', Financial: 'read', 'Reports & Analytics': 'read' },
-    dataScope: 'All Data', landing: 'Audit & Compliance', timeout: 60, mfa: true, updated: '2024-10-01T09:30:00', by: 'Fatima Noor'
+    dataScope: 'All Data', landing: 'Audit & Compliance', timeout: 60, mfa: true, updated: '2024-10-01T09:30:00', by: 'Neha Kulkarni'
   },
   {
     name: 'Site Supervisors', code: 'SITE-SUP-001', type: 'Role', icon: 'building', tone: 'green', users: 17,
     description: 'Site-level oversight of assets, custody and maintenance.',
     roles: ['Operations Manager', 'Security Officer'], levels: { Dashboard: 'read', Assets: 'limited', 'Movement & Custody': 'full', Maintenance: 'limited', Inspection: 'read', 'Reports & Analytics': 'read' },
     scopes: { 'Movement & Custody': 'Assigned Locations' },
-    dataScope: 'Assigned Locations', landing: 'Dashboard', timeout: 120, mfa: false, updated: '2024-11-12T15:10:00', by: 'Mohammed Ali'
+    dataScope: 'Assigned Locations', landing: 'Dashboard', timeout: 120, mfa: false, updated: '2024-11-12T15:10:00', by: 'Vikram Joshi'
   }
 ];
 

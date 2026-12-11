@@ -22,13 +22,13 @@ export interface ModuleConfig {
 
 export const MODULE_GROUPS = ['Maintenance', 'Assets', 'Inspection', 'Inventory', 'Operations', 'Procurement', 'Service Desk', 'Security', 'Financial', 'People', 'Quality', 'Documents'];
 
-const m = (id: number, module: string, group: string, icon: LucideIconData, format: string, current: number, padding: number, reset: ResetPolicy, status: ModuleStatus = 'Active', site = 'DXB'): ModuleConfig =>
+const m = (id: number, module: string, group: string, icon: LucideIconData, format: string, current: number, padding: number, reset: ResetPolicy, status: ModuleStatus = 'Active', site = 'S03'): ModuleConfig =>
   ({ id, module, group, icon, format, current, padding, reset, status, site });
 
 export const MODULE_CONFIGS: ModuleConfig[] = [
   m(1, 'Work Order (Maintenance)', 'Maintenance', Wrench, 'WO-{SITE}-{YYYY}-{#####}', 4561, 6, 'Yearly'),
   m(2, 'Asset Registration', 'Assets', Box, 'AST-{YYYY}-{####}', 872, 6, 'Yearly'),
-  m(3, 'Inspection', 'Inspection', ClipboardCheck, 'INSP-{SITE}-{#####}', 397, 6, 'Yearly', 'Active', 'AUH'),
+  m(3, 'Inspection', 'Inspection', ClipboardCheck, 'INSP-{SITE}-{#####}', 397, 6, 'Yearly', 'Active', 'S03'),
   m(4, 'Inventory Issue', 'Inventory', Package, 'ISS-{WH}-{#####}', 7520, 6, 'Yearly', 'Active', 'MA1'),
   m(5, 'Job Order (WIP)', 'Operations', Factory, 'JOB-{YYYY}-{#####}', 244, 6, 'Yearly'),
   m(6, 'Purchase Order', 'Procurement', ShoppingCart, 'PO-{YYYY}-{#####}', 1872, 6, 'Yearly'),

@@ -117,10 +117,10 @@ export function initialStockStatuses(): StockStatusRecord[] {
 
 // [code, name, location, manager, city, emirate]
 const WAREHOUSES: [string, string, string, string, string, string][] = [
-  ['WH-001', 'Main Warehouse', 'Dubai - HQ', 'EMP005', 'Dubai', 'Dubai'],
-  ['WH-002', 'Spare Parts Warehouse', 'Jebel Ali', 'EMP001', 'Dubai', 'Dubai'],
-  ['WH-003', 'Maintenance Warehouse', 'Abu Dhabi', 'EMP004', 'Abu Dhabi', 'Abu Dhabi'],
-  ['WH-004', 'Project Site Warehouse', 'Sharjah', 'EMP007', 'Sharjah', 'Sharjah']
+  ['WH-001', 'Main Warehouse', 'Pune - HQ', 'EMP005', 'Pune', 'Pune'],
+  ['WH-002', 'Spare Parts Warehouse', 'Bhiwandi', 'EMP001', 'Pune', 'Pune'],
+  ['WH-003', 'Maintenance Warehouse', 'Bengaluru', 'EMP004', 'Bengaluru', 'Bengaluru'],
+  ['WH-004', 'Project Site Warehouse', 'Bhiwandi', 'EMP007', 'Bhiwandi', 'Bhiwandi']
 ];
 
 export function initialWarehouses(): WarehouseRecord[] {
@@ -131,9 +131,9 @@ export function initialWarehouses(): WarehouseRecord[] {
     managerId,
     description: `${name} at ${location}.`,
     status: 'Active',
-    address: { line1: `Plot ${100 + i * 17}, Industrial Area`, city, state, postalCode: '', country: 'UAE' },
-    phone: `+971 4 ${300 + i * 11} ${4000 + i * 123}`,
-    email: `${name.toLowerCase().split(' ')[0]}.wh@dcs.ae`,
+    address: { line1: `Plot ${100 + i * 17}, Industrial Area`, city, state, postalCode: '', country: 'India' },
+    phone: `+91 4 ${300 + i * 11} ${4000 + i * 123}`,
+    email: `${name.toLowerCase().split(' ')[0]}.wh@example.com`,
     areaSqm: [12000, 6500, 4200, 1800][i],
     operatingHours: '07:00 - 19:00',
     allowTransfersOut: true,
@@ -235,7 +235,7 @@ export function initialItems(): ItemRecord[] {
       storeCode,
       binCode,
       unitCost,
-      currency: 'AED - UAE Dirham',
+      currency: 'INR - Indian Rupee',
       valuationMethod: 'Weighted Average',
       manufacturer: ['SKF', 'Donaldson', 'Shell', 'Philips', '3M', 'Kitz', 'Diversey', 'Yuasa'][i],
       specification: '',
@@ -289,7 +289,7 @@ export function blankWarehouse(): WarehouseRecord {
     managerId: '',
     description: '',
     status: 'Active',
-    address: { line1: '', city: '', state: '', postalCode: '', country: 'UAE' },
+    address: { line1: '', city: '', state: '', postalCode: '', country: 'India' },
     phone: '',
     email: '',
     areaSqm: null,
@@ -327,7 +327,7 @@ export function blankItem(): ItemRecord {
     storeCode: '',
     binCode: '',
     unitCost: null,
-    currency: 'AED - UAE Dirham',
+    currency: 'INR - Indian Rupee',
     valuationMethod: 'Weighted Average',
     manufacturer: '',
     specification: '',

@@ -22,7 +22,7 @@ type DetailTab = 'General' | 'Conditions' | 'Actions' | 'Execution' | 'History';
 
 const seedActive = EVENT_RULES.filter((r) => r.status === 'Active').length;
 const seedPaused = EVENT_RULES.filter((r) => r.status === 'Paused').length;
-const USER = 'Rex Kumar';
+const USER = 'Demo Admin';
 
 function cloneRule(r: EventRule): EventRule {
   return {

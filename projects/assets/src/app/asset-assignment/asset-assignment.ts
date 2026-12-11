@@ -97,7 +97,7 @@ export class AssetAssignment implements OnDestroy {
   /** Site chosen in the header */
   private readonly siteScope = inject(SiteScopeService);
 
-  /** Assignments at the header site; a location the site list doesn't know falls back to its site ("Meeting Room 1" -> Head Office). */
+  /** Assignments at the header site; a location the site list doesn't know falls back to its site ("Riverside Plant - Zone A" -> Riverside Plant). */
   private get siteAssignments(): Assignment[] {
     return this.siteScope.filter(this.assignments, (a) => (siteIdOf(a.location) ? a.location : a.assigneeSub)).filter((a) => this.dateScope.matches(a.from));
   }

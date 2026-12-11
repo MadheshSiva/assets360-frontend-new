@@ -15,9 +15,9 @@ const ANNUAL: (string | number | null)[][] = [
 ];
 
 const fy = (year: string) => [
-  { label: 'CAPEX (AED)', type: 'money' as const, group: `FY ${year} (Plan)` },
-  { label: 'OPEX (AED)', type: 'money' as const, group: `FY ${year} (Plan)` },
-  { label: 'Total (AED)', type: 'money' as const, group: `FY ${year} (Plan)`, bold: true }
+  { label: 'CAPEX (INR)', type: 'money' as const, group: `FY ${year} (Plan)` },
+  { label: 'OPEX (INR)', type: 'money' as const, group: `FY ${year} (Plan)` },
+  { label: 'Total (INR)', type: 'money' as const, group: `FY ${year} (Plan)`, bold: true }
 ];
 
 export const BUDGET_CAPEX_PLANNING: FinPageConfig = {
@@ -29,12 +29,12 @@ export const BUDGET_CAPEX_PLANNING: FinPageConfig = {
   addLabel: 'Create Plan',
   actions: ['import', 'export'],
   kpis: [
-    { label: 'Total Budget', value: 'AED 7,500,000', icon: Coins, tone: 'purple' },
-    { label: 'CAPEX Budget', value: 'AED 4,500,000', icon: FolderOpen, tone: 'purple' },
-    { label: 'OPEX Budget', value: 'AED 3,000,000', icon: Settings, tone: 'purple' },
-    { label: 'Committed', value: 'AED 4,860,000', icon: ChartColumn, tone: 'purple' },
+    { label: 'Total Budget', value: 'INR 7,500,000', icon: Coins, tone: 'purple' },
+    { label: 'CAPEX Budget', value: 'INR 4,500,000', icon: FolderOpen, tone: 'purple' },
+    { label: 'OPEX Budget', value: 'INR 3,000,000', icon: Settings, tone: 'purple' },
+    { label: 'Committed', value: 'INR 4,860,000', icon: ChartColumn, tone: 'purple' },
     { label: 'Utilization', value: '64.8%', icon: Gauge, tone: 'grey', valueTone: 'good' },
-    { label: 'Remaining Budget', value: 'AED 2,640,000', icon: Scale, tone: 'purple' }
+    { label: 'Remaining Budget', value: 'INR 2,640,000', icon: Scale, tone: 'purple' }
   ],
   tabs: [
     { label: 'Plan Overview', icon: List, view: { kind: 'main' } },
@@ -51,7 +51,7 @@ export const BUDGET_CAPEX_PLANNING: FinPageConfig = {
       { key: 'project', label: 'Investment / Project', link: true },
       { key: 'category', label: 'Asset Category', required: true },
       { key: 'plannedDate', label: 'Planned Date', options: ['Q1 2027', 'Q2 2027', 'Q3 2027', 'Q4 2027', 'Q1 2028', 'Q2 2028', 'Q3 2028', 'Q4 2028', 'FY 2029'] },
-      { key: 'budget', label: 'Budget (AED)', type: 'money', bold: true, required: true },
+      { key: 'budget', label: 'Budget (INR)', type: 'money', bold: true, required: true },
       { key: 'status', label: 'Status', status: true, options: STATUS_OPTIONS }
     ],
     rows: [
@@ -76,12 +76,12 @@ export const BUDGET_CAPEX_PLANNING: FinPageConfig = {
         [{
           id: 'budgetActual', type: 'combo', title: 'Budget vs. Actual (YTD)', icon: ChartColumn, labels: MONTHS_FY, showValues: false,
           series: [
-            bars('Budget (AED)', m([0.38, 0.42, 0.43, 0.46, 0.5, 0.52, 0.56, 0.62, 0.69, 0.75, 0.88, 1.0])),
-            bars('Actual (AED)', m([0.3, 0.33, 0.34, 0.36, 0.4, 0.42, 0.45, 0.48, 0.53, 0.6, 0.7, 0.75]), LILAC)
+            bars('Budget (INR)', m([0.38, 0.42, 0.43, 0.46, 0.5, 0.52, 0.56, 0.62, 0.69, 0.75, 0.88, 1.0])),
+            bars('Actual (INR)', m([0.3, 0.33, 0.34, 0.36, 0.4, 0.42, 0.45, 0.48, 0.53, 0.6, 0.7, 0.75]), LILAC)
           ]
         }],
         [{
-          id: 'allocation', type: 'donut', title: 'Budget Allocation', icon: ChartPie, center: 'AED 7,500,000',
+          id: 'allocation', type: 'donut', title: 'Budget Allocation', icon: ChartPie, center: 'INR 7,500,000',
           slices: [
             { name: 'New Assets (CAPEX)', value: 4_500_000, color: C.purple },
             { name: 'Major Upgrades', value: 900_000, color: C.blue },
@@ -98,7 +98,7 @@ export const BUDGET_CAPEX_PLANNING: FinPageConfig = {
       cells: [
         [(_, rows) => ({
           id: 'plan', type: 'table', title: 'CAPEX Plan – Key Investments', icon: ClipboardList, numbered: true, action: { label: 'View plan', tab: 1 },
-          columns: [{ label: 'Investment / Project' }, { label: 'Asset Category' }, { label: 'Planned Date' }, { label: 'Budget (AED)', type: 'money' }, { label: 'Status', status: true }],
+          columns: [{ label: 'Investment / Project' }, { label: 'Asset Category' }, { label: 'Planned Date' }, { label: 'Budget (INR)', type: 'money' }, { label: 'Status', status: true }],
           rows: rows.slice(0, 5).map((r) => [r['project'], r['category'], r['plannedDate'], toNumber(r['budget']), r['status']])
         })],
         [{

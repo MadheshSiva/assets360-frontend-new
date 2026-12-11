@@ -87,7 +87,7 @@ export const PM_FREQUENCIES: PmFrequency[] = ['Monthly', 'Quarterly', 'Half-year
 export const CRITICALITIES: Criticality[] = ['Low', 'Medium', 'High', 'Critical'];
 export const TRACKING_METHODS: TrackingMethod[] = ['RFID', 'BLE', 'QR Code', 'Barcode', 'GPS'];
 
-// Price range in AED for each category, used for the generated rows
+// Price range in INR for each category, used for the generated rows
 const PRICE_RANGE: Record<string, [number, number]> = {
   'IT Equipment': [800, 12000],
   'Network Equipment': [1500, 45000],
@@ -270,7 +270,7 @@ function base(type: AssetTypeInfo, manufacturer: string, s: number): Omit<AssetM
     criticality: heavy ? pick<Criticality>(['High', 'Critical', 'Medium'], s, 2) : pick<Criticality>(['Low', 'Medium'], s, 2),
     calibrationRequired: type.category === 'Tools' || type.name === 'CNC Machine',
     costCenter: CATEGORY_COST_CENTERS[type.category] ?? '',
-    currency: 'AED - UAE Dirham',
+    currency: 'INR - Indian Rupee',
     purchasePrice: price,
     includeInDepreciation: price >= 1000,
     depreciationMethod: heavy ? 'Declining Balance' : 'Straight Line',
@@ -446,7 +446,7 @@ export function blankAssetModel(): AssetModelRecord {
     criticality: 'Medium',
     calibrationRequired: false,
     costCenter: '',
-    currency: 'AED - UAE Dirham',
+    currency: 'INR - Indian Rupee',
     purchasePrice: null,
     includeInDepreciation: true,
     depreciationMethod: 'Straight Line',

@@ -47,8 +47,8 @@ export const MONTHS = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
 export const SPARE_CATEGORIES = ['Mechanical', 'HVAC', 'Electrical', 'Plumbing'];
 export const CONSUMABLE_CATEGORIES = ['Lubricants', 'Safety (PPE)', 'Cleaning', 'Utilities', 'Chemicals'];
 export const UOMS = ['Nos', 'Ltr', 'Box', 'Meter', 'Kg', 'Set'];
-export const SUPPLIERS = ['Al Falah Industrial', 'Gulf Spares Trading', 'Emirates Safety Supplies', 'Delta Lubricants LLC', 'Prime Electrical Co.'];
-export const LOCATIONS = ['Main Warehouse – A1', 'Main Warehouse – B3', 'Site Store – Plant 2'];
+export const SUPPLIERS = ['Prime Industrial', 'Apex Spares Trading', 'Summit Service Partners', 'Delta Lubricants Ltd', 'Prime Electrical Co.'];
+export const LOCATIONS = ['Central Warehouse – A1', 'Central Warehouse – B3', 'Site Store – Plant 2'];
 
 const CATEGORY_ICON: Record<string, LucideIconData> = {
   Mechanical: Cog, HVAC: Fan, Electrical: Zap, Plumbing: Wrench, Lubricants: Droplet, 'Safety (PPE)': HardHat,
@@ -73,14 +73,14 @@ function part(p: Partial<Part> & Pick<Part, 'code' | 'name' | 'type' | 'category
 const DESIGN_PARTS: Part[] = [
   part({
     code: 'SP-000184', name: 'Bearing 6205', partNo: 'SKF-6205-2RS', type: 'Spare Part', category: 'Mechanical', stock: 56, reserved: 8, onOrder: 50,
-    reorderLevel: 20, reorderQty: 50, leadDays: 7, supplier: 'Al Falah Industrial', unitCost: 32,
+    reorderLevel: 20, reorderQty: 50, leadDays: 7, supplier: 'Prime Industrial', unitCost: 32,
     description: 'Deep groove ball bearing, model 6205. Used in motors, pumps, and rotating equipment.',
     consumption: [18, 22, 26, 20, 28, 34], docs: [...DOCS, { name: 'Installation Guide.pdf', type: 'Manual', added: '02 Jun 2026' }]
   }),
-  part({ code: 'CS-000321', name: 'Engine Oil 5L', partNo: 'SAE-15W40-5', type: 'Consumable', category: 'Lubricants', uom: 'Ltr', stock: 24, reserved: 4, onOrder: 60, reorderLevel: 30, reorderQty: 60, supplier: 'Delta Lubricants LLC', unitCost: 68, description: 'SAE 15W-40 engine oil, 5 litre can, for diesel generators and vehicles.', consumption: [30, 26, 34, 28, 32, 36] }),
+  part({ code: 'CS-000321', name: 'Engine Oil 5L', partNo: 'SAE-15W40-5', type: 'Consumable', category: 'Lubricants', uom: 'Ltr', stock: 24, reserved: 4, onOrder: 60, reorderLevel: 30, reorderQty: 60, supplier: 'Delta Lubricants Ltd', unitCost: 68, description: 'SAE 15W-40 engine oil, 5 litre can, for diesel generators and vehicles.', consumption: [30, 26, 34, 28, 32, 36] }),
   part({ code: 'SP-000186', name: 'Air Filter AF-200', partNo: 'AF-200-G4', type: 'Spare Part', category: 'HVAC', stock: 18, reserved: 2, reorderLevel: 10, reorderQty: 30, unitCost: 55, description: 'Panel air filter for HVAC air handling units.', consumption: [6, 8, 5, 7, 9, 8] }),
-  part({ code: 'CS-000322', name: 'Nitrile Gloves (Box)', partNo: 'NG-L-100', type: 'Consumable', category: 'Safety (PPE)', uom: 'Box', stock: 120, reserved: 10, reorderLevel: 50, reorderQty: 100, supplier: 'Emirates Safety Supplies', unitCost: 18, description: 'Powder-free nitrile gloves, size L, 100 pcs per box.', consumption: [42, 38, 45, 40, 44, 48] }),
-  part({ code: 'SP-000187', name: 'V-Belt A42', partNo: 'VB-A42', type: 'Spare Part', category: 'Mechanical', stock: 14, reserved: 2, onOrder: 30, reorderLevel: 15, reorderQty: 30, supplier: 'Al Falah Industrial', unitCost: 45, description: 'Industrial V-belt A42 for fans and compressors.', consumption: [4, 6, 5, 7, 6, 8] }),
+  part({ code: 'CS-000322', name: 'Nitrile Gloves (Box)', partNo: 'NG-L-100', type: 'Consumable', category: 'Safety (PPE)', uom: 'Box', stock: 120, reserved: 10, reorderLevel: 50, reorderQty: 100, supplier: 'Summit Service Partners', unitCost: 18, description: 'Powder-free nitrile gloves, size L, 100 pcs per box.', consumption: [42, 38, 45, 40, 44, 48] }),
+  part({ code: 'SP-000187', name: 'V-Belt A42', partNo: 'VB-A42', type: 'Spare Part', category: 'Mechanical', stock: 14, reserved: 2, onOrder: 30, reorderLevel: 15, reorderQty: 30, supplier: 'Prime Industrial', unitCost: 45, description: 'Industrial V-belt A42 for fans and compressors.', consumption: [4, 6, 5, 7, 6, 8] }),
   part({ code: 'CS-000323', name: 'Cleaning Spray (500 ml)', partNo: 'CLN-500', type: 'Consumable', category: 'Cleaning', stock: 36, reserved: 0, reorderLevel: 40, reorderQty: 80, unitCost: 22, description: 'Multi-surface degreaser spray, 500 ml.', consumption: [20, 24, 22, 26, 25, 28] }),
   part({ code: 'SP-000188', name: 'Fuse 10A (HRC)', partNo: 'HRC-10A', type: 'Spare Part', category: 'Electrical', stock: 200, reserved: 12, reorderLevel: 50, reorderQty: 100, supplier: 'Prime Electrical Co.', unitCost: 12, description: 'HRC cartridge fuse, 10 A.', consumption: [12, 10, 14, 9, 11, 15] }),
   part({ code: 'CS-000324', name: 'Water Filter Cartridge', partNo: 'WFC-10-5', type: 'Consumable', category: 'Utilities', stock: 32, reserved: 4, reorderLevel: 20, reorderQty: 40, unitCost: 35, description: '10 inch water filter cartridge, 5 micron.', consumption: [8, 9, 7, 10, 8, 11] })
@@ -117,8 +117,8 @@ export function buildParts(): Part[] {
 }
 
 export const SEED_PRS: PurchaseRequest[] = [
-  { id: 'PR-2026-0412', code: 'SP-000187', name: 'V-Belt A42', qty: 30, uom: 'Nos', supplier: 'Al Falah Industrial', date: '25 Nov 2026', status: 'Approved' },
-  { id: 'PR-2026-0415', code: 'CS-000321', name: 'Engine Oil 5L', qty: 60, uom: 'Ltr', supplier: 'Delta Lubricants LLC', date: '26 Nov 2026', status: 'Pending' }
+  { id: 'PR-2026-0412', code: 'SP-000187', name: 'V-Belt A42', qty: 30, uom: 'Nos', supplier: 'Prime Industrial', date: '25 Nov 2026', status: 'Approved' },
+  { id: 'PR-2026-0415', code: 'CS-000321', name: 'Engine Oil 5L', qty: 60, uom: 'Ltr', supplier: 'Delta Lubricants Ltd', date: '26 Nov 2026', status: 'Pending' }
 ];
 
 /** Recent receipts and issues for the Stock & Movement tab, newest first */

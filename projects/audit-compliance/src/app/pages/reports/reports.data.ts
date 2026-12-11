@@ -46,8 +46,8 @@ export const GROUPS: ReportGroup[] = [
 export const STATUSES: ReportStatus[] = ['Generated', 'Scheduled', 'In Progress', 'Failed'];
 export const TYPES: ReportType[] = ['Summary', 'Detail', 'Alert', 'Trend'];
 export const FREQUENCIES = ['Daily', 'Weekly', 'Monthly', 'Quarterly'];
-export const ME = 'Rex Kumar';
-const OWNERS = [ME, 'Ahmed Ali', 'Vijith K.', 'Karima K.', 'Syed Ali'];
+export const ME = 'Demo Admin';
+const OWNERS = [ME, 'Rohan Desai', 'Ananya R.', 'Sanjay P.', 'Syed Ali'];
 export const TREND_LABELS = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
 const NOV_PERIOD = '01 Nov 2026 – 25 Nov 2026';
 
@@ -74,7 +74,7 @@ const BASES: Record<GroupKey, string[]> = {
   expiry: ['Upcoming Renewals (90 Days)', 'Expiry Calendar', 'Renewal Cost Forecast'],
   analytics: ['Compliance Trend Report', 'Audit Performance Trend', 'Risk Heatmap Report', 'KPI Dashboard Export']
 };
-const VARIANTS = ['HQ', 'Warehouse A', 'Plant 2', 'Data Center', 'Q3 2026', 'Q4 2026', 'Facilities', 'IT Assets', 'Fleet', 'Site B'];
+const VARIANTS = ['HQ', 'Warehouse A', 'Plant 2', 'Tech Park Office – Floor 2', 'Q3 2026', 'Q4 2026', 'Facilities', 'IT Assets', 'Fleet', 'Site B'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 

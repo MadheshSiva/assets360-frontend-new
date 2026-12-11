@@ -1,10 +1,11 @@
 import { TaskRecord } from './task.model';
+import { rd } from '../shared/wip-dates';
 
 /** Static demo data until the task API is wired up. */
 const task = (t: Partial<TaskRecord> & Pick<TaskRecord, 'code' | 'name' | 'category' | 'taskType' | 'assetType' | 'estHours' | 'skill' | 'criticality' | 'status'>): TaskRecord => ({
   description: '', tags: [], frequency: 'As per Schedule', teamSize: 1, requiresDowntime: false, captureOutput: false, requirePhoto: false, requireApproval: false,
   checklistTemplate: '', referenceDoc: '', workAid: '', slaHours: 0, escalation1: '+15 mins to Team Lead', escalation2: '+30 mins to Operations Manager',
-  instructions: [], ppe: [], permitRequired: false, updatedOn: '2026-11-20', updatedBy: 'Rex Kumar', ...t,
+  instructions: [], ppe: [], permitRequired: false, updatedOn: rd('2026-11-20'), updatedBy: 'Demo Admin', ...t,
 });
 
 export const TASKS: TaskRecord[] = [

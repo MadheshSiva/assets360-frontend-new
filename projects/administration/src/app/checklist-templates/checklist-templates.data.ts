@@ -85,8 +85,8 @@ const GENERIC_SECTIONS: [string, [string, ResponseType][]][] = [
 type TemplateSeed = [string, string, TemplateIcon, string, string, number, TemplateStatus, string, string];
 const SEEDS: TemplateSeed[] = [
   ['Monthly Generator Inspection', 'Maintenance', 'file', 'purple', 'Sarah Ahmed', 12, 'Active', '2024-03-12', 'Monthly'],
-  ['Fire Safety Checklist', 'Safety', 'flame', 'pink', 'Mohammed Ali', 15, 'Active', '2024-03-08', 'Monthly'],
-  ['Preventive Maintenance – HVAC', 'Maintenance', 'settings', 'blue', 'Priya Nair', 18, 'Draft', '2024-03-05', 'Quarterly'],
+  ['Fire Safety Checklist', 'Safety', 'flame', 'pink', 'Vikram Joshi', 15, 'Active', '2024-03-08', 'Monthly'],
+  ['Preventive Maintenance – HVAC', 'Maintenance', 'settings', 'blue', 'Isha Verma', 18, 'Draft', '2024-03-05', 'Quarterly'],
   ['Warehouse Safety Walk', 'Safety', 'hardhat', 'orange', 'Daniel Tan', 20, 'Active', '2024-02-28', 'Weekly'],
   ['Asset Handover Checklist', 'Operations', 'file', 'purple', 'Sarah Ahmed', 14, 'Inactive', '2024-02-28', 'On demand'],
   ['Compliance Audit', 'Compliance', 'shield', 'green', 'Fatima Khan', 22, 'Active', '2024-02-14', 'Quarterly'],
@@ -152,7 +152,7 @@ const CATEGORY_TEAMS: Record<string, string> = {
   Facilities: 'Facilities Team'
 };
 
-const EXEC_ASSETS = ['GEN-DXB-0012', 'CHL-AUH-0004', 'FLT-SHJ-0019', 'UPS-DXB-0031', 'ELV-DXB-0002', 'PMP-RUH-0008', 'BLD-DXB-0001', 'SRV-DXB-0017'];
+const EXEC_ASSETS = ['GEN-S03-0012', 'CHL-S03-0004', 'FLT-S02-0019', 'UPS-S03-0031', 'ELV-S03-0002', 'PMP-S01-0008', 'BLD-S03-0001', 'SRV-S03-0017'];
 
 function isoDaysBefore(iso: string, days: number): string {
   const d = new Date(iso);

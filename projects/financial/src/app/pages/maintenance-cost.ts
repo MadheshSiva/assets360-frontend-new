@@ -3,16 +3,16 @@ import { FinPageConfig } from '../shared/fin.models';
 import { C, CATEGORIES, MONTHS_YTD, PERIOD_YTD, bars, line, m, reportsTab } from './common';
 
 const RAW: [string, string, string, string, number, string, string, string][] = [
-  ['AST-000245', 'Chiller – 300 TR', 'HVAC', 'Preventive', 420_000, 'CoolTech LLC', '10 Nov 2026', 'Completed'],
-  ['AST-000318', 'AHU Unit – 03', 'HVAC', 'Corrective', 185_000, 'PowerCare FZE', '08 Nov 2026', 'Completed'],
-  ['AST-000411', 'DG Set – 500 kVA', 'Electrical', 'Preventive', 350_000, 'LiftServ LLC', '02 Nov 2026', 'Completed'],
-  ['AST-000275', 'Elevator – 01', 'ELV', 'Corrective', 270_000, 'SecureVision', '28 Oct 2026', 'Completed'],
-  ['AST-000522', 'CCTV System', 'Security', 'Condition-based', 95_000, 'Identech', '22 Oct 2026', 'In Progress'],
-  ['AST-000633', 'Compressor – 02', 'Mechanical', 'Preventive', 320_000, 'MetroMaintain', '18 Oct 2026', 'Completed'],
-  ['AST-000246', 'Fire Panel', 'Fire & Safety', 'Corrective', 145_000, 'SafeGuard', '15 Oct 2026', 'Completed'],
-  ['AST-000601', 'UPS – 60 kVA', 'Electrical', 'Preventive', 210_000, 'PowerCare FZE', '10 Oct 2026', 'Completed'],
-  ['AST-000297', 'Door Controller', 'Access Control', 'Corrective', 120_000, 'BuildLink Services', '06 Oct 2026', 'Completed'],
-  ['AST-000189', 'Server – 03', 'IT', 'Condition-based', 88_000, 'MetroMaintain', '03 Oct 2026', 'Completed']
+  ['AST-0004', 'HVAC Chiller 120 TR', 'HVAC', 'Preventive', 420_000, 'CoolTech Ltd', '10 Nov 2026', 'Completed'],
+  ['AST-0006', 'Air Handling Unit', 'HVAC', 'Corrective', 185_000, 'PowerCare Ltd', '08 Nov 2026', 'Completed'],
+  ['AST-0002', 'Diesel Generator 500 kVA', 'Power Generation', 'Preventive', 350_000, 'LiftServ Ltd', '02 Nov 2026', 'Completed'],
+  ['AST-0008', 'Transformer 1 MVA', 'Electrical', 'Corrective', 270_000, 'SecureVision', '28 Oct 2026', 'Completed'],
+  ['AST-0028', 'CCTV Camera - Dome', 'Security', 'Condition-based', 95_000, 'Identech', '22 Oct 2026', 'In Progress'],
+  ['AST-0012', 'Electric Forklift 2 Ton', 'Material Handling', 'Preventive', 320_000, 'MetroMaintain', '18 Oct 2026', 'Completed'],
+  ['AST-0027', 'Fire Alarm Panel', 'Safety & Security', 'Corrective', 145_000, 'SafeGuard', '15 Oct 2026', 'Completed'],
+  ['AST-0054', 'UPS 60 kVA', 'Electrical', 'Preventive', 210_000, 'PowerCare Ltd', '10 Oct 2026', 'Completed'],
+  ['AST-0045', 'CCTV Camera - Bullet', 'Security', 'Corrective', 120_000, 'BuildLink Services', '06 Oct 2026', 'Completed'],
+  ['AST-0049', 'Business Laptop 14"', 'IT Equipment', 'Condition-based', 88_000, 'MetroMaintain', '03 Oct 2026', 'Completed']
 ];
 
 export const MAINTENANCE_COST: FinPageConfig = {
@@ -24,11 +24,11 @@ export const MAINTENANCE_COST: FinPageConfig = {
   addLabel: 'Add Cost',
   actions: ['import', 'export'],
   kpis: [
-    { label: 'Total Maintenance Cost', value: 'AED 7,860,000', icon: Settings, tone: 'purple' },
-    { label: 'Preventive Cost', value: 'AED 3,240,000', icon: Wrench, tone: 'green' },
-    { label: 'Corrective Cost', value: 'AED 3,950,000', icon: TriangleAlert, tone: 'red' },
-    { label: 'Condition-based Cost', value: 'AED 670,000', icon: Activity, tone: 'purple' },
-    { label: 'Avg. Maintenance Cost per Asset', value: 'AED 2,512', icon: Coins, tone: 'blue' },
+    { label: 'Total Maintenance Cost', value: 'INR 7,860,000', icon: Settings, tone: 'purple' },
+    { label: 'Preventive Cost', value: 'INR 3,240,000', icon: Wrench, tone: 'green' },
+    { label: 'Corrective Cost', value: 'INR 3,950,000', icon: TriangleAlert, tone: 'red' },
+    { label: 'Condition-based Cost', value: 'INR 670,000', icon: Activity, tone: 'purple' },
+    { label: 'Avg. Maintenance Cost per Asset', value: 'INR 2,512', icon: Coins, tone: 'blue' },
     { label: '% of Asset Value', value: '6.2%', icon: ChartPie, tone: 'purple', valueTone: 'good' }
   ],
   tabs: [
@@ -45,7 +45,7 @@ export const MAINTENANCE_COST: FinPageConfig = {
       { key: 'assetName', label: 'Asset Name', required: true },
       { key: 'category', label: 'Category', options: CATEGORIES },
       { key: 'maintenanceType', label: 'Maintenance Type', pill: { Preventive: 'green', Corrective: 'red', 'Condition-based': 'purple' } },
-      { key: 'cost', label: 'Cost (AED)', type: 'money', bold: true, required: true },
+      { key: 'cost', label: 'Cost (INR)', type: 'money', bold: true, required: true },
       { key: 'vendor', label: 'Vendor / Team', required: true },
       { key: 'date', label: 'Date', type: 'date', required: true },
       { key: 'status', label: 'Status', status: true, options: ['Completed', 'In Progress', 'Pending'] }
@@ -66,7 +66,7 @@ export const MAINTENANCE_COST: FinPageConfig = {
       [{ type: 'register' }],
       [
         {
-          id: 'byType', type: 'donut', title: 'Maintenance Cost by Type', icon: ChartPie, center: 'AED 7,860,000',
+          id: 'byType', type: 'donut', title: 'Maintenance Cost by Type', icon: ChartPie, center: 'INR 7,860,000',
           slices: [
             { name: 'Preventive', value: 3_240_000, color: C.green },
             { name: 'Corrective', value: 3_950_000, color: C.red },
@@ -74,19 +74,19 @@ export const MAINTENANCE_COST: FinPageConfig = {
           ]
         },
         {
-          id: 'trend', type: 'combo', title: 'Maintenance Cost Trend', icon: ChartColumn, labels: MONTHS_YTD, yTitle: 'Cost (AED)', showValues: false,
+          id: 'trend', type: 'combo', title: 'Maintenance Cost Trend', icon: ChartColumn, labels: MONTHS_YTD, yTitle: 'Cost (INR)', showValues: false,
           series: [
-            bars('Cost (AED)', m([0.52, 0.58, 0.62, 0.66, 0.74, 0.8, 0.72, 0.82, 0.76, 0.8, 0.84])),
+            bars('Cost (INR)', m([0.52, 0.58, 0.62, 0.66, 0.74, 0.8, 0.72, 0.82, 0.76, 0.8, 0.84])),
             line('% of Asset Value', [5.2, 5.4, 5.5, 5.6, 5.8, 6.0, 5.8, 6.1, 6.0, 6.1, 6.3])
           ],
           rightPercent: true, rightMin: 4, rightMax: 8
         },
         {
           id: 'top', type: 'table', title: 'Top Assets by Maintenance Cost', icon: Trophy, numbered: true,
-          columns: [{ label: 'Asset Name' }, { label: 'Category' }, { label: 'Maintenance Cost (AED)', type: 'money' }],
+          columns: [{ label: 'Asset Name' }, { label: 'Category' }, { label: 'Maintenance Cost (INR)', type: 'money' }],
           rows: [
-            ['DG Set – 500 kVA', 'Electrical', 840_000], ['Chiller – 300 TR', 'HVAC', 580_000], ['AHU Unit – 03', 'HVAC', 510_000],
-            ['Compressor – 02', 'Mechanical', 420_000], ['Elevator – 01', 'ELV', 397_000]
+            ['Diesel Generator 500 kVA', 'Electrical', 840_000], ['HVAC Chiller 120 TR', 'HVAC', 580_000], ['Air Handling Unit', 'HVAC', 510_000],
+            ['Electric Forklift 2 Ton', 'Mechanical', 420_000], ['Transformer 1 MVA', 'ELV', 397_000]
           ]
         }
       ]

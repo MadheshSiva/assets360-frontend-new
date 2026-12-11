@@ -9,7 +9,7 @@ export const INS_TYPES: InsType[] = ['Safety', 'Statutory', 'Preventive', 'Regul
 export const INS_STATUSES: InsStatus[] = ['Scheduled', 'In Progress', 'Action Open', 'Closed'];
 export const CHECK_RESULTS: CheckResult[] = ['Pass', 'Fail', 'N/A'];
 export const INS_LOCATIONS = ['Block A – Plant Room', 'Block A – Level 2', 'Block B – Ground Floor', 'Block C – Level 1', 'Warehouse 1', 'Basement Car Park', 'Pump Room'];
-export const INSPECTORS = ['Ahmed S.', 'Priya N.', 'John M.', 'Fatima K.', 'Ravi P.'];
+export const INSPECTORS = ['Rohan D.', 'Isha V.', 'Aarav M.', 'Neha K.', 'Vikram J.'];
 
 /** Planned inspections from the inspection plans (design figures) */
 export const DUE_NEXT_30 = 54;
@@ -95,7 +95,7 @@ export function outcomeOf(list: CheckItem[]): { compliance: Compliance; status: 
 }
 
 function historyOf(r: Omit<Inspection, 'history'>): InsHistory[] {
-  const h: InsHistory[] = [{ at: isoLabel(addDays(r.planned, -14)), text: `${r.id} scheduled (${r.type})`, by: 'Rex Kumar' }];
+  const h: InsHistory[] = [{ at: isoLabel(addDays(r.planned, -14)), text: `${r.id} scheduled (${r.type})`, by: 'Demo Admin' }];
   if (r.actual) h.push({ at: isoLabel(r.actual), text: `Inspection performed – ${r.compliance}`, by: r.inspector });
   r.capas.forEach((c) => h.push({ at: isoLabel(r.actual ?? r.planned), text: `${c} raised for findings`, by: r.inspector }));
   if (r.status === 'Closed') h.push({ at: isoLabel(r.actual ?? r.planned), text: 'Inspection record closed', by: r.inspector });
@@ -111,12 +111,12 @@ function make(r: Omit<Inspection, 'history' | 'checklist' | 'status'> & { seed: 
 }
 
 const DESIGN_ROWS: Inspection[] = [
-  make({ id: 'INS-2026-0458', asset: INS_ASSETS[0]!, type: 'Safety', location: 'Block A – Plant Room', inspector: 'Ahmed S.', planned: '2026-11-18', actual: '2026-11-18', compliance: 'Compliant', capas: [], seed: 1 }),
-  make({ id: 'INS-2026-0457', asset: INS_ASSETS[1]!, type: 'Statutory', location: 'Block A – Level 2', inspector: 'Priya N.', planned: '2026-11-17', actual: '2026-11-17', compliance: 'Non-Compliant', capas: ['CAPA-2026-0142'], seed: 4 }),
-  make({ id: 'INS-2026-0456', asset: INS_ASSETS[2]!, type: 'Preventive', location: 'Block C – Level 1', inspector: 'John M.', planned: '2026-11-16', actual: '2026-11-16', compliance: 'Compliant', capas: [], seed: 2 }),
-  make({ id: 'INS-2026-0455', asset: INS_ASSETS[3]!, type: 'Regulatory', location: 'Block B – Ground Floor', inspector: 'Fatima K.', planned: '2026-11-15', actual: '2026-11-15', compliance: 'Compliant', capas: [], seed: 3 }),
-  make({ id: 'INS-2026-0454', asset: INS_ASSETS[4]!, type: 'Operational', location: 'Warehouse 1', inspector: 'Ravi P.', planned: '2026-11-14', actual: '2026-11-14', compliance: 'Partial', capas: [], seed: 5 }),
-  make({ id: 'INS-2026-0453', asset: INS_ASSETS[5]!, type: 'Safety', location: 'Pump Room', inspector: 'Ahmed S.', planned: '2026-11-12', actual: '2026-11-12', compliance: 'Non-Compliant', capas: ['CAPA-2026-0139'], seed: 6 })
+  make({ id: 'INS-2026-0458', asset: INS_ASSETS[0]!, type: 'Safety', location: 'Block A – Plant Room', inspector: 'Rohan D.', planned: '2026-11-18', actual: '2026-11-18', compliance: 'Compliant', capas: [], seed: 1 }),
+  make({ id: 'INS-2026-0457', asset: INS_ASSETS[1]!, type: 'Statutory', location: 'Block A – Level 2', inspector: 'Isha V.', planned: '2026-11-17', actual: '2026-11-17', compliance: 'Non-Compliant', capas: ['CAPA-2026-0142'], seed: 4 }),
+  make({ id: 'INS-2026-0456', asset: INS_ASSETS[2]!, type: 'Preventive', location: 'Block C – Level 1', inspector: 'Aarav M.', planned: '2026-11-16', actual: '2026-11-16', compliance: 'Compliant', capas: [], seed: 2 }),
+  make({ id: 'INS-2026-0455', asset: INS_ASSETS[3]!, type: 'Regulatory', location: 'Block B – Ground Floor', inspector: 'Neha K.', planned: '2026-11-15', actual: '2026-11-15', compliance: 'Compliant', capas: [], seed: 3 }),
+  make({ id: 'INS-2026-0454', asset: INS_ASSETS[4]!, type: 'Operational', location: 'Warehouse 1', inspector: 'Vikram J.', planned: '2026-11-14', actual: '2026-11-14', compliance: 'Partial', capas: [], seed: 5 }),
+  make({ id: 'INS-2026-0453', asset: INS_ASSETS[5]!, type: 'Safety', location: 'Pump Room', inspector: 'Rohan D.', planned: '2026-11-12', actual: '2026-11-12', compliance: 'Non-Compliant', capas: ['CAPA-2026-0139'], seed: 6 })
 ];
 
 function generate(): Inspection[] {
@@ -151,16 +151,16 @@ export interface InsPlan {
 }
 
 export const INS_PLANS: InsPlan[] = [
-  { id: 'PLN-0101', asset: INS_ASSETS[0]!, type: 'Safety', frequency: 'Monthly', nextDue: '2026-12-18', location: 'Block A – Plant Room', inspector: 'Ahmed S.' },
-  { id: 'PLN-0102', asset: INS_ASSETS[1]!, type: 'Statutory', frequency: 'Quarterly', nextDue: '2026-11-20', location: 'Block A – Level 2', inspector: 'Priya N.' },
-  { id: 'PLN-0103', asset: INS_ASSETS[2]!, type: 'Preventive', frequency: 'Monthly', nextDue: '2026-12-16', location: 'Block C – Level 1', inspector: 'John M.' },
-  { id: 'PLN-0104', asset: INS_ASSETS[3]!, type: 'Regulatory', frequency: 'Half-yearly', nextDue: '2027-05-15', location: 'Block B – Ground Floor', inspector: 'Fatima K.' },
-  { id: 'PLN-0105', asset: INS_ASSETS[4]!, type: 'Operational', frequency: 'Weekly', nextDue: '2026-11-28', location: 'Warehouse 1', inspector: 'Ravi P.' },
-  { id: 'PLN-0106', asset: INS_ASSETS[5]!, type: 'Safety', frequency: 'Monthly', nextDue: '2026-11-22', location: 'Pump Room', inspector: 'Ahmed S.' },
-  { id: 'PLN-0107', asset: INS_ASSETS[6]!, type: 'Safety', frequency: 'Yearly', nextDue: '2026-12-05', location: 'Block B – Ground Floor', inspector: 'John M.' },
-  { id: 'PLN-0108', asset: INS_ASSETS[7]!, type: 'Preventive', frequency: 'Quarterly', nextDue: '2027-01-10', location: 'Block A – Plant Room', inspector: 'Ravi P.' },
-  { id: 'PLN-0109', asset: INS_ASSETS[8]!, type: 'Statutory', frequency: 'Yearly', nextDue: '2026-11-19', location: 'Block A – Plant Room', inspector: 'Priya N.' },
-  { id: 'PLN-0110', asset: INS_ASSETS[11]!, type: 'Regulatory', frequency: 'Half-yearly', nextDue: '2026-12-09', location: 'Block C – Level 1', inspector: 'Fatima K.' }
+  { id: 'PLN-0101', asset: INS_ASSETS[0]!, type: 'Safety', frequency: 'Monthly', nextDue: '2026-12-18', location: 'Block A – Plant Room', inspector: 'Rohan D.' },
+  { id: 'PLN-0102', asset: INS_ASSETS[1]!, type: 'Statutory', frequency: 'Quarterly', nextDue: '2026-11-20', location: 'Block A – Level 2', inspector: 'Isha V.' },
+  { id: 'PLN-0103', asset: INS_ASSETS[2]!, type: 'Preventive', frequency: 'Monthly', nextDue: '2026-12-16', location: 'Block C – Level 1', inspector: 'Aarav M.' },
+  { id: 'PLN-0104', asset: INS_ASSETS[3]!, type: 'Regulatory', frequency: 'Half-yearly', nextDue: '2027-05-15', location: 'Block B – Ground Floor', inspector: 'Neha K.' },
+  { id: 'PLN-0105', asset: INS_ASSETS[4]!, type: 'Operational', frequency: 'Weekly', nextDue: '2026-11-28', location: 'Warehouse 1', inspector: 'Vikram J.' },
+  { id: 'PLN-0106', asset: INS_ASSETS[5]!, type: 'Safety', frequency: 'Monthly', nextDue: '2026-11-22', location: 'Pump Room', inspector: 'Rohan D.' },
+  { id: 'PLN-0107', asset: INS_ASSETS[6]!, type: 'Safety', frequency: 'Yearly', nextDue: '2026-12-05', location: 'Block B – Ground Floor', inspector: 'Aarav M.' },
+  { id: 'PLN-0108', asset: INS_ASSETS[7]!, type: 'Preventive', frequency: 'Quarterly', nextDue: '2027-01-10', location: 'Block A – Plant Room', inspector: 'Vikram J.' },
+  { id: 'PLN-0109', asset: INS_ASSETS[8]!, type: 'Statutory', frequency: 'Yearly', nextDue: '2026-11-19', location: 'Block A – Plant Room', inspector: 'Isha V.' },
+  { id: 'PLN-0110', asset: INS_ASSETS[11]!, type: 'Regulatory', frequency: 'Half-yearly', nextDue: '2026-12-09', location: 'Block C – Level 1', inspector: 'Neha K.' }
 ];
 
 export interface InsForm {

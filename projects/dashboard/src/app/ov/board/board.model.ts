@@ -35,7 +35,7 @@ export interface OvKpi {
   /** Change, e.g. "+4.8%"; the arrow follows the sign and `good` picks green / red */
   delta?: string;
   good?: boolean;
-  /** Second value on the right, e.g. "AED 1.24M" next to a count */
+  /** Second value on the right, e.g. "INR 1.24M" next to a count */
   extra?: string;
   /** Colour of the main value (e.g. red for overdue counts) */
   valueTone?: Tone;
@@ -45,7 +45,7 @@ export interface DonutSlice {
   name: string;
   value: number;
   tone: Tone;
-  /** Legend text in place of the value, e.g. "98.5%" or "AED 12.4M" */
+  /** Legend text in place of the value, e.g. "98.5%" or "INR 12.4M" */
   text?: string;
   /** Legend share in place of the computed one, e.g. "(21.5%)"; '' hides it */
   pct?: string;
@@ -71,8 +71,8 @@ export interface ChartWidget {
   rightMin?: number;
   rightMax?: number;
   /** Axis number style */
-  format?: 'num' | 'pct' | 'aedM' | 'k';
-  rightFormat?: 'num' | 'pct' | 'aedM' | 'k';
+  format?: 'num' | 'pct' | 'inrM' | 'k';
+  rightFormat?: 'num' | 'pct' | 'inrM' | 'k';
   yTitle?: string;
   showValues?: boolean;
   stacked?: boolean;

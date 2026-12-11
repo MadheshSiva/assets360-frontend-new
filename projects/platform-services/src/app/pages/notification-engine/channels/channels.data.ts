@@ -73,7 +73,7 @@ export interface ChannelSettings {
 }
 
 export const CHANNEL_SETTINGS: ChannelSettings = {
-  emailEnabled: true, smtpHost: 'smtp.office365.com', smtpPort: 587, senderName: 'Asset360 Notifications', senderEmail: 'no-reply@asset360.ae', useTls: true,
+  emailEnabled: true, smtpHost: 'smtp.office365.com', smtpPort: 587, senderName: 'Asset360 Notifications', senderEmail: 'no-reply@asset360.example.com', useTls: true,
   smsEnabled: true, smsProvider: 'Etisalat Business SMS', smsSenderId: 'ASSET360', smsDailyLimit: 5000,
   inAppEnabled: true, retentionDays: 90, pushToMobile: true, quietStart: '22:00', quietEnd: '06:00'
 };

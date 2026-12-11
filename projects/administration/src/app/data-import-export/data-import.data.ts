@@ -26,8 +26,8 @@ export const DATA_OBJECTS: DataObjectDef[] = [
   {
     name: 'Asset Master', abbr: 'AST', icon: 'database', tone: 'purple',
     fields: [
-      f('Asset Code', true, 'AST-2026-DXB-000247'), f('Asset Name', true, 'Dell Latitude 7440'), f('Asset Category', true, 'IT Equipment'),
-      f('Serial Number', true, 'DL7440-88K2Q'), f('Location Code', true, 'DXB-HQ-F3'), f('Department', false, 'IT'),
+      f('Asset Code', true, 'AST-2026-S03-000247'), f('Asset Name', true, 'Dell Latitude 7440'), f('Asset Category', true, 'IT Equipment'),
+      f('Serial Number', true, 'DL7440-88K2Q'), f('Location Code', true, 'S03-OFFICE-F3'), f('Department', false, 'IT'),
       f('Purchase Date', false, '12/03/2026'), f('Purchase Cost', false, '5,450.00'), f('Vendor', false, 'Dell Technologies'),
       f('Warranty Expiry', false, '11/03/2029'), f('Status', false, 'In Use')
     ]
@@ -35,43 +35,43 @@ export const DATA_OBJECTS: DataObjectDef[] = [
   {
     name: 'Work Order', abbr: 'WO', icon: 'file', tone: 'pink',
     fields: [
-      f('Work Order No', true, 'WO-10245'), f('Title', true, 'Chiller PM - Q4'), f('Asset Code', true, 'AST-2026-DXB-000118'),
+      f('Work Order No', true, 'WO-10245'), f('Title', true, 'Chiller PM - Q4'), f('Asset Code', true, 'AST-2026-S03-000118'),
       f('Priority', true, 'High'), f('Assigned To', false, 'James Tan'), f('Due Date', false, '30/10/2026'), f('Status', false, 'Open')
     ]
   },
   {
     name: 'People', abbr: 'PPL', icon: 'users', tone: 'blue',
     fields: [
-      f('Employee ID', true, 'EMP-00412'), f('Full Name', true, 'Aisha Khan'), f('Email', true, 'aisha.khan@purpleiq.com'),
-      f('Department', true, 'Operations'), f('Job Title', false, 'Supervisor'), f('Location', false, 'Dubai HQ'), f('Manager', false, 'Omar Hassan')
+      f('Employee ID', true, 'EMP-00412'), f('Full Name', true, 'Aisha Khan'), f('Email', true, 'aisha.khan@example.com'),
+      f('Department', true, 'Operations'), f('Job Title', false, 'Supervisor'), f('Location', false, 'Tech Park Office'), f('Manager', false, 'Rohan Desai')
     ]
   },
   {
     name: 'Inventory Stock', abbr: 'INV', icon: 'package', tone: 'orange',
     fields: [
-      f('Item Code', true, 'INV-SP-0091'), f('Item Name', true, 'Air Filter 24x24'), f('Warehouse', true, 'DXB-WH-01'),
+      f('Item Code', true, 'INV-SP-0091'), f('Item Name', true, 'Air Filter 24x24'), f('Warehouse', true, 'S03-WH-01'),
       f('Quantity', true, '120'), f('Unit of Measure', false, 'EA'), f('Reorder Level', false, '40'), f('Unit Cost', false, '38.50')
     ]
   },
   {
     name: 'Vendor', abbr: 'VEN', icon: 'truck', tone: 'purple',
     fields: [
-      f('Vendor Code', true, 'VEN-0042'), f('Vendor Name', true, 'Gulf Facility Services LLC'), f('Trade License', true, 'DED-778812'),
-      f('Contact Email', false, 'ops@gfs.ae'), f('Phone', false, '+971 4 555 0192'), f('Country', false, 'UAE'), f('Payment Terms', false, 'Net 45')
+      f('Vendor Code', true, 'VEN-0042'), f('Vendor Name', true, 'Summit Facility Services'), f('Trade License', true, 'DED-778812'),
+      f('Contact Email', false, 'ops@gfs.example.com'), f('Phone', false, '+91 4 555 0192'), f('Country', false, 'India'), f('Payment Terms', false, 'Net 45')
     ]
   },
   {
     name: 'Compliance', abbr: 'CMP', icon: 'shield', tone: 'green',
     fields: [
-      f('Certificate No', true, 'CERT-2026-0193'), f('Asset Code', true, 'AST-2026-DXB-000031'), f('Certificate Type', true, 'Fire Safety'),
-      f('Issued On', false, '01/02/2026'), f('Expires On', true, '31/01/2027'), f('Issuing Body', false, 'Dubai Civil Defence')
+      f('Certificate No', true, 'CERT-2026-0193'), f('Asset Code', true, 'AST-2026-S03-000031'), f('Certificate Type', true, 'Fire Safety'),
+      f('Issued On', false, '01/02/2026'), f('Expires On', true, '31/01/2027'), f('Issuing Body', false, 'Pune Civil Defence')
     ]
   },
   {
     name: 'Location', abbr: 'LOC', icon: 'building', tone: 'blue',
     fields: [
-      f('Location Code', true, 'DXB-HQ-F3'), f('Location Name', true, 'Dubai HQ - Floor 3'), f('Site', true, 'Dubai HQ'),
-      f('Building', false, 'Tower A'), f('Floor', false, '3'), f('Latitude', false, '25.2048'), f('Longitude', false, '55.2708')
+      f('Location Code', true, 'S03-OFFICE-F3'), f('Location Name', true, 'Tech Park Office - Floor 3'), f('Site', true, 'Tech Park Office'),
+      f('Building', false, 'Tower A'), f('Floor', false, '3'), f('Latitude', false, '18.5204'), f('Longitude', false, '73.8567')
     ]
   },
   {
@@ -150,7 +150,7 @@ function assetMasterIssues(): ValidationIssue[] {
     { row: 237, field: 'Purchase Date', issue: 'Invalid date format', severity: 'Warning', status: 'Open' }
   ];
   const errors = [
-    ['Location Code', 'Location code "DXB-HQ-F9" not found'], ['Serial Number', 'Duplicate serial number exists'],
+    ['Location Code', 'Location code "S03-OFFICE-F9" not found'], ['Serial Number', 'Duplicate serial number exists'],
     ['Asset Code', 'Asset code is blank'], ['Asset Category', 'Asset category is blank'], ['Asset Name', 'Asset name exceeds 120 characters']
   ];
   const warnings = [['Purchase Date', 'Invalid date format'], ['Purchase Cost', 'Purchase cost is not a number'], ['Vendor', 'Vendor not found, left blank']];
@@ -320,7 +320,7 @@ export function seedJobs(): DataJob[] {
   featured.successful = featured.records - 37;
   featured.warnings = 12;
   featured.fileSize = '4.8 MB';
-  featured.recipients = ['sarah@purpleiq.ai', 'ops@purpleiq.ai'];
+  featured.recipients = ['sarah@example.com', 'ops@example.com'];
   featured.runs = runsFor(featured.code, featured.date, featured.owner, featured.records, 37, 4);
 
   // Scale the generated completed jobs so all records add up to the target

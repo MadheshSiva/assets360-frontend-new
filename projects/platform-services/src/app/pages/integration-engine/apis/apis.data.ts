@@ -66,18 +66,18 @@ export const APIS: ApiDef[] = [
   {
     id: 'API-001', name: 'Get People', description: 'Retrieve a paged list of people and their identity details.', module: 'People360', method: 'GET',
     endpoint: '/api/v1/people', status: 'Active', auth: 'OAuth2', rateLimit: 1000, version: 'v1.0', lastUpdated: '08 Nov 2026, 10:05',
-    response: { data: [{ id: 'P-20481', name: 'Aisha Rahman', department: 'Facilities', status: 'Active' }], page: 1, total: 4820 }
+    response: { data: [{ id: 'P-20481', name: 'Isha Verma', department: 'Facilities', status: 'Active' }], page: 1, total: 4820 }
   },
   {
     id: 'API-002', name: 'Create Attendance', description: 'Record a check-in / check-out event for a person.', module: 'People360', method: 'POST',
     endpoint: '/api/v1/attendance', status: 'Active', auth: 'OAuth2', rateLimit: 600, version: 'v1.0', lastUpdated: '10 Nov 2026, 09:12',
-    body: { personId: 'P-20481', type: 'CHECK_IN', timestamp: '2026-11-20T08:02:00Z', siteId: 'SITE-DXB-01' },
+    body: { personId: 'P-20481', type: 'CHECK_IN', timestamp: '2026-11-20T08:02:00Z', siteId: 'SITE-03-01' },
     response: { id: 'ATT-998120', status: 'Recorded' }
   },
   {
     id: 'API-003', name: 'Get Asset Details', description: 'Retrieve detailed information of a specific asset.', module: 'Asset360', method: 'GET',
     endpoint: '/api/v1/assets/{id}', status: 'Active', auth: 'OAuth2', rateLimit: 1000, version: 'v1.0', lastUpdated: '12 Nov 2026, 14:20', sampleId: 'AS-10045',
-    response: { id: 'AS-10045', name: 'Chiller Unit 02', category: 'HVAC', site: 'Dubai HQ', status: 'In Service', criticality: 'High' }
+    response: { id: 'AS-10045', name: 'Chiller Unit 02', category: 'HVAC', site: 'Tech Park Office', status: 'In Service', criticality: 'High' }
   },
   {
     id: 'API-004', name: 'Create Work Order', description: 'Create a corrective or preventive work order against an asset.', module: 'Asset360', method: 'POST',
@@ -114,7 +114,7 @@ export const APIS: ApiDef[] = [
   {
     id: 'API-010', name: 'Get Locations (Legacy)', description: 'Legacy location lookup, replaced by /api/v1/sites.', module: 'Asset360', method: 'GET',
     endpoint: '/api/v0/locations', status: 'Deprecated', auth: 'API Key', rateLimit: 100, version: 'v0.9', lastUpdated: '30 Jun 2026, 09:00',
-    response: { data: [{ code: 'DXB-HQ', name: 'Dubai HQ' }] }
+    response: { data: [{ code: 'S03-OFFICE', name: 'Tech Park Office' }] }
   },
   {
     id: 'API-011', name: 'Delete Attachment', description: 'Remove a document attachment from a record.', module: 'Asset360', method: 'DELETE',

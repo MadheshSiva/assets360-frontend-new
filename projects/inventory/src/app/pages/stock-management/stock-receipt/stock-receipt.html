@@ -100,7 +100,7 @@
                     <th><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)" aria-label="Select all items" /></th>
                     <th>#</th><th>Item Code</th><th>Item Name &amp; Specification</th><th>UoM</th>
                     <th class="num">Ordered Qty</th><th>Received Qty <span class="c-bad">*</span></th>
-                    <th class="num">Unit Cost (AED)</th><th class="num">Total (AED)</th><th></th>
+                    <th class="num">Unit Cost (INR)</th><th class="num">Total (INR)</th><th></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -147,7 +147,7 @@
               <div><dt>Total Items</dt><dd>{{ totals().items }}</dd></div>
               <div><dt>Total Ordered Qty</dt><dd>{{ num(totals().ordered) }}</dd></div>
               <div><dt>Total Received Qty</dt><dd [class.c-bad]="totals().received > totals().ordered">{{ num(totals().received) }}</dd></div>
-              <div class="total"><dt>Total Value (AED)</dt><dd>{{ money(totals().value) }}</dd></div>
+              <div class="total"><dt>Total Value (INR)</dt><dd>{{ money(totals().value) }}</dd></div>
             </dl>
           </mk-card>
 
@@ -179,7 +179,7 @@
           </div>
           <div class="table-scroll">
             <table class="tbl">
-              <thead><tr><th>Receipt No.</th><th>Date</th><th>Type</th><th>Reference</th><th>Supplier</th><th class="num">Items</th><th class="num">Qty</th><th class="num">Value (AED)</th><th>Status</th></tr></thead>
+              <thead><tr><th>Receipt No.</th><th>Date</th><th>Type</th><th>Reference</th><th>Supplier</th><th class="num">Items</th><th class="num">Qty</th><th class="num">Value (INR)</th><th>Status</th></tr></thead>
               <tbody>
                 @for (h of historyRows(); track h.no) {
                   <tr class="clickable" [class.selected]="h.no === selectedNo()" (click)="selectedNo.set(h.no)">
@@ -213,7 +213,7 @@
                 <dt>Supplier</dt><dd>{{ r.supplier || '–' }}</dd>
                 <dt>Warehouse</dt><dd>{{ r.warehouse }}</dd>
                 <dt>Items / Qty</dt><dd>{{ r.items }} / {{ num(r.qty) }}</dd>
-                <dt>Value</dt><dd class="strong">{{ aed(r.value, 2) }}</dd>
+                <dt>Value</dt><dd class="strong">{{ inr(r.value, 2) }}</dd>
               </dl>
             </mk-card>
             <mk-card title="Approval Workflow" [icon]="icons.Workflow">
@@ -251,7 +251,7 @@
         </div>
         <div class="table-scroll">
           <table class="tbl">
-            <thead><tr><th>GRN No.</th><th>Date</th><th>Receipt No.</th><th>Reference</th><th>Supplier</th><th>Warehouse</th><th class="num">Items</th><th class="num">Value (AED)</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>GRN No.</th><th>Date</th><th>Receipt No.</th><th>Reference</th><th>Supplier</th><th>Warehouse</th><th class="num">Items</th><th class="num">Value (INR)</th><th>Status</th><th></th></tr></thead>
             <tbody>
               @for (g of grnRows(); track g.no) {
                 <tr>

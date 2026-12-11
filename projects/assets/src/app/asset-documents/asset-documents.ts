@@ -78,7 +78,7 @@ interface EditForm {
   tags: string;
 }
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const ACCEPTED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'];
 const ZOOM_MIN = 50;

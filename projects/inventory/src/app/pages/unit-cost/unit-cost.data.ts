@@ -21,7 +21,7 @@ export interface CostRow {
 
 export const METHODS: ValuationMethod[] = ['Weighted Average', 'FIFO', 'LIFO'];
 export const METHOD_SHORT: Record<ValuationMethod, string> = { 'Weighted Average': 'Weighted Avg', FIFO: 'FIFO', LIFO: 'LIFO' };
-export const WAREHOUSES = ['WH-01 – Dubai Central', 'WH-02 – Abu Dhabi', 'WH-03 – Sharjah'];
+export const WAREHOUSES = ['WH-01 – Central Warehouse', 'WH-02 – Riverside Plant Store', 'WH-03 – Tech Park Store'];
 
 export const ROWS: CostRow[] = [
   {
@@ -86,7 +86,7 @@ export const ROWS: CostRow[] = [
 
 /**
  * Items outside the listed rows (the full register has 456 items). KPIs add these to the figures
- * derived from the rows so they match the design (448 costed, avg AED 285.40, value AED 1,245,300) while still reacting to edits.
+ * derived from the rows so they match the design (448 costed, avg INR 285.40, value INR 1,245,300) while still reacting to edits.
  */
 export const OTHER_ITEMS = {
   total: 456 - 13, // 13 = catalog items (listed rows + catalog items still without cost)

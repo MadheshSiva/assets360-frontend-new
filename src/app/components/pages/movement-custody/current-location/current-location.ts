@@ -83,9 +83,9 @@ interface ManualUpdate {
 
 const TRACKING: Record<string, TrackingInfo> = {
   'CNC-00123': { tech: 'BLE AoA', ageMin: 1, online: true, lastComm: '18 Nov 2026, 05:28 PM', led: true },
-  'FLT-00087': { tech: 'GPS', ageMin: 1, online: true, lastComm: '05:27 PM', led: false },
+  'AST-0012': { tech: 'GPS', ageMin: 1, online: true, lastComm: '05:27 PM', led: false },
   'LAP-03211': { tech: 'Wi-Fi', ageMin: 2, online: true, lastComm: '05:26 PM', led: false },
-  'TLR-00456': { tech: 'BLE', ageMin: 3, online: true, lastComm: '05:25 PM', led: true },
+  'AST-0017': { tech: 'BLE', ageMin: 3, online: true, lastComm: '05:25 PM', led: true },
   'PMP-00211': { tech: 'BLE', ageMin: 36, online: true, lastComm: '04:52 PM', led: true },
   'MON-07710': { tech: 'RFID', ageMin: 2999, online: false, lastComm: '16 Nov 2026, 03:11 PM', led: false },
   'TB-00992': { tech: 'RFID', ageMin: 168, online: true, lastComm: '02:40 PM', led: false },
@@ -111,21 +111,21 @@ export class CurrentLocation {
   }
 
   readonly assets: TrackedAsset[] = [
-    { id: 'CNC-00123', name: 'CNC Machine', category: 'Production Equipment', site: 'Plant A', area: 'Shop Floor › Line-02', custodian: 'Ahmed Khan', lastSeen: '18 Nov 2026, 05:28 PM', status: 'Located', model: 'VF-3SS', serial: 'VF3SS-784521', tagId: 'BLE-9F3A21', source: 'BLE (±0.8 m)', condition: 'In Use', movement: 'Stationary (Since 2h 14m)',
+    { id: 'CNC-00123', name: 'CNC Machine', category: 'Production Equipment', site: 'Plant A', area: 'Shop Floor › Line-02', custodian: 'Rohan Desai', lastSeen: '18 Nov 2026, 05:28 PM', status: 'Located', model: 'VF-3SS', serial: 'VF3SS-784521', tagId: 'BLE-9F3A21', source: 'BLE (±0.8 m)', condition: 'In Use', movement: 'Stationary (Since 2h 14m)',
       assignedLocation: 'Plant A › Shop Floor › Line-02', expectedLocation: 'Plant A › Shop Floor › Line-02', expectedReason: 'Assigned location', lastKnownLocation: 'Plant A › Shop Floor › Line-02', assignedTo: 'Production', locSource: 'BLE', confidence: 96, accuracy: '±0.8 m', deviceHealth: 'Good', battery: 82, freshness: 'Live (< 1 min)' },
-    { id: 'FLT-00087', name: 'Forklift', category: 'Material Handling', site: 'Yard', area: 'Gate B', custodian: 'Sami M.', lastSeen: '05:27 PM', status: 'Located', model: 'FL-25', serial: 'FL25-110442', tagId: 'GPS-1A22B0', source: 'GPS (±3 m)', condition: 'In Use', movement: 'Stationary (Since 40m)',
+    { id: 'AST-0012', name: 'Forklift', category: 'Material Handling', site: 'Yard', area: 'Gate B', custodian: 'Vikram J.', lastSeen: '05:27 PM', status: 'Located', model: 'FL-25', serial: 'FL25-110442', tagId: 'GPS-1A22B0', source: 'GPS (±3 m)', condition: 'In Use', movement: 'Stationary (Since 40m)',
       assignedLocation: 'Yard › Parking Bay P2', expectedLocation: 'Yard › Parking Bay P2', expectedReason: 'Assigned location (no open movement)', lastKnownLocation: 'Yard › Gate B', assignedTo: 'Logistics', locSource: 'GPS', confidence: 88, accuracy: '±3 m', deviceHealth: 'Good', battery: 64, freshness: 'Live (1 min)' },
-    { id: 'LAP-03211', name: 'Laptop', category: 'IT Equipment', site: 'HQ', area: 'Floor 16 › Workspace-1624', custodian: 'Naveen R.', lastSeen: '05:26 PM', status: 'Located', model: 'ThinkPad T14', serial: 'PF3K9921', tagId: 'WIFI-77C1', source: 'Wi-Fi (±5 m)', condition: 'In Use', movement: 'Stationary (Since 6h)',
+    { id: 'LAP-03211', name: 'Laptop', category: 'IT Equipment', site: 'HQ', area: 'Floor 16 › Workspace-1624', custodian: 'Neha K.', lastSeen: '05:26 PM', status: 'Located', model: 'ThinkPad T14', serial: 'PF3K9921', tagId: 'WIFI-77C1', source: 'Wi-Fi (±5 m)', condition: 'In Use', movement: 'Stationary (Since 6h)',
       assignedLocation: 'HQ › Floor 16 › Workspace-1624', expectedLocation: 'HQ › Floor 16 › Workspace-1624', expectedReason: 'Assigned location', lastKnownLocation: 'HQ › Floor 16 › Workspace-1624', assignedTo: 'IT – End User', locSource: 'Wi-Fi', confidence: 72, accuracy: '±5 m', deviceHealth: 'Good', battery: 47, freshness: 'Fresh (2 min)' },
-    { id: 'TLR-00456', name: 'Trolley', category: 'Operations Trolley', site: 'Plant A', area: 'Assembly Station-S3', custodian: 'Rakesh P.', lastSeen: '05:25 PM', status: 'In Movement', model: 'TR-200', serial: 'TR200-3381', tagId: 'BLE-5D90E4', source: 'BLE (±1.2 m)', condition: 'In Use', movement: 'Moving',
+    { id: 'AST-0017', name: 'Trolley', category: 'Operations Trolley', site: 'Plant A', area: 'Assembly Station-S3', custodian: 'Sanjay P.', lastSeen: '05:25 PM', status: 'In Movement', model: 'TR-200', serial: 'TR200-3381', tagId: 'BLE-5D90E4', source: 'BLE (±1.2 m)', condition: 'In Use', movement: 'Moving',
       assignedLocation: 'Plant A › Assembly Station-S1', expectedLocation: 'Plant A › Assembly Station-S3', expectedReason: 'Approved movement MR-2026-01482 (S1 → S3)', lastKnownLocation: 'Plant A › Assembly Station-S3', assignedTo: 'Operations', locSource: 'BLE', confidence: 81, accuracy: '±1.2 m', deviceHealth: 'Good', battery: 58, freshness: 'Live (3 min)' },
-    { id: 'PMP-00211', name: 'Water Pump', category: 'Utility', site: 'Plant B', area: 'Utility Room', custodian: 'Mohamed K.', lastSeen: '04:52 PM', status: 'Located', model: 'WP-90', serial: 'WP90-5521', tagId: 'BLE-2B71C8', source: 'BLE (±1 m)', condition: 'In Use', movement: 'Stationary (Since 3d)',
+    { id: 'PMP-00211', name: 'Water Pump', category: 'Utility', site: 'Plant B', area: 'Utility Room', custodian: 'Meera I.', lastSeen: '04:52 PM', status: 'Located', model: 'WP-90', serial: 'WP90-5521', tagId: 'BLE-2B71C8', source: 'BLE (±1 m)', condition: 'In Use', movement: 'Stationary (Since 3d)',
       assignedLocation: 'Plant B › Utility Room', expectedLocation: 'Plant B › Utility Room', expectedReason: 'Assigned location', lastKnownLocation: 'Plant B › Utility Room', assignedTo: 'Facilities', locSource: 'BLE', confidence: 93, accuracy: '±1 m', deviceHealth: 'Low Battery', battery: 14, freshness: 'Fresh (36 min)' },
     { id: 'MON-07710', name: 'Monitor', category: 'IT Accessory', site: 'HQ', area: 'Floor 16 › IT Store', custodian: '—', lastSeen: '16 Nov 2026, 03:11 PM', status: 'Last Seen > 24h', model: 'U2723QE', serial: 'CN0W9921', tagId: 'RFID-8812', source: 'RFID', condition: 'In Store', movement: 'Stationary (Since 5d)',
       assignedLocation: 'HQ › Floor 12 › IT Store', expectedLocation: 'HQ › Floor 12 › IT Store', expectedReason: 'Assigned location', lastKnownLocation: 'HQ › Floor 16 › IT Store', assignedTo: 'IT Stores', locSource: 'RFID', confidence: 55, accuracy: 'Zone level', deviceHealth: 'No Recent Reads', battery: null, freshness: 'Stale (2d 2h)' },
     { id: 'TB-00992', name: 'Tool Box', category: 'Tools & Spares', site: 'Plant A', area: 'Maintenance Store', custodian: '—', lastSeen: '02:40 PM', status: 'Located', model: 'TB-12', serial: 'TB12-0092', tagId: 'RFID-4410', source: 'RFID', condition: 'In Store', movement: 'Stationary (Since 2d)',
       assignedLocation: 'Plant A › Maintenance Store', expectedLocation: 'Plant A › Maintenance Store', expectedReason: 'Assigned location', lastKnownLocation: 'Plant A › Maintenance Store', assignedTo: 'Maintenance', locSource: 'RFID', confidence: 90, accuracy: 'Zone level', deviceHealth: 'Good', battery: null, freshness: 'Fresh (2h 48m)' },
-    { id: 'GSE-00567', name: 'Baggage Tug (GSE)', category: 'GSE', site: 'Airport', area: 'GSE Yard Zone-A', custodian: 'Hassan B.', lastSeen: '02:32 PM', status: 'Located', model: 'BT-50', serial: 'BT50-7712', tagId: 'GPS-9C03D1', source: 'GPS (±2 m)', condition: 'In Use', movement: 'Stationary (Since 1h)',
+    { id: 'GSE-00567', name: 'Baggage Tug (GSE)', category: 'GSE', site: 'Airport', area: 'GSE Yard Zone-A', custodian: 'Kabir S.', lastSeen: '02:32 PM', status: 'Located', model: 'BT-50', serial: 'BT50-7712', tagId: 'GPS-9C03D1', source: 'GPS (±2 m)', condition: 'In Use', movement: 'Stationary (Since 1h)',
       assignedLocation: 'Airport › GSE Yard Zone-B', expectedLocation: 'Airport › GSE Yard Zone-B', expectedReason: 'Assigned location (no open movement)', lastKnownLocation: 'Airport › GSE Yard Zone-A', assignedTo: 'Ground Operations', locSource: 'GPS', confidence: 91, accuracy: '±2 m', deviceHealth: 'Good', battery: 76, freshness: 'Fresh (2h 56m)' },
     { id: 'MED-00118', name: 'Medical Cart', category: 'Healthcare Equipment', site: 'Hospital', area: 'OT Block OT-03', custodian: 'Dr. Reem', lastSeen: '01:18 PM', status: 'Located', model: 'MC-40', serial: 'MC40-9921', tagId: 'BLE-7E10A9', source: 'BLE (±1 m)', condition: 'In Use', movement: 'Stationary (Since 4h)',
       assignedLocation: 'Hospital › OT Block OT-03', expectedLocation: 'Hospital › OT Block OT-03', expectedReason: 'Assigned location', lastKnownLocation: 'Hospital › OT Block OT-03', assignedTo: 'Surgery', locSource: 'BLE', confidence: 89, accuracy: '±1 m', deviceHealth: 'Weak Signal', battery: 69, freshness: 'Fresh (4h 10m)' },
@@ -347,7 +347,7 @@ export class CurrentLocation {
     this.manualOpen.set(false);
   }
   selectExample(): void {
-    this.select('FLT-00087');
+    this.select('AST-0012');
     this.tab.set('details');
   }
   verificationOf(a: TrackedAsset): Verification | null {

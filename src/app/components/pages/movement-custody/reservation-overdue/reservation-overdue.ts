@@ -30,17 +30,17 @@ export class ReservationOverdue {
   /** Row actions (⋯) menu */
   readonly rowMenu = new RowMenu();
   readonly rows = signal<OverdueRow[]>([
-    row('RV-2026-0136', 'LT-00341', 'Ahmed Khan', 'IT Department', '14 Nov 2026, 06:00 PM', '10 Nov 2026, 09:00 AM – 14 Nov 2026, 06:00 PM', 114, 'Overdue', 'Overdue'),
-    row('RV-2026-0134', 'PR-00218', 'Naveen R.', 'Operations', '15 Nov 2026, 05:30 PM', '11 Nov 2026, 09:00 AM – 15 Nov 2026, 05:30 PM', 92, 'Overdue', 'Overdue'),
-    row('RV-2026-0131', 'CM-00125', 'Sami M.', 'Marketing', '15 Nov 2026, 04:00 PM', '12 Nov 2026, 08:00 AM – 15 Nov 2026, 04:00 PM', 94, 'Overdue', 'Overdue'),
-    row('RV-2026-0128', 'TK-00127', 'Rakesh P.', 'Maintenance', '13 Nov 2026, 06:00 PM', '09 Nov 2026, 09:00 AM – 13 Nov 2026, 06:00 PM', 138, 'Overdue', 'Overdue'),
-    row('RV-2026-0126', 'AV-00056', 'Mohamed K.', 'IT Department', '12 Nov 2026, 05:00 PM', '08 Nov 2026, 10:00 AM – 12 Nov 2026, 05:00 PM', 163, 'Overdue', 'Overdue'),
-    row('RV-2026-0147', 'LT-00341', 'Naveen R.', 'Operations', '26 Nov 2026, 05:00 PM', '24 Nov 2026, 09:00 AM – 26 Nov 2026, 05:00 PM', 0, 'Due Today', 'Overdue'),
-    row('RV-2026-0148', 'CM-00125', 'Ahmed Khan', 'Marketing', '26 Nov 2026, 06:00 PM', '25 Nov 2026, 09:00 AM – 26 Nov 2026, 06:00 PM', 0, 'Due Today', 'Overdue'),
-    row('RV-2026-0150', 'PR-00218', 'Ahmed Khan', 'Marketing', '18 Nov 2026, 09:00 AM', '18 Nov 2026, 09:00 AM – 18 Nov 2026, 05:00 PM', 0, 'No-show', 'No-show', 'Not picked up – 2 hr grace period expired; auto-cancel scheduled'),
-    row('RV-2026-0151', 'LT-00341', 'Sami M.', 'IT Department', '19 Nov 2026, 06:00 PM', '19 Nov 2026, 09:00 AM – 19 Nov 2026, 06:00 PM', 0, 'Conflict', 'Conflict', 'Overlaps RV-2026-0145 (checked-out 08:30 AM – 05:30 PM)'),
-    row('RV-2026-0152', 'CM-00125', 'Naveen R.', 'Operations', '20 Nov 2026, 05:00 PM', '20 Nov 2026, 09:00 AM – 20 Nov 2026, 05:00 PM', 0, 'Maintenance Block', 'Maintenance Block', 'Sensor calibration WO-2026-0884 on 20 Nov – reschedule required'),
-    row('RV-2026-0144', 'TK-00127', 'Rakesh P.', 'Maintenance', '21 Nov 2026, 05:00 PM', '17 Nov 2026, 09:00 AM – 21 Nov 2026, 05:00 PM', 0, 'Extension Requested', 'Extension Request', 'Requested +2 days to 23 Nov 2026 – plant shutdown extended')
+    row('RV-2026-0136', 'LT-00341', 'Rohan Desai', 'IT Department', '14 Nov 2026, 06:00 PM', '10 Nov 2026, 09:00 AM – 14 Nov 2026, 06:00 PM', 114, 'Overdue', 'Overdue'),
+    row('RV-2026-0134', 'PR-00218', 'Neha K.', 'Operations', '15 Nov 2026, 05:30 PM', '11 Nov 2026, 09:00 AM – 15 Nov 2026, 05:30 PM', 92, 'Overdue', 'Overdue'),
+    row('RV-2026-0131', 'CM-00125', 'Vikram J.', 'Marketing', '15 Nov 2026, 04:00 PM', '12 Nov 2026, 08:00 AM – 15 Nov 2026, 04:00 PM', 94, 'Overdue', 'Overdue'),
+    row('RV-2026-0128', 'TK-00127', 'Sanjay P.', 'Maintenance', '13 Nov 2026, 06:00 PM', '09 Nov 2026, 09:00 AM – 13 Nov 2026, 06:00 PM', 138, 'Overdue', 'Overdue'),
+    row('RV-2026-0126', 'AV-00056', 'Meera I.', 'IT Department', '12 Nov 2026, 05:00 PM', '08 Nov 2026, 10:00 AM – 12 Nov 2026, 05:00 PM', 163, 'Overdue', 'Overdue'),
+    row('RV-2026-0147', 'LT-00341', 'Neha K.', 'Operations', '26 Nov 2026, 05:00 PM', '24 Nov 2026, 09:00 AM – 26 Nov 2026, 05:00 PM', 0, 'Due Today', 'Overdue'),
+    row('RV-2026-0148', 'CM-00125', 'Rohan Desai', 'Marketing', '26 Nov 2026, 06:00 PM', '25 Nov 2026, 09:00 AM – 26 Nov 2026, 06:00 PM', 0, 'Due Today', 'Overdue'),
+    row('RV-2026-0150', 'PR-00218', 'Rohan Desai', 'Marketing', '18 Nov 2026, 09:00 AM', '18 Nov 2026, 09:00 AM – 18 Nov 2026, 05:00 PM', 0, 'No-show', 'No-show', 'Not picked up – 2 hr grace period expired; auto-cancel scheduled'),
+    row('RV-2026-0151', 'LT-00341', 'Vikram J.', 'IT Department', '19 Nov 2026, 06:00 PM', '19 Nov 2026, 09:00 AM – 19 Nov 2026, 06:00 PM', 0, 'Conflict', 'Conflict', 'Overlaps RV-2026-0145 (checked-out 08:30 AM – 05:30 PM)'),
+    row('RV-2026-0152', 'CM-00125', 'Neha K.', 'Operations', '20 Nov 2026, 05:00 PM', '20 Nov 2026, 09:00 AM – 20 Nov 2026, 05:00 PM', 0, 'Maintenance Block', 'Maintenance Block', 'Sensor calibration WO-2026-0884 on 20 Nov – reschedule required'),
+    row('RV-2026-0144', 'TK-00127', 'Sanjay P.', 'Maintenance', '21 Nov 2026, 05:00 PM', '17 Nov 2026, 09:00 AM – 21 Nov 2026, 05:00 PM', 0, 'Extension Requested', 'Extension Request', 'Requested +2 days to 23 Nov 2026 – plant shutdown extended')
   ]);
 
   readonly categories = [...new Set(RES_ASSETS.map((a) => a.category))];

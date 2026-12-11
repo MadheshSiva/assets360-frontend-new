@@ -172,7 +172,7 @@ export class MtHistory {
 export class MtAttachments {
   @Input() set seed(v: Attachment[]) { this.files.set([...v]); }
   /** Who / when to stamp on new uploads */
-  @Input() user = 'Rex Kumar';
+  @Input() user = 'Demo Admin';
   @Input() now = '';
   @Output() changed = new EventEmitter<string>();
   readonly files = signal<Attachment[]>([]);

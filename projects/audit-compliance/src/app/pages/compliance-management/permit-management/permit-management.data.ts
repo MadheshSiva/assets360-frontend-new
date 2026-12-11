@@ -48,7 +48,7 @@ export const PERMIT_TYPES: PermitType[] = ['Hot Work', 'Confined Space', 'Height
 export const PERMIT_STATUSES: PermitStatus[] = ['Active', 'Pending Approval', 'Expiring', 'Expired', 'On Hold', 'Closed'];
 export const RISK_LEVELS: RiskLevel[] = ['High', 'Medium', 'Low'];
 export const SITES = ['Plant A', 'Utility Block', 'Building 2', 'Main Building', 'Zone C', 'Yard'];
-export const CONTRACTORS = ['ABC Maintenance LLC', 'Gulf Safety Services', 'Delta Electrical Co.', 'Prime Lifting LLC', 'Al Noor Contracting', 'In-house Team'];
+export const CONTRACTORS = ['ABC Maintenance Ltd', 'Apex Safety Services', 'Delta Electrical Co.', 'Prime Lifting Ltd', 'Bright Contracting', 'In-house Team'];
 export const ISSUERS = ['Safety Officer', 'HSE Manager', 'Site Engineer', 'Plant Manager'];
 
 export const TYPE_TONES: Record<PermitType, Tone> = {
@@ -113,10 +113,10 @@ function approvalsFor(status: PermitStatus, from: string): PermitApproval[] {
   const day = from.slice(0, 10);
   const pending = status === 'Pending Approval';
   return [
-    { role: 'Requested by', name: 'Site Engineer – Imran K.', state: 'Approved', date: addDays(day, -3) },
-    { role: 'Area Supervisor', name: 'Rahul S.', state: 'Approved', date: addDays(day, -2) },
-    { role: 'Safety Officer', name: 'Fatima A.', state: pending ? 'Pending' : 'Approved', date: pending ? '' : addDays(day, -1) },
-    { role: 'Plant Manager', name: 'Omar H.', state: pending ? 'Pending' : 'Approved', date: pending ? '' : addDays(day, -1) }
+    { role: 'Requested by', name: 'Site Engineer – Kabir S.', state: 'Approved', date: addDays(day, -3) },
+    { role: 'Area Supervisor', name: 'Neha K.', state: 'Approved', date: addDays(day, -2) },
+    { role: 'Safety Officer', name: 'Meera I.', state: pending ? 'Pending' : 'Approved', date: pending ? '' : addDays(day, -1) },
+    { role: 'Plant Manager', name: 'Meera I.', state: pending ? 'Pending' : 'Approved', date: pending ? '' : addDays(day, -1) }
   ];
 }
 
@@ -133,19 +133,19 @@ export function makePermit(p: Omit<Permit, 'checks' | 'approvals' | 'conditions'
       { name: 'Method_Statement.docx', size: '310 KB', date: addDays(p.from.slice(0, 10), -2) }
     ],
     history: [
-      { date: addDays(p.from.slice(0, 10), -3), text: 'Permit request raised', by: 'Imran K.' },
+      { date: addDays(p.from.slice(0, 10), -3), text: 'Permit request raised', by: 'Kabir S.' },
       ...(p.status === 'Pending Approval' ? [] : [{ date: addDays(p.from.slice(0, 10), -1), text: 'Permit approved and issued', by: p.issuedBy }])
     ]
   };
 }
 
 const SEED: Permit[] = [
-  makePermit({ id: 'PER-2026-0145', title: 'Hot Work Permit', type: 'Hot Work', asset: 'Boiler-01', location: 'Plant A', site: 'Plant A', from: '2026-11-20T08:00', to: '2026-11-22T18:00', status: 'Active', contractor: 'ABC Maintenance LLC', issuedBy: 'Safety Officer', description: 'Welding on boiler pipeline', risk: 'High', safety: 'Fire watch, PPE, gas test', workOrder: 'WO-2026-0789' }),
-  makePermit({ id: 'PER-2026-0146', title: 'Confined Space Entry', type: 'Confined Space', asset: 'Tank T-03', location: 'Utility Block', site: 'Utility Block', from: '2026-11-18T07:00', to: '2026-11-25T17:00', status: 'Active', contractor: 'Gulf Safety Services', issuedBy: 'HSE Manager', description: 'Internal inspection of tank', risk: 'High', safety: SAFETY['Confined Space'], workOrder: 'WO-2026-0772' }),
-  makePermit({ id: 'PER-2026-0147', title: 'Work at Height', type: 'Height Work', asset: 'Rooftop', location: 'Bldg. 2', site: 'Building 2', from: '2026-11-25T08:00', to: '2026-11-27T17:00', status: 'Pending Approval', contractor: 'Al Noor Contracting', issuedBy: 'Site Engineer', description: 'Roof membrane repair', risk: 'Medium', safety: SAFETY['Height Work'], workOrder: 'WO-2026-0801' }),
+  makePermit({ id: 'PER-2026-0145', title: 'Hot Work Permit', type: 'Hot Work', asset: 'Boiler-01', location: 'Plant A', site: 'Plant A', from: '2026-11-20T08:00', to: '2026-11-22T18:00', status: 'Active', contractor: 'ABC Maintenance Ltd', issuedBy: 'Safety Officer', description: 'Welding on boiler pipeline', risk: 'High', safety: 'Fire watch, PPE, gas test', workOrder: 'WO-2026-0789' }),
+  makePermit({ id: 'PER-2026-0146', title: 'Confined Space Entry', type: 'Confined Space', asset: 'Tank T-03', location: 'Utility Block', site: 'Utility Block', from: '2026-11-18T07:00', to: '2026-11-25T17:00', status: 'Active', contractor: 'Apex Safety Services', issuedBy: 'HSE Manager', description: 'Internal inspection of tank', risk: 'High', safety: SAFETY['Confined Space'], workOrder: 'WO-2026-0772' }),
+  makePermit({ id: 'PER-2026-0147', title: 'Work at Height', type: 'Height Work', asset: 'Rooftop', location: 'Bldg. 2', site: 'Building 2', from: '2026-11-25T08:00', to: '2026-11-27T17:00', status: 'Pending Approval', contractor: 'Bright Contracting', issuedBy: 'Site Engineer', description: 'Roof membrane repair', risk: 'Medium', safety: SAFETY['Height Work'], workOrder: 'WO-2026-0801' }),
   makePermit({ id: 'PER-2026-0148', title: 'Electrical Maintenance', type: 'Electrical', asset: 'MDB-01', location: 'Main Building', site: 'Main Building', from: '2026-11-15T08:00', to: '2026-12-15T17:00', status: 'Active', contractor: 'Delta Electrical Co.', issuedBy: 'Safety Officer', description: 'Breaker replacement in MDB', risk: 'High', safety: SAFETY.Electrical, workOrder: 'WO-2026-0754' }),
-  makePermit({ id: 'PER-2026-0149', title: 'Excavation Permit', type: 'Excavation', asset: 'Utility Trench', location: 'Zone C', site: 'Zone C', from: '2026-11-28T07:00', to: '2026-12-04T17:00', status: 'Expiring', contractor: 'Al Noor Contracting', issuedBy: 'Site Engineer', description: 'Trench for new water line', risk: 'Medium', safety: SAFETY.Excavation, workOrder: 'WO-2026-0810' }),
-  makePermit({ id: 'PER-2026-0150', title: 'Lifting Operation Permit', type: 'Lifting', asset: 'Crane CR-02', location: 'Yard', site: 'Yard', from: '2026-11-10T07:00', to: '2027-11-10T17:00', status: 'Active', contractor: 'Prime Lifting LLC', issuedBy: 'Plant Manager', description: 'Lifting of chiller unit', risk: 'Medium', safety: SAFETY.Lifting, workOrder: 'WO-2026-0738' })
+  makePermit({ id: 'PER-2026-0149', title: 'Excavation Permit', type: 'Excavation', asset: 'Utility Trench', location: 'Zone C', site: 'Zone C', from: '2026-11-28T07:00', to: '2026-12-04T17:00', status: 'Expiring', contractor: 'Bright Contracting', issuedBy: 'Site Engineer', description: 'Trench for new water line', risk: 'Medium', safety: SAFETY.Excavation, workOrder: 'WO-2026-0810' }),
+  makePermit({ id: 'PER-2026-0150', title: 'Lifting Operation Permit', type: 'Lifting', asset: 'Crane CR-02', location: 'Yard', site: 'Yard', from: '2026-11-10T07:00', to: '2027-11-10T17:00', status: 'Active', contractor: 'Prime Lifting Ltd', issuedBy: 'Plant Manager', description: 'Lifting of chiller unit', risk: 'Medium', safety: SAFETY.Lifting, workOrder: 'WO-2026-0738' })
 ];
 
 /**

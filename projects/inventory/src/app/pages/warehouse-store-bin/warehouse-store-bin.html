@@ -331,7 +331,7 @@
             <label class="field"><span class="field-label">In-Charge <span class="req">*</span></span>
               <input class="control" [class.invalid]="errors()['inCharge']" [(ngModel)]="whForm.inCharge" />
               @if (errors()['inCharge']; as e) { <span class="field-error">{{ e }}</span> }</label>
-            <label class="field"><span class="field-label">Contact</span><input class="control" [(ngModel)]="whForm.contact" placeholder="+971 ..." /></label>
+            <label class="field"><span class="field-label">Contact</span><input class="control" [(ngModel)]="whForm.contact" placeholder="+91 ..." /></label>
             <label class="field"><span class="field-label">Capacity (Volume, m³) <span class="req">*</span></span>
               <input class="control" type="number" min="1" [class.invalid]="errors()['capacityVolume']" [(ngModel)]="whForm.capacityVolume" />
               @if (errors()['capacityVolume']; as e) { <span class="field-error">{{ e }}</span> }</label>

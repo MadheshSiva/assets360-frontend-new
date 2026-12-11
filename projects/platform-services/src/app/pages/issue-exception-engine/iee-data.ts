@@ -20,7 +20,7 @@ export const CAPA_STATUSES: CapaStatus[] = ['Open', 'In Progress', 'Completed'];
 export const CLOSURE_STATUSES: ClosureStatus[] = ['Ready to Close', 'Pending Closure', 'Closed'];
 
 export const CATEGORIES = ['Equipment', 'Sensor', 'Data / Mapping', 'Access Control', 'Terminal', 'Time & Attendance', 'Environment', 'Tracking'];
-export const PEOPLE = ['Rex Kumar', 'Asif', 'Vijith', 'Vijith K', 'Gaurang', 'Syed Ali', 'Mudassar', 'Krishna', 'Hareesh', 'Prasad'];
+export const PEOPLE = ['Demo Admin', 'Asif', 'Vijith', 'Vijith K', 'Gaurang', 'Syed Ali', 'Mudassar', 'Krishna', 'Hareesh', 'Prasad'];
 export const LOCATIONS = ['Metal Park – Block A', 'Metal Park – Block B', 'Main Office – Gate 2', 'Warehouse 3', 'Utility Yard'];
 export const INV_TYPES = ['Technical', 'Process', 'Safety', 'Data Quality'];
 export const CURRENT_PHASES = ['Evidence Collection', 'Data Analysis', 'Hypothesis Testing', 'Review'];
@@ -178,7 +178,7 @@ const fb = (man: string[], machine: string[], method: string[], material: string
 });
 
 const approvals = (done: boolean): Approval[] => [
-  { role: 'Asset Owner', name: 'Rex Kumar', state: 'Approved', on: '30 Nov 2026 10:44' },
+  { role: 'Asset Owner', name: 'Demo Admin', state: 'Approved', on: '30 Nov 2026 10:44' },
   { role: 'Maintenance Manager', name: 'Syed Ali', state: done ? 'Approved' : 'Pending', on: done ? '30 Nov 2026 10:48' : '' },
   { role: 'Quality / HSE', name: 'Gaurang', state: 'Pending', on: '' }
 ];
@@ -187,14 +187,14 @@ export const SEED_RECORDS: IeeRecord[] = [
   {
     ref: 'INC-100478', title: 'Compressor stopped unexpectedly', type: 'Incident', category: 'Equipment', priority: 'High', status: 'In Progress',
     slaMins: 84, assignee: 'Asif', updated: '27 Nov 10:24', asset: 'CMP-00145 (Air Compressor)', location: 'Metal Park – Block B',
-    reportedBy: 'Rex Kumar', createdOn: '27 Nov 2026 10:24', slaDue: '27 Nov 2026 11:48',
+    reportedBy: 'Demo Admin', createdOn: '27 Nov 2026 10:24', slaDue: '27 Nov 2026 11:48',
     description: 'Compressor CMP-00145 stopped unexpectedly at 10:20. Please investigate and restore.',
     history: [
-      { at: '27 Nov 2026 10:24', text: 'Incident created', by: 'Rex Kumar' },
+      { at: '27 Nov 2026 10:24', text: 'Incident created', by: 'Demo Admin' },
       { at: '27 Nov 2026 10:30', text: 'Assigned to Asif', by: 'System' },
-      { at: '27 Nov 2026 10:35', text: 'Investigation started', by: 'Rex Kumar' }
+      { at: '27 Nov 2026 10:35', text: 'Investigation started', by: 'Demo Admin' }
     ],
-    inv: { phase: 'Investigation', owner: 'Rex Kumar', startTime: '2026-11-27T10:35', type: 'Technical', severity: 'High', currentPhase: 'Evidence Collection', notes: 'Collecting device logs, IoT telemetry and power data. Checking for overheat, pressure and fault codes.', age: '2h 15m' },
+    inv: { phase: 'Investigation', owner: 'Demo Admin', startTime: '2026-11-27T10:35', type: 'Technical', severity: 'High', currentPhase: 'Evidence Collection', notes: 'Collecting device logs, IoT telemetry and power data. Checking for overheat, pressure and fault codes.', age: '2h 15m' },
     evidence: [
       { name: 'Device Event Logs', source: 'IoT Platform', addedOn: '27 Nov 10:38', kind: 'pdf' },
       { name: 'Telemetry Trend (Pressure)', source: 'Sensor Data', addedOn: '27 Nov 10:40', kind: 'chart' },
@@ -202,14 +202,14 @@ export const SEED_RECORDS: IeeRecord[] = [
       { name: 'Configuration Snapshot', source: 'Asset System', addedOn: '27 Nov 11:00', kind: 'doc' }
     ],
     timeline: [
-      { label: 'Investigation Started', detail: '27 Nov 2026 10:35 – By Rex Kumar', state: 'done' },
+      { label: 'Investigation Started', detail: '27 Nov 2026 10:35 – By Demo Admin', state: 'done' },
       { label: 'Evidence Collected', detail: '27 Nov 2026 10:52 – Logs, telemetry, photos', state: 'done' },
       { label: 'Analysis In Progress', detail: '27 Nov 2026 11:10 – Reviewing trends & codes', state: 'current' },
       { label: 'RCA & Recommendations (Next)', detail: 'Pending', state: 'todo' }
     ],
     prelim: { state: 'Stopped', faultCode: 'F-217 (Overheat)', temperature: '98.5 (↑ High)', pressure: '7.6 (Normal)', runHours: '1,246 hrs', observation: 'Possible overheat due to high load. RCA in progress.' },
     rca: {
-      id: 'RCA-100478', status: 'Completed', owner: 'Rex Kumar', date: '27 Nov 2026 14:20', closureDate: '30 Nov 2026 16:05',
+      id: 'RCA-100478', status: 'Completed', owner: 'Demo Admin', date: '27 Nov 2026 14:20', closureDate: '30 Nov 2026 16:05',
       fishbone: fb(['Incorrect operation', 'Insufficient training'], ['High temperature', 'Worn-out component', 'Poor maintenance'], ['No preventive check', 'SOP not followed'],
         ['Low quality part', 'Delayed replacement'], ['Sensor misreading', 'No calibration'], ['High ambient heat', 'Poor ventilation']),
       whys: [
@@ -223,12 +223,12 @@ export const SEED_RECORDS: IeeRecord[] = [
       downtime: '2 hrs 10 min', impact: '~ 3.4%', recurrenceRisk: 'Low (with CAPA)'
     },
     capa: {
-      id: 'CAPA-100478', title: 'Replace air filter & update maintenance schedule', type: 'Corrective', priority: 'High', status: 'In Progress', due: '2026-11-30', owner: 'Rex Kumar',
+      id: 'CAPA-100478', title: 'Replace air filter & update maintenance schedule', type: 'Corrective', priority: 'High', status: 'In Progress', due: '2026-11-30', owner: 'Demo Admin',
       description: 'Replace the air filter, clean the intake area and update the preventive maintenance schedule to avoid recurrence.',
       tasks: [
         { label: 'Replace air filter on CMP-00145', owner: 'Asif', done: true },
         { label: 'Clean intake area and ducting', owner: 'Asif', done: true },
-        { label: 'Update PM schedule (filter every 500 hrs)', owner: 'Rex Kumar', done: false },
+        { label: 'Update PM schedule (filter every 500 hrs)', owner: 'Demo Admin', done: false },
         { label: 'Add overheat alert to IoT rules', owner: 'Vijith', done: false }
       ],
       effectiveness: 93.4, observationDays: 30, recurrence: '2 (-78%)'
@@ -286,13 +286,13 @@ export const SEED_RECORDS: IeeRecord[] = [
       tasks: [
         { label: 'Calibrate VBS-00412', owner: 'Vijith', done: false },
         { label: 'Retest and compare readings', owner: 'Vijith', done: false },
-        { label: 'Set 6-month calibration interval', owner: 'Rex Kumar', done: false }
+        { label: 'Set 6-month calibration interval', owner: 'Demo Admin', done: false }
       ],
       effectiveness: 88.5, observationDays: 30, recurrence: '1 (-50%)'
     },
     closure: {
       capaStatus: 'Completed', resolution: 'Resolved', status: 'Ready to Close',
-      summary: 'Sensor recalibrated and readings validated against reference analyser.', method: 'Functional Test', verifiedBy: 'Rex Kumar',
+      summary: 'Sensor recalibrated and readings validated against reference analyser.', method: 'Functional Test', verifiedBy: 'Demo Admin',
       verifiedOn: '2026-11-30T09:15', remarks: 'Readings within range for 48 hours.',
       openedOn: '27 Nov 2026 09:40', closedOn: '–', totalTime: '–', slaStatus: 'Within SLA',
       attachments: [{ name: 'Calibration_Certificate.pdf', size: '0.6 MB', kind: 'pdf' }],

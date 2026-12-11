@@ -1,5 +1,5 @@
 {
-  "tag": "IT-00189",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
@@ -17,7 +17,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2024-06-15T10:15",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 1048576,
           "note": "Initial upload"
         }
@@ -25,7 +25,7 @@
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -43,7 +43,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2024-06-17T11:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 734003,
           "note": "Initial upload"
         }
@@ -51,7 +51,7 @@
       "pages": 2,
       "issuer": "TechWorld Computers",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -77,7 +77,7 @@
       "pages": 2,
       "issuer": "TechWorld Computers",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -103,7 +103,7 @@
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -130,7 +130,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "HANDOVER",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -157,7 +157,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "LICENCE",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -165,10 +165,10 @@
       "name": "User Guide.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer user guide for Dell Latitude 5440.",
+      "description": "Manufacturer user guide for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Dell"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -176,7 +176,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2024-07-01T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
@@ -192,10 +192,10 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the Latitude 5440.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Dell"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
@@ -203,7 +203,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2024-07-01T14:35",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 838861,
           "note": "Initial upload"
         }
@@ -237,7 +237,7 @@
       "pages": 2,
       "issuer": "DELL",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -263,7 +263,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -289,7 +289,7 @@
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -297,7 +297,7 @@
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the laptop at Head Office - IT Department.",
+      "description": "Photo of the laptop at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -307,7 +307,7 @@
         {
           "version": "1.0",
           "uploadedAt": "2024-07-01T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -315,7 +315,7 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
@@ -333,7 +333,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -351,7 +351,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "IT-00189 · Laptop - Dell Latitude",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -360,16 +360,16 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the laptop at Head Office - IT Department.",
+      "description": "Full view of the laptop at {{location}}.",
       "type": "Asset Overview",
       "tags": [
         "Laptop",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2024-07-01T09:00",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_FullView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
       "size": 2831570,
       "width": 4032,
       "height": 3024,
@@ -378,7 +378,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2024-07-01T09:00"
         }
       ]
@@ -391,10 +391,10 @@
       "tags": [
         "Ports"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2024-07-01T10:07",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_PortsLeftSide.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_PortsLeftSide.jpg",
       "size": 3112801,
       "width": 4032,
       "height": 3024,
@@ -403,7 +403,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2024-07-01T10:07"
         }
       ]
@@ -416,10 +416,10 @@
       "tags": [
         "Keyboard"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2024-07-01T11:14",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_Keyboard.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Keyboard.jpg",
       "size": 2072313,
       "width": 4032,
       "height": 3024,
@@ -428,7 +428,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2024-07-01T11:14"
         }
       ]
@@ -440,21 +440,21 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Dell"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2024-07-01T12:21",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_NamePlate.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
       "size": 1773562,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-IT-00189.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2024-07-01T12:21"
         }
       ]
@@ -462,7 +462,7 @@
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "Laptop - Dell Latitude in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
         "Laptop",
@@ -470,8 +470,8 @@
       ],
       "uploadedBy": "Installation Team",
       "uploadedAt": "2024-06-30T13:28",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_Installed.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
       "size": 2766651,
       "width": 4032,
       "height": 3024,
@@ -496,8 +496,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2025-07-01T14:35",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_Inspection2025.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
       "size": 2817388,
       "width": 4032,
       "height": 3024,
@@ -522,8 +522,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-07-01T15:42",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_Inspection2026.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
       "size": 2455120,
       "width": 4032,
       "height": 3024,
@@ -547,8 +547,8 @@
       ],
       "uploadedBy": "Maintenance Team",
       "uploadedAt": "2026-07-01T09:49",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_HandoverCheck.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_HandoverCheck.jpg",
       "size": 2777889,
       "width": 4032,
       "height": 3024,
@@ -571,10 +571,10 @@
         "Laptop",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T10:56",
-      "location": "Head Office - IT Department",
-      "fileName": "IT-00189_LatestView.jpg",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
       "size": 2940606,
       "width": 4032,
       "height": 3024,
@@ -583,7 +583,7 @@
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T10:56"
         }
       ]
@@ -609,7 +609,7 @@
       "runningHours": 4669,
       "lastStart": "2026-10-09T07:45",
       "lastStop": "",
-      "location": "Head Office - IT Department",
+      "location": "{{location}}",
       "controlledBy": "Intune MDM",
       "remarks": "Assigned to Sarah James."
     },
@@ -850,42 +850,42 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-HEADOFFICEIT",
-        "name": "Head Office - IT Department",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Head Office - IT Department",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "DOC-00189",
+        "tag": "DOC-{{num}}",
         "name": "Docking Station",
         "category": "IT Equipment",
-        "location": "Head Office - IT Department",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Server"
       },
       {
-        "tag": "SSD-00189-01",
+        "tag": "SSD-{{num}}-01",
         "name": "SSD 512 GB",
         "category": "IT Component",
-        "location": "Head Office - IT Department",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cpu"
       },
       {
-        "tag": "BAT-00189-02",
+        "tag": "BAT-{{num}}-02",
         "name": "Battery Pack",
         "category": "IT Component",
-        "location": "Head Office - IT Department",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "BatteryCharging"
       },
       {
-        "tag": "PSU-00189-03",
+        "tag": "PSU-{{num}}-03",
         "name": "Power Adapter",
         "category": "IT Component",
-        "location": "Head Office - IT Department",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Zap"
       }
@@ -893,19 +893,19 @@
     "links": [
       {
         "id": 1,
-        "tag": "LOC-HEADOFFICEIT",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
         "since": "2024-06-30",
         "to": "",
         "status": "Active",
-        "description": "Laptop - Dell Latitude is installed at Head Office - IT Department.",
-        "reference": "Site Layout - Head Office",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - {{site}}",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "DOC-00189",
+        "tag": "DOC-{{num}}",
         "type": "Supporting Asset",
         "direction": "Child",
         "since": "2024-06-30",
@@ -917,7 +917,7 @@
       },
       {
         "id": 3,
-        "tag": "SSD-00189-01",
+        "tag": "SSD-{{num}}-01",
         "type": "Component",
         "direction": "Child",
         "since": "2024-06-30",
@@ -929,7 +929,7 @@
       },
       {
         "id": 4,
-        "tag": "BAT-00189-02",
+        "tag": "BAT-{{num}}-02",
         "type": "Component",
         "direction": "Child",
         "since": "2024-06-30",
@@ -947,7 +947,7 @@
     "assessmentDate": "2026-06-06",
     "validUntil": "2027-06-06",
     "nextReview": "2026-12-06",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "approvedBy": "IT Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
@@ -1001,8 +1001,8 @@
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 150,
-      "currency": "AED",
+      "downtimeCostPerHour": 3000,
+      "currency": "INR",
       "mttrHours": 4,
       "redundancy": "Spare pool laptops",
       "spares": "Spare chargers and batteries",
@@ -1044,7 +1044,7 @@
         "level": "Medium",
         "likelihood": 2,
         "consequence": 3,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "IT Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1064,7 +1064,7 @@
         "level": "Medium",
         "likelihood": 2,
         "consequence": 3,
-        "assessedBy": "Rex Kumar",
+        "assessedBy": "Demo Admin",
         "approvedBy": "IT Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
@@ -1086,7 +1086,7 @@
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Device Telemetry (MDM) + Service Data",
     "remarks": "Asset in good health; no action needed.",
     "breakdown": [
@@ -1136,7 +1136,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
@@ -1144,7 +1144,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
@@ -1152,7 +1152,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-06-01",
@@ -1160,7 +1160,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-05-01",
@@ -1168,7 +1168,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-04-01",
@@ -1176,7 +1176,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-03-01",
@@ -1184,7 +1184,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-02-01",
@@ -1192,7 +1192,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-01-01",
@@ -1200,7 +1200,7 @@
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "After maintenance",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-12-01",
@@ -1208,7 +1208,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2025-11-01",
@@ -1216,7 +1216,7 @@
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [

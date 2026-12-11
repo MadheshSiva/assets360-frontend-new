@@ -90,7 +90,7 @@ export class WorkingCalendarPage implements OnInit {
   readonly dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   readonly categories = HOLIDAY_CATEGORIES;
   readonly exceptionTypes = EXCEPTION_TYPES;
-  readonly timezones = ['Asia/Dubai', 'Asia/Riyadh', 'Asia/Kolkata', 'Europe/London', 'UTC'];
+  readonly timezones = ['Asia/Kolkata', 'Asia/Singapore', 'Europe/London', 'UTC'];
   readonly rules = ['Move to next working day', 'Move to previous working day', 'Keep date'];
   readonly dueCalcs = ['Working days', 'Calendar days'];
 
@@ -402,7 +402,7 @@ export class WorkingCalendarPage implements OnInit {
     const rec = {
       calendarName: name,
       siteName: base?.siteName ?? '',
-      timezone: base?.timezone ?? 'Asia/Dubai',
+      timezone: base?.timezone ?? 'Asia/Kolkata',
       effectiveFrom: isoDay(new Date()),
       workingWeek: WEEK_DAYS.map((day, i) => ({ day, working: i < 5, start: i < 5 ? '08:00' : '', end: i < 5 ? '17:00' : '' })),
       breakPeriod: '12:30 - 13:30',

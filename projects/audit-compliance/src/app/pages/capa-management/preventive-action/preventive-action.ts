@@ -202,7 +202,7 @@ export class PreventiveActionPage {
     this.rows.update((list) => list.map((r) => {
       if (r.id !== id) return r;
       const next = fn(r);
-      return note ? { ...next, history: [...next.history, { at: isoLabel(CP_TODAY), text: note, by: 'Rex Kumar' }] } : next;
+      return note ? { ...next, history: [...next.history, { at: isoLabel(CP_TODAY), text: note, by: 'Demo Admin' }] } : next;
     }));
   }
 
@@ -339,7 +339,7 @@ export class PreventiveActionPage {
         location: f.location, stepDates: [CP_TODAY, addDays(CP_TODAY, 5), addDays(CP_TODAY, 12), f.due], stage: 1,
         actions: [{ label: 'Assess the risk', done: true }, { label: 'Implement the measure', done: false }, { label: 'Validate and close', done: false }],
         evidence: [], risk: 'To be assessed.', effectiveness: 'Pending',
-        history: [{ at: isoLabel(CP_TODAY), text: `${newId} raised from ${f.source}`, by: 'Rex Kumar' }]
+        history: [{ at: isoLabel(CP_TODAY), text: `${newId} raised from ${f.source}`, by: 'Demo Admin' }]
       };
       this.rows.update((list) => [row, ...list]);
       this.selectedId.set(newId);

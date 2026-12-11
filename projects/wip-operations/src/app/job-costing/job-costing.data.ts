@@ -5,6 +5,7 @@
  * standard for work done = standard x equivalent units (planned qty x % complete).
  */
 import { DataSource } from '../shared/wip-reference.data';
+import { rd, rdm } from '../shared/wip-dates';
 
 export type CostElement = 'Material' | 'Labour' | 'Machine' | 'Overhead' | 'Rework & Scrap';
 export type CostStatus = 'Open' | 'Locked' | 'Posted';
@@ -67,7 +68,7 @@ export interface QualityLoss {
 
 export interface OverheadRule {
   basis: 'Labour hours' | 'Machine hours';
-  /** AED per basis hour */
+  /** INR per basis hour */
   stdRate: number;
   rate: number;
   pool: string;
@@ -99,7 +100,7 @@ export interface JobCost {
 export const JOB_COSTS: JobCost[] = [
   {
     jobCode: 'JO-000785', period: 'Nov 2026', completedQty: 58, pctComplete: 62, qualityAllowance: 250, committed: 3150,
-    start: '2026-11-12', plannedDays: 9, daily: [0.8, 1.1, 1.2, 1, 1.3, 0.9, 1.1], status: 'Open', lastCalc: '18-Nov-2026 08:30', erpDoc: '',
+    start: rd('2026-11-12'), plannedDays: 9, daily: [0.8, 1.1, 1.2, 1, 1.3, 0.9, 1.1], status: 'Open', lastCalc: rdm('18-Nov-2026 08:30'), erpDoc: '',
     materials: [
       { item: 'PCB-BARE-220', desc: 'Bare PCB rev C', uom: 'pcs', stage: 'STG-01 Kitting', perUnit: 1, stdPrice: 42, actQty: 66, actPrice: 43.5 },
       { item: 'IC-MCU-32F4', desc: 'Microcontroller 32-bit', uom: 'pcs', stage: 'STG-01 Kitting', perUnit: 1, stdPrice: 58, actQty: 63, actPrice: 61.2 },
@@ -109,10 +110,10 @@ export const JOB_COSTS: JobCost[] = [
       { item: 'ENC-ABS-220', desc: 'ABS enclosure', uom: 'pcs', stage: 'STG-05 Packing', perUnit: 1, stdPrice: 9.5, actQty: 62, actPrice: 9.1 }
     ],
     labour: [
-      { operator: 'Ahmed Khan', role: 'Kitting operator', stage: 'STG-01 Kitting', perUnit: 0.1, stdRate: 55, hours: 6.8, rate: 55 },
+      { operator: 'Aarav Mehta', role: 'Kitting operator', stage: 'STG-01 Kitting', perUnit: 0.1, stdRate: 55, hours: 6.8, rate: 55 },
       { operator: 'Ravi Menon', role: 'Assembler (overtime)', stage: 'STG-02 Assembly', perUnit: 0.35, stdRate: 65, hours: 24.5, rate: 68 },
       { operator: 'Sara Ali', role: 'Assembler', stage: 'STG-02 Assembly', perUnit: 0.15, stdRate: 65, hours: 10.2, rate: 65 },
-      { operator: 'John Mathew', role: 'Test technician', stage: 'STG-03 Functional Test', perUnit: 0.12, stdRate: 75, hours: 8.9, rate: 75 },
+      { operator: 'Kabir Shah', role: 'Test technician', stage: 'STG-03 Functional Test', perUnit: 0.12, stdRate: 75, hours: 8.9, rate: 75 },
       { operator: 'Fatima Noor', role: 'QC inspector', stage: 'STG-04 Quality Inspection', perUnit: 0.08, stdRate: 70, hours: 5.6, rate: 70 },
       { operator: 'Imran Sheikh', role: 'Packer', stage: 'STG-05 Packing', perUnit: 0.05, stdRate: 50, hours: 2.9, rate: 50 }
     ],
@@ -132,7 +133,7 @@ export const JOB_COSTS: JobCost[] = [
   },
   {
     jobCode: 'JO-000784', period: 'Nov 2026', completedQty: 0, pctComplete: 90, qualityAllowance: 0, committed: 0,
-    start: '2026-11-17', plannedDays: 2, daily: [1.4, 0.8], status: 'Open', lastCalc: '18-Nov-2026 08:30', erpDoc: '',
+    start: rd('2026-11-17'), plannedDays: 2, daily: [1.4, 0.8], status: 'Open', lastCalc: rdm('18-Nov-2026 08:30'), erpDoc: '',
     materials: [
       { item: 'BLT-CNV-1200', desc: 'Conveyor belt 1200 mm', uom: 'pcs', stage: 'STG-02 Changeover', perUnit: 1, stdPrice: 2400, actQty: 1, actPrice: 2480 },
       { item: 'GDE-RAIL-KIT', desc: 'Guide rail kit', uom: 'kit', stage: 'STG-02 Changeover', perUnit: 1, stdPrice: 650, actQty: 1, actPrice: 650 },
@@ -148,15 +149,15 @@ export const JOB_COSTS: JobCost[] = [
   },
   {
     jobCode: 'JO-000783', period: 'Nov 2026', completedQty: 600, pctComplete: 45, qualityAllowance: 400, committed: 6800,
-    start: '2026-11-14', plannedDays: 8, daily: [1, 1.2, 0.9, 1.1, 1], status: 'Open', lastCalc: '18-Nov-2026 08:30', erpDoc: '',
+    start: rd('2026-11-14'), plannedDays: 8, daily: [1, 1.2, 0.9, 1.1, 1], status: 'Open', lastCalc: rdm('18-Nov-2026 08:30'), erpDoc: '',
     materials: [
       { item: 'RSN-BASE-E40', desc: 'Epoxy base resin', uom: 'kg', stage: 'STG-01 Charging', perUnit: 0.72, stdPrice: 9.8, actQty: 790, actPrice: 10.6 },
       { item: 'HRD-AMN-12', desc: 'Amine hardener', uom: 'kg', stage: 'STG-01 Charging', perUnit: 0.22, stdPrice: 14.5, actQty: 236, actPrice: 14.5 },
       { item: 'FIL-SIL-03', desc: 'Silica filler', uom: 'kg', stage: 'STG-02 Mixing', perUnit: 0.06, stdPrice: 3.2, actQty: 66, actPrice: 3.1 }
     ],
     labour: [
-      { operator: 'Priya Nair', role: 'Charging operator', stage: 'STG-01 Charging', perUnit: 0.002, stdRate: 55, hours: 2, rate: 55 },
-      { operator: 'Omar Haddad', role: 'Mixer operator', stage: 'STG-02 Mixing', perUnit: 0.004, stdRate: 60, hours: 4.9, rate: 60 }
+      { operator: 'Ananya Rao', role: 'Charging operator', stage: 'STG-01 Charging', perUnit: 0.002, stdRate: 55, hours: 2, rate: 55 },
+      { operator: 'Rohan Desai', role: 'Mixer operator', stage: 'STG-02 Mixing', perUnit: 0.004, stdRate: 60, hours: 4.9, rate: 60 }
     ],
     machines: [
       { assetId: 'CHG-PMP-01', name: 'Charging pump', stage: 'STG-01 Charging', perUnit: 0.001, stdRate: 60, hours: 1.1, rate: 60 },
@@ -167,7 +168,7 @@ export const JOB_COSTS: JobCost[] = [
   },
   {
     jobCode: 'JO-000782', period: 'Nov 2026', completedQty: 0, pctComplete: 0, qualityAllowance: 0, committed: 840,
-    start: '2026-11-19', plannedDays: 2, daily: [], status: 'Open', lastCalc: '18-Nov-2026 08:30', erpDoc: '',
+    start: rd('2026-11-19'), plannedDays: 2, daily: [], status: 'Open', lastCalc: rdm('18-Nov-2026 08:30'), erpDoc: '',
     materials: [{ item: 'RGT-KIT-V', desc: 'Viscosity reagent kit', uom: 'kit', stage: 'STG-Q2 Testing', perUnit: 1, stdPrice: 35, actQty: 0, actPrice: 0 }],
     labour: [{ operator: 'Fatima Noor', role: 'Lab analyst', stage: 'STG-Q2 Testing', perUnit: 0.5, stdRate: 70, hours: 0, rate: 0 }],
     machines: [{ assetId: 'VIS-RHEO-01', name: 'Rheometer', stage: 'STG-Q2 Testing', perUnit: 0.3, stdRate: 90, hours: 0, rate: 0 }],
@@ -176,7 +177,7 @@ export const JOB_COSTS: JobCost[] = [
   },
   {
     jobCode: 'JO-000781', period: 'Nov 2026', completedQty: 12, pctComplete: 100, qualityAllowance: 0, committed: 0,
-    start: '2026-11-10', plannedDays: 1, daily: [1], status: 'Posted', lastCalc: '11-Nov-2026 18:05', erpDoc: 'ERP-JV-26-10412',
+    start: rd('2026-11-10'), plannedDays: 1, daily: [1], status: 'Posted', lastCalc: rdm('11-Nov-2026 18:05'), erpDoc: 'ERP-JV-26-10412',
     materials: [
       { item: 'WRP-STR-23', desc: 'Stretch wrap roll', uom: 'roll', stage: 'STG-W2 Stage', perUnit: 0.25, stdPrice: 28, actQty: 3.5, actPrice: 28 },
       { item: 'PLT-LBL-01', desc: 'Pallet label', uom: 'pcs', stage: 'STG-W2 Stage', perUnit: 2, stdPrice: 0.4, actQty: 24, actPrice: 0.4 }
@@ -191,7 +192,7 @@ export const JOB_COSTS: JobCost[] = [
   },
   {
     jobCode: 'JO-000780', period: 'Oct 2026', completedQty: 1188, pctComplete: 100, qualityAllowance: 150, committed: 0,
-    start: '2026-10-28', plannedDays: 3, daily: [1, 1.2, 0.9], status: 'Locked', lastCalc: '31-Oct-2026 17:40', erpDoc: '',
+    start: rd('2026-10-28'), plannedDays: 3, daily: [1, 1.2, 0.9], status: 'Locked', lastCalc: rdm('31-Oct-2026 17:40'), erpDoc: '',
     materials: [
       { item: 'BOX-CTN-A15', desc: 'Corrugated carton A15', uom: 'pcs', stage: 'STG-P1 Pack', perUnit: 1, stdPrice: 2.4, actQty: 1236, actPrice: 2.3 },
       { item: 'LBL-A15', desc: 'Product label A15', uom: 'pcs', stage: 'STG-P2 Label', perUnit: 1, stdPrice: 0.15, actQty: 1215, actPrice: 0.15 },

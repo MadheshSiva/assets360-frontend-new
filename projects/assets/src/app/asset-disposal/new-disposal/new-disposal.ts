@@ -66,7 +66,7 @@ import {
   stageOf,
   syncWithDisposal,
 } from '../../asset-lifecycle/lifecycle.data';
-import { findAsset } from 'shared-ui';
+import { SAMPLE_ASSETS, SAMPLE_SITES, findAsset, mockOnly } from 'shared-ui';
 
 /** DEMO MODE: asset register shown in the Select Assets step until the Asset API serves it. */
 interface CandidateAsset extends DisposalItem {
@@ -101,60 +101,26 @@ interface LifecycleContext {
 type AssetStatus = 'Active' | 'Inactive' | 'In Store';
 type Candidate = [string, string, string, string, string, string, string, string, string, number];
 
-const LOCATION_DETAIL: Record<string, string> = {
-  'Head Office': 'Head Office - IT Department',
-  'Block A': 'Block A - Control Room',
-  'Block B': 'Block B - Design Studio',
-  'Data Centre': 'Data Centre - Rack 4',
-  'Training Room': 'Training Room - Hall 1',
-  'Main Building': 'Main Building - 2nd Floor',
-  'Finance Dept': 'Finance Dept - Ground Floor',
-  Warehouse: 'Warehouse - Store 1',
-};
-
-// name, tag, category, model, serial, location, manufacturer, condition, status, value (INR)
-const DESIGN_ROWS: Candidate[] = [
-  ['Laptop', 'LT-000125', 'IT Equipment', 'Latitude 7420', '5CD1234ABC', 'Head Office', 'Dell Technologies', 'End of Life', 'Active', 2000],
-  ['Laptop', 'LT-000126', 'IT Equipment', 'Latitude 7420', '5CD1234ABD', 'Head Office', 'Dell Technologies', 'End of Life', 'Active', 2000],
-  ['Monitor', 'MN-000089', 'IT Equipment', 'UltraSharp 27', '8FG5678XYZ', 'Block A', 'Dell Technologies', 'Good', 'Active', 600],
-  ['Desktop PC', 'PC-000334', 'IT Equipment', 'OptiPlex 7090', '9HJ6789KLM', 'Data Centre', 'Dell Technologies', 'End of Life', 'Active', 900],
-  ['Projector', 'PR-000089', 'Audio Visual', 'EB-L530U', 'PR12345678', 'Training Room', 'Epson', 'End of Life', 'Active', 2500],
-  ['Server', 'SR-000012', 'IT Equipment', 'PowerEdge R740', 'SR98765432', 'Data Centre', 'Dell Technologies', 'Under Repair', 'Active', 6500],
-  ['Office Chair', 'CH-000156', 'Furniture', 'Ergonomic Pro', 'CH55667788', 'Main Building', 'Herman Miller', 'End of Life', 'Active', 1700],
-  ['Air Conditioner', 'AC-000034', 'HVAC', 'Split AC 2.0T', 'AC33445566', 'Block A', 'Daikin', 'Good', 'Active', 1500],
-  ['Network Switch', 'SW-000078', 'Networking', 'Catalyst 9300', 'SW77889900', 'Data Centre', 'Cisco', 'End of Life', 'Active', 1200],
-  ['Printer', 'PRN-000221', 'IT Equipment', 'LaserJet Pro', 'PR11223344', 'Finance Dept', 'HP', 'Good', 'Active', 400],
-];
-
-// Extra rows so filters, sorting and paging have something to work with
-const TEMPLATES: [string, string, string, string, string, number][] = [
-  ['LT', 'Laptop', 'IT Equipment', 'Latitude 7420', 'Dell Technologies', 1800],
-  ['MN', 'Monitor', 'IT Equipment', 'P2419H', 'Dell Technologies', 350],
-  ['PC', 'Desktop PC', 'IT Equipment', 'OptiPlex 7070', 'Dell Technologies', 700],
-  ['UPS', 'UPS', 'Electrical', 'Smart-UPS 3000', 'APC', 900],
-  ['TB', 'Meeting Table', 'Furniture', 'Boardroom 2400', 'Steelcase', 800],
-  ['AC', 'Air Conditioner', 'HVAC', 'FTKF50', 'Daikin', 1200],
-  ['SW', 'Access Switch', 'Networking', 'Catalyst 2960', 'Cisco', 500],
-  ['PR', 'Projector', 'Audio Visual', 'EB-X51', 'Epson', 900],
-];
-const GEN_CONDITIONS = ['Good', 'Fair', 'End of Life', 'Damaged', 'Obsolete', 'Under Repair'];
-const GEN_STATUSES: AssetStatus[] = ['Active', 'Active', 'Active', 'In Store', 'Inactive'];
+// Candidates: every live (not yet disposed) asset of the shared sample dataset, with its estimated recovery value (INR)
+const LOCATION_DETAIL: Record<string, string> = Object.fromEntries(SAMPLE_SITES.map((x) => [x.name, `${x.name} - ${x.building}`]));
 const GEN_LOCATIONS = Object.keys(LOCATION_DETAIL);
 
-function generated(count: number): Candidate[] {
-  return Array.from({ length: count }, (_, i) => {
-    const [prefix, name, category, model, maker, value] = TEMPLATES[i % TEMPLATES.length];
-    const tag = `${prefix}-${String(400 + i).padStart(6, '0')}`;
-    return [name, tag, category, model, `SN${(73519 * (i + 3)).toString(36).toUpperCase().padStart(8, '0')}`, GEN_LOCATIONS[i % GEN_LOCATIONS.length],
-      maker, GEN_CONDITIONS[i % GEN_CONDITIONS.length], GEN_STATUSES[i % GEN_STATUSES.length], value - (i % 5) * 50];
-  });
-}
-
-const POOL: CandidateAsset[] = [...DESIGN_ROWS, ...generated(58)].map(
-  ([assetName, tag, category, model, serial, location, manufacturer, condition, status, value]) => ({
-    assetName, tag, category, model, serial, location, locationDetail: LOCATION_DETAIL[location] ?? location, manufacturer, condition,
-    status: status as AssetStatus, value,
-  }),
+const POOL: CandidateAsset[] = mockOnly(
+  () =>
+    SAMPLE_ASSETS.filter((x) => x.status !== 'Disposed').map((x) => ({
+      assetName: x.name,
+      tag: x.tag,
+      category: x.category,
+      model: x.model,
+      serial: x.serial,
+      location: x.siteName,
+      locationDetail: `${x.siteName} - ${x.area}`,
+      manufacturer: x.manufacturer,
+      condition: x.condition,
+      status: (x.status === 'In Storage' ? 'In Store' : x.status === 'Active' || x.status === 'Checked Out' ? 'Active' : 'Inactive') as AssetStatus,
+      value: Math.round((x.cost * 0.06) / 100) * 100,
+    })),
+  [] as CandidateAsset[],
 );
 
 const CONDITIONS = [...new Set(POOL.map((a) => a.condition))];
@@ -178,12 +144,11 @@ interface Vendor {
 
 // DEMO MODE: vendor register until the Vendor API serves it
 const VENDORS: Vendor[] = [
-  { name: 'Green Recycle LLC', methods: ['Recycle'], address: 'P.O. Box 12345, Dubai, UAE', license: 'TRN-123456789', contact: 'Mohammed Al Hassan', phone: '+971 50 123 4567' },
-  { name: 'EcoTech Disposal', methods: ['Recycle', 'Scrap'], address: 'Industrial Area 4, Sharjah, UAE', license: 'TRN-234567891', contact: 'Priya Nair', phone: '+971 55 234 5678' },
-  { name: 'Gulf Scrap Traders', methods: ['Scrap', 'Sell', 'Auction'], address: 'Al Quoz Industrial 3, Dubai, UAE', license: 'TRN-345678912', contact: 'Imran Qureshi', phone: '+971 52 345 6789' },
-  { name: 'Dell Asset Recovery', methods: ['Return to Vendor'], address: 'Dubai Internet City, Dubai, UAE', license: 'TRN-456789123', contact: 'Sarah Thompson', phone: '+971 4 456 7890' },
-  { name: 'Emirates Charity Foundation', methods: ['Donate'], address: 'Al Barsha 1, Dubai, UAE', license: 'TRN-567891234', contact: 'Fatima Al Mansoori', phone: '+971 56 567 8901' },
-  { name: 'Emirates Auction House', methods: ['Sell', 'Auction'], address: 'Al Aweer, Dubai, UAE', license: 'TRN-678912345', contact: 'Khalid Rahman', phone: '+971 50 678 9012' },
+  { name: 'GreenCycle Recyclers', methods: ['Recycle'], address: '12 Industrial Estate, Sample City', license: 'LIC-100001', contact: 'Priya Menon', phone: '+91 90000 00001' },
+  { name: 'Metro Scrap Traders', methods: ['Scrap', 'Sell', 'Auction'], address: '48 Trade Park, Sample City', license: 'LIC-100002', contact: 'Imran Qureshi', phone: '+91 90000 00002' },
+  { name: 'Apex Industrial Supplies', methods: ['Return to Vendor'], address: '5 Business Avenue, Sample City', license: 'LIC-100003', contact: 'Sarah Thompson', phone: '+91 90000 00003' },
+  { name: 'Hope Charity Foundation', methods: ['Donate'], address: '21 Community Road, Sample City', license: 'LIC-100004', contact: 'Fatima Khan', phone: '+91 90000 00004' },
+  { name: 'City Auction House', methods: ['Sell', 'Auction'], address: '9 Market Street, Sample City', license: 'LIC-100005', contact: 'Khalid Rahman', phone: '+91 90000 00005' },
 ];
 
 /** Method cards on the Disposal Method step; Sell and Auction stay in the dropdown. */
@@ -787,7 +752,7 @@ export class NewDisposal implements OnDestroy {
   }
 
   conditionClass(c: string): string {
-    if (/end of life|damaged|under repair/i.test(c)) return 'cond cond--bad';
+    if (/end of life|damaged|under repair|poor/i.test(c)) return 'cond cond--bad';
     return /good/i.test(c) ? 'cond cond--good' : 'cond cond--warn';
   }
 

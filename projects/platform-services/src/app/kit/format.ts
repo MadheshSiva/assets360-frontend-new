@@ -2,9 +2,9 @@
 
 export type Tone = 'green' | 'amber' | 'red' | 'blue' | 'purple' | 'grey';
 
-/** 1248750 → "AED 1,248,750"; aed(480, 2) → "AED 480.00" */
+/** 1248750 → "INR 1,248,750"; aed(480, 2) → "INR 480.00" */
 export function aed(value: number, decimals = 0): string {
-  return `AED ${num(value, decimals)}`;
+  return `INR ${num(value, decimals)}`;
 }
 
 /** 12580 → "12,580"; num(4, 2) → "4.00" */

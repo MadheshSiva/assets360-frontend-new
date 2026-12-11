@@ -38,7 +38,7 @@ interface Endpoint {
         <pre class="dx-code">{{ example }}</pre>
         <p class="muted dx-small">
           Formats: csv, xlsx, json, parquet. Responses are paginated (<code class="dx-mono">?page=1&amp;pageSize=500</code>), times are
-          ISO 8601 in Asia/Dubai, amounts in AED. Rate limit: 600 requests/minute per key.
+          ISO 8601 in Asia/Kolkata, amounts in INR. Rate limit: 600 requests/minute per key.
           API keys, IP allowlist and roles are managed in
           <a class="link" routerLink="/administration/integration-api" (click)="closed.emit()">Administration › Integration &amp; API</a>.
         </p>
@@ -69,6 +69,6 @@ export class DocsDialog {
     '',
     '# 200 OK  Content-Type: text/csv',
     '# "Asset ID","Asset Name","Category","Location",…',
-    '# "AST-2026-DXB-000241","Forklift FL-12","Vehicles","Dubai HQ",…'
+    '# "AST-2026-S03-000241","Forklift FL-12","Vehicles","Tech Park Office",…'
   ].join('\n');
 }

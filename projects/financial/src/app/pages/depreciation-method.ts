@@ -1,3 +1,4 @@
+import { BOOK_KPI } from './depreciation-assets';
 import { Calculator, CalendarDays, ChartColumn, Coins, Database, FileText, Layers, Link, List, Settings, TrendingDown, Box } from 'lucide-angular';
 import { FinPageConfig, Row, Tone } from '../shared/fin.models';
 import { toNumber } from '../shared/fin-format';
@@ -5,8 +6,8 @@ import { C, LILAC, bars } from './common';
 
 const TYPE_TONES: Record<string, Tone> = { 'Straight Line': 'purple', 'Reducing Balance': 'blue', Accelerated: 'amber', 'Usage Based': 'green' };
 
-/** Asset used for the preview: the Chiller, AED 480,000 over 10 years */
-const PREVIEW = { id: 'AST-000245', name: 'Chiller – 300 TR', cost: 480_000, life: 10, startYear: 2026 };
+/** Asset used for the preview: the Chiller, INR 480,000 over 10 years */
+const PREVIEW = { id: 'AST-0004', name: 'HVAC Chiller 120 TR', cost: 480_000, life: 10, startYear: 2026 };
 
 interface Year {
   year: number;
@@ -55,11 +56,11 @@ export const DEPRECIATION_METHOD: FinPageConfig = {
   addLabel: 'Add Method',
   actions: ['import', 'export'],
   kpis: [
-    { label: 'Total Assets (Depreciable)', value: '3,128', icon: Layers, tone: 'purple' },
-    { label: 'Total Asset Value', value: 'AED 126,850,000', icon: Coins, tone: 'green' },
-    { label: 'Accumulated Depreciation', value: 'AED 42,360,000', icon: TrendingDown, tone: 'red' },
-    { label: 'Net Book Value', value: 'AED 84,490,000', icon: Database, tone: 'purple' },
-    { label: 'Depreciation (This Year)', value: 'AED 8,920,000', icon: ChartColumn, tone: 'purple' },
+    { label: 'Total Assets (Depreciable)', value: BOOK_KPI.count, icon: Layers, tone: 'purple' },
+    { label: 'Total Asset Value', value: BOOK_KPI.cost, icon: Coins, tone: 'green' },
+    { label: 'Accumulated Depreciation', value: BOOK_KPI.accum, icon: TrendingDown, tone: 'red' },
+    { label: 'Net Book Value', value: BOOK_KPI.nbv, icon: Database, tone: 'purple' },
+    { label: 'Depreciation (This Year)', value: 'INR 8,920,000', icon: ChartColumn, tone: 'purple' },
     { label: 'Depreciation Run', value: 'Completed', icon: CalendarDays, tone: 'purple', valueTone: 'good', sub: '(Nov 2026)' }
   ],
   tabs: [
@@ -125,7 +126,7 @@ export const DEPRECIATION_METHOD: FinPageConfig = {
         [(r) => {
           const s = schedule(r);
           return {
-            id: 'preview', type: 'combo', title: `Depreciation Preview – ${PREVIEW.id} (${PREVIEW.name})`, icon: ChartColumn, yTitle: 'Amount (AED)',
+            id: 'preview', type: 'combo', title: `Depreciation Preview – ${PREVIEW.id} (${PREVIEW.name})`, icon: ChartColumn, yTitle: 'Amount (INR)',
             labels: s.map((y) => String(y.year)), showValues: false, stacked: true, height: 250,
             series: [bars('Depreciation', s.map((y) => y.dep), C.purple), bars('Book Value', s.map((y) => y.closing), LILAC)]
           };
@@ -136,8 +137,8 @@ export const DEPRECIATION_METHOD: FinPageConfig = {
           return {
             id: 'schedule', type: 'table', title: `Depreciation Schedule – ${PREVIEW.id} (${String(r?.['name'] ?? 'Straight Line (SL)')})`, icon: CalendarDays,
             columns: [
-              { label: 'Year' }, { label: 'Opening Book Value (AED)', type: 'money' }, { label: 'Depreciation (AED)', type: 'money' },
-              { label: 'Accum. Depreciation (AED)', type: 'money' }, { label: 'Closing Book Value (AED)', type: 'money' }
+              { label: 'Year' }, { label: 'Opening Book Value (INR)', type: 'money' }, { label: 'Depreciation (INR)', type: 'money' },
+              { label: 'Accum. Depreciation (INR)', type: 'money' }, { label: 'Closing Book Value (INR)', type: 'money' }
             ],
             rows: s.map((y) => [String(y.year), y.opening, y.dep, y.accum, y.closing]),
             total: [`Total (${s.length} Years)`, null, last.accum, last.accum, last.closing]

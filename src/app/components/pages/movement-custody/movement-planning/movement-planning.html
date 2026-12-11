@@ -257,8 +257,8 @@
           <label>Planned End *<input type="date" [ngModel]="draft().end" (ngModelChange)="setD('end', $event)" /></label>
           <label>Vehicle<select [ngModel]="draft().vehicle" (ngModelChange)="setD('vehicle', $event)">@for (v of vehicles; track v) { <option [value]="v">{{ v }}</option> }</select></label>
           <label>Driver<select [ngModel]="draft().driver" (ngModelChange)="setD('driver', $event)">@for (d of drivers; track d) { <option [value]="d">{{ d }}</option> }</select></label>
-          <label>Crew (comma separated)<input type="text" [ngModel]="draft().crew" (ngModelChange)="setD('crew', $event)" placeholder="Rakesh P., Riggers ×2" /></label>
-          <label>Est. Cost (AED)<input type="number" min="0" [ngModel]="draft().cost" (ngModelChange)="setD('cost', $event)" /></label>
+          <label>Crew (comma separated)<input type="text" [ngModel]="draft().crew" (ngModelChange)="setD('crew', $event)" placeholder="Sanjay P., Riggers ×2" /></label>
+          <label>Est. Cost (INR)<input type="number" min="0" [ngModel]="draft().cost" (ngModelChange)="setD('cost', $event)" /></label>
           <div class="full picker">
             <div class="ph"><b>Assets * ({{ draft().assets.length }} selected)</b><input type="search" placeholder="Filter assets..." [ngModel]="assetQ()" (ngModelChange)="assetQ.set($event)" /></div>
             <div class="plist">

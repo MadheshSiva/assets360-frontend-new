@@ -68,8 +68,8 @@ interface RecordForm {
   remarks: string;
 }
 
-const DEFAULT_TAG = 'GEN-00045';
-const CURRENT_USER = 'Rex Kumar';
+const DEFAULT_TAG = 'AST-0001';
+const CURRENT_USER = 'Demo Admin';
 
 const TILE = 256;
 const MIN_ZOOM = 13;
@@ -145,7 +145,7 @@ export class LocationHistory implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
   /** Map state: zoom level, centre and the map box size in pixels. */
   mapZoom = 17;
-  private center = { lat: PLACES[0].lat, lng: PLACES[0].lng };
+  private center = { lat: PLACES[0]?.lat ?? 0, lng: PLACES[0]?.lng ?? 0 };
   mapW = 800;
   mapH = 290;
   private fitted = false;
@@ -155,7 +155,7 @@ export class LocationHistory implements AfterViewInit, OnDestroy {
   private destroyed = false;
 
   constructor() {
-    // ?tag=GEN-00045 opens an asset's history
+    // ?tag=AST-0001 opens an asset's history
     inject(ActivatedRoute)
       .queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((p) => {

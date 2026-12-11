@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Box, CalendarDays, ChartColumn, ChartPie, Coins, Database, FileText, List, MapPin, Percent } from 'lucide-angular';
 import { FinPageConfig } from '../shared/fin.models';
 import { ASSET_STATUS, AS_OF, C, CATEGORIES, bars, line, m, reportsTab } from './common';
-import { BOOK_TOTALS, CATEGORY_BOOK_VALUES, DEPRECIATION_ASSETS, computeBookValue } from './depreciation-assets';
+import { BOOK_TOTALS, CATEGORY_BOOK_VALUES, DEPRECIATION_ASSETS, computeBookValue, BOOK_KPI } from './depreciation-assets';
 
 const YEARS = ['2022', '2023', '2024', '2025', '2026 (YTD)'];
 const ACCUM_BY_YEAR = m([18.6, 25.4, 31.8, 38.9, 42.4]);
@@ -14,11 +14,11 @@ export const ACCUMULATED_DEPRECIATION: FinPageConfig = {
   period: AS_OF,
   actions: ['import', 'export'],
   kpis: [
-    { label: 'Total Assets', value: '3,128', icon: Box, tone: 'purple' },
-    { label: 'Asset Cost (AED)', value: 'AED 126,850,000', icon: Coins, tone: 'green' },
-    { label: 'Accumulated Depreciation', value: 'AED 42,360,000', icon: ChartColumn, tone: 'purple' },
+    { label: 'Total Assets', value: BOOK_KPI.count, icon: Box, tone: 'purple' },
+    { label: 'Asset Cost (INR)', value: BOOK_KPI.cost, icon: Coins, tone: 'green' },
+    { label: 'Accumulated Depreciation', value: BOOK_KPI.accum, icon: ChartColumn, tone: 'purple' },
     { label: '% of Depreciation', value: '33.4%', icon: Percent, tone: 'pink' },
-    { label: 'Net Book Value', value: 'AED 84,490,000', icon: Database, tone: 'blue' },
+    { label: 'Net Book Value', value: BOOK_KPI.nbv, icon: Database, tone: 'blue' },
     { label: 'As of Date', value: '30 Nov 2026', icon: CalendarDays, tone: 'purple' }
   ],
   tabs: [
@@ -34,7 +34,7 @@ export const ACCUMULATED_DEPRECIATION: FinPageConfig = {
           cols: 'minmax(0, 1.4fr) minmax(0, 1fr)',
           cells: [
             [{
-              type: 'table', title: 'Accumulated Depreciation Rollforward (AED)', icon: ArrowLeftRight,
+              type: 'table', title: 'Accumulated Depreciation Rollforward (INR)', icon: ArrowLeftRight,
               columns: [{ label: 'Year' }, { label: 'Opening Balance', type: 'money' }, { label: 'Charge for the Year', type: 'money' }, { label: 'Closing Balance', type: 'money', bold: true }],
               rows: YEARS.map((y, i) => [y, i ? ACCUM_BY_YEAR[i - 1] : 0, ACCUM_BY_YEAR[i] - (i ? ACCUM_BY_YEAR[i - 1] : 0), ACCUM_BY_YEAR[i]])
             }],
@@ -52,9 +52,9 @@ export const ACCUMULATED_DEPRECIATION: FinPageConfig = {
       { key: 'assetName', label: 'Asset Name', required: true },
       { key: 'category', label: 'Category', options: CATEGORIES },
       { key: 'location', label: 'Location', hidden: true },
-      { key: 'capitalizedCost', label: 'Capitalized Cost (AED)', type: 'money', required: true },
-      { key: 'accumDep', label: 'Accum. Depreciation (AED)', type: 'money', highlight: true, required: true },
-      { key: 'nbv', label: 'Net Book Value (AED)', type: 'money', computed: true },
+      { key: 'capitalizedCost', label: 'Capitalized Cost (INR)', type: 'money', required: true },
+      { key: 'accumDep', label: 'Accum. Depreciation (INR)', type: 'money', highlight: true, required: true },
+      { key: 'nbv', label: 'Net Book Value (INR)', type: 'money', computed: true },
       { key: 'pctDep', label: '% Depreciated', type: 'percent', computed: true },
       { key: 'status', label: 'Status', status: true, options: ASSET_STATUS }
     ],
@@ -73,15 +73,15 @@ export const ACCUMULATED_DEPRECIATION: FinPageConfig = {
       [{ type: 'register' }],
       [
         {
-          id: 'trend', type: 'combo', title: 'Accumulated Depreciation Trend', icon: ChartColumn, labels: YEARS, yTitle: 'Amount (AED)',
+          id: 'trend', type: 'combo', title: 'Accumulated Depreciation Trend', icon: ChartColumn, labels: YEARS, yTitle: 'Amount (INR)',
           series: [bars('Accumulated Depreciation', ACCUM_BY_YEAR), line('% of Depreciation', [24.5, 28, 30.5, 32.5, 33.4])],
           rightPercent: true, rightMax: 50
         },
         {
-          id: 'summary', type: 'table', title: 'Accumulated Depreciation Summary (AED)', icon: FileText,
+          id: 'summary', type: 'table', title: 'Accumulated Depreciation Summary (INR)', icon: FileText,
           columns: [{ label: 'Asset Category' }, { label: 'Capitalized Cost', type: 'money' }, { label: 'Accum. Depreciation', type: 'money' }, { label: 'Net Book Value', type: 'money' }, { label: '% Depreciated', type: 'percent' }],
           rows: CATEGORY_BOOK_VALUES.map(([c, cost, acc, nbv]) => [c, cost, acc, nbv, Math.round((acc / cost) * 1000) / 10]),
-          total: ['Total', BOOK_TOTALS.cost, BOOK_TOTALS.accum, BOOK_TOTALS.nbv, 33.4]
+          total: ['Total', BOOK_TOTALS.cost, BOOK_TOTALS.accum, BOOK_TOTALS.nbv, BOOK_KPI.depPct]
         }
       ]
     ]

@@ -36,7 +36,7 @@ export class ReservationRequest {
   step = signal(1);
   requestType = signal('Asset Reservation');
   purpose = signal('Project Work');
-  requestor = signal('Ahmed Khan');
+  requestor = signal('Rohan Desai');
   dept = signal('IT Department');
   costCenter = signal('CC-IT-002');
   project = signal('PRJ-2026-014');
@@ -51,7 +51,7 @@ export class ReservationRequest {
   recurring = signal(false);
   location = signal('HQ › IT Store');
   returnLocation = signal('HQ › IT Store');
-  reserveFor = signal('Ahmed Khan');
+  reserveFor = signal('Rohan Desai');
   autoOut = signal(true);
   autoIn = signal(true);
   selectedIds = signal<string[]>(['LT-00341', 'PR-00218', 'CM-00125']);

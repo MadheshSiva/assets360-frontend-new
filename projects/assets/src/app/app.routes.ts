@@ -6,7 +6,7 @@ import { legacyCriticalityRedirect } from './asset-criticality/legacy-redirect';
 export const routes: Routes = [
   // The Assets menu only expands its submenu; a direct visit to /assets lands on the Asset List
   { path: '', redirectTo: 'list', pathMatch: 'full' },
-  // Asset detail tabs take the asset as ?tag=, e.g. /assets/relationships?tag=GEN-00045, and show only that asset
+  // Asset detail tabs take the asset as ?tag=, e.g. /assets/relationships?tag=AST-0001, and show only that asset
   { path: 'overview', loadComponent: () => import('./asset-detail-tab/asset-detail-tab').then((m) => m.AssetDetailTab), data: { view: 'overview' } },
   { path: 'component-details', loadComponent: () => import('./asset-detail-tab/asset-detail-tab').then((m) => m.AssetDetailTab), data: { view: 'components' } },
   { path: 'field-values', loadComponent: () => import('./asset-detail-tab/asset-detail-tab').then((m) => m.AssetDetailTab), data: { view: 'fields' } },

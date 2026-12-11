@@ -133,7 +133,7 @@ export class TagManagement implements OnInit, OnDestroy {
   private readonly dateScope = inject(DateScopeService);
 
   private inScope(t: TagId): boolean {
-    // the site code (SITE-CHN-01) names the common site; the master-data name may not
+    // the site code (site-01) names the common site; the master-data name may not
     const site = t.siteId || t.site;
     return !site || this.siteScope.matches(site);
   }

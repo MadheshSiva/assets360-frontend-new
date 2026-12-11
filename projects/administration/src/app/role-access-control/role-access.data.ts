@@ -195,7 +195,7 @@ const SEEDS: Seed[] = [
     description: 'Manages day-to-day operations across assets, maintenance and inventory with approval rights within defined limits.',
     levels: { Dashboard: 'viewer', Assets: 'lead', 'Tracking & IoT': 'lead', 'Movement & Custody': 'manager', Maintenance: 'manager', Inspection: 'manager', Inventory: 'lead', 'WIP / Operations': 'manager', Compliance: 'manager', 'Reports & Analytics': 'viewer' },
     overrides: { 'Tracking & IoT|create': 'partial', 'Compliance|create': 'partial', 'Reports & Analytics|create': 'none' },
-    scope: 'Assigned Locations', locations: ['Dubai HQ', 'Abu Dhabi Office'], departments: ['Operations', 'Maintenance'], limit: 50000,
+    scope: 'Assigned Locations', locations: ['Tech Park Office', 'Tech Park Office'], departments: ['Operations', 'Maintenance'], limit: 50000,
     approvalTypes: ['Asset Purchase Request', 'Asset Transfer', 'Work Order Completion', 'Inventory Adjustment'], mfa: true, timeout: '8 hours', template: 'Operations Manager', created: '2024-03-12'
   },
   {
@@ -203,14 +203,14 @@ const SEEDS: Seed[] = [
     description: 'Plans and approves maintenance work orders and inspections for assigned sites.',
     levels: { Dashboard: 'viewer', Assets: 'viewer', Maintenance: 'manager', Inspection: 'manager', Inventory: 'operator', 'Reports & Analytics': 'viewer' },
     overrides: { 'Inventory|edit': 'partial' }, locked: ['Dashboard|view'],
-    scope: 'Assigned Locations', locations: ['Dubai HQ', 'Sharjah Facility'], departments: ['Maintenance'], limit: 15000,
+    scope: 'Assigned Locations', locations: ['Tech Park Office', 'Central Warehouse'], departments: ['Maintenance'], limit: 15000,
     approvalTypes: ['Work Order Completion'], mfa: false, timeout: '8 hours', template: 'Maintenance Lead', created: '2024-04-02'
   },
   {
     name: 'Inventory Manager', code: 'INV_MANAGER', type: 'Custom', icon: 'box', users: 18,
     description: 'Owns stock levels, adjustments and store transfers.',
     levels: { Dashboard: 'viewer', Assets: 'viewer', Inventory: 'admin', 'Movement & Custody': 'operator', 'Reports & Analytics': 'viewer' },
-    scope: 'Assigned Locations', locations: ['Dubai HQ', 'Riyadh Office'], departments: ['Inventory', 'Procurement'], limit: 20000,
+    scope: 'Assigned Locations', locations: ['Tech Park Office', 'Tech Park Office'], departments: ['Inventory', 'Procurement'], limit: 20000,
     approvalTypes: ['Inventory Adjustment'], mfa: false, timeout: '8 hours', template: 'Inventory Manager', created: '2024-04-18'
   },
   {
@@ -267,7 +267,7 @@ const SEEDS: Seed[] = [
     description: 'Logs service requests and checks asset status for end users.',
     levels: { Dashboard: 'viewer', Assets: 'viewer', Maintenance: 'operator' },
     overrides: { 'Maintenance|edit': 'partial' },
-    scope: 'Assigned Locations', locations: ['Dubai HQ'], departments: ['IT'], limit: 0,
+    scope: 'Assigned Locations', locations: ['Tech Park Office'], departments: ['IT'], limit: 0,
     approvalTypes: [], mfa: false, timeout: '8 hours', created: '2024-01-08'
   },
   {
@@ -275,14 +275,14 @@ const SEEDS: Seed[] = [
     description: 'Executes work orders and inspections on assigned assets.',
     levels: { Dashboard: 'viewer', Assets: 'viewer', Maintenance: 'operator', Inspection: 'operator' },
     overrides: { 'Maintenance|create': 'partial', 'Inspection|edit': 'partial' }, locked: ['Dashboard|view'],
-    scope: 'Own Records', locations: ['Dubai HQ', 'Sharjah Facility'], departments: ['Maintenance'], limit: 0,
+    scope: 'Own Records', locations: ['Tech Park Office', 'Central Warehouse'], departments: ['Maintenance'], limit: 0,
     approvalTypes: [], mfa: false, timeout: '12 hours', template: 'Maintenance Lead', created: '2024-07-21'
   },
   {
     name: 'Storekeeper', code: 'STOREKEEPER', type: 'Custom', icon: 'warehouse', users: 10,
     description: 'Receives, issues and counts stock in the stores.',
     levels: { Dashboard: 'viewer', Inventory: 'operator' },
-    scope: 'Assigned Locations', locations: ['Sharjah Facility'], departments: ['Inventory'], limit: 0,
+    scope: 'Assigned Locations', locations: ['Central Warehouse'], departments: ['Inventory'], limit: 0,
     approvalTypes: [], mfa: false, timeout: '12 hours', template: 'Inventory Manager', created: '2024-08-14'
   },
   {
@@ -296,7 +296,7 @@ const SEEDS: Seed[] = [
     name: 'Fleet Coordinator', code: 'FLEET_COORD', type: 'Custom', icon: 'truck', users: 3, status: 'Inactive',
     description: 'Coordinates vehicle bookings and movements (pilot, paused).',
     levels: { Dashboard: 'viewer', Assets: 'viewer', 'Tracking & IoT': 'viewer', 'Movement & Custody': 'operator' },
-    scope: 'Assigned Locations', locations: ['Abu Dhabi Office'], departments: ['Operations'], limit: 0,
+    scope: 'Assigned Locations', locations: ['Tech Park Office'], departments: ['Operations'], limit: 0,
     approvalTypes: [], mfa: false, timeout: '8 hours', created: '2025-02-19'
   },
   {

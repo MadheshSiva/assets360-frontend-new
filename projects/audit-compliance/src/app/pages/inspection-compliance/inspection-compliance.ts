@@ -255,7 +255,7 @@ export class InspectionCompliancePage {
     return this.paged().length > 0 && this.paged().every((r) => this.checked().has(r.id));
   }
 
-  private patch(id: string, fn: (r: Inspection) => Inspection, note?: string, by = 'Rex Kumar'): void {
+  private patch(id: string, fn: (r: Inspection) => Inspection, note?: string, by = 'Demo Admin'): void {
     this.rows.update((list) => list.map((r) => {
       if (r.id !== id) return r;
       const next = fn(r);
@@ -344,7 +344,7 @@ export class InspectionCompliancePage {
       const row: Inspection = {
         id: newId, asset, type: f.type, location: f.location, inspector: f.inspector, planned: f.planned, actual: null, compliance: 'Pending',
         status: 'Scheduled', checklist: checklistItems(f.type).map((item) => ({ item, result: 'Pending' })), capas: [],
-        history: [{ at: isoLabel(CP_TODAY), text: `${newId} scheduled (${f.type})`, by: 'Rex Kumar' }]
+        history: [{ at: isoLabel(CP_TODAY), text: `${newId} scheduled (${f.type})`, by: 'Demo Admin' }]
       };
       this.rows.update((list) => [row, ...list]);
       this.selectedId.set(newId);

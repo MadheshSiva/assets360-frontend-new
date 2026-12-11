@@ -84,7 +84,7 @@ interface MovementForm {
 type SortKey = 'tag' | 'last';
 type Tab = 'summary' | 'events';
 
-const CURRENT_USER = 'Rex Kumar';
+const CURRENT_USER = 'Demo Admin';
 const DAY = 86_400_000;
 const isoDay = (d: Date) => stamp(d).slice(0, 10);
 /** Colour per source, in the validated chart order (BLE, GPS, Manual, QR Scan, RFID). */
@@ -96,7 +96,7 @@ const PLAN = { w: 760, h: 380, pad: 40 };
 
 /**
  * Location History. Without ?tag= it lists every asset's latest location and every location change, with trend and
- * source charts. Opening a row (?tag=GEN-00045) shows that asset's own history page.
+ * source charts. Opening a row (?tag=AST-0001) shows that asset's own history page.
  */
 @Component({
   selector: 'app-location-history-overview',

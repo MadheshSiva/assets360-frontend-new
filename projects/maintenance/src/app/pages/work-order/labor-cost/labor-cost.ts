@@ -97,7 +97,7 @@ export class LaborCostPage {
   }
 
   private log(label: string): void {
-    this.history.update((h) => [...h, { label, by: 'Rex Kumar', time: dateTimeLabel() }]);
+    this.history.update((h) => [...h, { label, by: 'Demo Admin', time: dateTimeLabel() }]);
   }
 
   setStatus(status: WoStatus): void {
@@ -249,10 +249,10 @@ export class LaborCostPage {
   exportCsv(which: 'labor' | 'cost'): void {
     this.menu.set(null);
     if (which === 'labor') {
-      downloadCsv('WO-2026-01874-labor', ['Technician', 'Employee ID', 'Role', 'Work Date', 'Start Time', 'End Time', 'Hours', 'Rate (AED/hr)', 'Cost (AED)'],
+      downloadCsv('WO-2026-01874-labor', ['Technician', 'Employee ID', 'Role', 'Work Date', 'Start Time', 'End Time', 'Hours', 'Rate (INR/hr)', 'Cost (INR)'],
         this.wo.labor().map((l) => [l.name, l.empId, l.role, l.date, l.start, l.end, num(laborHours(l), 2), num(l.rate, 2), num(laborCost(l), 2)]));
     } else {
-      downloadCsv('WO-2026-01874-other-costs', ['Cost Item', 'Category', 'Description', 'Qty', 'Unit Cost (AED)', 'Cost (AED)'],
+      downloadCsv('WO-2026-01874-other-costs', ['Cost Item', 'Category', 'Description', 'Qty', 'Unit Cost (INR)', 'Cost (INR)'],
         this.wo.otherCosts().map((c) => [c.item, c.category, c.description, c.qty, num(c.unitCost, 2), num(otherCostTotal(c), 2)]));
     }
   }
@@ -262,7 +262,7 @@ export class LaborCostPage {
     if (!files.length) return;
     this.attachments.update((a) => [
       ...a,
-      ...files.map((f) => ({ name: f.name, type: f.name.split('.').pop()?.toUpperCase() ?? 'File', size: f.size > 1048576 ? `${num(f.size / 1048576, 1)} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`, by: 'Rex Kumar', date: dateLabel() }))
+      ...files.map((f) => ({ name: f.name, type: f.name.split('.').pop()?.toUpperCase() ?? 'File', size: f.size > 1048576 ? `${num(f.size / 1048576, 1)} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`, by: 'Demo Admin', date: dateLabel() }))
     ]);
     this.log(`${files.length} attachment(s) uploaded`);
     this.toast.show(`${files.length} file(s) attached`);

@@ -15,11 +15,11 @@ export const FINANCIAL_REPORTS: FinPageConfig = {
   primaryTab: 2,
   actions: ['schedule', 'export'],
   kpis: [
-    { label: 'Total Asset Value', value: 'AED 12,680,500', icon: Coins, tone: 'purple' },
-    { label: 'Total Opex (YTD)', value: 'AED 7,942,600', icon: ChartColumn, tone: 'purple' },
-    { label: 'Total Capex (YTD)', value: 'AED 4,191,900', icon: Settings, tone: 'purple' },
-    { label: 'Maintenance Cost (YTD)', value: 'AED 2,183,500', icon: Wrench, tone: 'purple' },
-    { label: 'TCO (Annualized)', value: 'AED 12,680,500', icon: TrendingUp, tone: 'purple' },
+    { label: 'Total Asset Value', value: 'INR 12,680,500', icon: Coins, tone: 'purple' },
+    { label: 'Total Opex (YTD)', value: 'INR 7,942,600', icon: ChartColumn, tone: 'purple' },
+    { label: 'Total Capex (YTD)', value: 'INR 4,191,900', icon: Settings, tone: 'purple' },
+    { label: 'Maintenance Cost (YTD)', value: 'INR 2,183,500', icon: Wrench, tone: 'purple' },
+    { label: 'TCO (Annualized)', value: 'INR 12,680,500', icon: TrendingUp, tone: 'purple' },
     { label: 'Cost vs. Last Year', value: '-6.9%', icon: TrendingDown, tone: 'green', valueTone: 'good' }
   ],
   tabs: [
@@ -34,7 +34,7 @@ export const FINANCIAL_REPORTS: FinPageConfig = {
       cols: 'minmax(0, 1fr) minmax(0, 1.1fr)',
       cells: [
         [{
-          type: 'donut', title: 'Cost Breakdown (YTD)', icon: ChartColumn, center: 'AED 12,680,500', centerLabel: 'Total Cost',
+          type: 'donut', title: 'Cost Breakdown (YTD)', icon: ChartColumn, center: 'INR 12,680,500', centerLabel: 'Total Cost',
           slices: [
             { name: 'Maintenance Cost', value: 2_183_500, color: C.purple }, { name: 'Spare Parts Cost', value: 867_200, color: C.blue },
             { name: 'Labor Cost', value: 1_327_400, color: C.green }, { name: 'Energy Cost', value: 1_395_600, color: C.orange },
@@ -42,10 +42,10 @@ export const FINANCIAL_REPORTS: FinPageConfig = {
           ]
         }],
         [{
-          type: 'combo', title: 'Monthly Financial Trend', icon: ChartColumn, labels: MONTHS_YTD, yTitle: 'Cost (AED)',
+          type: 'combo', title: 'Monthly Financial Trend', icon: ChartColumn, labels: MONTHS_YTD, yTitle: 'Cost (INR)',
           series: [
-            bars('Total Cost (AED)', m([1.02, 1.06, 1.08, 1.1, 1.12, 1.14, 1.18, 1.16, 1.15, 1.17, 1.2])),
-            line('Opex (AED)', m([0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.73, 0.7, 0.68, 0.71, 0.74]), C.blue, 'left')
+            bars('Total Cost (INR)', m([1.02, 1.06, 1.08, 1.1, 1.12, 1.14, 1.18, 1.16, 1.15, 1.17, 1.2])),
+            line('Opex (INR)', m([0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.73, 0.7, 0.68, 0.71, 0.74]), C.blue, 'left')
           ]
         }]
       ]
@@ -71,13 +71,13 @@ export const FINANCIAL_REPORTS: FinPageConfig = {
         [
           {
             type: 'table', title: 'Top 5 Assets by Total Cost', icon: Trophy, numbered: true,
-            columns: [{ label: 'Asset ID' }, { label: 'Asset Name' }, { label: 'Category' }, { label: 'Total Cost (AED)', type: 'money', bar: true }],
+            columns: [{ label: 'Asset ID' }, { label: 'Asset Name' }, { label: 'Category' }, { label: 'Total Cost (INR)', type: 'money', bar: true }],
             rows: [
-              ['AST-000245', 'Chiller – 300 TR', 'HVAC', 1_247_800],
-              ['AST-000318', 'AHU Unit – 03', 'HVAC', 856_200],
-              ['AST-000633', 'Compressor – 02', 'Mechanical', 742_600],
-              ['AST-000411', 'DG Set – 500 kVA', 'Electrical', 728_400],
-              ['AST-000275', 'Elevator – 01', 'ELV', 612_700]
+              ['AST-0004', 'HVAC Chiller 120 TR', 'HVAC', 1_247_800],
+              ['AST-0006', 'Air Handling Unit', 'HVAC', 856_200],
+              ['AST-0012', 'Electric Forklift 2 Ton', 'Material Handling', 742_600],
+              ['AST-0002', 'Diesel Generator 500 kVA', 'Power Generation', 728_400],
+              ['AST-0008', 'Transformer 1 MVA', 'Electrical', 612_700]
             ]
           },
           { type: 'history', title: 'Report History', icon: History }

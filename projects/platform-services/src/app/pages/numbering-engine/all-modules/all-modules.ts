@@ -11,7 +11,7 @@ import { MODULE_CONFIGS, MODULE_GROUPS, ModuleConfig, ModuleStatus, PAGE_SIZES }
 
 type ModuleForm = Pick<ModuleConfig, 'module' | 'group' | 'format' | 'padding' | 'reset' | 'status' | 'site'>;
 
-const BLANK: ModuleForm = { module: '', group: '', format: 'MOD-{YYYY}-{#####}', padding: 6, reset: 'Yearly', status: 'Active', site: 'DXB' };
+const BLANK: ModuleForm = { module: '', group: '', format: 'MOD-{YYYY}-{#####}', padding: 6, reset: 'Yearly', status: 'Active', site: 'S03' };
 const STATUS_TONE: Record<ModuleStatus, string> = { Active: 'green', Pending: 'amber', Disabled: 'red' };
 const TOKENS = ['{YYYY}', '{MM}', '{DD}', '{SITE}', '{WH}', '{DEPT}', '{#####}'];
 
@@ -180,7 +180,7 @@ export class AllModulesPage {
         added.push({
           id: this.newId() + added.length, module, group: group || 'Operations', icon: this.FileText, format, current: 0,
           padding: Number(padding) || 6, reset: (RESET_POLICIES as string[]).includes(reset ?? '') ? (reset as ResetPolicy) : 'Yearly',
-          status: status === 'Active' || status === 'Disabled' ? status : 'Pending', site: 'DXB'
+          status: status === 'Active' || status === 'Disabled' ? status : 'Pending', site: 'S03'
         });
       });
       this.rows.update((list) => [...list, ...added]);

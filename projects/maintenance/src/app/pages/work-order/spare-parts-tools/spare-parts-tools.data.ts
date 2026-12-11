@@ -55,7 +55,7 @@ export const WO = {
   location: 'Plant Room 1, Tower A',
   priority: 'High',
   status: 'In Progress',
-  assignedTo: 'Ahmed Faisal',
+  assignedTo: 'Rohan Desai',
   scheduled: '27 Nov 2026, 09:00',
   dueDate: '27 Nov 2026, 17:00',
   description: 'Replace pump mechanical seal and impeller wear parts. Perform testing and restore to service.',
@@ -101,14 +101,14 @@ export const WAREHOUSE_STOCK: Record<string, Record<string, number>> = {
 };
 
 export const SEED_DOCS: DocItem[] = [
-  { name: 'Pump_CHW-02_Datasheet.pdf', type: 'Datasheet', size: '1.2 MB', by: 'Rex Kumar', at: '26 Nov 2026, 16:40' },
-  { name: 'Seal_Replacement_SOP.pdf', type: 'SOP', size: '860 KB', by: 'Ahmed Faisal', at: '27 Nov 2026, 08:50' },
-  { name: 'Impeller_Wear_Photo.jpg', type: 'Photo', size: '2.4 MB', by: 'Ahmed Faisal', at: '27 Nov 2026, 10:15' }
+  { name: 'Pump_CHW-02_Datasheet.pdf', type: 'Datasheet', size: '1.2 MB', by: 'Demo Admin', at: '26 Nov 2026, 16:40' },
+  { name: 'Seal_Replacement_SOP.pdf', type: 'SOP', size: '860 KB', by: 'Rohan Desai', at: '27 Nov 2026, 08:50' },
+  { name: 'Impeller_Wear_Photo.jpg', type: 'Photo', size: '2.4 MB', by: 'Rohan Desai', at: '27 Nov 2026, 10:15' }
 ];
 
 export const SEED_HISTORY: HistoryEntry[] = [
-  { at: '27 Nov 2026, 11:20', by: 'Ahmed Faisal', text: 'Issued 7 items from Main WH - DXB and Tool Crib - DXB.' },
+  { at: '27 Nov 2026, 11:20', by: 'Rohan Desai', text: 'Issued 7 items from Main WH - DXB and Tool Crib - DXB.' },
   { at: '27 Nov 2026, 09:05', by: 'Store Keeper', text: 'Reserved 6 items for WO-2026-04873.' },
-  { at: '27 Nov 2026, 08:40', by: 'Ahmed Faisal', text: 'Work started. Status changed to In Progress.' },
-  { at: '26 Nov 2026, 16:30', by: 'Rex Kumar', text: 'Work order created and assigned to Ahmed Faisal.' }
+  { at: '27 Nov 2026, 08:40', by: 'Rohan Desai', text: 'Work started. Status changed to In Progress.' },
+  { at: '26 Nov 2026, 16:30', by: 'Demo Admin', text: 'Work order created and assigned to Rohan Desai.' }
 ];

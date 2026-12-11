@@ -36,7 +36,7 @@
         <tr>
           <th class="chk"><input type="checkbox" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" aria-label="Select all" /></th>
           <th><button type="button" class="th-sort" (click)="sortAsc = !sortAsc">Consumption Ref. {{ sortAsc ? '↑' : '↓' }}</button></th>
-          <th>Job Order</th><th>Process / Stage</th><th class="num">Material Count</th><th class="num">Total Cost (AED)</th><th>Consumed By</th><th>Consumed On</th><th>Status</th><th class="actions-h">Actions</th>
+          <th>Job Order</th><th>Process / Stage</th><th class="num">Material Count</th><th class="num">Total Cost (INR)</th><th>Consumed By</th><th>Consumed On</th><th>Status</th><th class="actions-h">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -74,7 +74,7 @@
       <div class="tpl-card-top"><span class="code">{{ r.ref }}</span><span class="ms" [ngClass]="statusClass(r.status)">{{ r.status }}</span></div>
       <h3>{{ r.jobCode }} – {{ r.jobName }}</h3>
       <p class="muted">{{ r.process }} / {{ r.stage }}</p>
-      <p class="muted">{{ r.lines.length }} items · AED {{ money(totalCost(r)) }}</p>
+      <p class="muted">{{ r.lines.length }} items · INR {{ money(totalCost(r)) }}</p>
       <p class="muted">{{ r.consumedBy }} · {{ fmtStamp(r.consumedAt) }}</p>
       <div class="tpl-card-actions"><button type="button" class="icon-btn" (click)="view_(r, true)" aria-label="View"><lucide-icon [img]="icons.Eye" [size]="17"></lucide-icon></button></div>
     </article>
@@ -130,8 +130,8 @@
           <dl class="kv kv--sum">
             <dt>Material Items</dt><dd>{{ o.lines.length }}</dd>
             <dt>Total Quantity</dt><dd>{{ money(totalQty(o)) }}</dd>
-            <dt>Total Cost (AED)</dt><dd>{{ money(totalCost(o)) }}</dd>
-            <dt>Avg. Cost / Unit</dt><dd>AED {{ money(avgCost(o)) }}</dd>
+            <dt>Total Cost (INR)</dt><dd>{{ money(totalCost(o)) }}</dd>
+            <dt>Avg. Cost / Unit</dt><dd>INR {{ money(avgCost(o)) }}</dd>
           </dl>
         </div>
 
@@ -140,9 +140,9 @@
           <dl class="kv kv--sum">
             <dt>Product / Output</dt><dd>{{ o.product || '–' }}</dd>
             <dt>Planned Qty</dt><dd>{{ o.plannedQty }}</dd>
-            <dt>Actual Consumed Cost</dt><dd>AED {{ money(totalCost(o)) }}</dd>
+            <dt>Actual Consumed Cost</dt><dd>INR {{ money(totalCost(o)) }}</dd>
             <dt>Variance (vs Plan)</dt>
-            <dd><span [class.var-good]="variance(o) <= 0" [class.var-bad]="variance(o) > 0">{{ variance(o) <= 0 ? '-' : '+' }} AED {{ money(variance(o) < 0 ? -variance(o) : variance(o)) }} ({{ variance(o) <= 0 ? '-' : '+' }}{{ money(variancePct(o) < 0 ? -variancePct(o) : variancePct(o)).slice(0, -1) }}%)</span></dd>
+            <dd><span [class.var-good]="variance(o) <= 0" [class.var-bad]="variance(o) > 0">{{ variance(o) <= 0 ? '-' : '+' }} INR {{ money(variance(o) < 0 ? -variance(o) : variance(o)) }} ({{ variance(o) <= 0 ? '-' : '+' }}{{ money(variancePct(o) < 0 ? -variancePct(o) : variancePct(o)).slice(0, -1) }}%)</span></dd>
           </dl>
         </div>
 
@@ -160,7 +160,7 @@
           <h3><lucide-icon [img]="icons.Package" [size]="18"></lucide-icon>Material Consumption Lines ({{ o.lines.length }} Items)</h3>
           <div class="table-wrap">
             <table class="mini">
-              <thead><tr><th>#</th><th>Material Code</th><th>Material Description</th><th>UoM</th><th class="num">Planned Qty</th><th class="num">Consumed Qty</th><th class="num">Unit Cost (AED)</th><th class="num">Total Cost (AED)</th><th>Batch / Lot</th><th class="num">Inventory After</th><th>Remarks</th></tr></thead>
+              <thead><tr><th>#</th><th>Material Code</th><th>Material Description</th><th>UoM</th><th class="num">Planned Qty</th><th class="num">Consumed Qty</th><th class="num">Unit Cost (INR)</th><th class="num">Total Cost (INR)</th><th>Batch / Lot</th><th class="num">Inventory After</th><th>Remarks</th></tr></thead>
               <tbody>
                 <tr *ngFor="let l of o.lines; let i = index">
                   <td>{{ i + 1 }}</td><td>{{ l.code }}</td><td>{{ l.description }}</td><td>{{ l.uom }}</td>
@@ -188,7 +188,7 @@
       <label class="row"><span class="lbl">Issue Type</span><select class="control" [(ngModel)]="form.issueType" name="fIssue"><option *ngFor="let x of issueTypes" [value]="x">{{ x }}</option></select></label>
       <label class="row"><span class="lbl"><em>*</em> Material</span><input class="control" [(ngModel)]="form.material" name="fMat" [class.is-invalid]="showErrors && !form.material.trim()" /></label>
       <label class="row"><span class="lbl"><em>*</em> Quantity</span><input type="number" min="0" class="control" [(ngModel)]="form.qty" name="fQty" [class.is-invalid]="showErrors && !(form.qty > 0)" /></label>
-      <label class="row"><span class="lbl">Unit Cost (AED)</span><input type="number" min="0" class="control" [(ngModel)]="form.unitCost" name="fCost" /></label>
+      <label class="row"><span class="lbl">Unit Cost (INR)</span><input type="number" min="0" class="control" [(ngModel)]="form.unitCost" name="fCost" /></label>
       <label class="row row--top"><span class="lbl">Remarks</span><textarea class="control" rows="2" [(ngModel)]="form.remarks" name="fRem"></textarea></label>
       <div class="form-foot"><span class="grow"></span><button type="button" class="btn btn-outline" (click)="createOpen = false">Cancel</button><button type="button" class="btn btn-primary" (click)="createRecord()">Record</button></div>
     </div>

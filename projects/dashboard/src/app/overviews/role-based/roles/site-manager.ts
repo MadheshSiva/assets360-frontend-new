@@ -3,7 +3,15 @@ import {
   Radio, Settings, TriangleAlert, Users, Wrench,
 } from 'lucide-angular';
 import { RoleBoard } from '../../../ov/board/board.model';
-import { DAYS } from './shared';
+import { SAMPLE_SITES } from 'shared-ui';
+import { DAYS, FIG, n, p, pct1, siteStats } from './shared';
+
+const SITE = SAMPLE_SITES[0];
+const X = siteStats(SITE.id);
+const wos = (st: string) => X.wos.filter((w) => w.status === st).length;
+const cats = [...new Set(X.live.map((a) => a.category))].map((c) => ({ name: c, count: X.live.filter((a) => a.category === c).length })).sort((a, b) => b.count - a.count);
+const band = (lo: number, hi: number) => X.live.filter((a) => a.health >= lo && a.health < hi).length;
+const pmSite = X.wos.filter((w) => w.kind === 'Preventive');
 
 export const SITE_MANAGER: RoleBoard = {
   key: 'site-manager',
@@ -15,77 +23,67 @@ export const SITE_MANAGER: RoleBoard = {
   boardSubtitle: 'Assets, work orders, compliance, inventory and team performance for the selected site.',
   boardImage: true,
   filters: {
-    period: 'Last 30 Days', siteIcon: 'pin', siteLabel: 'Site', siteValue: 'Dubai HQ', refresh: true,
-    siteOptions: ['Dubai HQ', 'Abu Dhabi', 'Sharjah', 'Al Ain', 'Fujairah'],
+    period: 'Last 30 Days', siteIcon: 'pin', siteLabel: 'Site', siteValue: SITE.name, refresh: true,
+    siteOptions: SAMPLE_SITES.map((s) => s.name),
   },
   kpis: [
-    { label: 'Total Assets', value: '6,820', icon: Box, tone: 'blue', delta: '+4.6%' },
-    { label: 'Open Work Orders', value: '162', icon: ClipboardList, tone: 'purple', delta: '+9.5%', good: false },
-    { label: 'PM Compliance', value: '95.8%', icon: CalendarCheck, tone: 'blue', delta: '+2.4%' },
-    { label: 'Site Utilization', value: '81.2%', icon: Gauge, tone: 'purple', delta: '+5.1%' },
-    { label: 'Operational Issues', value: '12', icon: TriangleAlert, tone: 'red', delta: '-25.0%', good: false },
+    { label: 'Total Assets', value: n(X.assets), icon: Box, tone: 'blue', delta: '+4.6%' },
+    { label: 'Open Work Orders', value: n(X.open), icon: ClipboardList, tone: 'purple', delta: '+9.5%', good: false },
+    { label: 'PM Compliance', value: p(pmSite.filter((w) => w.status === 'Completed').length, pmSite.length), icon: CalendarCheck, tone: 'blue', delta: '+2.4%' },
+    { label: 'Site Utilization', value: `${X.util}%`, icon: Gauge, tone: 'purple', delta: '+5.1%' },
+    { label: 'Operational Issues', value: n(X.issues), icon: TriangleAlert, tone: 'red', delta: '-25.0%', good: false },
     { label: 'Site Uptime', value: '99.6%', icon: Radio, tone: 'purple', delta: '+0.3%' },
   ],
   panels: [
     {
       title: 'Work Order Status (Site)', icon: ClipboardList, span: 4,
       widgets: [{
-        kind: 'donut', center: '162', centerLabel: 'Work Orders',
+        kind: 'donut', center: n(X.wos.length), centerLabel: 'Work Orders',
         slices: [
-          { name: 'Completed', value: 110, tone: 'green', pct: '(67.9%)' },
-          { name: 'In Progress', value: 20, tone: 'blue', pct: '(12.3%)' },
-          { name: 'On Hold', value: 8, tone: 'amber', pct: '(4.9%)' },
-          { name: 'Overdue', value: 12, tone: 'red', pct: '(7.4%)' },
-          { name: 'Cancelled', value: 12, tone: 'grey', pct: '(7.4%)' },
+          { name: 'Completed', value: wos('Completed'), tone: 'green', pct: `(${p(wos('Completed'), X.wos.length)})` },
+          { name: 'In Progress', value: wos('In Progress'), tone: 'blue', pct: `(${p(wos('In Progress'), X.wos.length)})` },
+          { name: 'On Hold', value: wos('On Hold'), tone: 'amber', pct: `(${p(wos('On Hold'), X.wos.length)})` },
+          { name: 'Open', value: wos('Open'), tone: 'violet', pct: `(${p(wos('Open'), X.wos.length)})` },
         ],
       }],
     },
     {
       title: 'Site – Asset Health', icon: ChartColumn, span: 4,
       widgets: [{
-        kind: 'gauge', value: 94.1, text: '94.1%', label: 'Health Score', style: 'health',
+        kind: 'gauge', value: X.health, text: `${X.health}%`, label: 'Health Score', style: 'health',
         stats: [
-          { label: 'Healthy', value: '6,415 (94.1%)', icon: CircleCheck, tone: 'green' },
-          { label: 'Attention', value: '280 (4.1%)', icon: CircleAlert, tone: 'amber' },
-          { label: 'Critical', value: '125 (1.8%)', icon: TriangleAlert, tone: 'red' },
+          { label: 'Healthy', value: `${band(70, 101)} (${p(band(70, 101), X.live.length)})`, icon: CircleCheck, tone: 'green' },
+          { label: 'Attention', value: `${band(40, 70)} (${p(band(40, 70), X.live.length)})`, icon: CircleAlert, tone: 'amber' },
+          { label: 'Critical', value: `${band(0, 40)} (${p(band(0, 40), X.live.length)})`, icon: TriangleAlert, tone: 'red' },
         ],
       }],
     },
     {
       title: 'Maintenance Trend (Site)', icon: ChartColumn, span: 4, delta: '+9.8%', deltaNote: 'vs. previous 30 days',
       widgets: [{
-        kind: 'chart', mark: 'line', labels: DAYS, min: 60, max: 200, badge: '162', legend: false, height: 190,
-        series: [{ name: 'Maintenance Tasks', values: [100, 101, 110, 117, 120, 122, 128, 133, 138, 150], area: true, tone: 'purple' }],
+        kind: 'chart', mark: 'line', labels: DAYS, min: 0, max: Math.max(10, X.wos.length), badge: String(X.open), legend: false, height: 190,
+        series: [{ name: 'Maintenance Tasks', values: [...[4, 5, 6, 6, 7, 8, 9, 9, 10].map((v) => Math.min(v, X.open + 2)), X.open], area: true, tone: 'purple' }],
       }],
     },
     {
       title: 'Assets by Category (Site)', icon: Settings, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Production Equipment', value: '1,980 (29.0%)', pct: 100 },
-        { label: 'IT & Network', value: '1,280 (18.8%)', pct: 74 },
-        { label: 'HVAC & Utilities', value: '980 (14.4%)', pct: 57 },
-        { label: 'Tools & Instruments', value: '860 (12.6%)', pct: 49 },
-        { label: 'Facility & Infrastructure', value: '750 (11.0%)', pct: 41 },
-        { label: 'Transport / Fleet', value: '520 (7.6%)', pct: 28 },
-        { label: 'Other Assets', value: '450 (6.6%)', pct: 23 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: cats.map((c) => ({ label: c.name, value: `${n(c.count)} (${p(c.count, X.live.length)})`, pct: Math.round((c.count / (cats[0]?.count || 1)) * 100) })) }],
     },
     {
       title: 'Site Team & Task Performance', icon: Users, span: 4,
       widgets: [{ kind: 'tiles', items: [
-        { icon: Users, label: 'Site Team', value: '24', delta: '+4.3%', note: 'vs. previous period' },
-        { icon: ClipboardCheck, label: 'Assigned Tasks', value: '186', delta: '+11.4%', note: 'vs. previous period' },
-        { icon: CircleCheck, label: 'On-time Completion', value: '92.5%', delta: '+2.9%', note: 'vs. previous period' },
+        { icon: Users, label: 'Site Team', value: String(new Set(X.live.map((a) => a.custodian).filter(Boolean)).size), delta: '+4.3%', note: 'vs. previous period' },
+        { icon: ClipboardCheck, label: 'Assigned Tasks', value: n(X.wos.length), delta: '+11.4%', note: 'vs. previous period' },
+        { icon: CircleCheck, label: 'On-time Completion', value: p(X.wos.length - X.overdue, X.wos.length), delta: '+2.9%', note: 'vs. previous period' },
       ] }],
     },
     {
       title: 'Site Alerts & Action Items', icon: Bell, span: 4, viewAll: true,
       widgets: [{ kind: 'alerts', items: [
-        { icon: TriangleAlert, tone: 'red', strong: '12', text: 'overdue work orders at this site', chevron: true },
-        { icon: CircleAlert, tone: 'amber', strong: '4', text: 'critical assets require attention', chevron: true },
-        { icon: Info, tone: 'blue', strong: '3', text: 'inspection tasks due in next 7 days', chevron: true },
-        { icon: CalendarDays, tone: 'blue', strong: '28', text: 'PM tasks scheduled for this site', chevron: true },
-        { icon: Wrench, tone: 'blue', strong: '6', text: 'assets awaiting spares', chevron: true },
+        { icon: TriangleAlert, tone: 'red', strong: n(X.overdue), text: 'overdue work orders at this site', chevron: true },
+        { icon: CircleAlert, tone: 'amber', strong: n(X.live.filter((a) => a.criticality === 'Critical' && a.status !== 'Active').length), text: 'critical assets require attention', chevron: true },
+        { icon: CalendarDays, tone: 'blue', strong: n(X.pmDue), text: 'PM tasks open for this site', chevron: true },
+        { icon: Wrench, tone: 'blue', strong: n(X.issues), text: 'assets under maintenance or in repair', chevron: true },
       ] }],
     },
   ],

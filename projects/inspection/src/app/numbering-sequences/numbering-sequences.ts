@@ -87,7 +87,7 @@ export class NumberingSequencesPage implements OnInit {
   readonly digitOptions = [3, 4, 5, 6];
   readonly resetRules = ['Annually', 'Monthly', 'Never'];
   readonly scopes = ['Tenant-wide', 'Site-wide'];
-  readonly timezones = ['Asia/Dubai', 'Asia/Riyadh', 'Asia/Kolkata', 'Europe/London', 'UTC'];
+  readonly timezones = ['Asia/Kolkata', 'Asia/Singapore', 'Europe/London', 'UTC'];
 
   readonly search = signal('');
   readonly selectedId = signal<string | null>(null);

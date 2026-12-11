@@ -134,7 +134,7 @@
             <li><lucide-icon [img]="icons.ChartColumn" [size]="20"></lucide-icon><span>Production Impact</span><strong>{{ i.productionImpact }}</strong></li>
             <li><lucide-icon [img]="icons.CalendarClock" [size]="20"></lucide-icon><span>Estimated Delay</span><strong><span class="pr pr--critical">+ {{ i.delay }} hrs</span></strong></li>
             <li><lucide-icon [img]="icons.Calendar" [size]="20"></lucide-icon><span>Revised Completion</span><strong>{{ fmt(i.slaDue) }}</strong></li>
-            <li><lucide-icon [img]="icons.Package" [size]="20"></lucide-icon><span>Cost Impact (Est.)</span><strong>AED {{ money(i.costImpact) }}</strong></li>
+            <li><lucide-icon [img]="icons.Package" [size]="20"></lucide-icon><span>Cost Impact (Est.)</span><strong>INR {{ money(i.costImpact) }}</strong></li>
           </ul>
         </div>
         <div class="panel panel--grow">
@@ -184,7 +184,7 @@
         <li><lucide-icon [img]="icons.ChartColumn" [size]="20"></lucide-icon><span>Production Impact</span><strong>{{ i.productionImpact }}</strong></li>
         <li><lucide-icon [img]="icons.CalendarClock" [size]="20"></lucide-icon><span>Estimated Delay</span><strong><span class="pr pr--critical">+ {{ i.delay }} hrs</span></strong></li>
         <li><lucide-icon [img]="icons.Calendar" [size]="20"></lucide-icon><span>Revised Completion</span><strong>{{ fmt(i.slaDue) }}</strong></li>
-        <li><lucide-icon [img]="icons.Package" [size]="20"></lucide-icon><span>Cost Impact (Est.)</span><strong>AED {{ money(i.costImpact) }}</strong></li>
+        <li><lucide-icon [img]="icons.Package" [size]="20"></lucide-icon><span>Cost Impact (Est.)</span><strong>INR {{ money(i.costImpact) }}</strong></li>
       </ul>
     </div>
 

@@ -127,7 +127,7 @@ export const SOURCES = ['Issue Report', 'PM Schedule', 'BMS Alarm', 'Inspection'
 export const WORK_TYPES = ['Corrective Maintenance', 'Preventive Maintenance', 'Predictive Maintenance', 'Inspection'];
 export const SERVICES = ['Inspection & Fault Rectification', 'Filter Replacement', 'Coil Cleaning', 'Overhaul', 'Performance Test'];
 export const TEAMS = ['HVAC Maintenance Team', 'Mechanical Team', 'Electrical Team', 'Utilities Team'];
-export const VENDORS = ['CoolTech Services LLC (AMC)', 'Gulf Pumps Trading', 'PowerGen MEP Services', 'None'];
+export const VENDORS = ['CoolTech Services Pvt Ltd (AMC)', 'Northwind Equipment Co.', 'Summit Service Partners', 'None'];
 export const RECURRENCES = ['No Recurrence', 'Daily', 'Weekly', 'Monthly', 'Quarterly'];
 export const RECUR_UNITS = ['Day(s)', 'Week(s)', 'Month(s)'];
 export const RISK_LEVELS = ['Low', 'Medium', 'High', 'Critical'];
@@ -161,11 +161,11 @@ export const ASSETS: AssetInfo[] = [
 
 export const TECHNICIANS: Technician[] = [
   { name: 'Ali Shah', empId: 'EMP-0110', role: 'HVAC Lead Technician', available: true },
-  { name: 'Priya Nair', empId: 'EMP-0124', role: 'HVAC Technician', available: true },
-  { name: 'Ahmed Khan', empId: 'EMP-0142', role: 'HVAC Technician', available: true },
+  { name: 'Isha Verma', empId: 'EMP-0124', role: 'HVAC Technician', available: true },
+  { name: 'Rohan Desai', empId: 'EMP-0142', role: 'HVAC Technician', available: true },
   { name: 'Sajid Ali', empId: 'EMP-0178', role: 'HVAC Technician', available: true },
   { name: 'Ramesh G.', empId: 'EMP-0201', role: 'Mechanical Technician', available: true },
-  { name: 'Ahmed Faisal', empId: 'EMP-0215', role: 'Mechanical Technician', available: false }
+  { name: 'Rohan Desai', empId: 'EMP-0215', role: 'Mechanical Technician', available: false }
 ];
 
 /** Parts that can be added to the Spare Parts / Tools mini table */
@@ -207,8 +207,8 @@ export const SEED_DRAFT: DraftWo = {
   plannedEnd: '2026-12-01T17:00',
   team: 'HVAC Maintenance Team',
   technician: 'Ali Shah',
-  additional: ['Priya Nair'],
-  vendor: 'CoolTech Services LLC (AMC)',
+  additional: ['Isha Verma'],
+  vendor: 'CoolTech Services Pvt Ltd (AMC)',
   workType: 'Corrective Maintenance',
   service: 'Inspection & Fault Rectification',
   recurrence: 'No Recurrence',
@@ -221,7 +221,7 @@ export const SEED_DRAFT: DraftWo = {
   laborRate: 250,
   toolsCost: 350,
   vendorFee: 1205,
-  createdAt: '27 Nov 2026, 10:15 by Rex Kumar',
+  createdAt: '27 Nov 2026, 10:15 by Demo Admin',
   scheduledAt: '27 Nov 2026, 10:20'
 };
 

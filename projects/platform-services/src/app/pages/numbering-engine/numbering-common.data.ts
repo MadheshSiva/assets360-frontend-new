@@ -41,7 +41,7 @@ export interface NumberingRule {
   site: string;
 }
 
-const rule = (id: number, name: string, module: string, format: string, current: number, padding: number, status: RuleStatus = 'Active', reset: ResetPolicy = 'Yearly', site = 'DXB', scope: SequenceScope = 'By Site'): NumberingRule => ({
+const rule = (id: number, name: string, module: string, format: string, current: number, padding: number, status: RuleStatus = 'Active', reset: ResetPolicy = 'Yearly', site = 'S03', scope: SequenceScope = 'By Site'): NumberingRule => ({
   id: `NR-${String(id).padStart(3, '0')}`, name, module, format, current, start: 1, padding, reset, scope, status, site
 });
 
@@ -51,11 +51,11 @@ export const NUMBERING_RULES: NumberingRule[] = [
   rule(3, 'Inspection No.', 'Inspection', 'INSP-{YYYYMM}-{####}', 397, 5, 'Active', 'Monthly'),
   rule(4, 'Inventory Issue No.', 'Inventory', 'ISS-{WH}-{####}', 7520, 6, 'Active', 'Yearly', 'MA1'),
   rule(5, 'Job Order No.', 'WIP / Operations', 'JOB-{YYYY}-{####}', 872, 6),
-  rule(6, 'Employee ID', 'People360 – People', 'EMP-{####}', 15762, 6, 'Active', 'Continuous', 'DXB', 'Global'),
+  rule(6, 'Employee ID', 'People360 – People', 'EMP-{####}', 15762, 6, 'Active', 'Continuous', 'S03', 'Global'),
   rule(7, 'Visitor Pass No.', 'Visitor Management', 'VIS-{YYYYMMDD}-{####}', 63, 4, 'Active', 'Daily'),
-  rule(8, 'Access Card No.', 'Access Control', 'CARD-{####}', 8941, 6, 'Active', 'Continuous', 'DXB', 'Global'),
+  rule(8, 'Access Card No.', 'Access Control', 'CARD-{####}', 8941, 6, 'Active', 'Continuous', 'S03', 'Global'),
   rule(9, 'Purchase Order No.', 'Procurement', 'PO-{YYYY}-{####}', 1872, 6),
-  rule(10, 'Service Request No.', 'Service Desk', 'SR-{DEPT}-{####}', 561, 6, 'Active', 'Continuous', 'DXB', 'By Department'),
+  rule(10, 'Service Request No.', 'Service Desk', 'SR-{DEPT}-{####}', 561, 6, 'Active', 'Continuous', 'S03', 'By Department'),
   rule(11, 'Incident No.', 'Issue & Exception', 'INC-{SITE}-{####}', 230, 6),
   rule(12, 'Goods Receipt No.', 'Inventory', 'GRN-{YYYY}-{####}', 3311, 6),
   rule(13, 'Stock Transfer No.', 'Inventory', 'STR-{WH}-{####}', 918, 6, 'Active', 'Yearly', 'MA1'),
@@ -85,14 +85,14 @@ export interface NumberSeries {
 }
 
 export const NUMBER_SERIES: NumberSeries[] = [
-  { code: 'WO-DXB-2026', rule: 'Work Order No.', scopeValue: 'Site: DXB', start: 1, end: 999999, current: 1244, status: 'Active' },
-  { code: 'WO-AUH-2026', rule: 'Work Order No.', scopeValue: 'Site: AUH', start: 1, end: 999999, current: 866, status: 'Active' },
+  { code: 'WO-S03-2026', rule: 'Work Order No.', scopeValue: 'Site: S03', start: 1, end: 999999, current: 1244, status: 'Active' },
+  { code: 'WO-S03-2026', rule: 'Work Order No.', scopeValue: 'Site: S03', start: 1, end: 999999, current: 866, status: 'Active' },
   { code: 'AST-2026', rule: 'Asset Registration No.', scopeValue: 'Global', start: 1, end: 999999, current: 4561, status: 'Active' },
-  { code: 'INSP-202611', rule: 'Inspection No.', scopeValue: 'Site: DXB', start: 1, end: 99999, current: 397, status: 'Active' },
+  { code: 'INSP-202611', rule: 'Inspection No.', scopeValue: 'Site: S03', start: 1, end: 99999, current: 397, status: 'Active' },
   { code: 'ISS-MA1', rule: 'Inventory Issue No.', scopeValue: 'Warehouse: MA1', start: 1, end: 999999, current: 7520, status: 'Active' },
-  { code: 'VIS-20261127', rule: 'Visitor Pass No.', scopeValue: 'Site: DXB', start: 1, end: 9999, current: 63, status: 'Active' },
+  { code: 'VIS-20261127', rule: 'Visitor Pass No.', scopeValue: 'Site: S03', start: 1, end: 9999, current: 63, status: 'Active' },
   { code: 'CARD', rule: 'Access Card No.', scopeValue: 'Global', start: 1, end: 9999, current: 8941, status: 'Active' },
-  { code: 'WO-DXB-2025', rule: 'Work Order No.', scopeValue: 'Site: DXB', start: 1, end: 999999, current: 14820, status: 'Exhausted' },
+  { code: 'WO-S03-2025', rule: 'Work Order No.', scopeValue: 'Site: S03', start: 1, end: 999999, current: 14820, status: 'Exhausted' },
   { code: 'PO-2027', rule: 'Purchase Order No.', scopeValue: 'Global', start: 1, end: 999999, current: 0, status: 'Reserved' }
 ];
 
@@ -105,12 +105,12 @@ export interface SequenceRow {
 }
 
 export const SEQUENCES: SequenceRow[] = [
-  { name: 'Work Order No.', scope: 'DXB', current: 1244, lastGenerated: '27 Nov 2026, 16:42', locked: true },
-  { name: 'Work Order No.', scope: 'AUH', current: 866, lastGenerated: '27 Nov 2026, 15:10', locked: true },
+  { name: 'Work Order No.', scope: 'S03', current: 1244, lastGenerated: '27 Nov 2026, 16:42', locked: true },
+  { name: 'Work Order No.', scope: 'S03', current: 866, lastGenerated: '27 Nov 2026, 15:10', locked: true },
   { name: 'Asset Registration No.', scope: 'Global', current: 4561, lastGenerated: '27 Nov 2026, 12:05', locked: false },
-  { name: 'Inspection No.', scope: 'DXB', current: 397, lastGenerated: '26 Nov 2026, 18:22', locked: false },
+  { name: 'Inspection No.', scope: 'S03', current: 397, lastGenerated: '26 Nov 2026, 18:22', locked: false },
   { name: 'Inventory Issue No.', scope: 'MA1', current: 7520, lastGenerated: '27 Nov 2026, 09:47', locked: true },
-  { name: 'Visitor Pass No.', scope: 'DXB', current: 63, lastGenerated: '27 Nov 2026, 17:01', locked: false }
+  { name: 'Visitor Pass No.', scope: 'S03', current: 63, lastGenerated: '27 Nov 2026, 17:01', locked: false }
 ];
 
 export interface PrefixRow {
@@ -140,11 +140,11 @@ export interface AuditRow {
 }
 
 export const NUMBERING_AUDIT: AuditRow[] = [
-  { when: '27 Nov 2026, 16:42', user: 'Rex Kumar', action: 'Format Updated', target: 'Work Order No.', detail: 'Padding 5 → 6' },
+  { when: '27 Nov 2026, 16:42', user: 'Demo Admin', action: 'Format Updated', target: 'Work Order No.', detail: 'Padding 5 → 6' },
   { when: '27 Nov 2026, 11:15', user: 'Ananth Raj', action: 'Rule Created', target: 'Visitor Pass No.', detail: 'VIS-{YYYYMMDD}-{####}' },
   { when: '26 Nov 2026, 18:30', user: 'System', action: 'Sequence Reset', target: 'Visitor Pass No.', detail: 'Daily reset to 1' },
   { when: '25 Nov 2026, 09:05', user: 'Karima Krik', action: 'Manual Override', target: 'Asset Registration No.', detail: 'AST-2026-004500 issued manually' },
-  { when: '24 Nov 2026, 14:48', user: 'Rex Kumar', action: 'Rule Deactivated', target: 'Asset Disposal No.', detail: 'Status Active → Inactive' },
+  { when: '24 Nov 2026, 14:48', user: 'Demo Admin', action: 'Rule Deactivated', target: 'Asset Disposal No.', detail: 'Status Active → Inactive' },
   { when: '01 Nov 2026, 00:00', user: 'System', action: 'Sequence Reset', target: 'Inspection No.', detail: 'Monthly reset to 1' },
-  { when: '28 Oct 2026, 10:20', user: 'Mohammed Ali', action: 'Series Reserved', target: 'Purchase Order No.', detail: 'PO-2027 reserved' }
+  { when: '28 Oct 2026, 10:20', user: 'Vikram Joshi', action: 'Series Reserved', target: 'Purchase Order No.', detail: 'PO-2027 reserved' }
 ];

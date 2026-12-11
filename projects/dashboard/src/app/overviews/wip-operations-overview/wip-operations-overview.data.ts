@@ -3,6 +3,19 @@ import {
   Info, Layers, Package, RefreshCw, Settings, ShieldCheck, Target, TriangleAlert, Users, Workflow, Wrench,
 } from 'lucide-angular';
 import { OvPage } from '../../ov/board/board.model';
+import { PRODUCTION_ORDERS } from '../../services/dashboard/module-widgets.data';
+import { fmtDate, n, p } from '../figures';
+
+/** Production jobs are the same list as the WIP dashboard (module-widgets.data.ts), so both pages agree. */
+const JOBS = PRODUCTION_ORDERS;
+const J = JOBS.length;
+const jobs = (st: string) => JOBS.filter((o) => o.status === st).length;
+const activeJobs = JOBS.filter((o) => o.status === 'In Progress' || o.status === 'On Hold');
+const delayed = JOBS.filter((o) => o.schedule === 'Delayed' && o.status !== 'Completed' && o.status !== 'Cancelled').length;
+const atRisk = JOBS.filter((o) => o.schedule === 'At Risk' && o.status !== 'Completed' && o.status !== 'Cancelled').length;
+const progressAvg = Math.round((activeJobs.reduce((t, o) => t + o.progress, 0) / (activeJobs.length || 1)) * 10) / 10;
+const tone = (st: string) => (st === 'Completed' ? 'green' : st === 'On Hold' ? 'amber' : st === 'Not Started' ? 'grey' : 'blue') as 'green' | 'amber' | 'grey' | 'blue';
+const dueSoon = JOBS.filter((o) => o.status !== 'Completed' && o.status !== 'Cancelled').sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? '')).slice(0, 5);
 
 export const WIP_OPERATIONS_OVERVIEW: OvPage = {
   crumb: 'WIP / Operations Overview',
@@ -11,24 +24,19 @@ export const WIP_OPERATIONS_OVERVIEW: OvPage = {
   icon: Factory,
   filters: { organization: true, site: true, period: 'Last 30 Days' },
   kpis: [
-    { label: 'Total Work Orders', value: '1,250', icon: ClipboardList, tone: 'purple', delta: '+8.7%' },
-    { label: 'Active Jobs (WIP)', value: '420', icon: Layers, tone: 'purple', suffix: '(33.6%)', suffixTone: 'blue' },
-    { label: 'Completed Jobs', value: '760', icon: CircleCheck, tone: 'green', suffix: '(60.8%)' },
-    { label: 'Delayed Jobs', value: '70', icon: Hourglass, tone: 'red', suffix: '(5.6%)' },
-    { label: 'Overall WIP Progress', value: '76.8%', icon: Cog, tone: 'purple', delta: '+6.4%' },
+    { label: 'Total Jobs', value: n(J), icon: ClipboardList, tone: 'purple', delta: '+8.7%' },
+    { label: 'Active Jobs (WIP)', value: n(activeJobs.length), icon: Layers, tone: 'purple', suffix: `(${p(activeJobs.length, J)})`, suffixTone: 'blue' },
+    { label: 'Completed Jobs', value: n(jobs('Completed')), icon: CircleCheck, tone: 'green', suffix: `(${p(jobs('Completed'), J)})` },
+    { label: 'Delayed Jobs', value: n(delayed), icon: Hourglass, tone: 'red', suffix: `(${p(delayed, J)})` },
+    { label: 'Overall WIP Progress', value: `${progressAvg}%`, icon: Cog, tone: 'purple', delta: '+6.4%' },
     { label: 'On-Time Completion', value: '93.2%', icon: Target, tone: 'purple', delta: '+2.9%' },
   ],
   panels: [
     {
       title: 'WIP Status (Jobs)', icon: Activity, span: 4,
       widgets: [{
-        kind: 'donut', center: '1,250', centerLabel: 'Jobs',
-        slices: [
-          { name: 'Completed', value: 760, tone: 'green', pct: '(60.8%)' },
-          { name: 'In Progress', value: 420, tone: 'blue', pct: '(33.6%)' },
-          { name: 'On Hold', value: 40, tone: 'amber', pct: '(3.2%)' },
-          { name: 'Delayed', value: 70, tone: 'red', pct: '(5.6%)' },
-        ],
+        kind: 'donut', center: n(J), centerLabel: 'Jobs',
+        slices: ([['Completed', 'green'], ['In Progress', 'blue'], ['On Hold', 'amber'], ['Not Started', 'grey'], ['Cancelled', 'red']] as [string, 'green' | 'blue' | 'amber' | 'grey' | 'red'][]).map(([st, t]) => ({ name: st, value: jobs(st), tone: t, pct: `(${p(jobs(st), J)})` })),
       }],
     },
     {
@@ -54,27 +62,14 @@ export const WIP_OPERATIONS_OVERVIEW: OvPage = {
     },
     {
       title: 'WIP by Process Stage', icon: Workflow, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Material Ready', value: '420 (100%)', pct: 100 },
-        { label: 'Setup / Preparation', value: '360 (85.7%)', pct: 85.7 },
-        { label: 'In Production', value: '280 (66.7%)', pct: 66.7 },
-        { label: 'Quality Check', value: '150 (35.7%)', pct: 35.7 },
-        { label: 'Final Assembly', value: '90 (21.4%)', pct: 21.4 },
-        { label: 'Awaiting Dispatch', value: '60 (14.3%)', pct: 14.3 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: ([['Not Started', 0, 0], ['Setup / Preparation', 1, 24], ['In Production', 25, 59], ['Quality Check', 60, 84], ['Final Assembly', 85, 99]] as [string, number, number][]).map(([label, lo, hi]) => { const c = JOBS.filter((o) => o.status !== 'Completed' && o.status !== 'Cancelled' && o.progress >= lo && o.progress <= hi).length; return { label, value: String(c), pct: Math.round((c / (JOBS.filter((o) => o.status !== 'Completed' && o.status !== 'Cancelled').length || 1)) * 100) }; }) }],
     },
     {
       title: 'Job Progress by Product / Order', icon: Package, span: 4,
       widgets: [{
         kind: 'table',
         columns: [{ label: 'Job / Order No.' }, { label: 'Product / Item' }, { label: 'Progress' }, { label: 'Status', align: 'center' }],
-        rows: [
-          ['JOB-02658', 'Control Panel – V2', { text: '100%', progress: 100, progressTone: 'green' }, { text: 'Completed', status: 'green' }],
-          ['JOB-02659', 'Pump Assembly – P200', { text: '82%', progress: 82 }, { text: 'In Progress', status: 'blue' }],
-          ['JOB-02660', 'Trolley – Type A', { text: '65%', progress: 65 }, { text: 'In Progress', status: 'blue' }],
-          ['JOB-02661', 'Conveyor Module', { text: '40%', progress: 40 }, { text: 'Delayed', status: 'red' }],
-          ['JOB-02662', 'Electrical Cabinet', { text: '20%', progress: 20 }, { text: 'In Progress', status: 'blue' }],
-        ],
+        rows: JOBS.filter((o) => o.status !== 'Cancelled').slice(0, 5).map((o) => [o.orderNo ?? '', o.product ?? '', { text: `${o.progress}%`, progress: o.progress, ...(o.progress === 100 ? { progressTone: 'green' as const } : {}) }, { text: o.schedule === 'Delayed' && o.status !== 'Completed' ? 'Delayed' : o.status, status: o.schedule === 'Delayed' && o.status !== 'Completed' ? 'red' as const : tone(o.status) }]),
       }],
     },
     {
@@ -102,21 +97,15 @@ export const WIP_OPERATIONS_OVERVIEW: OvPage = {
       widgets: [{
         kind: 'table',
         columns: [{ label: 'Job / Order No.' }, { label: 'Product / Item' }, { label: 'Due Date' }, { label: 'Priority', align: 'center' }],
-        rows: [
-          ['JOB-02663', 'Chassis Assembly', '28 Nov 2026', { text: 'High', pill: 'red' }],
-          ['JOB-02664', 'Trolley – Type B', '29 Nov 2026', { text: 'High', pill: 'red' }],
-          ['JOB-02665', 'Pump Assembly – P300', '30 Nov 2026', { text: 'Medium', pill: 'amber' }],
-          ['JOB-02666', 'Control Panel – V3', '01 Dec 2026', { text: 'Medium', pill: 'amber' }],
-          ['JOB-02667', 'Conveyor Roller', '02 Dec 2026', { text: 'Low', pill: 'green' }],
-        ],
+        rows: dueSoon.map((o) => [o.orderNo ?? '', o.product ?? '', fmtDate(o.dueDate ?? ''), { text: o.schedule === 'Delayed' ? 'High' : o.schedule === 'At Risk' ? 'Medium' : 'Low', pill: (o.schedule === 'Delayed' ? 'red' : o.schedule === 'At Risk' ? 'amber' : 'green') as 'red' | 'amber' | 'green' }]),
       }],
     },
     {
       title: 'Alerts & Actions', icon: Bell, span: 4, viewAll: true,
       widgets: [{ kind: 'alerts', items: [
-        { icon: TriangleAlert, tone: 'red', strong: '70', text: 'jobs are delayed (5.6% of total)' },
-        { icon: CircleAlert, tone: 'amber', strong: '40', text: 'jobs are on hold (requires action)' },
-        { icon: Info, tone: 'blue', strong: '12', text: 'jobs at risk of missing target (next 7 days)' },
+        { icon: TriangleAlert, tone: 'red', strong: n(delayed), text: `jobs are delayed (${p(delayed, J)} of total)` },
+        { icon: CircleAlert, tone: 'amber', strong: n(jobs('On Hold')), text: 'jobs are on hold (requires action)' },
+        { icon: Info, tone: 'blue', strong: n(atRisk), text: 'jobs at risk of missing target (next 7 days)' },
         { icon: Wrench, tone: 'purple', strong: '3', text: 'critical resources are over 90% utilization' },
         { icon: CalendarDays, tone: 'purple', strong: '5', text: 'jobs due for quality re-inspection' },
       ] }],

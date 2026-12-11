@@ -118,7 +118,7 @@
           <tr>
             <th><input type="checkbox" aria-label="Select all items" [checked]="allChecked()" (change)="toggleAll()" /></th>
             <th>#</th><th>Item Code</th><th>Item Name &amp; Specification</th><th>UoM</th><th class="num">System Qty</th>
-            <th class="center">Adjustment Qty</th><th class="num">Adjusted Qty</th><th class="num">Unit Cost (AED)</th><th class="num">Value Change (AED)</th>
+            <th class="center">Adjustment Qty</th><th class="num">Adjusted Qty</th><th class="num">Unit Cost (INR)</th><th class="num">Value Change (INR)</th>
             <th>Remarks</th><th class="center">Action</th>
           </tr>
         </thead>
@@ -161,9 +161,9 @@
       <div class="card-head"><h2 class="card-title"><lucide-icon [img]="ChartNoAxesColumn" [size]="22" />Adjustment Summary</h2></div>
       <div class="sum">
         <div class="sum-row"><span>Total Items</span><strong>{{ summary().count }}</strong></div>
-        <div class="sum-row up"><span>Total Increase Value (AED)</span><strong>{{ num(summary().increase, 2) }}</strong></div>
-        <div class="sum-row down"><span>Total Decrease Value (AED)</span><strong>{{ num(summary().decrease, 2) }}</strong></div>
-        <div class="sum-row net"><span>Net Value Change (AED)</span><strong>{{ signed(summary().net, 2).replace('+', '') }}</strong></div>
+        <div class="sum-row up"><span>Total Increase Value (INR)</span><strong>{{ num(summary().increase, 2) }}</strong></div>
+        <div class="sum-row down"><span>Total Decrease Value (INR)</span><strong>{{ num(summary().decrease, 2) }}</strong></div>
+        <div class="sum-row net"><span>Net Value Change (INR)</span><strong>{{ signed(summary().net, 2).replace('+', '') }}</strong></div>
       </div>
     </section>
 
@@ -247,7 +247,7 @@
     <div class="drawer-body">
       <div class="table-scroll">
         <table class="tbl">
-          <thead><tr><th>Adjustment No.</th><th>Date</th><th>Type / Reason</th><th class="num">Items</th><th class="num">Net (AED)</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Adjustment No.</th><th>Date</th><th>Type / Reason</th><th class="num">Items</th><th class="num">Net (INR)</th><th>Status</th><th></th></tr></thead>
           <tbody>
             @for (h of historyRows(); track h.rec.header.no) {
               <tr [class.selected]="h.rec.header.no === form.no">

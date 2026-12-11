@@ -7,7 +7,6 @@ export type { VendorBase, VendorStatus } from './vendor.model';
 /* Option lists and helpers shared by the Vendor masters. */
 
 export const VENDOR_COUNTRIES = [
-  { name: 'UAE', flag: '🇦🇪', dial: '+971' },
   { name: 'Saudi Arabia', flag: '🇸🇦', dial: '+966' },
   { name: 'Qatar', flag: '🇶🇦', dial: '+974' },
   { name: 'Oman', flag: '🇴🇲', dial: '+968' },
@@ -43,7 +42,7 @@ export function countryFlag(name: string): string {
 }
 
 export function countryDial(name: string): string {
-  return VENDOR_COUNTRIES.find((c) => c.name === name)?.dial ?? '+971';
+  return VENDOR_COUNTRIES.find((c) => c.name === name)?.dial ?? '+91';
 }
 
 export function blankAddress(country = ''): VendorAddress {

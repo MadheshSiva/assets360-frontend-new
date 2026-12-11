@@ -1,4 +1,4 @@
-/** A building block of a numbering format, e.g. AST | 2026 | DXB | 000247 */
+/** A building block of a numbering format, e.g. AST | 2026 | S03 | 000247 */
 export type TokenKind = 'prefix' | 'date' | 'location' | 'number' | 'suffix';
 
 export interface FormatToken {
@@ -70,7 +70,7 @@ export const TOKEN_LABELS: Record<TokenKind, string> = {
   suffix: 'Suffix'
 };
 export const DATE_FORMATS = ['YYYY', 'YY', 'MM', 'YYYYMM', 'YYMM'];
-export const LOCATION_CODES = ['DXB', 'AUH', 'SHJ', 'RUH', 'LON', 'SIN'];
+export const LOCATION_CODES = ['S03', 'S03', 'S02', 'S01', 'LON', 'SIN'];
 export const SEPARATORS = [
   { value: '-', label: '-' },
   { value: '/', label: '/' },
@@ -145,7 +145,7 @@ function renderDate(format: string, date: Date): string {
   }
 }
 
-/** The number as it will be issued, e.g. AST-2026-DXB-000247 */
+/** The number as it will be issued, e.g. AST-2026-S03-000247 */
 export function formatNumber(seq: NumberSequence, n: number, date = new Date()): string {
   return seq.tokens
     .map((t) => {
@@ -162,7 +162,7 @@ export function formatNumber(seq: NumberSequence, n: number, date = new Date()):
     .join(seq.separator);
 }
 
-/** Pattern shown in the list, e.g. AST-YYYY-DXB-000001 */
+/** Pattern shown in the list, e.g. AST-YYYY-S03-000001 */
 export function formatSample(seq: NumberSequence): string {
   return seq.tokens
     .map((t) => (t.kind === 'number' ? pad(1, seq.numberLength) : t.value.trim()))
@@ -170,7 +170,7 @@ export function formatSample(seq: NumberSequence): string {
     .join(seq.separator);
 }
 
-/** Everything before the running number, e.g. AST-2026-DXB- */
+/** Everything before the running number, e.g. AST-2026-S03- */
 export function prefixPreview(seq: NumberSequence, date = new Date()): string {
   const idx = seq.tokens.findIndex((t) => t.kind === 'number');
   const head = idx < 0 ? seq.tokens : seq.tokens.slice(0, idx);

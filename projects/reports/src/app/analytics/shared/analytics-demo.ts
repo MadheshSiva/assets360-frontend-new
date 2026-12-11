@@ -66,13 +66,9 @@ export interface DemoSite {
 }
 
 export const DEMO_SITES: DemoSite[] = [
-  { name: 'Dubai HQ', code: 'DXB', org: 'Purple IQ UAE' },
-  { name: 'Abu Dhabi Office', code: 'AUH', org: 'Purple IQ UAE' },
-  { name: 'Sharjah Facility', code: 'SHJ', org: 'Purple IQ UAE' },
-  { name: 'Jebel Ali Warehouse', code: 'JAW', org: 'Purple IQ UAE' },
-  { name: 'Al Ain Depot', code: 'AAN', org: 'Purple IQ UAE' },
-  { name: 'Riyadh Office', code: 'RUH', org: 'Purple IQ KSA' },
-  { name: 'Doha Office', code: 'DOH', org: 'Purple IQ Qatar' }
+  { name: 'Riverside Plant', code: 'S01', org: 'Demo Manufacturing Co.' },
+  { name: 'Central Warehouse', code: 'S02', org: 'Demo Manufacturing Co.' },
+  { name: 'Tech Park Office', code: 'S03', org: 'Demo Manufacturing Co.' }
 ];
 
 export const DEMO_ORGANIZATIONS = [...new Set(DEMO_SITES.map((s) => s.org))];
@@ -81,9 +77,9 @@ export const DEMO_CATEGORIES = ['HVAC', 'Power & Electrical', 'Machinery', 'Vehi
 
 export const DEMO_ASSET_TYPES = ['Rotating Equipment', 'Static Equipment', 'Mobile Equipment', 'Electrical Equipment', 'IT & Electronics'];
 
-export const DEMO_TECHNICIANS = ['Rahul Mehta', 'Ahmed Khan', 'John Mathew', 'Omar Khalid', 'Michael Chen', 'Daniel Tan', 'Sara Al Mansoori', 'Vikram Iyer'];
+export const DEMO_TECHNICIANS = ['Rahul Mehta', 'Ahmed Khan', 'Rohan Desai', 'Rohan Desai', 'Michael Chen', 'Daniel Tan', 'Meera Iyer', 'Vikram Iyer'];
 
-export const DEMO_INSPECTORS = ['Fatima Noor', 'Mohammed Ali', 'Lisa Wong', 'Priya Nair', 'Ahmed Al Marri', 'Khalid Saeed'];
+export const DEMO_INSPECTORS = ['Neha Kulkarni', 'Vikram Joshi', 'Lisa Wong', 'Isha Verma', 'Sanjay Patil', 'Kabir Shah'];
 
 /** FilterOptionDto list for plain labels (the API matches names as well as ids). */
 export function options(labels: readonly string[]): FilterOptionDto[] {
@@ -290,7 +286,7 @@ export function resolvePeriod(query: AnalyticsQuery): DemoPeriod {
       preset,
       from: isoDay(from),
       to: isoDay(to),
-      timeZone: 'Asia/Dubai',
+      timeZone: 'Asia/Kolkata',
       fromUtc: from.toISOString(),
       toUtc: endExclusive.toISOString(),
       previousFromUtc: prevFrom.toISOString(),

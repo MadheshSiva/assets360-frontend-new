@@ -21,7 +21,7 @@ interface NumberingSettings {
 
 /** Next number a rule will issue */
 export function nextNumber(r: Pick<NumberingRule, 'format' | 'current' | 'padding' | 'site'>, offset = 1): string {
-  return renderFormat(r.format, { site: r.site, wh: r.site === 'DXB' ? 'MA1' : r.site, date: SAMPLE_DATE, seq: r.current + offset, padding: r.padding });
+  return renderFormat(r.format, { site: r.site, wh: r.site === 'S03' ? 'MA1' : r.site, date: SAMPLE_DATE, seq: r.current + offset, padding: r.padding });
 }
 
 /** Tab bar shared by all Numbering Engine pages; menu pages are router links, the rest emit `select` */
@@ -106,7 +106,7 @@ export class NumberingExtra {
   protected resetSeq(row: SequenceRow): void {
     if (row.locked) { this.toast.show(`${row.name} (${row.scope}) is locked`); return; }
     this.patchSeq(row, { current: 0 });
-    this.audit.update((a) => [{ when: dateTimeLabel(), user: 'Rex Kumar', action: 'Sequence Reset', target: row.name, detail: `${row.scope} reset to 1` }, ...a]);
+    this.audit.update((a) => [{ when: dateTimeLabel(), user: 'Demo Admin', action: 'Sequence Reset', target: row.name, detail: `${row.scope} reset to 1` }, ...a]);
     this.toast.show(`${row.name} (${row.scope}) reset – next number starts at 1`);
   }
   protected toggleLock(row: SequenceRow): void {

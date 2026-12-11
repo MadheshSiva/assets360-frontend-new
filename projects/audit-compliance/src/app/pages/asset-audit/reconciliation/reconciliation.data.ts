@@ -43,18 +43,18 @@ export function shortLoc(loc: string): string {
 }
 
 const sys = (location: string, owner: string, condition = 'Good', status = 'In Use'): SystemRecord => ({ qty: 1, location, condition, status, owner });
-const aud = (location: string, qty = 1, condition = 'Good', verifiedOn = '2026-11-27T10:24', verifiedBy = 'Ahmed Ali'): AuditRecord =>
+const aud = (location: string, qty = 1, condition = 'Good', verifiedOn = '2026-11-27T10:24', verifiedBy = 'Rohan Desai'): AuditRecord =>
   ({ qty, location, condition, verifiedBy, verifiedOn });
 
 const FIRST: ReconItem[] = [
-  { key: 'R-0001', assetId: assetId(567), name: 'Laptop Dell Latitude 7440', kind: 'laptop', category: 'IT Equipment', system: sys('IT - Floor 16', 'Ahmed Ali'),
+  { key: 'R-0001', assetId: assetId(567), name: 'Laptop Dell Latitude 7440', kind: 'laptop', category: 'IT Equipment', system: sys('IT - Floor 16', 'Rohan Desai'),
     audit: aud('IT - Floor 16'), status: 'Matched', variance: '–', resolution: null, remarks: '' },
   { key: 'R-0002', assetId: assetId(569), name: 'Printer HP MFP 4301', kind: 'printer', category: 'IT Equipment', system: sys('Admin - Floor 16', 'Admin Team'),
     audit: aud('Admin - Floor 16'), status: 'Matched', variance: '–', resolution: null, remarks: '' },
   { key: 'R-0003', assetId: assetId(570), name: 'Office Chair – Ergonomic', kind: 'chair', category: 'Furniture', system: sys('Admin - Floor 16', 'Facility Team'),
     audit: aud('Meeting Room 1'), status: 'Variance', variance: 'Location Mismatch', resolution: null, remarks: 'Asset found at Meeting Room 1 during physical audit. Updating location.' },
   { key: 'R-0004', assetId: assetId(572), name: 'Projector Epson X12', kind: 'projector', category: 'Audio Visual', system: sys('Meeting Room 1', 'Facility Team'),
-    audit: { qty: 0, location: '–', condition: '–', verifiedBy: 'Ahmed Ali', verifiedOn: '2026-11-27T11:08' }, status: 'Not Found', variance: 'Missing', resolution: null, remarks: '' },
+    audit: { qty: 0, location: '–', condition: '–', verifiedBy: 'Rohan Desai', verifiedOn: '2026-11-27T11:08' }, status: 'Not Found', variance: 'Missing', resolution: null, remarks: '' },
   { key: 'R-0005', assetId: '', name: 'Wi-Fi Access Point', kind: 'wifi', category: 'Network', system: null,
     audit: aud('IT - IDF 16-A', 1, 'Good', '2026-11-27T11:20'), status: 'Found (Not in System)', variance: 'New Asset', resolution: null, remarks: '' },
   { key: 'R-0006', assetId: assetId(573), name: 'Network Switch 48-Port', kind: 'switch', category: 'Network', system: sys('IT - IDF 16-A', 'IT Team'),
@@ -78,7 +78,7 @@ function generate(): ReconItem[] {
     const owner = pick(PEOPLE);
     const day = 25 + Math.floor(rand() * 4);
     const on = `2026-11-${day}T${String(8 + Math.floor(rand() * 9)).padStart(2, '0')}:${String(Math.floor(rand() * 60)).padStart(2, '0')}`;
-    const by = pick(['Ahmed Ali', 'Rex Kumar', 'Priya Nair']);
+    const by = pick(['Rohan Desai', 'Demo Admin', 'Isha Verma']);
     const base = { key: `R-${String(7 + i).padStart(4, '0')}`, assetId: assetId(575 + i), name: t.name, kind: t.kind, category: t.category, resolution: null, remarks: '' };
     const condition = pick(CONDITIONS);
     switch (status) {

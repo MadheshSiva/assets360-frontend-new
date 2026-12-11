@@ -50,7 +50,7 @@ const DESCRIPTIONS: Record<string, string[]> = {
 
 /** Extra share of missed / late inspections per site (some locations struggle more). */
 const SITE_PENALTY: Record<string, number> = {
-  'Dubai HQ': 0, 'Abu Dhabi Office': 0.01, 'Sharjah Facility': 0.03, 'Jebel Ali Warehouse': 0.02, 'Al Ain Depot': 0.06, 'Riyadh Office': 0.015, 'Doha Office': 0.025
+  'Riverside Plant': 0.01, 'Central Warehouse': 0.03, 'Tech Park Office': 0
 };
 
 type InspStatus = 'Completed' | 'In Progress' | 'Scheduled' | 'Overdue';

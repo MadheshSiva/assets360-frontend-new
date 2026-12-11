@@ -1,12 +1,12 @@
 {
-  "tag": "GEN-00052",
+  "tag": "{{tag}}",
   "documents": [
     {
       "id": 1,
       "name": "Purchase Order.pdf",
       "type": "Purchase Order",
       "stage": "Procurement",
-      "description": "Purchase order PO-2021-0052 issued to PowerGen Services LLC for the generator.",
+      "description": "Purchase order PO-2023-0078 issued to PowerTech Solutions LLC for the UPS.",
       "tags": [
         "Procurement",
         "PO"
@@ -16,16 +16,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-03-27T10:15",
-          "uploadedBy": "Rex Kumar",
-          "size": 419430,
+          "uploadedAt": "2023-05-27T10:15",
+          "uploadedBy": "Demo Admin",
+          "size": 314573,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
       "issuer": "Purple IQ Procurement",
       "coverTitle": "PURCHASE ORDER",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -33,7 +33,7 @@
       "name": "Invoice.pdf",
       "type": "Invoice",
       "stage": "Procurement",
-      "description": "Supplier invoice INV-2021-278 for the generator, delivery and installation.",
+      "description": "Supplier invoice INV-2023-799 for the UPS, delivery and installation.",
       "tags": [
         "Finance"
       ],
@@ -42,16 +42,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-03-29T11:40",
-          "uploadedBy": "Rex Kumar",
-          "size": 209715,
+          "uploadedAt": "2023-05-29T11:40",
+          "uploadedBy": "Demo Admin",
+          "size": 838861,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "PowerGen Services LLC",
+      "issuer": "PowerTech Solutions LLC",
       "coverTitle": "INVOICE",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -59,7 +59,7 @@
       "name": "Delivery Note.pdf",
       "type": "Delivery Note",
       "stage": "Procurement",
-      "description": "Signed delivery note for the generator.",
+      "description": "Signed delivery note for the UPS.",
       "tags": [
         "Logistics"
       ],
@@ -68,16 +68,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-01T09:05",
+          "uploadedAt": "2023-06-01T09:05",
           "uploadedBy": "Store Team",
-          "size": 1468006,
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "PowerGen Services LLC",
+      "issuer": "PowerTech Solutions LLC",
       "coverTitle": "DELIVERY NOTE",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -85,7 +85,7 @@
       "name": "GRN.pdf",
       "type": "Goods Receipt",
       "stage": "Procurement",
-      "description": "Goods received note confirming the generator was received in good condition.",
+      "description": "Goods received note confirming the UPS was received in good condition.",
       "tags": [
         "Stores"
       ],
@@ -94,7 +94,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-04T16:20",
+          "uploadedAt": "2023-06-04T16:20",
           "uploadedBy": "Store Team",
           "size": 419430,
           "note": "Initial upload"
@@ -103,7 +103,7 @@
       "pages": 2,
       "issuer": "Purple IQ Stores",
       "coverTitle": "GOODS RECEIPT",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -111,7 +111,7 @@
       "name": "Installation Report.pdf",
       "type": "Installation Report",
       "stage": "Installation",
-      "description": "Installation report for the generator at Main Substation - Outdoor.",
+      "description": "Installation report for the UPS at {{location}}.",
       "tags": [
         "Installation"
       ],
@@ -120,7 +120,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-11T15:00",
+          "uploadedAt": "2023-06-11T15:00",
           "uploadedBy": "Installation Team",
           "size": 1677722,
           "note": "Initial upload"
@@ -129,7 +129,7 @@
       "pages": 6,
       "issuer": "Purple IQ",
       "coverTitle": "INSTALLATION REPORT",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -137,7 +137,7 @@
       "name": "Commissioning Certificate.pdf",
       "type": "Commissioning",
       "stage": "Commissioning",
-      "description": "Commissioning certificate with functional test results for the generator.",
+      "description": "Commissioning certificate with functional test results for the UPS.",
       "tags": [
         "Certificate"
       ],
@@ -146,7 +146,7 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T12:10",
+          "uploadedAt": "2023-06-12T12:10",
           "uploadedBy": "Commissioning Team",
           "size": 1153434,
           "note": "Initial upload"
@@ -155,7 +155,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "COMMISSIONING",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -163,25 +163,25 @@
       "name": "Operation Manual.pdf",
       "type": "User Manual",
       "stage": "In Operation",
-      "description": "Manufacturer operation and maintenance manual for Cummins C500N5.",
+      "description": "Manufacturer operation and maintenance manual for {{mf}} {{model}}.",
       "tags": [
         "Manual",
-        "Cummins"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T14:30",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-06-12T14:30",
+          "uploadedBy": "Demo Admin",
           "size": 5033165,
           "note": "Initial upload"
         }
       ],
-      "pages": 33,
-      "issuer": "CUMMINS",
-      "coverTitle": "GAS GENERATOR 500 KVA",
+      "pages": 26,
+      "issuer": "SCHNEIDER ELECTRIC",
+      "coverTitle": "UPS 100 KVA",
       "coverSubtitle": "Operation & Maintenance Manual",
       "showAssetImage": true
     },
@@ -190,34 +190,34 @@
       "name": "Technical Datasheet.pdf",
       "type": "Technical Document",
       "stage": "Operations",
-      "description": "Ratings, dimensions and performance data for the C500N5.",
+      "description": "Ratings, dimensions and performance data for the {{model}}.",
       "tags": [
         "Datasheet",
-        "Cummins"
+        "{{mf}}"
       ],
       "expiryDate": "",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T14:35",
-          "uploadedBy": "Rex Kumar",
-          "size": 209715,
+          "uploadedAt": "2023-06-12T14:35",
+          "uploadedBy": "Demo Admin",
+          "size": 524288,
           "note": "Initial upload"
         }
       ],
       "pages": 4,
-      "issuer": "CUMMINS",
-      "coverTitle": "C500N5",
+      "issuer": "SCHNEIDER ELECTRIC",
+      "coverTitle": "GALAXY VS 100",
       "coverSubtitle": "Technical Datasheet",
       "showAssetImage": true
     },
     {
       "id": 9,
-      "name": "Wiring Diagram.pdf",
+      "name": "Single Line Diagram.pdf",
       "type": "Drawing",
       "stage": "Operations",
-      "description": "Control panel and ATS wiring diagram.",
+      "description": "UPS input, bypass and output single line diagram.",
       "tags": [
         "Drawing"
       ],
@@ -226,8 +226,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T14:40",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-06-12T14:40",
+          "uploadedBy": "Demo Admin",
           "size": 2202010,
           "note": "Initial upload"
         }
@@ -235,7 +235,7 @@
       "pages": 3,
       "issuer": "Purple IQ",
       "coverTitle": "DRAWING",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -253,15 +253,15 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T14:45",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-06-12T14:45",
+          "uploadedBy": "Demo Admin",
           "size": 3774874,
           "note": "Initial upload"
         }
       ],
-      "pages": 27,
-      "issuer": "CUMMINS",
-      "coverTitle": "GAS GENERATOR 500 KVA",
+      "pages": 34,
+      "issuer": "SCHNEIDER ELECTRIC",
+      "coverTitle": "UPS 100 KVA",
       "coverSubtitle": "Maintenance Manual",
       "showAssetImage": true
     },
@@ -270,25 +270,25 @@
       "name": "Warranty Certificate.pdf",
       "type": "Warranty",
       "stage": "Warranty",
-      "description": "Manufacturer warranty, 3 years from commissioning.",
+      "description": "Manufacturer warranty, 2 years from commissioning.",
       "tags": [
         "Warranty"
       ],
-      "expiryDate": "2024-04-12",
+      "expiryDate": "2025-06-12",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T15:00",
+          "uploadedAt": "2023-06-12T15:00",
           "uploadedBy": "Vendor",
-          "size": 734003,
+          "size": 1363149,
           "note": "Initial upload"
         }
       ],
       "pages": 2,
-      "issuer": "CUMMINS",
+      "issuer": "SCHNEIDER ELECTRIC",
       "coverTitle": "WARRANTY",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -296,26 +296,26 @@
       "name": "AMC Contract.pdf",
       "type": "Service Contract",
       "stage": "Warranty",
-      "description": "Annual maintenance contract with PowerGen Services LLC.",
+      "description": "Annual maintenance contract with PowerTech Solutions LLC.",
       "tags": [
         "AMC",
         "Contract"
       ],
-      "expiryDate": "2027-04-12",
+      "expiryDate": "2027-06-12",
       "draft": false,
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-04-12T15:10",
-          "uploadedBy": "Rex Kumar",
-          "size": 314573,
+          "uploadedAt": "2026-06-12T15:10",
+          "uploadedBy": "Demo Admin",
+          "size": 629146,
           "note": "Initial upload"
         }
       ],
       "pages": 10,
-      "issuer": "PowerGen Services LLC",
+      "issuer": "PowerTech Solutions LLC",
       "coverTitle": "SERVICE CONTRACT",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -323,7 +323,7 @@
       "name": "Inspection Report 2025.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the generator with findings and corrective actions.",
+      "description": "Annual inspection of the UPS with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -332,16 +332,16 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2025-04-12T10:30",
+          "uploadedAt": "2025-06-12T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 1048576,
+          "size": 1468006,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
@@ -349,7 +349,7 @@
       "name": "Inspection Report 2026.pdf",
       "type": "Inspection Report",
       "stage": "Maintenance",
-      "description": "Annual inspection of the generator with findings and corrective actions.",
+      "description": "Annual inspection of the UPS with findings and corrective actions.",
       "tags": [
         "Inspection"
       ],
@@ -358,51 +358,24 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2026-04-12T10:30",
+          "uploadedAt": "2026-06-12T10:30",
           "uploadedBy": "Maintenance Team",
-          "size": 524288,
+          "size": 943718,
           "note": "Initial upload"
         }
       ],
       "pages": 5,
       "issuer": "Purple IQ",
       "coverTitle": "INSPECTION REPORT",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
       "id": 15,
-      "name": "Compliance Certificate.pdf",
-      "type": "Compliance",
-      "stage": "Compliance",
-      "description": "Civil Defence compliance certificate for the generator installation.",
-      "tags": [
-        "Compliance",
-        "HSE"
-      ],
-      "expiryDate": "2027-04-17",
-      "draft": false,
-      "versions": [
-        {
-          "version": "1.0",
-          "uploadedAt": "2026-04-17T09:20",
-          "uploadedBy": "HSE Team",
-          "size": 943718,
-          "note": "Initial upload"
-        }
-      ],
-      "pages": 2,
-      "issuer": "UAE Civil Defence",
-      "coverTitle": "COMPLIANCE",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
-      "showAssetImage": false
-    },
-    {
-      "id": 16,
       "name": "Site Photo.jpg",
       "type": "Image",
       "stage": "Operations",
-      "description": "Photo of the generator at Main Substation - Outdoor.",
+      "description": "Photo of the UPS at {{location}}.",
       "tags": [
         "Photo"
       ],
@@ -411,8 +384,8 @@
       "versions": [
         {
           "version": "1.0",
-          "uploadedAt": "2021-04-12T16:00",
-          "uploadedBy": "Rex Kumar",
+          "uploadedAt": "2023-06-12T16:00",
+          "uploadedBy": "Demo Admin",
           "size": 3040870,
           "note": "Initial upload"
         }
@@ -420,11 +393,11 @@
       "pages": 1,
       "issuer": "Purple IQ",
       "coverTitle": "IMAGE",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": true
     },
     {
-      "id": 17,
+      "id": 16,
       "name": "Decommissioning Report.pdf",
       "type": "Decommissioning",
       "stage": "Decommissioning",
@@ -438,11 +411,11 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DECOMMISSIONING",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     },
     {
-      "id": 18,
+      "id": 17,
       "name": "Disposal Certificate.pdf",
       "type": "Disposal",
       "stage": "Disposal",
@@ -456,7 +429,7 @@
       "pages": 2,
       "issuer": "Purple IQ",
       "coverTitle": "DISPOSAL",
-      "coverSubtitle": "GEN-00052 · Gas Generator 500 kVA",
+      "coverSubtitle": "{{tag}} · {{name}}",
       "showAssetImage": false
     }
   ],
@@ -465,77 +438,76 @@
     {
       "id": 1,
       "title": "Full View",
-      "description": "Full view of the generator at Main Substation - Outdoor.",
+      "description": "Full view of the UPS at {{location}}.",
       "type": "Asset Overview",
       "tags": [
-        "Generator",
+        "UPS",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-04-12T09:00",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_FullView.jpg",
-      "size": 1876033,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-06-12T09:00",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_FullView.jpg",
+      "size": 2367021,
       "width": 4032,
       "height": 3024,
       "remarks": "Taken at commissioning.",
-      "src": "asset-generator.svg",
+      "src": "asset-images/ups-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-04-12T09:00"
+          "by": "Demo Admin",
+          "at": "2023-06-12T09:00"
         }
       ]
     },
     {
       "id": 2,
-      "title": "Engine View",
-      "description": "Engine, service side.",
+      "title": "Battery Cabinet",
+      "description": "VRLA battery string in the battery cabinet.",
       "type": "Component",
       "tags": [
-        "Engine"
+        "Batteries"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-04-12T10:07",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_EngineView.jpg",
-      "size": 2056131,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-06-12T10:07",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_BatteryCabinet.jpg",
+      "size": 1634121,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/engine.svg",
+      "src": "asset-images/ups-batteries.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-04-12T10:07"
+          "by": "Demo Admin",
+          "at": "2023-06-12T10:07"
         }
       ]
     },
     {
       "id": 3,
-      "title": "Control Panel",
-      "description": "Generator control panel with display and breaker.",
+      "title": "Display Panel",
+      "description": "UPS display showing online mode and battery runtime.",
       "type": "Component",
       "tags": [
-        "Control Panel",
-        "Electrical"
+        "Display"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-04-12T11:14",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_ControlPanel.jpg",
-      "size": 1546588,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-06-12T11:14",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_DisplayPanel.jpg",
+      "size": 2159726,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-generator-panel.svg",
+      "src": "asset-images/ups-display.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-04-12T11:14"
+          "by": "Demo Admin",
+          "at": "2023-06-12T11:14"
         }
       ]
     },
@@ -546,152 +518,151 @@
       "type": "Nameplate",
       "tags": [
         "Nameplate",
-        "Cummins"
+        "{{mf}}"
       ],
-      "uploadedBy": "Rex Kumar",
-      "uploadedAt": "2021-04-12T12:21",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_NamePlate.jpg",
-      "size": 2344108,
+      "uploadedBy": "Demo Admin",
+      "uploadedAt": "2023-06-12T12:21",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_NamePlate.jpg",
+      "size": 2562246,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/nameplate-GEN-00052.svg",
+      "src": "asset-images/nameplate.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
-          "at": "2021-04-12T12:21"
+          "by": "Demo Admin",
+          "at": "2023-06-12T12:21"
         }
       ]
     },
     {
       "id": 5,
       "title": "Installed Position",
-      "description": "Gas Generator 500 kVA in its installed position.",
+      "description": "{{name}} in its installed position.",
       "type": "Installation",
       "tags": [
-        "Generator",
+        "UPS",
         "Installation"
       ],
       "uploadedBy": "Installation Team",
-      "uploadedAt": "2021-04-11T13:28",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_Installed.jpg",
-      "size": 3032670,
+      "uploadedAt": "2023-06-11T13:28",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Installed.jpg",
+      "size": 1471793,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-generator.svg",
+      "src": "asset-images/ups-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Installation Team",
-          "at": "2021-04-11T13:28"
+          "at": "2023-06-11T13:28"
         }
       ]
     },
     {
       "id": 6,
-      "title": "Engine View",
-      "description": "Engine View at the 2025 annual inspection.",
+      "title": "Battery Cabinet",
+      "description": "Battery Cabinet at the 2025 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Engine",
+        "Batteries",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2025-04-12T14:35",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_Inspection2025.jpg",
-      "size": 2622081,
+      "uploadedAt": "2025-06-12T14:35",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2025.jpg",
+      "size": 3075729,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-images/engine.svg",
+      "src": "asset-images/ups-batteries.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2025-04-12T14:35"
+          "at": "2025-06-12T14:35"
         }
       ]
     },
     {
       "id": 7,
-      "title": "Control Panel",
-      "description": "Control Panel at the 2026 annual inspection.",
+      "title": "Display Panel",
+      "description": "Display Panel at the 2026 annual inspection.",
       "type": "Inspection",
       "tags": [
-        "Control Panel",
-        "Electrical",
+        "Display",
         "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-04-12T15:42",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_Inspection2026.jpg",
-      "size": 2515207,
+      "uploadedAt": "2026-06-12T15:42",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_Inspection2026.jpg",
+      "size": 1595183,
       "width": 4032,
       "height": 3024,
       "remarks": "Annual inspection photo.",
-      "src": "asset-generator-panel.svg",
+      "src": "asset-images/ups-display.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-04-12T15:42"
+          "at": "2026-06-12T15:42"
         }
       ]
     },
     {
       "id": 8,
-      "title": "Cooling System",
-      "description": "Radiator core and cooling fan.",
-      "type": "Maintenance",
+      "title": "Battery Inspection",
+      "description": "Battery terminals checked and torqued.",
+      "type": "Inspection",
       "tags": [
-        "Radiator",
-        "Cooling"
+        "Batteries",
+        "Inspection"
       ],
       "uploadedBy": "Maintenance Team",
-      "uploadedAt": "2026-10-12T09:49",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_CoolingSystem.jpg",
-      "size": 1701764,
+      "uploadedAt": "2026-06-12T09:49",
+      "location": "{{location}}",
+      "fileName": "{{tag}}_BatteryInspection.jpg",
+      "size": 2482781,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-images/cooling.svg",
+      "src": "asset-images/ups-batteries.svg",
       "history": [
         {
           "action": "Image uploaded",
           "by": "Maintenance Team",
-          "at": "2026-10-12T09:49"
+          "at": "2026-06-12T09:49"
         }
       ]
     },
     {
       "id": 9,
       "title": "Latest View",
-      "description": "Latest photo of the generator for the asset register.",
+      "description": "Latest photo of the UPS for the asset register.",
       "type": "Asset Overview",
       "tags": [
-        "Generator",
+        "UPS",
         "Exterior"
       ],
-      "uploadedBy": "Rex Kumar",
+      "uploadedBy": "Demo Admin",
       "uploadedAt": "2026-09-24T10:56",
-      "location": "Main Substation - Outdoor",
-      "fileName": "GEN-00052_LatestView.jpg",
-      "size": 2982256,
+      "location": "{{location}}",
+      "fileName": "{{tag}}_LatestView.jpg",
+      "size": 1725995,
       "width": 4032,
       "height": 3024,
       "remarks": "",
-      "src": "asset-generator.svg",
+      "src": "asset-images/ups-overview.svg",
       "history": [
         {
           "action": "Image uploaded",
-          "by": "Rex Kumar",
+          "by": "Demo Admin",
           "at": "2026-09-24T10:56"
         }
       ]
@@ -701,52 +672,86 @@
   "status": {
     "hasData": true,
     "availability": 97,
-    "utilization": 28,
-    "lastMaintenance": "2026-10-12",
+    "utilization": 95,
+    "lastMaintenance": "2026-06-12",
     "operational": {
       "status": "Active",
-      "statusSince": "2021-04-12",
-      "operatingMode": "Automatic",
+      "statusSince": "2023-06-12",
+      "operatingMode": "Online (Double Conversion)",
       "loadLabel": "Current Load",
-      "currentLoad": 330,
+      "currentLoad": 62,
       "loadUnit": "kW",
       "capacityLabel": "Rated Capacity",
-      "ratedCapacity": 500,
+      "ratedCapacity": 100,
       "ratedUnit": "kVA",
-      "capacityFactor": 0.8,
-      "runningHours": 13892,
-      "lastStart": "2026-10-12T07:45",
+      "capacityFactor": 1,
+      "runningHours": 28895,
+      "lastStart": "2026-10-10T07:45",
       "lastStop": "",
-      "location": "Main Substation - Outdoor",
-      "controlledBy": "BMS / SCADA",
+      "location": "{{location}}",
+      "controlledBy": "DCIM / BMS",
       "remarks": "Running normally."
     },
     "operatingModes": [
-      "Automatic",
-      "Manual",
-      "Standby"
+      "Online (Double Conversion)",
+      "ECO Mode",
+      "Bypass"
     ],
     "lifecycle": {
       "stage": "In Operation",
-      "commissionedOn": "2021-04-12",
-      "expectedLifeYears": 15,
-      "nextAssessment": "2027-04-12",
-      "nextMaintenance": "2026-12-05"
+      "commissionedOn": "2023-06-12",
+      "expectedLifeYears": 12,
+      "nextAssessment": "2026-12-12",
+      "nextMaintenance": "2026-12-10"
     },
     "readingsUpdatedAt": "2026-10-13T14:30",
     "readings": [
       {
-        "label": "Output Voltage (L-L)",
-        "value": 415,
+        "label": "Input Voltage (L-L)",
+        "value": 402,
         "unit": "V",
-        "min": 380,
+        "min": 360,
         "max": 440
       },
       {
-        "label": "Output Current",
-        "value": 491,
-        "unit": "A",
-        "max": 720
+        "label": "Output Voltage (L-L)",
+        "value": 400,
+        "unit": "V",
+        "min": 392,
+        "max": 408
+      },
+      {
+        "label": "Output Load",
+        "value": 62,
+        "unit": "%",
+        "max": 80,
+        "scaleMax": 100
+      },
+      {
+        "label": "Output Power",
+        "value": 60,
+        "unit": "kW",
+        "max": 90
+      },
+      {
+        "label": "Battery Charge",
+        "value": 96,
+        "unit": "%",
+        "min": 90,
+        "scaleMax": 100
+      },
+      {
+        "label": "Battery Runtime",
+        "value": 18,
+        "unit": "min",
+        "min": 10
+      },
+      {
+        "label": "Battery Temperature",
+        "value": 24,
+        "unit": "°C",
+        "max": 30,
+        "scaleMax": 45
       },
       {
         "label": "Frequency",
@@ -754,175 +759,121 @@
         "unit": "Hz",
         "min": 49.5,
         "max": 50.5
-      },
-      {
-        "label": "Active Power",
-        "value": 330,
-        "unit": "kW",
-        "max": 400
-      },
-      {
-        "label": "Power Factor",
-        "value": 0.8,
-        "unit": "",
-        "min": 0.8,
-        "max": 1,
-        "decimals": 1
-      },
-      {
-        "label": "Fuel Level",
-        "value": 74,
-        "unit": "%",
-        "min": 20,
-        "scaleMax": 100
-      },
-      {
-        "label": "Engine Temperature",
-        "value": 80,
-        "unit": "°C",
-        "max": 95,
-        "scaleMax": 120
-      },
-      {
-        "label": "Oil Pressure",
-        "value": 4.2,
-        "unit": "bar",
-        "min": 2.5,
-        "max": 6,
-        "scaleMax": 7,
-        "decimals": 1
-      },
-      {
-        "label": "Battery Voltage",
-        "value": 24.5,
-        "unit": "V",
-        "min": 24,
-        "max": 28.8,
-        "scaleMax": 30,
-        "decimals": 1
       }
     ],
     "alerts": [
       {
         "id": 1,
         "severity": "Warning",
-        "message": "Battery voltage dipped during cranking",
-        "raisedAt": "2026-04-12T07:55",
+        "message": "Battery string 2 cell voltage imbalance",
+        "raisedAt": "2026-06-12T07:55",
         "status": "Monitoring"
       },
       {
         "id": 2,
         "severity": "Warning",
-        "message": "Engine temperature higher than normal",
-        "raisedAt": "2025-12-12T07:55",
+        "message": "Transferred to battery for 42 s (mains dip)",
+        "raisedAt": "2026-02-12T07:55",
         "status": "Resolved"
       },
       {
         "id": 3,
         "severity": "Critical",
-        "message": "Low coolant level shutdown",
-        "raisedAt": "2021-12-12T21:05",
+        "message": "Fan failure in power module 2",
+        "raisedAt": "2024-02-12T21:05",
         "status": "Resolved"
       }
     ],
     "environment": [
       {
-        "parameter": "Ambient Temperature",
-        "value": 35,
+        "parameter": "Room Temperature",
+        "value": 21,
         "unit": "°C",
-        "limit": 50,
+        "limit": 27,
         "limitType": "max",
-        "measuredOn": "2026-10-12"
+        "measuredOn": "2026-09-29"
       },
       {
-        "parameter": "Noise Level (at 7 m)",
-        "value": 75,
-        "unit": "dB(A)",
-        "limit": 85,
+        "parameter": "Relative Humidity",
+        "value": 46,
+        "unit": "%",
+        "limit": 60,
         "limitType": "max",
-        "measuredOn": "2026-09-30"
+        "measuredOn": "2026-09-27"
       },
       {
-        "parameter": "NOx Emissions",
-        "value": 392,
-        "unit": "mg/Nm³",
-        "limit": 500,
+        "parameter": "Battery Room Hydrogen",
+        "value": 0.1,
+        "unit": "% LEL",
+        "limit": 1,
         "limitType": "max",
-        "measuredOn": "2026-10-10"
-      },
-      {
-        "parameter": "CO Emissions",
-        "value": 152,
-        "unit": "mg/Nm³",
-        "limit": 650,
-        "limitType": "max",
-        "measuredOn": "2026-10-08"
+        "measuredOn": "2026-09-28"
       }
     ],
-    "consumptionLabel": "Fuel Used (L)",
+    "consumptionLabel": "Energy Through (kWh)",
     "performance": [
       {
         "month": "Apr 2026",
-        "availability": 96,
-        "utilization": 30,
-        "runningHours": 216,
-        "consumption": 6530,
-        "downtime": 29,
-        "failures": 0
-      },
-      {
-        "month": "May 2026",
-        "availability": 95,
-        "utilization": 28,
-        "runningHours": 205,
-        "consumption": 6712,
-        "downtime": 36,
+        "availability": 97,
+        "utilization": 100,
+        "runningHours": 747,
+        "consumption": 43524,
+        "downtime": 22,
         "failures": 1
       },
       {
-        "month": "Jun 2026",
-        "availability": 99,
-        "utilization": 27,
-        "runningHours": 195,
-        "consumption": 5899,
-        "downtime": 7,
+        "month": "May 2026",
+        "availability": 97,
+        "utilization": 95,
+        "runningHours": 685,
+        "consumption": 40969,
+        "downtime": 22,
         "failures": 0
       },
       {
-        "month": "Jul 2026",
+        "month": "Jun 2026",
         "availability": 98,
-        "utilization": 26,
-        "runningHours": 188,
-        "consumption": 5129,
+        "utilization": 100,
+        "runningHours": 779,
+        "consumption": 50510,
         "downtime": 14,
         "failures": 0
       },
       {
+        "month": "Jul 2026",
+        "availability": 97,
+        "utilization": 91,
+        "runningHours": 655,
+        "consumption": 43030,
+        "downtime": 22,
+        "failures": 0
+      },
+      {
         "month": "Aug 2026",
-        "availability": 94,
-        "utilization": 25,
-        "runningHours": 182,
-        "consumption": 5536,
-        "downtime": 43,
+        "availability": 95,
+        "utilization": 86,
+        "runningHours": 619,
+        "consumption": 35150,
+        "downtime": 36,
         "failures": 1
       },
       {
         "month": "Sep 2026",
-        "availability": 99,
-        "utilization": 31,
-        "runningHours": 223,
-        "consumption": 6515,
-        "downtime": 7,
+        "availability": 96,
+        "utilization": 100,
+        "runningHours": 777,
+        "consumption": 45717,
+        "downtime": 29,
         "failures": 0
       }
     ],
     "assessments": [
       {
         "id": 1,
-        "date": "2021-04-12",
+        "date": "2023-06-12",
         "assessedBy": "Commissioning Team",
         "overall": "Excellent",
-        "healthScore": 96,
+        "healthScore": 98,
         "physical": "Excellent",
         "performance": "Excellent",
         "safety": "Good",
@@ -930,32 +881,32 @@
       },
       {
         "id": 2,
-        "date": "2024-04-12",
+        "date": "2023-12-12",
         "assessedBy": "Maintenance Team",
-        "overall": "Good",
-        "healthScore": 93,
-        "physical": "Good",
-        "performance": "Good",
+        "overall": "Excellent",
+        "healthScore": 97,
+        "physical": "Excellent",
+        "performance": "Excellent",
         "safety": "Good",
         "remarks": "Operating within normal parameters."
       },
       {
         "id": 3,
-        "date": "2024-10-12",
+        "date": "2024-06-12",
         "assessedBy": "HSE Team",
-        "overall": "Good",
-        "healthScore": 91,
-        "physical": "Good",
-        "performance": "Good",
+        "overall": "Excellent",
+        "healthScore": 96,
+        "physical": "Excellent",
+        "performance": "Excellent",
         "safety": "Good",
         "remarks": "Minor wear noted; monitor at next PM."
       },
       {
         "id": 4,
-        "date": "2025-04-12",
+        "date": "2024-12-12",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 90,
+        "healthScore": 93,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -963,10 +914,10 @@
       },
       {
         "id": 5,
-        "date": "2025-10-12",
+        "date": "2025-06-12",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 89,
+        "healthScore": 92,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -974,10 +925,10 @@
       },
       {
         "id": 6,
-        "date": "2026-04-12",
+        "date": "2025-12-12",
         "assessedBy": "HSE Team",
         "overall": "Good",
-        "healthScore": 88,
+        "healthScore": 90,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -985,10 +936,10 @@
       },
       {
         "id": 7,
-        "date": "2026-10-12",
+        "date": "2026-06-12",
         "assessedBy": "Maintenance Team",
         "overall": "Good",
-        "healthScore": 85,
+        "healthScore": 89,
         "physical": "Good",
         "performance": "Good",
         "safety": "Good",
@@ -997,56 +948,44 @@
     ],
     "timeline": [
       {
-        "date": "2021-03-27",
+        "date": "2023-05-27",
         "title": "Asset purchased",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2021-04-12",
+        "date": "2023-06-12",
         "title": "Commissioned and handed over",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2022-04-12",
+        "date": "2024-06-12",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2023-04-12",
+        "date": "2025-06-12",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2024-04-12",
+        "date": "2026-06-12",
         "title": "Annual inspection passed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2025-04-12",
-        "title": "Annual inspection passed",
+        "date": "2024-12-12",
+        "title": "Bi-annual PM (fans, capacitors, battery test) completed",
         "status": "Active",
         "condition": "Good"
       },
       {
-        "date": "2026-04-12",
-        "title": "Annual inspection passed",
-        "status": "Active",
-        "condition": "Good"
-      },
-      {
-        "date": "2025-10-12",
-        "title": "Preventive maintenance (oil, filters, coolant) completed",
-        "status": "Active",
-        "condition": "Good"
-      },
-      {
-        "date": "2026-10-12",
-        "title": "Preventive maintenance (oil, filters, coolant) completed",
+        "date": "2025-12-12",
+        "title": "Bi-annual PM (fans, capacitors, battery test) completed",
         "status": "Active",
         "condition": "Good"
       }
@@ -1055,306 +994,285 @@
   "relationships": {
     "parts": [
       {
-        "tag": "LOC-MAINSUBSTATI",
-        "name": "Main Substation - Outdoor",
+        "tag": "LOC-{{loc}}",
+        "name": "{{location}}",
         "category": "Facilities",
-        "location": "Main Substation - Outdoor",
+        "location": "{{location}}",
         "condition": "",
         "icon": "Building2"
       },
       {
-        "tag": "ATS-00052",
-        "name": "Automatic Transfer Switch",
+        "tag": "LP-{{num}}",
+        "name": "Critical Load Panel",
         "category": "Electrical Equipment",
-        "location": "Main Substation - Outdoor",
-        "condition": "Good",
-        "icon": "ToggleRight"
-      },
-      {
-        "tag": "DB-00052",
-        "name": "Distribution Board",
-        "category": "Electrical Equipment",
-        "location": "Main Substation - Outdoor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Server"
       },
       {
-        "tag": "GAS-00052",
-        "name": "Gas Supply Skid",
-        "category": "Mechanical Equipment",
-        "location": "Main Substation - Outdoor",
+        "tag": "BAT-{{num}}",
+        "name": "Battery Cabinet",
+        "category": "Electrical Equipment",
+        "location": "{{location}}",
         "condition": "Good",
-        "icon": "Fuel"
+        "icon": "BatteryCharging"
       },
       {
-        "tag": "ENG-00052-01",
-        "name": "Engine Assembly",
-        "category": "Engine Parts",
-        "location": "Main Substation - Outdoor",
-        "condition": "Good",
-        "icon": "Cog"
-      },
-      {
-        "tag": "CTL-00052-02",
-        "name": "Control Panel",
+        "tag": "REC-{{num}}-01",
+        "name": "Rectifier Module",
         "category": "Electrical Component",
-        "location": "Main Substation - Outdoor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Cpu"
       },
       {
-        "tag": "ALT-00052-03",
-        "name": "Alternator",
+        "tag": "INV-{{num}}-02",
+        "name": "Inverter Module",
         "category": "Electrical Component",
-        "location": "Main Substation - Outdoor",
+        "location": "{{location}}",
         "condition": "Good",
         "icon": "Zap"
+      },
+      {
+        "tag": "SBS-{{num}}-03",
+        "name": "Static Bypass Switch",
+        "category": "Electrical Component",
+        "location": "{{location}}",
+        "condition": "Good",
+        "icon": "ToggleRight"
       }
     ],
     "links": [
       {
         "id": 1,
-        "tag": "LOC-MAINSUBSTATI",
+        "tag": "LOC-{{loc}}",
         "type": "Parent Asset",
         "direction": "Parent",
-        "since": "2021-04-11",
+        "since": "2023-06-11",
         "to": "",
         "status": "Active",
-        "description": "Gas Generator 500 kVA is installed at Main Substation - Outdoor.",
-        "reference": "Site Layout - Main Substation",
+        "description": "{{name}} is installed at {{location}}.",
+        "reference": "Site Layout - Data Center",
         "remarks": ""
       },
       {
         "id": 2,
-        "tag": "ATS-00052",
+        "tag": "LP-{{num}}",
         "type": "Connected Asset",
         "direction": "Child",
-        "since": "2021-04-11",
+        "since": "2023-06-11",
         "to": "",
         "status": "Active",
-        "description": "ATS switches the load between mains and the generator.",
-        "reference": "Installation Drawing - ELV-1023",
-        "remarks": "Controls power transfer between generator and main supply."
+        "description": "Panel feeding the critical loads from the UPS.",
+        "reference": "Single Line Diagram - SLD-007",
+        "remarks": ""
       },
       {
         "id": 3,
-        "tag": "DB-00052",
-        "type": "Connected Asset",
+        "tag": "BAT-{{num}}",
+        "type": "Supporting Asset",
         "direction": "Child",
-        "since": "2021-04-11",
+        "since": "2023-06-11",
         "to": "",
         "status": "Active",
-        "description": "Distribution board fed by the generator output.",
-        "reference": "Single Line Diagram - SLD-004",
-        "remarks": ""
+        "description": "Battery string giving backup autonomy.",
+        "reference": "OEM Manual",
+        "remarks": "Check cell voltages quarterly."
       },
       {
         "id": 4,
-        "tag": "GAS-00052",
-        "type": "Supporting Asset",
-        "direction": "Child",
-        "since": "2021-04-11",
-        "to": "",
-        "status": "Active",
-        "description": "Pressure-regulated natural gas supply to the generator.",
-        "reference": "Gas Piping - MEC-330",
-        "remarks": "Leak test every 6 months."
-      },
-      {
-        "id": 5,
-        "tag": "ENG-00052-01",
+        "tag": "REC-{{num}}-01",
         "type": "Component",
         "direction": "Child",
-        "since": "2021-04-11",
+        "since": "2023-06-11",
         "to": "",
         "status": "Active",
-        "description": "Prime mover of the generator set.",
-        "reference": "OEM Manual",
-        "remarks": "Service every 500 running hours."
-      },
-      {
-        "id": 6,
-        "tag": "CTL-00052-02",
-        "type": "Component",
-        "direction": "Child",
-        "since": "2021-04-11",
-        "to": "",
-        "status": "Active",
-        "description": "Genset controller and protection relay.",
+        "description": "Converts AC input to DC.",
         "reference": "OEM Manual",
         "remarks": ""
       },
       {
-        "id": 7,
-        "tag": "TRF-00067",
-        "type": "Connected Asset",
-        "direction": "Sibling",
-        "since": "2021-04-12",
+        "id": 5,
+        "tag": "INV-{{num}}-02",
+        "type": "Component",
+        "direction": "Child",
+        "since": "2023-06-11",
         "to": "",
         "status": "Active",
-        "description": "Backs up the transformer LV bus.",
+        "description": "Converts DC back to clean AC output.",
+        "reference": "OEM Manual",
+        "remarks": ""
+      },
+      {
+        "id": 6,
+        "tag": "{{rel:trf:tag}}",
+        "type": "Supporting Asset",
+        "direction": "Parent",
+        "since": "2023-06-12",
+        "to": "",
+        "status": "Active",
+        "description": "Normal supply to the UPS input comes from this transformer.",
         "reference": "",
         "remarks": ""
       }
     ]
   },
   "criticality": {
-    "level": "High",
-    "score": 70.5,
-    "assessmentDate": "2026-08-11",
-    "validUntil": "2027-08-11",
-    "nextReview": "2027-02-11",
-    "assessedBy": "Rex Kumar",
-    "approvedBy": "Operations Manager",
+    "level": "Critical",
+    "score": 86,
+    "assessmentDate": "2026-04-10",
+    "validUntil": "2027-04-10",
+    "nextReview": "2026-10-10",
+    "assessedBy": "Demo Admin",
+    "approvedBy": "IT Manager",
     "method": "Risk Matrix (Weighted)",
     "reviewFrequency": "Every 6 Months",
-    "department": "Engineering",
-    "assetGroup": "Standby Power",
-    "remarks": "Critical for uninterrupted power supply to plant operations.",
+    "department": "IT",
+    "assetGroup": "Critical Power",
+    "remarks": "Protects the critical IT load against mains disturbances.",
     "likelihood": 2,
-    "consequence": 4,
+    "consequence": 5,
     "criteria": [
       {
         "key": "operational",
         "name": "Operational Impact",
         "weight": 25,
         "score": 5,
-        "justification": "Required for continuous plant operations."
+        "justification": "IT services stop on loss of UPS output."
       },
       {
         "key": "safety",
         "name": "Safety Impact",
         "weight": 20,
-        "score": 3.5,
-        "justification": "Failure may lead to safety risks (lighting, fire systems)."
+        "score": 4,
+        "justification": "Battery fire and arc-flash hazards."
       },
       {
         "key": "financial",
         "name": "Financial Impact",
         "weight": 20,
-        "score": 3.5,
-        "justification": "High cost of downtime and repair."
+        "score": 4.5,
+        "justification": "Data loss and service downtime are very costly."
       },
       {
         "key": "compliance",
         "name": "Compliance / Regulatory",
         "weight": 15,
-        "score": 2.5,
-        "justification": "Required for regulatory compliance (civil defence)."
+        "score": 4,
+        "justification": "Data center availability commitments (SLA)."
       },
       {
         "key": "environmental",
         "name": "Environmental Impact",
         "weight": 10,
         "score": 2.5,
-        "justification": "Fuel spill and exhaust emission risk."
+        "justification": "Battery disposal must follow e-waste rules."
       },
       {
         "key": "reputation",
         "name": "Reputation Impact",
         "weight": 10,
-        "score": 2.5,
-        "justification": "Affects customer confidence if unavailable."
+        "score": 5,
+        "justification": "Customer-facing systems go offline."
       }
     ],
     "impact": {
-      "downtimeCostPerHour": 18000,
-      "currency": "AED",
-      "mttrHours": 12,
-      "redundancy": "None (N)",
-      "spares": "Filters and belts in stock; major parts 2-3 weeks",
-      "failureScenario": "Loss of standby power during a mains outage: critical loads drop once UPS batteries are exhausted.",
+      "downtimeCostPerHour": 500000,
+      "currency": "INR",
+      "mttrHours": 6,
+      "redundancy": "Static bypass only",
+      "spares": "Power module available from vendor in 24 h",
+      "failureScenario": "UPS failure with mains disturbance: IT load drops, services restart.",
       "affectedServices": [
-        "Emergency lighting",
-        "Fire pump (emergency supply)",
-        "Server room UPS input",
-        "Lifts"
+        "Servers and storage",
+        "Network core",
+        "Access control"
       ]
     },
     "mitigations": [
       {
         "id": 1,
-        "action": "Monthly no-load run and quarterly load bank test",
+        "action": "Bi-annual battery impedance test",
         "owner": "Maintenance Team",
-        "dueDate": "2026-09-11",
+        "dueDate": "2026-05-10",
         "status": "Completed",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
       },
       {
         "id": 2,
-        "action": "Keep critical spares (filters, belts, starter motor) in stock",
-        "owner": "Stores",
-        "dueDate": "2026-11-11",
+        "action": "Replace batteries at 4 years",
+        "owner": "Engineering",
+        "dueDate": "2026-07-10",
         "status": "In Progress",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
       },
       {
         "id": 3,
-        "action": "Add rental generator connection point (N+1)",
-        "owner": "Engineering",
-        "dueDate": "2027-01-11",
+        "action": "Monitor UPS alarms in DCIM 24/7",
+        "owner": "IT Operations",
+        "dueDate": "2026-09-10",
         "status": "Open",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
       },
       {
         "id": 4,
-        "action": "Fuel polishing every 6 months",
-        "owner": "Maintenance Team",
-        "dueDate": "2027-03-11",
+        "action": "Add second UPS module (N+1)",
+        "owner": "Engineering",
+        "dueDate": "2026-11-10",
         "status": "Open",
-        "reducesTo": "Medium"
+        "reducesTo": "High"
       }
     ],
     "history": [
       {
-        "date": "2026-02-11",
-        "score": 71.4,
-        "level": "High",
+        "date": "2025-10-10",
+        "score": 85.9,
+        "level": "Critical",
         "likelihood": 1,
-        "consequence": 4,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "Operations Manager",
+        "consequence": 5,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "IT Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2025-08-11",
-        "score": 73.4,
-        "level": "High",
+        "date": "2025-04-10",
+        "score": 86.9,
+        "level": "Critical",
         "likelihood": 1,
-        "consequence": 4,
+        "consequence": 5,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "Operations Manager",
+        "approvedBy": "IT Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2025-02-11",
-        "score": 73.8,
-        "level": "High",
+        "date": "2024-10-10",
+        "score": 89.1,
+        "level": "Critical",
         "likelihood": 1,
-        "consequence": 4,
-        "assessedBy": "Rex Kumar",
-        "approvedBy": "Operations Manager",
+        "consequence": 5,
+        "assessedBy": "Demo Admin",
+        "approvedBy": "IT Manager",
         "remarks": "Periodic review; no change to the asset role."
       },
       {
-        "date": "2024-08-11",
-        "score": 76.5,
-        "level": "High",
-        "likelihood": 1,
-        "consequence": 4,
+        "date": "2024-04-10",
+        "score": 90.7,
+        "level": "Critical",
+        "likelihood": 2,
+        "consequence": 5,
         "assessedBy": "Maintenance Team",
-        "approvedBy": "Operations Manager",
+        "approvedBy": "IT Manager",
         "remarks": "Initial criticality assessment."
       }
     ]
   },
   "health": {
-    "score": 92,
+    "score": 91,
     "status": "Healthy",
     "grade": "Good",
     "assessmentDate": "2026-10-01",
     "nextAssessment": "2026-11-01",
-    "assessedBy": "Rex Kumar",
+    "assessedBy": "Demo Admin",
     "method": "Predictive Analytics + Maintenance Data",
     "remarks": "Asset in good health; no action needed.",
     "breakdown": [
@@ -1362,139 +1280,139 @@
         "key": "performance",
         "name": "Performance",
         "weight": 25,
-        "score": 95
+        "score": 94
       },
       {
         "key": "reliability",
         "name": "Reliability",
         "weight": 25,
-        "score": 93
+        "score": 92
       },
       {
         "key": "condition",
         "name": "Condition",
         "weight": 20,
-        "score": 86
+        "score": 87
       },
       {
         "key": "safety",
         "name": "Risk & Safety",
         "weight": 15,
-        "score": 95
+        "score": 94
       },
       {
         "key": "compliance",
         "name": "Compliance",
         "weight": 15,
-        "score": 93
+        "score": 89
       }
     ],
     "history": [
       {
         "date": "2026-10-01",
-        "score": 92,
-        "status": "Healthy",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-09-01",
         "score": 91,
         "status": "Healthy",
         "trigger": "Scheduled",
-        "comments": "After maintenance",
-        "assessedBy": "Rex Kumar"
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-09-01",
+        "score": 89,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-08-01",
-        "score": 86,
+        "score": 89,
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
         "date": "2026-07-01",
+        "score": 89,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-06-01",
+        "score": 89,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-05-01",
+        "score": 88,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-04-01",
+        "score": 88,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-03-01",
+        "score": 86,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Normal operation",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2026-02-01",
         "score": 86,
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
-        "date": "2026-06-01",
-        "score": 85,
+        "date": "2026-01-01",
+        "score": 87,
+        "status": "Healthy",
+        "trigger": "Scheduled",
+        "comments": "Routine assessment",
+        "assessedBy": "Demo Admin"
+      },
+      {
+        "date": "2025-12-01",
+        "score": 86,
         "status": "Healthy",
         "trigger": "Scheduled",
         "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       },
       {
-        "date": "2026-05-01",
-        "score": 83,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-04-01",
-        "score": 83,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-03-01",
-        "score": 83,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-02-01",
+        "date": "2025-11-01",
         "score": 84,
         "status": "Good",
         "trigger": "Scheduled",
         "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2026-01-01",
-        "score": 82,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2025-12-01",
-        "score": 82,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Normal operation",
-        "assessedBy": "Rex Kumar"
-      },
-      {
-        "date": "2025-11-01",
-        "score": 80,
-        "status": "Good",
-        "trigger": "Scheduled",
-        "comments": "Routine assessment",
-        "assessedBy": "Rex Kumar"
+        "assessedBy": "Demo Admin"
       }
     ],
     "insights": [
       {
         "type": "warning",
-        "text": "1 open alarm: Battery voltage dipped during cranking."
+        "text": "1 open alarm: Battery string 2 cell voltage imbalance."
       },
       {
         "type": "info",
-        "text": "Health score improved by 1 points compared to last month."
+        "text": "Health score improved by 2 points compared to last month."
       },
       {
         "type": "success",
@@ -1503,31 +1421,24 @@
     ],
     "maintenancePlan": [
       {
-        "task": "No-load test run",
+        "task": "Visual check and alarm log review",
         "frequency": "Monthly",
         "lastDone": "2026-10-12",
         "nextDue": "2026-11-12",
-        "owner": "Maintenance Team"
+        "owner": "IT Operations"
       },
       {
-        "task": "Oil, filters and coolant service",
+        "task": "Battery impedance test",
         "frequency": "Every 6 months",
-        "lastDone": "2026-06-05",
-        "nextDue": "2026-12-05",
-        "owner": "Maintenance Team"
-      },
-      {
-        "task": "Load bank test",
-        "frequency": "Yearly",
-        "lastDone": "2026-10-12",
-        "nextDue": "2027-10-12",
+        "lastDone": "2026-06-10",
+        "nextDue": "2026-12-10",
         "owner": "Vendor"
       },
       {
-        "task": "Top-end overhaul",
-        "frequency": "Every 36 months",
-        "lastDone": "2026-10-12",
-        "nextDue": "2029-10-12",
+        "task": "Fan and capacitor service",
+        "frequency": "Yearly",
+        "lastDone": "2026-06-12",
+        "nextDue": "2027-06-12",
         "owner": "Vendor"
       }
     ]

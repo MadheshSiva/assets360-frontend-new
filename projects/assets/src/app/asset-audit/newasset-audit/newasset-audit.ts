@@ -52,11 +52,12 @@ import {
   X,
   Zap,
 } from 'lucide-angular';
+import { SAMPLE_ASSETS, SAMPLE_PEOPLE, mockOnly } from 'shared-ui';
 import { AUDITS, AUDIT_LOCATIONS, AUDIT_TYPES, AuditStatus, AuditType, isoDate, nextReference } from '../asset-audit/asset-audit';
 
 /**
  * DEMO MODE: sample assets until the Asset Audit API returns assets by location.
- * Main Plant - Block A has 245 assets and starts with the generator shown in the design.
+ * Built from the shared sample dataset (one audit location per site).
  */
 
 type AssetSelection = 'all' | 'selected' | 'range' | 'filter';
@@ -82,22 +83,8 @@ interface AuditAsset {
   sensors: AuditSensor[];
 }
 
-const AUDIT_DEPARTMENTS = ['Finance Department', 'Operations', 'Maintenance', 'IT Department', 'Administration', 'Logistics'];
-
-/** Asset categories with sample models: [model name, tag prefix, icon kind]. */
-const CATEGORY_MODELS: Record<string, [string, string, AssetKind][]> = {
-  'Power Generation': [['Generator 500 kVA', 'GEN', 'generator'], ['Generator 250 kVA', 'GEN', 'generator'], ['UPS 60 kVA', 'UPS', 'electrical'], ['Transformer 1 MVA', 'TRF', 'electrical']],
-  Electrical: [['ATS Panel', 'ATS', 'electrical'], ['Control Panel', 'CP', 'electrical'], ['Battery Bank', 'BB', 'electrical'], ['Distribution Board', 'DB', 'electrical']],
-  'Fuel System': [['Fuel Tank 10,000L', 'FT', 'tank'], ['Fuel Pump', 'FP', 'tank']],
-  'Cooling System': [['Cooling Radiator', 'CR', 'cooling'], ['Cooling Tower', 'CT', 'cooling']],
-  'Emission Control': [['Exhaust System', 'EXH', 'exhaust'], ['Silencer Unit', 'SIL', 'exhaust']],
-  HVAC: [['Chiller Unit 200 TR', 'HVC', 'hvac'], ['Air Handling Unit', 'AHU', 'hvac']],
-  'IT Equipment': [['Dell PowerEdge R750', 'ITE', 'it'], ['Cisco Switch 48P', 'ITE', 'it']],
-  Vehicles: [['Forklift 3 Ton', 'VEH', 'vehicle'], ['Toyota Hilux', 'VEH', 'vehicle']],
-  Furniture: [['Workstation Desk', 'FUR', 'furniture'], ['Filing Cabinet', 'FUR', 'furniture']],
-  'Safety Equipment': [['Fire Extinguisher 9 kg', 'SAF', 'safety'], ['Gas Detector', 'SAF', 'safety']],
-  Tools: [['Welding Machine', 'TLS', 'tool'], ['Hydraulic Jack', 'TLS', 'tool']],
-};
+/** Departments of the sample register. */
+const AUDIT_DEPARTMENTS: string[] = mockOnly(() => [...new Set(SAMPLE_ASSETS.map((x) => x.department))], [] as string[]);
 
 /** Sensor / component names by icon kind. */
 const KIND_SENSORS: Record<AssetKind, string[]> = {
@@ -114,25 +101,12 @@ const KIND_SENSORS: Record<AssetKind, string[]> = {
   tool: ['Power Cable', 'Safety Guard'],
 };
 
-const ASSET_CATEGORIES = Object.keys(CATEGORY_MODELS);
 const ASSET_STATUSES: AssetStatus[] = ['In Service', 'Under Maintenance', 'Idle'];
 
-/** Assets per site; "All Locations" is the union. */
-const SITE_COUNTS: [string, number][] = [
-  ['Main Plant - Block A', 245], ['Main Plant - Block B', 180], ['Head Office', 132], ['Data Centre', 96],
-  ['Warehouse', 210], ['Field Operations', 74], ['Transport Yard', 58],
-];
-
-/** The first Main Plant - Block A assets, as in the design: [model name, tag, sensor count, status]. */
-const DESIGN_ASSETS: [string, string, number, AssetStatus][] = [
-  ['Generator 500 kVA', 'GEN-00045', 8, 'In Service'],
-  ['ATS Panel', 'ATS-00012', 4, 'In Service'],
-  ['Fuel Tank 10,000L', 'FT-00008', 2, 'In Service'],
-  ['Cooling Radiator', 'CR-00015', 3, 'In Service'],
-  ['Control Panel', 'CP-00018', 6, 'In Service'],
-  ['Exhaust System', 'EXH-00021', 2, 'Under Maintenance'],
-  ['Battery Bank', 'BB-00033', 1, 'In Service'],
-];
+const KIND_OF: Record<string, AssetKind> = {
+  gen: 'generator', chl: 'hvac', ahu: 'hvac', ac: 'hvac', ups: 'electrical', trf: 'electrical', sol: 'electrical', flt: 'vehicle', pjk: 'vehicle', trl: 'vehicle',
+  fpm: 'safety', fap: 'safety', cdm: 'it', cbl: 'it', lap: 'it',
+};
 
 function sensorsFor(tag: string, kind: AssetKind, count: number): AuditSensor[] {
   return KIND_SENSORS[kind].slice(0, count).map((name, i) => ({
@@ -142,47 +116,22 @@ function sensorsFor(tag: string, kind: AssetKind, count: number): AuditSensor[] 
   }));
 }
 
+/** The audit universe is the shared register (disposed assets are not audited); the audit location is the asset's site. */
 function buildAssets(): AuditAsset[] {
-  // Fixed seed so the sample list is the same on every load
-  let seed = 45;
-  const next = (n: number) => ((seed = (seed * 1103515245 + 12345) % 2147483648), seed % n);
-  const counters: Record<string, number> = {};
-  const serial = () => `SN${String(100000 + next(900000))}`;
-  const assets: AuditAsset[] = [];
-
-  for (const [name, tag, sensors, status] of DESIGN_ASSETS) {
-    const category = ASSET_CATEGORIES.find((c) => CATEGORY_MODELS[c].some(([m]) => m === name))!;
-    const [, prefix, kind] = CATEGORY_MODELS[category].find(([m]) => m === name)!;
-    counters[prefix] = Number(tag.split('-')[1]);
-    assets.push({ tag, serial: serial(), name, kind, category, location: 'Main Plant - Block A', department: 'Finance Department', status, sensors: sensorsFor(tag, kind, sensors) });
-  }
-
-  for (const [location, count] of SITE_COUNTS) {
-    const have = assets.filter((a) => a.location === location).length;
-    for (let i = have; i < count; i++) {
-      const category = ASSET_CATEGORIES[next(ASSET_CATEGORIES.length)];
-      const models = CATEGORY_MODELS[category];
-      const [name, prefix, kind] = models[next(models.length)];
-      counters[prefix] = (counters[prefix] ?? 0) + 1;
-      const tag = `${prefix}-${String(counters[prefix]).padStart(5, '0')}`;
-      const max = KIND_SENSORS[kind].length;
-      assets.push({
-        tag,
-        serial: serial(),
-        name,
-        kind,
-        category,
-        location,
-        department: AUDIT_DEPARTMENTS[next(AUDIT_DEPARTMENTS.length)],
-        status: ASSET_STATUSES[next(10) < 8 ? 0 : next(10) < 5 ? 1 : 2],
-        sensors: sensorsFor(tag, kind, max ? 1 + next(max) : 0),
-      });
-    }
-  }
-  return assets;
+  return mockOnly(
+    () =>
+      SAMPLE_ASSETS.filter((x) => x.status !== 'Disposed').map((x): AuditAsset => {
+        const kind = KIND_OF[x.typeKey] ?? 'tool';
+        const status: AssetStatus = x.status === 'Under Maintenance' || x.status === 'In Repair' ? 'Under Maintenance' : x.status === 'In Storage' ? 'Idle' : 'In Service';
+        const max = KIND_SENSORS[kind].length;
+        return { tag: x.tag, serial: x.serial, name: x.name, kind, category: x.category, location: x.siteName, department: x.department, status, sensors: sensorsFor(x.tag, kind, max ? 1 + (x.id % max) : 0) };
+      }),
+    [] as AuditAsset[],
+  );
 }
 
 const AUDIT_ASSETS: AuditAsset[] = buildAssets();
+const ASSET_CATEGORIES: string[] = [...new Set(AUDIT_ASSETS.map((x) => x.category))];
 
 const AUDIT_CRITERIA = [
   'Physical existence (asset present at location)',
@@ -319,21 +268,10 @@ interface ScheduleState {
 const TEAM_ROLES: TeamRole[] = ['Lead Auditor', 'Auditor', 'Observer'];
 const WORKING_DAYS: WorkingDays[] = ['Weekdays (Mon - Fri)', 'Mon - Sat', 'All days'];
 
-const USER_ROWS: [string, string, string][] = [
-  ['Ramesh Kumar', 'Operations', 'Operations Supervisor'],
-  ['Nisha Patel', 'Facilities', 'Facilities Engineer'],
-  ['Ahmed Salim', 'Technical', 'Technical Lead'],
-  ['Salim Ahmed', 'Finance Department', 'Asset Accountant'],
-  ['Ahmed Khan', 'IT Department', 'IT Asset Manager'],
-  ['Priya Nair', 'Maintenance', 'Maintenance Planner'],
-  ['Divya Menon', 'Administration', 'Admin Officer'],
-  ['Arjun Rao', 'Logistics', 'Warehouse Lead'],
-  ['Kavya Iyer', 'Compliance', 'Compliance Officer'],
-  ['Rex Kumar', 'Administration', 'Administrator'],
-];
+const USER_ROWS: [string, string, string][] = mockOnly(() => SAMPLE_PEOPLE.map((x) => [x.name, x.department, x.role] as [string, string, string]), [] as [string, string, string][]);
 
 const AUDIT_USERS: AuditUser[] = USER_ROWS.map(([name, department, title]) => ({
-  name, department, title, email: `${name.toLowerCase().replace(/\s+/g, '.')}@dcs.com`,
+  name, department, title, email: `${name.toLowerCase().replace(/\s+/g, '.')}@example.com`,
 }));
 
 /** Dates from start to end (inclusive) that fall on the chosen working days. */

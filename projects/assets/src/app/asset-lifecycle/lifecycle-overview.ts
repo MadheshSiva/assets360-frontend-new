@@ -394,7 +394,7 @@ export class LifecycleOverview {
   }
 
   fmtAed(n: number): string {
-    return 'AED ' + n.toLocaleString('en-US');
+    return 'INR ' + n.toLocaleString('en-US');
   }
 
   // ===== Row actions =====
@@ -578,7 +578,7 @@ export class LifecycleOverview {
 
   export(): void {
     const head = ['Asset ID', 'Asset Name', 'Category', 'Type', 'Site', 'Location', 'Acquisition Date', 'Commissioning Date', 'Lifecycle Stage', 'Operational Status', 'Condition',
-      'Asset Age (years)', 'Expected Useful Life (years)', 'Life Used (%)', 'Planned Replacement', 'Net Book Value (AED)', 'Disposal Status'];
+      'Asset Age (years)', 'Expected Useful Life (years)', 'Life Used (%)', 'Planned Replacement', 'Net Book Value (INR)', 'Disposal Status'];
     const lines = [head, ...this.rows.map((r) => [r.asset.tag, r.asset.name, r.asset.category, r.asset.type, r.asset.site, r.asset.area, r.rec.acquisitionDate, r.rec.commissioningDate ?? '',
       stageName(r.stage), r.asset.status, r.condition, r.age, r.rec.usefulLifeYears, r.used, r.replacement, r.nbv, r.disposal])];
     const csv = lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');

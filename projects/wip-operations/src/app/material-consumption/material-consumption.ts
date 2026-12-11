@@ -31,6 +31,7 @@ import {
 } from 'lucide-angular';
 import { DateScopeService, SiteScopeService, siteIdOf } from 'shared-ui';
 import { ConsumptionLine, ConsumptionRecord, ConsumptionStatus, IssueType } from './material.model';
+import { rd } from '../shared/wip-dates';
 
 type DetailTab = 'details' | 'lines' | 'inventory' | 'cost' | 'attachments' | 'approvals';
 
@@ -59,8 +60,8 @@ const rec = (r: Partial<ConsumptionRecord> & Pick<ConsumptionRecord, 'ref' | 'jo
 /** Static demo data until the material API is wired up. */
 const RECORDS: ConsumptionRecord[] = [
   rec({
-    ref: 'MC-000784', jobCode: 'JO-000784', jobName: 'Conveyor Changeover', process: 'Production', stage: 'Execute Work', consumedAt: '2026-11-10T10:35', consumedBy: 'Ahmed Khan', status: 'Posted',
-    linkedAsset: 'CNC-00123', remarks: 'Materials consumed for conveyor changeover as per job plan.', product: 'Conveyor Assembly', plannedCost: 1300, workflow: ['2026-11-10T09:40', '2026-11-10T10:10', '2026-11-10T10:25', '2026-11-10T10:35'],
+    ref: 'MC-000784', jobCode: 'JO-000784', jobName: 'Conveyor Changeover', process: 'Production', stage: 'Execute Work', consumedAt: rd('2026-11-10T10:35'), consumedBy: 'Aarav Mehta', status: 'Posted',
+    linkedAsset: 'CNC-00123', remarks: 'Materials consumed for conveyor changeover as per job plan.', product: 'Conveyor Assembly', plannedCost: 1300, workflow: [rd('2026-11-10T09:40'), rd('2026-11-10T10:10'), rd('2026-11-10T10:25'), rd('2026-11-10T10:35')],
     lines: [
       { code: 'MAT-1001', description: 'Conveyor Belt – 600 mm', uom: 'm', plannedQty: 10, consumedQty: 10, unitCost: 60, batch: 'BL-7842', inventoryAfter: 120, remarks: 'Belt replacement' },
       { code: 'MAT-1002', description: 'Roller – Standard (Ø50)', uom: 'pcs', plannedQty: 8, consumedQty: 8, unitCost: 45, batch: 'BL-7845', inventoryAfter: 240, remarks: 'Refitted rollers' },
@@ -69,10 +70,10 @@ const RECORDS: ConsumptionRecord[] = [
       { code: 'MAT-1005', description: 'Fastener Kit (Bolts & Nuts)', uom: 'set', plannedQty: 2, consumedQty: 2, unitCost: 50, batch: 'BL-7853', inventoryAfter: 38, remarks: 'For assembly' },
     ],
   }),
-  rec({ ref: 'MC-000783', jobCode: 'JO-000783', jobName: 'Batch Processing B27', process: 'Production', stage: 'Assembly', consumedAt: '2026-11-10T09:20', consumedBy: 'John Mathew', status: 'Posted', product: 'Batch B27', plannedCost: 3500, linkedAsset: 'ASM-00041', workflow: ['2026-11-10T08:30', '2026-11-10T08:50', '2026-11-10T09:05', '2026-11-10T09:20'], lines: gen(8, 3482.5, 0) }),
-  rec({ ref: 'MC-000782', jobCode: 'JO-000782', jobName: 'Quality Inspection', process: 'Quality', stage: 'QC Check', consumedAt: '2026-11-09T16:40', consumedBy: 'Ravi Shankar', status: 'Pending', location: 'QC Lab', product: 'Inspection Kit', plannedCost: 450, workflow: ['2026-11-09T16:40', '', '', ''], lines: gen(3, 480, 2) }),
-  rec({ ref: 'MC-000781', jobCode: 'JO-000781', jobName: 'Material Replenishment', process: 'Logistics', stage: 'Kitting', consumedAt: '2026-11-09T14:10', consumedBy: 'Fatima Ali', status: 'Posted', location: 'Warehouse', product: 'Kit K-12', plannedCost: 990, workflow: ['2026-11-09T13:20', '2026-11-09T13:40', '2026-11-09T13:55', '2026-11-09T14:10'], lines: gen(6, 965, 1) }),
-  rec({ ref: 'MC-000780', jobCode: 'JO-000780', jobName: 'Packaging Lot A15', process: 'Packaging', stage: 'Pack & Label', consumedAt: '2026-11-08T11:05', consumedBy: 'Suresh Kumar', status: 'Rejected', location: 'Packing Hall', product: 'Lot A15', plannedCost: 600, workflow: ['2026-11-08T10:30', '', '', ''], lines: gen(4, 620, 4) }),
+  rec({ ref: 'MC-000783', jobCode: 'JO-000783', jobName: 'Batch Processing B27', process: 'Production', stage: 'Assembly', consumedAt: rd('2026-11-10T09:20'), consumedBy: 'Kabir Shah', status: 'Posted', product: 'Batch B27', plannedCost: 3500, linkedAsset: 'ASM-00041', workflow: [rd('2026-11-10T08:30'), rd('2026-11-10T08:50'), rd('2026-11-10T09:05'), rd('2026-11-10T09:20')], lines: gen(8, 3482.5, 0) }),
+  rec({ ref: 'MC-000782', jobCode: 'JO-000782', jobName: 'Quality Inspection', process: 'Quality', stage: 'QC Check', consumedAt: rd('2026-11-09T16:40'), consumedBy: 'Rohan Desai', status: 'Pending', location: 'QC Lab', product: 'Inspection Kit', plannedCost: 450, workflow: [rd('2026-11-09T16:40'), '', '', ''], lines: gen(3, 480, 2) }),
+  rec({ ref: 'MC-000781', jobCode: 'JO-000781', jobName: 'Material Replenishment', process: 'Logistics', stage: 'Kitting', consumedAt: rd('2026-11-09T14:10'), consumedBy: 'Neha Kulkarni', status: 'Posted', location: 'Warehouse', product: 'Kit K-12', plannedCost: 990, workflow: [rd('2026-11-09T13:20'), rd('2026-11-09T13:40'), rd('2026-11-09T13:55'), rd('2026-11-09T14:10')], lines: gen(6, 965, 1) }),
+  rec({ ref: 'MC-000780', jobCode: 'JO-000780', jobName: 'Packaging Lot A15', process: 'Packaging', stage: 'Pack & Label', consumedAt: rd('2026-11-08T11:05'), consumedBy: 'Sanjay Patil', status: 'Rejected', location: 'Packing Hall', product: 'Lot A15', plannedCost: 600, workflow: [rd('2026-11-08T10:30'), '', '', ''], lines: gen(4, 620, 4) }),
 ];
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -100,7 +101,7 @@ export class MaterialConsumption implements OnDestroy {
   readonly locations = ['Production Line A', 'Warehouse', 'QC Lab', 'Packing Hall'];
   readonly statuses: ConsumptionStatus[] = ['Posted', 'Pending', 'Rejected'];
   readonly issueTypes: IssueType[] = ['Against Job', 'Against Work Order', 'Against Task', 'Production Order'];
-  readonly people = ['Ahmed Khan', 'John Mathew', 'Ravi Shankar', 'Fatima Ali', 'Suresh Kumar'];
+  readonly people = ['Aarav Mehta', 'Kabir Shah', 'Rohan Desai', 'Neha Kulkarni', 'Sanjay Patil'];
 
   records: ConsumptionRecord[] = RECORDS;
 
@@ -108,8 +109,8 @@ export class MaterialConsumption implements OnDestroy {
   fJob = '';
   fProcess = '';
   fLocation = '';
-  fFrom = '2026-11-01';
-  fTo = '2026-11-17';
+  fFrom = rd('2026-11-01');
+  fTo = rd('2026-11-17');
   fStatus = '';
   view: 'list' | 'grid' = 'list';
   sortAsc = false;
@@ -169,7 +170,7 @@ export class MaterialConsumption implements OnDestroy {
     return [...rows].sort((a, b) => (this.sortAsc ? 1 : -1) * a.ref.localeCompare(b.ref));
   }
 
-  resetFilters(): void { this.search = this.fJob = this.fProcess = this.fLocation = this.fStatus = ''; this.fFrom = '2026-11-01'; this.fTo = '2026-11-17'; }
+  resetFilters(): void { this.search = this.fJob = this.fProcess = this.fLocation = this.fStatus = ''; this.fFrom = rd('2026-11-01'); this.fTo = rd('2026-11-17'); }
 
   statusClass(s: ConsumptionStatus): string { return 'ms--' + s.toLowerCase(); }
 
@@ -280,7 +281,7 @@ export class MaterialConsumption implements OnDestroy {
 
   // ===== Export =====
   exportCsv(): void {
-    const head = ['Ref', 'Job Order', 'Process / Stage', 'Material Count', 'Total Cost (AED)', 'Consumed By', 'Consumed On', 'Status'];
+    const head = ['Ref', 'Job Order', 'Process / Stage', 'Material Count', 'Total Cost (INR)', 'Consumed By', 'Consumed On', 'Status'];
     const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const lines = this.filtered.map((r) => [r.ref, `${r.jobCode} – ${r.jobName}`, `${r.process} / ${r.stage}`, r.lines.length, this.totalCost(r).toFixed(2), r.consumedBy, this.fmtStamp(r.consumedAt), r.status].map(q).join(','));
     const url = URL.createObjectURL(new Blob([[head.map(q).join(','), ...lines].join('\n')], { type: 'text/csv' }));

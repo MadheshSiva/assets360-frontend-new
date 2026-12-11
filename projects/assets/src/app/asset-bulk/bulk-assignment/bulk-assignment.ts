@@ -138,7 +138,7 @@ const VALIDATION_RULES = [
 ];
 
 /** DEMO MODE: employees who have left, until the HR feed provides it. */
-const INACTIVE_EMPLOYEES = new Set(['Sara Ahmed']);
+const INACTIVE_EMPLOYEES = new Set([EMPLOYEES[EMPLOYEES.length - 1]?.name ?? '']);
 
 const TYPES: AssignmentType[] = ['Employee', 'Department', 'Location', 'Other'];
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -367,7 +367,7 @@ export class BulkAssignment implements OnDestroy {
 
   /** DEMO MODE: rows built from the asset list, with a few deliberate problems. */
   private sampleBody(): string[][] {
-    const pool = this.pool.slice(0, 244);
+    const pool = this.pool.slice(0, 48);
     const active = EMPLOYEES.filter((e) => !INACTIVE_EMPLOYEES.has(e.name));
     const body = pool.map((p, i) => {
       const e = active[i % active.length];
@@ -387,23 +387,23 @@ export class BulkAssignment implements OnDestroy {
     return isoDate(new Date(Date.now() + offset * 86_400_000));
   }
 
-  /** DEMO MODE: 248 rows, 12 with warnings and 8 with errors, matching the design. */
+  /** DEMO MODE: about 50 rows built from the shared register, a few with warnings and errors. */
   useSample(announce = true): void {
     const all = this.sampleBody();
-    const body = all.slice(0, 240);
-    // Spare assets (not in the first 240 rows) for rows that must fail on something other than a duplicate tag
-    const [spare1, spare2, spare3, spare4] = all.slice(240);
-    for (const i of [10, 30, 50, 70]) [body[i][7], body[i][8]] = [this.day(-730), ''];
-    for (const i of [90, 110, 130, 150]) [body[i][7], body[i][8]] = [this.day(-90), this.day(-30)];
-    for (const i of [170, 190, 210, 230]) Object.assign(body[i], { 3: 'Employee', 4: 'Sara Ahmed', 5: 'Operations', 6: 'Head Office - Floor 3' });
+    const body = all.slice(0, 44);
+    // Spare assets (not in the first 44 rows) for rows that must fail on something other than a duplicate tag
+    const [spare1, spare2, spare3, spare4] = all.slice(44);
+    for (const i of [2, 6, 10, 14]) [body[i][7], body[i][8]] = [this.day(-730), ''];
+    for (const i of [18, 22, 26, 30]) [body[i][7], body[i][8]] = [this.day(-90), this.day(-30)];
+    for (const i of [34, 36, 38, 40]) Object.assign(body[i], { 3: 'Employee', 4: [...INACTIVE_EMPLOYEES][0], 5: 'Maintenance', 6: LOCATIONS[0] });
     Object.assign(body[6], { 3: 'Employee', 4: 'Former Employee', 5: 'Operations' });
     const today = isoDate(new Date());
     body.push(
-      ['IT-009876', 'Dell Latitude 7440', 'Laptop', 'Employee', 'Arjun Mehta', 'IT Department', 'Head Office - Floor 2', today, '', 'Department Use', 'IT-001', ''],
-      ['MOB-005432', 'iPhone 15', 'Mobile Phone', 'Employee', 'Priya Nair', 'Sales', 'Head Office - Floor 3', today, '', 'Department Use', '', ''],
-      ['CAM-007654', 'Axis P3265-LVE', 'IP Camera', 'Location', 'Main Entrance', '', 'Main Entrance', today, '', 'Security Monitoring', '', ''],
-      [...spare1.slice(0, 3), 'Department', 'Marketing', 'Marketing', 'Head Office - Floor 3', today, '', 'Department Use', '', ''],
-      [...spare2.slice(0, 3), 'Location', 'Warehouse-02', '', 'Warehouse-02', today, '', 'Security Monitoring', '', ''],
+      ['AST-9001', 'Business Laptop 14"', 'Laptop', 'Employee', EMPLOYEES[1]?.name ?? '', EMPLOYEES[1]?.department ?? '', EMPLOYEES[1]?.location ?? '', today, '', 'Department Use', 'IT-001', ''],
+      ['AST-9002', 'Handheld Scanner', 'Barcode Scanner', 'Employee', EMPLOYEES[2]?.name ?? '', EMPLOYEES[2]?.department ?? '', EMPLOYEES[2]?.location ?? '', today, '', 'Department Use', '', ''],
+      ['AST-9003', 'CCTV Camera - Dome', 'IP Camera', 'Location', LOCATIONS[1] ?? '', '', LOCATIONS[1] ?? '', today, '', 'Security Monitoring', '', ''],
+      [...spare1.slice(0, 3), 'Department', 'Quality', 'Quality', LOCATIONS[0] ?? '', today, '', 'Department Use', '', ''],
+      [...spare2.slice(0, 3), 'Location', 'Unknown Location', '', 'Unknown Location', today, '', 'Security Monitoring', '', ''],
       [...body[1]],
       [...spare3.slice(0, 7), '31/02/2025', '', 'Operational Use', '', ''],
       spare4,
@@ -883,7 +883,7 @@ export class BulkAssignment implements OnDestroy {
     return d ? new Date(`${d}T00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
   }
 
-  /** "Head Office - F2" style short location for the preview tables. */
+  /** "Riverside Plant - Zone A" style short location for the preview tables. */
   shortLocation(l: string): string {
     return l.replace(/ - Floor (\d+)/, ' - F$1');
   }

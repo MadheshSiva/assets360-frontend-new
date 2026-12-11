@@ -198,7 +198,7 @@ export class CorrectiveActionPage {
     this.rows.update((list) => list.map((r) => {
       if (r.id !== id) return r;
       const next = fn(r);
-      return note ? { ...next, history: [...next.history, { at: isoLabel(CP_TODAY), text: note, by: 'Rex Kumar' }] } : next;
+      return note ? { ...next, history: [...next.history, { at: isoLabel(CP_TODAY), text: note, by: 'Demo Admin' }] } : next;
     }));
   }
 
@@ -323,7 +323,7 @@ export class CorrectiveActionPage {
         owner: f.owner, kind: f.category === 'Environment' ? 'leak' : f.category === 'Calibration' ? 'gauge' : f.category === 'Regulatory' ? 'permit' : 'shield',
         steps: [CP_TODAY, null, null, null], rootCause: 'To be confirmed.',
         actions: [{ label: 'Contain the issue', done: false }, { label: 'Implement correction', done: false }, { label: 'Verify and close', done: false }],
-        evidence: [], effectiveness: 'Pending', history: [{ at: isoLabel(CP_TODAY), text: `${newId} raised from ${f.source}`, by: 'Rex Kumar' }]
+        evidence: [], effectiveness: 'Pending', history: [{ at: isoLabel(CP_TODAY), text: `${newId} raised from ${f.source}`, by: 'Demo Admin' }]
       };
       this.rows.update((list) => [row, ...list]);
       this.selectedId.set(newId);

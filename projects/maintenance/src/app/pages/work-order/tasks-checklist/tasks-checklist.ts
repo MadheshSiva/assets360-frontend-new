@@ -44,7 +44,7 @@ interface ItemForm {
 }
 
 const EMPTY_TASK: TaskForm = {
-  name: '', description: '', type: '', assetType: '', asset: '', minutes: null, frequency: 'Monthly', priority: 'Medium', assignee: 'Ahmed Faisal', status: 'Open'
+  name: '', description: '', type: '', assetType: '', asset: '', minutes: null, frequency: 'Monthly', priority: 'Medium', assignee: 'Rohan Desai', status: 'Open'
 };
 const EMPTY_ITEM: ItemForm = { title: '', instruction: '', required: true, status: 'Pending', notes: '' };
 
@@ -640,7 +640,7 @@ export class TasksChecklistPage {
       this.toast.show('Write a comment first');
       return;
     }
-    this.comments.update((c) => [...c, { who: 'Rex Kumar', text, time: dateTimeLabel() }]);
+    this.comments.update((c) => [...c, { who: 'Demo Admin', text, time: dateTimeLabel() }]);
     this.newComment = '';
   }
 

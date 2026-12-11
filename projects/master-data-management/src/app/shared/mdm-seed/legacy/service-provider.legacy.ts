@@ -7,20 +7,20 @@ export const SERVICE_TYPES = [
   'Installation', 'Maintenance', 'Facilities Management', 'Inspection', 'Calibration', 'Cleaning', 'Security Services',
   'Pest Control', 'Testing & Commissioning', 'Repairs'
 ];
-export const COVERAGE_AREAS = ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain', 'Oman', 'Qatar', 'Saudi Arabia'];
+export const COVERAGE_AREAS = ['Pune', 'Bengaluru', 'Bhiwandi', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain', 'Oman', 'Qatar', 'Saudi Arabia'];
 
 // [code, name, service type, country, contact, phone, email, rating, inactive?]
 type Seed = [string, string, string, string, string, string, string, number, boolean];
 const SEEDS: Seed[] = [
-  ['SRV-001', 'Emirates Technical Services', 'Installation', 'UAE', 'Ahmed Al Mansoori', '+971 4 123 4567', 'info@ets.ae', 4.7, false],
-  ['SRV-002', 'TechCare Solutions', 'Maintenance', 'UAE', 'Ramesh Kumar', '+971 5 678 1234', 'support@techcare.ae', 4.5, false],
-  ['SRV-003', 'Facilities Pro LLC', 'Facilities Management', 'UAE', 'Sara Khan', '+971 4 987 6543', 'contact@facilitiespro.ae', 4.3, false],
-  ['SRV-004', 'Al Sahel Services', 'Inspection', 'Oman', 'Khalid Al Balushi', '+968 2 345 6789', 'info@alsahel.om', 4.2, false],
-  ['SRV-005', 'Global Field Services', 'Calibration', 'Qatar', 'Mohammed Rashid', '+974 4 321 9876', 'service@gfs.qa', 4.6, true]
+  ['SRV-001', 'India Technical Services', 'Installation', 'India', 'Aarav Mehta', '+91 4 123 4567', 'info@ets.example.com', 4.7, false],
+  ['SRV-002', 'TechCare Solutions', 'Maintenance', 'India', 'Kabir Shah', '+91 5 678 1234', 'support@techcare.example.com', 4.5, false],
+  ['SRV-003', 'Facilities Pro LLC', 'Facilities Management', 'India', 'Ananya Rao', '+91 4 987 6543', 'contact@facilitiespro.example.com', 4.3, false],
+  ['SRV-004', 'Al Sahel Services', 'Inspection', 'Oman', 'Rohan Desai', '+968 2 345 6789', 'info@alsahel.om', 4.2, false],
+  ['SRV-005', 'Global Field Services', 'Calibration', 'Qatar', 'Vikram Joshi', '+974 4 321 9876', 'service@gfs.qa', 4.6, true]
 ];
 
 const SUFFIXES = ['Technical Services', 'Facilities Management', 'Engineering Services', 'Maintenance Co.', 'Contracting LLC'];
-const COUNTRIES = ['UAE', 'UAE', 'UAE', 'Oman', 'Qatar', 'Saudi Arabia'];
+const COUNTRIES = ['India', 'India', 'India', 'Oman', 'Qatar', 'Saudi Arabia'];
 const CONTACTS = ['Joseph Thomas', 'Aamir Sheikh', 'Nadia Karim', 'Prakash Iyer', 'Omar Fayed', 'Grace Pinto', 'Bilal Ahmed', 'Sunita Rao'];
 const SKILLS = ['Electrical', 'Mechanical', 'HVAC', 'Plumbing', 'Civil', 'Fire Protection', 'Calibration', 'IT/Network', 'Instrumentation'];
 const TOTAL = 36;
@@ -31,7 +31,7 @@ function stamp(day: number): string {
 
 function build(i: number, [code, name, serviceType, country, contactPerson, phone, email, rating, inactive]: Seed): ServiceProviderRecord {
   const domain = email.split('@')[1];
-  const local = country === 'UAE';
+  const local = country === 'India';
   return {
     ...blankVendorBase(),
     code,
@@ -42,7 +42,7 @@ function build(i: number, [code, name, serviceType, country, contactPerson, phon
     email,
     phone,
     status: inactive ? 'Inactive' : 'Active',
-    address: { ...blankAddress(country), line1: `Office ${100 + i}, ${['Al Quoz', 'Ruwi', 'West Bay', 'Olaya', 'Al Qusais'][i % 5]}`, city: { UAE: 'Dubai', Oman: 'Muscat', Qatar: 'Doha', 'Saudi Arabia': 'Riyadh' }[country] ?? '' },
+    address: { ...blankAddress(country), line1: `Office ${100 + i}, ${['Al Quoz', 'Ruwi', 'West Bay', 'Olaya', 'Al Qusais'][i % 5]}`, city: { India: 'Pune', Oman: 'Muscat', Qatar: 'Pune', 'Saudi Arabia': 'Pune' }[country] ?? '' },
     alternateContact: 'Operations Desk',
     alternateEmail: `ops@${domain}`,
     documents: demoDocuments(i, ['Trade Licence', 'Insurance', 'ISO Certificate']),
@@ -51,7 +51,7 @@ function build(i: number, [code, name, serviceType, country, contactPerson, phon
     rating,
     services: [serviceType, SERVICE_TYPES[(i * 3 + 1) % SERVICE_TYPES.length]].filter((s, n, a) => a.indexOf(s) === n),
     skills: [SKILLS[i % SKILLS.length], SKILLS[(i + 4) % SKILLS.length]],
-    coverage: local ? ['Dubai', 'Sharjah', 'Abu Dhabi'].slice(0, 1 + (i % 3)) : [country],
+    coverage: local ? ['Pune', 'Bhiwandi', 'Bengaluru'].slice(0, 1 + (i % 3)) : [country],
     technicians: 8 + ((i * 7) % 60),
     responseHours: [2, 4, 8, 24][i % 4],
     licenceNo: `${local ? 'DED' : 'CR'}-${100000 + i * 731}`,

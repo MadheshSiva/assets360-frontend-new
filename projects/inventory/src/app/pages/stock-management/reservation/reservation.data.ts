@@ -40,7 +40,7 @@ export interface WorkflowStamps {
 export const RSV_TYPES = ['Project', 'Work Order', 'Preventive Maintenance', 'Emergency'];
 export const DEPARTMENTS = ['Operations', 'Maintenance', 'Facilities', 'Projects', 'HSE'];
 export const PROJECTS = ['PRJ-2026-015 – Plant Shutdown', 'PRJ-2026-018 – Chiller Upgrade', 'WO-001256 – AHU-03 Overhaul', 'WO-001271 – Pump P-12 Repair'];
-export const WAREHOUSES = ['WH-01 – Dubai Central Warehouse', 'WH-02 – Abu Dhabi Warehouse', 'WH-03 – Sharjah Warehouse'];
+export const WAREHOUSES = ['WH-01 – Central Warehouse', 'WH-02 – Riverside Plant Store', 'WH-03 – Tech Park Store'];
 
 /** Unreserved stock per item (catalog items added to a reservation) */
 export const FREE_STOCK: Record<string, number> = {
@@ -58,7 +58,7 @@ export const RESERVATION = {
     type: 'Project',
     from: '2026-12-01',
     to: '2026-12-10',
-    requestedBy: 'Ahmed Khan',
+    requestedBy: 'Kabir Shah',
     department: 'Operations',
     project: PROJECTS[0],
     warehouse: WAREHOUSES[0],

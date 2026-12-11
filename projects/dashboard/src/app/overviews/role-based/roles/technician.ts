@@ -3,7 +3,15 @@ import {
   UserCog, Wrench,
 } from 'lucide-angular';
 import { RoleBoard } from '../../../ov/board/board.model';
-import { ALL_SITES, DAYS, bannerFilters } from './shared';
+import { ALL_SITES, DAYS, FIG, assetLabel, bannerFilters, fmtDate, n, p, technicianRows } from './shared';
+
+const ME = technicianRows()[0];
+const mine = ME?.wos ?? [];
+const st = (s: string) => mine.filter((w) => w.status === s).length;
+const overdue = mine.filter((w) => w.overdue).length;
+const next5 = mine.filter((w) => w.status !== 'Completed').sort((a, b) => a.due.localeCompare(b.due)).slice(0, 5);
+const kinds = ['Preventive', 'Corrective', 'Predictive'].map((k) => ({ k, c: mine.filter((w) => w.kind === k).length }));
+const pr = (v: string) => ({ text: v === 'Critical' ? 'High' : v, status: (v === 'Critical' || v === 'High' ? 'red' : v === 'Low' ? 'green' : 'amber') as 'red' | 'green' | 'amber' });
 
 export const TECHNICIAN: RoleBoard = {
   key: 'technician',
@@ -15,34 +23,27 @@ export const TECHNICIAN: RoleBoard = {
   boardSubtitle: 'My work, schedules, asset assignments and service performance.',
   filters: bannerFilters('pin', ALL_SITES),
   kpis: [
-    { label: 'My Work Orders', value: '68', icon: ClipboardList, tone: 'purple' },
-    { label: 'Completed', value: '54', icon: CircleCheck, tone: 'green', suffix: '(79.4%)' },
-    { label: 'In Progress', value: '8', icon: Hourglass, tone: 'purple', suffix: '(11.8%)', suffixTone: 'blue' },
-    { label: 'On Hold', value: '3', icon: CirclePause, tone: 'amber', suffix: '(4.4%)', suffixTone: 'orange' },
-    { label: 'Overdue', value: '3', icon: TriangleAlert, tone: 'red', suffix: '(4.4%)' },
+    { label: 'My Work Orders', value: n(mine.length), icon: ClipboardList, tone: 'purple' },
+    { label: 'Completed', value: n(st('Completed')), icon: CircleCheck, tone: 'green', suffix: `(${p(st('Completed'), mine.length)})` },
+    { label: 'In Progress', value: n(st('In Progress')), icon: Hourglass, tone: 'purple', suffix: `(${p(st('In Progress'), mine.length)})`, suffixTone: 'blue' },
+    { label: 'On Hold', value: n(st('On Hold')), icon: CirclePause, tone: 'amber', suffix: `(${p(st('On Hold'), mine.length)})`, suffixTone: 'orange' },
+    { label: 'Overdue', value: n(overdue), icon: TriangleAlert, tone: 'red', suffix: `(${p(overdue, mine.length)})` },
     { label: 'Avg. Completion Time', value: '6.4 hrs', icon: Clock, tone: 'purple', delta: '-18.5%' },
   ],
   panels: [
     {
       title: 'My Work Orders by Type', icon: Wrench, span: 4,
-      widgets: [{ kind: 'hbars', ramp: true, rows: [
-        { label: 'Preventive (PM)', value: '28 (41.2%)', pct: 100 },
-        { label: 'Corrective (CM)', value: '16 (23.5%)', pct: 57 },
-        { label: 'Breakdown', value: '8 (11.8%)', pct: 33 },
-        { label: 'Predictive', value: '6 (8.8%)', pct: 24 },
-        { label: 'Inspection', value: '6 (8.8%)', pct: 24 },
-        { label: 'Emergency', value: '4 (5.9%)', pct: 16 },
-      ] }],
+      widgets: [{ kind: 'hbars', ramp: true, rows: kinds.map((x) => ({ label: x.k === 'Preventive' ? 'Preventive (PM)' : x.k === 'Corrective' ? 'Corrective (CM)' : x.k, value: `${x.c} (${p(x.c, mine.length)})`, pct: Math.round((x.c / (Math.max(...kinds.map((y) => y.c)) || 1)) * 100) })) }],
     },
     {
       title: 'My Work Order Status', icon: Target, span: 4,
       widgets: [{
-        kind: 'donut', center: '68', centerLabel: 'Work Orders',
+        kind: 'donut', center: n(mine.length), centerLabel: 'Work Orders',
         slices: [
-          { name: 'Completed', value: 54, tone: 'green', pct: '(79.4%)' },
-          { name: 'In Progress', value: 8, tone: 'blue', pct: '(11.8%)' },
-          { name: 'On Hold', value: 3, tone: 'amber', pct: '(4.4%)' },
-          { name: 'Overdue', value: 3, tone: 'red', pct: '(4.4%)' },
+          { name: 'Completed', value: st('Completed'), tone: 'green', pct: `(${p(st('Completed'), mine.length)})` },
+          { name: 'In Progress', value: st('In Progress'), tone: 'blue', pct: `(${p(st('In Progress'), mine.length)})` },
+          { name: 'On Hold', value: st('On Hold'), tone: 'amber', pct: `(${p(st('On Hold'), mine.length)})` },
+          { name: 'Open', value: st('Open'), tone: 'violet', pct: `(${p(st('Open'), mine.length)})` },
         ],
       }],
     },
@@ -55,20 +56,14 @@ export const TECHNICIAN: RoleBoard = {
     },
     {
       title: 'My Assigned Work Orders (Next 5)', icon: ClipboardList, span: 5, viewAll: true,
-      widgets: [{ kind: 'table', columns: [{ label: 'WO No.' }, { label: 'Asset / Location' }, { label: 'Task Description' }, { label: 'Priority', align: 'center' }, { label: 'Due Date' }], rows: [
-        ['WO-10582', 'COMP-02 / Plant A', 'Service & Filter Replacement', { text: 'High', status: 'red' }, '28 Nov 2026'],
-        ['WO-10591', 'AHU-03 / Block B', 'Preventive Maintenance (PM)', { text: 'Medium', status: 'amber' }, '29 Nov 2026'],
-        ['WO-10604', 'PUMP-07 / Utility', 'Bearing Check & Lubrication', { text: 'Medium', status: 'amber' }, '30 Nov 2026'],
-        ['WO-10607', 'GEN-01 / Power Room', 'Routine Inspection', { text: 'Low', status: 'green' }, '01 Dec 2026'],
-        ['WO-10612', 'CNC-001 / Line 1', 'Corrective – Vibration Issue', { text: 'High', status: 'red' }, '02 Dec 2026'],
-      ] }],
+      widgets: [{ kind: 'table', columns: [{ label: 'WO No.' }, { label: 'Asset / Location' }, { label: 'Task Description' }, { label: 'Priority', align: 'center' }, { label: 'Due Date' }], rows: next5.map((w) => [w.code, assetLabel(w.assetTag), w.title, pr(w.priority), fmtDate(w.due)]) }],
     },
     {
       title: "Today's Tasks", icon: CalendarDays, span: 3,
       widgets: [{ kind: 'checklist', items: [
         { text: 'Safety Check & Site Preparation', done: true },
-        { text: 'Service – Air Compressor (COMP-02)' },
-        { text: 'Replace Air Filter & Test Run' },
+        ...(next5[0] ? [{ text: `Service – ${assetLabel(next5[0].assetTag)}` }] : []),
+        { text: 'Replace Consumables & Test Run' },
         { text: 'Update Readings in Asset360' },
         { text: 'Close Work Order & Capture Evidence' },
       ] }],
@@ -76,10 +71,10 @@ export const TECHNICIAN: RoleBoard = {
     {
       title: 'Alerts & Notifications', icon: Bell, span: 4, viewAll: true,
       widgets: [{ kind: 'alerts', items: [
-        { icon: TriangleAlert, tone: 'red', strong: '3', text: 'overdue work orders', chevron: true },
-        { icon: CircleAlert, tone: 'amber', strong: '2', text: 'high-priority tasks assigned today', chevron: true },
-        { icon: Info, tone: 'blue', strong: '1', text: 'pending parts requirement (WO-10604)', chevron: true },
-        { icon: Wrench, tone: 'blue', strong: '1', text: 'maintenance schedule change', chevron: true },
+        { icon: TriangleAlert, tone: 'red', strong: n(overdue), text: 'overdue work orders', chevron: true },
+        { icon: CircleAlert, tone: 'amber', strong: n(mine.filter((w) => w.status !== 'Completed' && (w.priority === 'Critical' || w.priority === 'High')).length), text: 'high-priority work orders open', chevron: true },
+        { icon: Info, tone: 'blue', strong: n(st('On Hold')), text: 'work orders on hold', chevron: true },
+        { icon: Wrench, tone: 'blue', strong: n(FIG.woOpenByKind('Preventive')), text: 'PM work orders open across the plant', chevron: true },
       ] }],
     },
   ],

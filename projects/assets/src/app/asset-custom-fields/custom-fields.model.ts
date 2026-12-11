@@ -1,3 +1,4 @@
+import { SAMPLE_ASSETS, SAMPLE_PEOPLE, SAMPLE_SITES, SAMPLE_VENDORS, mockOnly } from 'shared-ui';
 export type FieldScope = 'asset' | 'component' | 'category';
 export type FieldType = 'Text' | 'Text Area' | 'Number' | 'Date' | 'Dropdown' | 'Checkbox' | 'Compound' | 'Lookup';
 export type FieldStatus = 'Active' | 'Inactive';
@@ -67,12 +68,15 @@ export const ASSET_TYPE_CATEGORY: Record<string, string> = {
 };
 
 /** Sample records for each lookup source, used for default values and form previews. */
-export const LOOKUP_SOURCES: Record<string, string[]> = {
-  Suppliers: ['Al Masaood Power', 'Cummins Arabia', 'Gulf Power Parts', 'Emirates Industrial Supply'],
-  Manufacturers: ['Cummins', 'Caterpillar', 'Siemens', 'ABB', 'Schneider Electric'],
-  Locations: ['Dubai HQ', 'Jebel Ali Warehouse', 'Abu Dhabi Plant', 'Sharjah Depot'],
-  Users: ['Rex Kumar', 'Aisha Rahman', 'Omar Haddad', 'Priya Nair'],
-};
+export const LOOKUP_SOURCES: Record<string, string[]> = mockOnly(
+  () => ({
+    Suppliers: SAMPLE_VENDORS,
+    Manufacturers: [...new Set(SAMPLE_ASSETS.map((x) => x.manufacturer))],
+    Locations: SAMPLE_SITES.map((x) => x.name),
+    Users: SAMPLE_PEOPLE.map((x) => x.name),
+  }),
+  { Suppliers: [], Manufacturers: [], Locations: [], Users: [] } as Record<string, string[]>,
+);
 
 function systemField(id: number, name: string, label: string): CustomField {
   return {

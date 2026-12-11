@@ -1,3 +1,4 @@
+import { SAMPLE_TECHNICIANS } from 'shared-ui';
 import { Component, DestroyRef, HostListener, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -51,8 +52,8 @@ interface PendingFile {
 type FieldKey = 'title' | 'description' | 'requestedDate' | 'targetDate' | 'location' | 'requestedBy' | 'plannedEnd';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const CURRENT_USER = 'Rex Kumar';
-const TECHNICIANS = ['Ahmed Khan', 'Ravi Patel', 'Nisha Patel', 'Ramesh Kumar', 'Salim Ahmed', 'Khalid Mansoori', 'Priya Nair'];
+const CURRENT_USER = 'Demo Admin';
+const TECHNICIANS = SAMPLE_TECHNICIANS;
 const TAG_SUGGESTIONS = ['Noise', 'Vibration', 'Leak', 'Overheating', 'Electrical', 'Operation', 'Safety', 'Inspection'];
 const UPLOAD_EXTS = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'];
 const MAX_UPLOAD = 10 * 1024 * 1024;
@@ -86,7 +87,7 @@ export class NewServiceRequest implements OnDestroy {
   readonly uploadAccept = UPLOAD_EXTS.map((e) => '.' + e).join(',');
   readonly locations = [...new Set(ASSET_RECORDS.map(assetLocation))].sort();
 
-  asset: AssetRecord = findAsset('GEN-00045') ?? ASSET_RECORDS[0];
+  asset: AssetRecord = findAsset('AST-0001') ?? ASSET_RECORDS[0];
   data: MaintenanceData = dataFor(this.asset);
   health: number | null = null;
   form: NewSrForm = this.blankForm();

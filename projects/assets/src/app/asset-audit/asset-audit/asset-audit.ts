@@ -20,7 +20,7 @@ import {
   Upload,
   X,
 } from 'lucide-angular';
-import { DateScopeService, SiteScopeService, toTime } from 'shared-ui';
+import { DateScopeService, SAMPLE_PEOPLE, SAMPLE_SITES, SiteScopeService, mockOnly, sampleDay, toTime } from 'shared-ui';
 /**
  * DEMO MODE: asset audit sample data (DEMO MODE) until the Asset Audit API returns audit type, location, status, auditor and findings.
  * The first ten rows match the design; the rest fill out the list so filters and paging have something to work with.
@@ -52,41 +52,49 @@ export interface AssetAuditRecord {
 
 export const AUDIT_TYPES: AuditType[] = ['Periodic', 'Ad-hoc', 'Compliance', 'Annual', 'Spot Check', 'Preventive'];
 const AUDIT_STATUSES: AuditStatus[] = ['Draft', 'Scheduled', 'In Progress', 'Completed', 'Overdue'];
-export const AUDIT_LOCATIONS = ['Main Plant - Block A', 'Main Plant - Block B', 'Head Office', 'Data Centre', 'Warehouse', 'Field Operations', 'Transport Yard', 'All Locations'];
-export const AUDITORS = ['Salim Ahmed', 'Nisha Patel', 'Ahmed Khan', 'Ramesh Kumar', 'Priya Nair'];
+export const AUDIT_LOCATIONS: string[] = mockOnly(() => [...SAMPLE_SITES.map((x) => x.name), 'All Locations'], [] as string[]);
+export const AUDITORS: string[] = mockOnly(() => SAMPLE_PEOPLE.filter((x) => x.department !== 'Administration').map((x) => x.name), [] as string[]);
 
-type Row = [string, AuditType, string, string, string, AuditStatus, string, number | null];
+type Row = [string, AuditType, number, number, number | '', AuditStatus, number, number | null];
 
-const ROWS: Row[] = [
-  ['Q4 Asset Audit - Main Plant', 'Periodic', 'Main Plant - Block A', '2025-12-15', '', 'Scheduled', 'Salim Ahmed', null],
-  ['IT Equipment Verification', 'Ad-hoc', 'Head Office', '2025-10-10', '2025-10-12', 'Completed', 'Nisha Patel', 2],
-  ['Critical Assets Audit', 'Compliance', 'Data Centre', '2025-10-01', '2025-10-03', 'Completed', 'Ahmed Khan', 1],
-  ['Warehouse Asset Count', 'Periodic', 'Warehouse', '2025-09-20', '2025-09-21', 'Completed', 'Ramesh Kumar', 4],
-  ['Mobile Assets Audit', 'Periodic', 'Field Operations', '2025-09-10', '2025-09-12', 'In Progress', 'Priya Nair', 1],
-  ['Annual Asset Verification', 'Annual', 'All Locations', '2025-08-01', '2025-08-05', 'Completed', 'Salim Ahmed', 3],
-  ['Safety Equipment Audit', 'Compliance', 'Main Plant - Block B', '2025-07-15', '2025-07-16', 'Completed', 'Nisha Patel', 0],
-  ['Office Assets Spot Check', 'Spot Check', 'Head Office', '2025-06-10', '2025-06-10', 'Completed', 'Ahmed Khan', 1],
-  ['Vehicle Assets Audit', 'Periodic', 'Transport Yard', '2025-06-05', '', 'Overdue', 'Ramesh Kumar', null],
-  ['HVAC Assets Audit', 'Preventive', 'Main Plant - Block A', '2025-05-20', '2025-05-22', 'Completed', 'Priya Nair', 2],
-  ['Server Room Verification', 'Compliance', 'Data Centre', '2025-05-08', '2025-05-09', 'Completed', 'Ahmed Khan', 0],
-  ['Spare Parts Stock Check', 'Spot Check', 'Warehouse', '2025-04-25', '2025-04-25', 'Completed', 'Ramesh Kumar', 2],
-  ['Fire Safety Equipment Audit', 'Compliance', 'Main Plant - Block B', '2025-04-14', '2025-04-15', 'Completed', 'Nisha Patel', 1],
-  ['Laptop Fleet Audit', 'Periodic', 'Head Office', '2025-04-02', '2025-04-04', 'Completed', 'Salim Ahmed', 0],
-  ['Field Tools Verification', 'Ad-hoc', 'Field Operations', '2025-03-20', '', 'In Progress', 'Priya Nair', null],
-  ['Forklift Inspection Audit', 'Preventive', 'Warehouse', '2025-03-11', '2025-03-12', 'Completed', 'Ramesh Kumar', 1],
-  ['Network Equipment Audit', 'Periodic', 'Data Centre', '2025-03-03', '2025-03-05', 'Completed', 'Ahmed Khan', 0],
-  ['Q1 Asset Audit - Block B', 'Periodic', 'Main Plant - Block B', '2025-02-24', '2025-02-27', 'Completed', 'Salim Ahmed', 3],
-  ['Furniture Count', 'Spot Check', 'Head Office', '2025-02-12', '2025-02-12', 'Completed', 'Nisha Patel', 0],
-  ['Fleet Tyre Audit', 'Preventive', 'Transport Yard', '2025-02-03', '', 'In Progress', 'Ramesh Kumar', null],
-  ['Generator Compliance Audit', 'Compliance', 'Main Plant - Block A', '2025-01-28', '2025-01-29', 'Completed', 'Priya Nair', 1],
-  ['CCTV Assets Audit', 'Ad-hoc', 'All Locations', '2025-01-20', '2025-01-22', 'Completed', 'Ahmed Khan', 0],
-  ['Calibration Equipment Audit', 'Compliance', 'Main Plant - Block B', '2025-12-28', '', 'Scheduled', 'Nisha Patel', null],
-  ['Year-start Asset Verification', 'Annual', 'All Locations', '2025-01-06', '2025-01-10', 'Completed', 'Salim Ahmed', 2],
+// name, type, site index (3 = all sites), days from today (scheduled), days from today (completed) or '', status, auditor index, findings
+const PLAN: Row[] = [
+  ['Q4 Asset Audit', 'Periodic', 0, 14, '', 'Scheduled', 0, null],
+  ['IT Equipment Verification', 'Ad-hoc', 2, -35, -33, 'Completed', 5, 2],
+  ['Critical Assets Audit', 'Compliance', 0, -42, -40, 'Completed', 2, 1],
+  ['Warehouse Asset Count', 'Periodic', 1, -50, -49, 'Completed', 3, 4],
+  ['Mobile Assets Audit', 'Periodic', 1, -9, -7, 'In Progress', 1, 1],
+  ['Annual Asset Verification', 'Annual', 3, -75, -71, 'Completed', 0, 3],
+  ['Safety Equipment Audit', 'Compliance', 0, -88, -87, 'Completed', 4, 0],
+  ['Office Assets Spot Check', 'Spot Check', 2, -96, -96, 'Completed', 2, 1],
+  ['Vehicle Assets Audit', 'Periodic', 1, -20, '', 'Overdue', 3, null],
+  ['HVAC Assets Audit', 'Preventive', 0, -110, -108, 'Completed', 1, 2],
+  ['Server Room Verification', 'Compliance', 2, -120, -119, 'Completed', 2, 0],
+  ['Spare Parts Stock Check', 'Spot Check', 1, -130, -130, 'Completed', 3, 2],
+  ['Fire Safety Equipment Audit', 'Compliance', 0, -140, -139, 'Completed', 4, 1],
+  ['Laptop Fleet Audit', 'Periodic', 2, -150, -148, 'Completed', 0, 0],
+  ['Field Tools Verification', 'Ad-hoc', 1, -5, '', 'In Progress', 1, null],
+  ['Forklift Inspection Audit', 'Preventive', 1, -165, -164, 'Completed', 3, 1],
+  ['Network Equipment Audit', 'Periodic', 2, -175, -173, 'Completed', 2, 0],
+  ['Q1 Asset Audit', 'Periodic', 0, -185, -182, 'Completed', 0, 3],
+  ['Furniture Count', 'Spot Check', 2, -195, -195, 'Completed', 4, 0],
+  ['Generator Compliance Audit', 'Compliance', 0, -210, -209, 'Completed', 1, 1],
+  ['CCTV Assets Audit', 'Ad-hoc', 3, -220, -218, 'Completed', 2, 0],
+  ['Calibration Equipment Audit', 'Compliance', 0, 30, '', 'Scheduled', 4, null],
 ];
+
+const ROWS: [string, AuditType, string, string, string, AuditStatus, string, number | null][] = mockOnly(
+  () =>
+    PLAN.map(([name, type, site, sched, done, status, auditor, findings]) => [
+      `${name}${site === 3 ? '' : ' - ' + SAMPLE_SITES[site].name}`, type, site === 3 ? 'All Locations' : SAMPLE_SITES[site].name, sampleDay(sched), done === '' ? '' : sampleDay(done),
+      status, AUDITORS[auditor % AUDITORS.length], findings,
+    ] as [string, AuditType, string, string, string, AuditStatus, string, number | null]),
+  [] as [string, AuditType, string, string, string, AuditStatus, string, number | null][],
+);
 
 export const AUDITS: AssetAuditRecord[] = ROWS.map(([name, type, location, scheduled, completed, status, auditor, findings], i) => ({
   id: i + 1,
-  reference: `AUD-2025-${String(ROWS.length - i).padStart(3, '0')}`,
+  reference: `AUD-${new Date().getFullYear()}-${String(ROWS.length - i).padStart(3, '0')}`,
   name, type, location, scheduled, completed, status, auditor, findings, notes: '',
 }));
 

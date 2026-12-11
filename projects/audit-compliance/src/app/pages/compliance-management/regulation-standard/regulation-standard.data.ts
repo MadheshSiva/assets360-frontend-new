@@ -77,11 +77,11 @@ const ISSUER_LOGOS: Record<string, Cm1LogoSpec> = {
   ISO: { text: 'ISO', tone: 'blue', round: true },
   NFPA: { text: 'NFPA', tone: 'red', round: true },
   OSHA: { text: 'OSHA', tone: 'navy', round: true },
-  ADM: { icon: Landmark, tone: 'red' },
-  DCD: { icon: ShieldCheck, tone: 'red' },
-  DM: { icon: Building2, tone: 'gold' },
-  DEWA: { icon: Zap, tone: 'blue' },
-  OSHAD: { icon: HardHat, tone: 'gold' },
+  MC: { icon: Landmark, tone: 'red' },
+  FES: { icon: ShieldCheck, tone: 'red' },
+  CBA: { icon: Building2, tone: 'gold' },
+  PUA: { icon: Zap, tone: 'blue' },
+  OSHC: { icon: HardHat, tone: 'gold' },
   FANR: { icon: Radiation, tone: 'gold' },
   ASHRAE: { text: 'ASH', tone: 'navy', round: true },
   ASME: { text: 'ASME', tone: 'navy', round: true },
@@ -134,7 +134,7 @@ const ROWS: Row[] = [
   ['ISO 14001', 'ISO 14001 – Environmental Management System', 'Environment', 'v2015', 'Compliant', '2015-09-15', '2027-09-15', 'HSE Team', 'ISO'],
   ['ISO 45001', 'ISO 45001 – Occupational Health & Safety', 'Health & Safety', 'v2018', 'Partial', '2018-03-12', '2026-12-20', 'HSE Team', 'ISO'],
   ['NFPA 10', 'NFPA 10 – Portable Fire Extinguishers', 'Fire Safety', 'v2022', 'Compliant', '2022-01-01', '2027-06-30', 'Fire Safety Officer', 'NFPA'],
-  ['ADM-BOM', 'ADM Building Operation & Maintenance Code', 'Facilities & Assets', 'v2024', 'Non-Compliant', '2024-02-01', '2026-12-15', 'Facility Manager', 'ADM'],
+  ['MC-BOM', 'MC Building Operation & Maintenance Code', 'Facilities & Assets', 'v2024', 'Non-Compliant', '2024-02-01', '2026-12-15', 'Facility Manager', 'MC'],
   ['OSHA', 'OSHA – Workplace Safety Standards', 'Health & Safety', 'v2020', 'Partial', '2020-05-01', '2027-05-01', 'HSE Team', 'OSHA'],
   ['ISO 9001', 'ISO 9001 – Quality Management System', 'Quality', 'v2015', 'Compliant', '2015-09-15', '2027-03-14', 'Quality Manager', 'ISO'],
   ['ISO 50001', 'ISO 50001 – Energy Management System', 'Energy', 'v2018', 'Compliant', '2018-08-21', '2027-08-21', 'Energy Manager', 'ISO'],
@@ -149,10 +149,10 @@ const ROWS: Row[] = [
   ['NFPA 72', 'NFPA 72 – Fire Alarm & Signaling Code', 'Fire Safety', 'v2022', 'Compliant', '2022-01-01', '2027-04-10', 'Fire Safety Officer', 'NFPA'],
   ['NFPA 70B', 'NFPA 70B – Electrical Equipment Maintenance', 'Electrical', 'v2023', 'Non-Compliant', '2023-01-01', '2027-01-31', 'Electrical Engineer', 'NFPA'],
   ['NFPA 110', 'NFPA 110 – Emergency & Standby Power Systems', 'Electrical', 'v2022', 'Compliant', '2022-01-01', '2027-05-20', 'Electrical Engineer', 'NFPA'],
-  ['UAE FLS', 'UAE Fire & Life Safety Code of Practice', 'Fire Safety', 'v2018', 'Compliant', '2018-01-01', '2027-03-01', 'Fire Safety Officer', 'DCD'],
-  ['ADM-HSE', 'ADM Health & Safety Requirements', 'Health & Safety', 'v2023', 'Compliant', '2023-05-01', '2027-05-01', 'HSE Team', 'ADM'],
-  ['ADM-ENV', 'ADM Environmental Compliance Guidelines', 'Environment', 'v2022', 'Compliant', '2022-03-01', '2027-03-01', 'HSE Team', 'ADM'],
-  ['OSHAD-SF', 'OSHAD System Framework v3.1', 'Health & Safety', 'v2024', 'Compliant', '2024-01-01', '2027-06-01', 'HSE Team', 'OSHAD'],
+  ['India FLS', 'India Fire & Life Safety Code of Practice', 'Fire Safety', 'v2018', 'Compliant', '2018-01-01', '2027-03-01', 'Fire Safety Officer', 'FES'],
+  ['MC-HSE', 'MC Health & Safety Requirements', 'Health & Safety', 'v2023', 'Compliant', '2023-05-01', '2027-05-01', 'HSE Team', 'MC'],
+  ['MC-ENV', 'MC Environmental Compliance Guidelines', 'Environment', 'v2022', 'Compliant', '2022-03-01', '2027-03-01', 'HSE Team', 'MC'],
+  ['OSHC-SF', 'OSHC System Framework v3.1', 'Health & Safety', 'v2024', 'Compliant', '2024-01-01', '2027-06-01', 'HSE Team', 'OSHC'],
   ['ASHRAE 62.1', 'ASHRAE 62.1 – Ventilation for Indoor Air Quality', 'HVAC & MEP', 'v2022', 'Non-Compliant', '2022-01-01', '2027-07-15', 'MEP Engineer', 'ASHRAE'],
   ['ASHRAE 180', 'ASHRAE 180 – HVAC Inspection & Maintenance', 'HVAC & MEP', 'v2018', 'Partial', '2018-01-01', '2027-02-10', 'MEP Engineer', 'ASHRAE'],
   ['ASME A17.1', 'ASME A17.1 – Safety Code for Elevators', 'Facilities & Assets', 'v2022', 'Compliant', '2022-01-01', '2027-08-01', 'Vertical Transport Lead', 'ASME'],
@@ -162,8 +162,8 @@ const ROWS: Row[] = [
   ['HACCP', 'HACCP – Hazard Analysis & Critical Control Points', 'Food Safety', 'v2020', 'Compliant', '2020-01-01', '2027-04-18', 'Catering Supervisor', 'Codex'],
   ['LEED O+M', 'LEED v4.1 – Operations & Maintenance', 'Energy', 'v4.1', 'Compliant', '2019-04-01', '2027-04-01', 'Sustainability Lead', 'USGBC'],
   ['ESTIDAMA', 'Estidama Pearl Building Rating System', 'Environment', 'v1.0', 'Partial', '2010-01-01', '2027-03-31', 'Sustainability Lead', 'DPM'],
-  ['DM-FEH', 'DM Food Establishment Hygiene Code', 'Food Safety', 'v2023', 'Compliant', '2023-01-01', '2026-12-31', 'Catering Supervisor', 'DM'],
-  ['DEWA-ER', 'DEWA Electrical Regulations', 'Electrical', 'v2023', 'Compliant', '2023-01-01', '2027-09-30', 'Electrical Engineer', 'DEWA'],
+  ['CBA-FEH', 'CBA Food Establishment Hygiene Code', 'Food Safety', 'v2023', 'Compliant', '2023-01-01', '2026-12-31', 'Catering Supervisor', 'CBA'],
+  ['PUA-ER', 'PUA Electrical Regulations', 'Electrical', 'v2023', 'Compliant', '2023-01-01', '2027-09-30', 'Electrical Engineer', 'PUA'],
   ['FANR-REG-24', 'FANR Radiation Safety Regulation', 'Health & Safety', 'v2019', 'Compliant', '2019-01-01', '2027-10-01', 'Radiation Safety Officer', 'FANR'],
   ['ISO 9001:2008', 'ISO 9001:2008 – Quality Management (superseded)', 'Quality', 'v2008', 'Compliant', '2008-11-15', '2018-09-15', 'Quality Manager', 'ISO', 'Expired']
 ];
@@ -210,7 +210,7 @@ export function requirementsOf(s: Standard): Requirement[] {
   }));
 }
 
-const CHECKERS = ['Rex Kumar', 'Aisha Rahman', 'Compliance Team', 'External Auditor'];
+const CHECKERS = ['Demo Admin', 'Ananya Rao', 'Compliance Team', 'External Auditor'];
 
 export function checksOf(s: Standard): ComplianceCheck[] {
   const [c, p, n, na] = s.req;

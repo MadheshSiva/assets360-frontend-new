@@ -42,7 +42,7 @@ export class CriticalityAssessmentView implements OnDestroy {
 
   constructor() {
     const user = inject(AuthService).getUser();
-    this.actor = { name: user?.userName || 'Rex Kumar', role: user?.roleName || 'Administrator' };
+    this.actor = { name: user?.userName || 'Demo Admin', role: user?.roleName || 'Administrator' };
     const nav = this.router.getCurrentNavigation()?.extras.state as { toast?: string } | undefined;
     if (nav?.toast) this.showToast(nav.toast);
     inject(ActivatedRoute)

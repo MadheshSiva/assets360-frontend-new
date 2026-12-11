@@ -74,9 +74,9 @@ export class ReservationCalendar {
   /** Bookings, active check-outs and maintenance blocks from the shared schedule. */
   readonly events = signal<CalEvent[]>(RES_SCHEDULE.map((e) => ({ ...e })));
   readonly reservations = signal<Reservation[]>([
-    { rv: 'RV-2026-0145', assetId: 'LT-00341', by: 'Naveen R.', purpose: 'Project Presentation', date: '2026-11-19', from: '09:00 AM', to: '05:30 PM', status: 'Confirmed' },
-    { rv: 'RV-2026-0146', assetId: 'PR-00218', by: 'Sami M.', purpose: 'Training Session', date: '2026-11-20', from: '09:00 AM', to: '05:00 PM', status: 'Confirmed' },
-    { rv: 'RV-2026-0147', assetId: 'AV-00056', by: 'Rakesh P.', purpose: 'Client Meeting', date: '2026-11-21', from: '10:00 AM', to: '04:00 PM', status: 'Pending' }
+    { rv: 'RV-2026-0145', assetId: 'LT-00341', by: 'Neha K.', purpose: 'Project Presentation', date: '2026-11-19', from: '09:00 AM', to: '05:30 PM', status: 'Confirmed' },
+    { rv: 'RV-2026-0146', assetId: 'PR-00218', by: 'Vikram J.', purpose: 'Training Session', date: '2026-11-20', from: '09:00 AM', to: '05:00 PM', status: 'Confirmed' },
+    { rv: 'RV-2026-0147', assetId: 'AV-00056', by: 'Sanjay P.', purpose: 'Client Meeting', date: '2026-11-21', from: '10:00 AM', to: '04:00 PM', status: 'Pending' }
   ]);
 
   mode = signal<'calendar' | 'list'>('calendar');

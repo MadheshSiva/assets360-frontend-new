@@ -13,7 +13,7 @@
       <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Wallet" [size]="22"></lucide-icon></span><div><strong>{{ aed(kpi().actual) }}</strong><span>Total Actual Cost (to date)</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Calculator" [size]="22"></lucide-icon></span><div><strong>{{ aed(kpi().est) }}</strong><span>Estimated Cost (standard)</span></div></div>
       <div class="kpi"><span class="kpi-ic" [ngClass]="kpi().variance > 0 ? 'kpi-ic--red' : 'kpi-ic--green'"><lucide-icon [img]="kpi().variance > 0 ? icons.TrendingUp : icons.TrendingDown" [size]="22"></lucide-icon></span><div><strong [ngClass]="varClass(kpi().variance)">{{ signed(kpi().variance) }}</strong><span>Variance at completion · {{ pctS(kpi().variancePct) }}</span></div></div>
-      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Coins" [size]="22"></lucide-icon></span><div><strong>AED {{ aed2(kpi().avgCpu) }}</strong><span>Avg Cost / Unit · std AED {{ aed2(kpi().avgStdCpu) }}</span></div></div>
+      <div class="kpi"><span class="kpi-ic kpi-ic--blue"><lucide-icon [img]="icons.Coins" [size]="22"></lucide-icon></span><div><strong>INR {{ aed2(kpi().avgCpu) }}</strong><span>Avg Cost / Unit · std INR {{ aed2(kpi().avgStdCpu) }}</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--red"><lucide-icon [img]="icons.TriangleAlert" [size]="22"></lucide-icon></span><div><strong>{{ kpi().over }}</strong><span>Jobs Over Budget (&gt; 5%)</span></div></div>
       <div class="kpi"><span class="kpi-ic kpi-ic--amber"><lucide-icon [img]="icons.Recycle" [size]="22"></lucide-icon></span><div><strong>{{ aed(kpi().copq) }}</strong><span>Cost of Poor Quality · rework {{ short(kpi().rework) }} + scrap {{ short(kpi().scrap) }}</span></div></div>
     </div>
@@ -29,7 +29,7 @@
     <label class="search"><input class="control" [ngModel]="search()" (ngModelChange)="search.set($event)" name="q" placeholder="Search job / product / template..." /><lucide-icon [img]="icons.Search" [size]="18"></lucide-icon></label>
     <button type="button" class="link-btn" (click)="resetFilters()"><lucide-icon [img]="icons.RotateCcw" [size]="16"></lucide-icon>Reset</button>
     <span class="grow"></span>
-    <span class="jc-calc">Last calculated <b>{{ lastCalc() }}</b> <span class="src src--be">BE</span> · AED</span>
+    <span class="jc-calc">Last calculated <b>{{ lastCalc() }}</b> <span class="src src--be">BE</span> · INR</span>
   </div>
 
   <!-- Job cost table -->
@@ -63,7 +63,7 @@
               <td class="num">{{ aed(r.c.committed) }}<small class="block muted-inline">rem. {{ aed(r.remaining) }}</small></td>
               <td class="num"><strong>{{ aed(r.eac) }}</strong></td>
               <td><span class="vb" [ngClass]="bandClass(r.band)">{{ signed(r.variance) }} · {{ pctS(r.variancePct) }}</span></td>
-              <td class="num">@if (r.cpu !== null) {AED {{ aed2(r.cpu || 0) }}} @else {–}<small class="block muted-inline">std {{ aed2(r.stdCpu) }} / {{ r.uom }}</small></td>
+              <td class="num">@if (r.cpu !== null) {INR {{ aed2(r.cpu || 0) }}} @else {–}<small class="block muted-inline">std {{ aed2(r.stdCpu) }} / {{ r.uom }}</small></td>
               <td><span class="pbar"><span class="pbar-track"><span class="pbar-fill" [style.width.%]="r.c.pctComplete"></span></span>{{ r.c.pctComplete }}%</span></td>
               <td class="actions" (click)="$event.stopPropagation()">
                 <button type="button" class="icon-btn" (click)="view(r.code)" aria-label="View cost detail" title="View cost detail"><lucide-icon [img]="icons.Eye" [size]="16"></lucide-icon></button>
@@ -185,7 +185,7 @@
               <dl class="kv kv--sm">
                 <dt>Cost pool</dt><dd>{{ o.c.overhead.pool }}</dd>
                 <dt>Allocation basis</dt><dd>{{ o.c.overhead.basis }}</dd>
-                <dt>Rate (std → actual)</dt><dd>AED {{ aed2(o.c.overhead.stdRate) }} → AED {{ aed2(o.c.overhead.rate) }} / h</dd>
+                <dt>Rate (std → actual)</dt><dd>INR {{ aed2(o.c.overhead.stdRate) }} → INR {{ aed2(o.c.overhead.rate) }} / h</dd>
                 <dt>Basis hours (std → actual)</dt><dd>{{ qty(o.ohStdBase) }} h → {{ qty(o.ohBase) }} h</dd>
                 <dt>Absorbed to date</dt><dd><strong>{{ aed(o.elems[3].actual) }}</strong> (std {{ aed(o.elems[3].std) }})</dd>
               </dl>

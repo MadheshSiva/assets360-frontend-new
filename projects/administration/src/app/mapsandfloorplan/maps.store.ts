@@ -595,7 +595,7 @@ export class MapsStore implements OnDestroy {
 
   /* ===== Location ===== */
 
-  /** Path from the organization down to a node, e.g. Head Office > Building A > Floor 1 (organization left out). */
+  /** Path from the organization down to a node, e.g. Tech Park Office > Building A > Floor 1 (organization left out). */
   pathOf(id: string): SiteNode[] {
     return this.paths.get(id) ?? [];
   }

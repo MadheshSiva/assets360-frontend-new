@@ -203,7 +203,7 @@ export class InventoryAnalyticsPage extends RaDashboardPage implements OnInit {
         this.openList({
           title: 'Obsolete and slow-moving stock',
           subtitle: `${fmtInt(v.slowItems.length)} items not issued in 180+ days · ${money(v.slowValue)}`,
-          columns: ['Item Code', 'Item Name', 'Category', 'Warehouse', 'Store', 'Qty', 'Value (AED)', 'Days Since Issue'],
+          columns: ['Item Code', 'Item Name', 'Category', 'Warehouse', 'Store', 'Qty', 'Value (INR)', 'Days Since Issue'],
           numeric: [5, 6, 7],
           rows: [...v.slowItems].sort((a, b) => b.value - a.value)
             .map((x) => [x.code, x.name, x.category, x.warehouseName, x.store, x.quantity, fmtInt(x.value), x.daysSinceIssue]),

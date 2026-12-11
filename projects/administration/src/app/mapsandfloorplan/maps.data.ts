@@ -81,7 +81,7 @@ export interface FloorPlan {
   id: string;
   locationId: string;
   locationType: LocationKind;
-  /** Display text, e.g. "Head Office > Building A > Floor 1" */
+  /** Display text, e.g. "Tech Park Office > Building A > Floor 1" */
   locationPath: string;
   name: string;
   /** The plan's description */

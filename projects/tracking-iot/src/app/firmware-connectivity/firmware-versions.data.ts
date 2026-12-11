@@ -37,7 +37,7 @@ export const FIRMWARE_VERSIONS: FirmwareVersionDto[] = SPECS.map((s, i) => {
     status: current === s.latest ? 'Up to date' : 'Update available',
     releaseDate: isoUtcDay(-s.releasedDays),
     releaseNotes: s.notes,
-    createdBy: 'arjun.mehta',
+    createdBy: 'isha.verma',
     createdAt: isoDaysAgo(s.releasedDays + 3),
   };
 });

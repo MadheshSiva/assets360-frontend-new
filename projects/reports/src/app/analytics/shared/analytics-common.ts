@@ -22,10 +22,10 @@ export const RA_MONTH_LABELS: string[] = [];
 
 export const RA_PERIODS = ['Year to date', 'This month', 'Last quarter', 'Last 30 days', 'Last 12 months'];
 
-/** Amounts are reported in UAE Dirham (the group's base currency). */
-export const RA_CURRENCY = 'AED';
+/** Amounts are reported in Indian Rupee (the group's base currency). */
+export const RA_CURRENCY = 'INR';
 
-/** 1860000 → "AED 1.86M" */
+/** 1860000 → "INR 1.86M" */
 export function money(value: number, digits = 2): string {
   const abs = Math.abs(value);
   const sign = value < 0 ? '-' : '';

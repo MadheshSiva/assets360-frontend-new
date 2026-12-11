@@ -165,7 +165,7 @@ export interface DocSettings {
 }
 
 export const ALL_FILE_TYPES = ['PDF', 'DOCX', 'XLSX', 'PPTX', 'JPG', 'PNG', 'CSV', 'TXT', 'DWG', 'ZIP'];
-export const CURRENT_USER = 'Rex Kumar';
+export const CURRENT_USER = 'Demo Admin';
 
 export const SEED_AUDIT: AuditEntry[] = [
   { id: 12, time: '27 Nov 2026 16:42', user: 'Admin', action: 'Downloaded', document: 'HR_Policy_v2.0.pdf', details: 'Document Storage · 10.20.4.18' },
@@ -205,7 +205,7 @@ export const SEED_RETENTION: RetentionPolicy[] = [
 ];
 
 export const SEED_SETTINGS: DocSettings = {
-  provider: 'Azure Blob Storage (UAE North)',
+  provider: 'Azure Blob Storage (National North)',
   maxSizeMb: 100,
   fileTypes: ['PDF', 'DOCX', 'XLSX', 'PPTX', 'JPG', 'PNG', 'CSV'],
   versioning: true,

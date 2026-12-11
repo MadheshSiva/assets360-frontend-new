@@ -26,7 +26,7 @@ export const MANUFACTURER_COUNTRIES: ManufacturerCountry[] = [
   { name: 'Latvia', flag: '🇱🇻', dial: '+371' },
   { name: 'Netherlands', flag: '🇳🇱', dial: '+31' },
   { name: 'India', flag: '🇮🇳', dial: '+91' },
-  { name: 'United Arab Emirates', flag: '🇦🇪', dial: '+971' }
+  { name: 'United Arab Emirates', flag: '🇦🇪', dial: '+91' }
 ];
 
 export const PAYMENT_TERMS: PaymentTerms[] = ['Advance', 'Net 15', 'Net 30', 'Net 45', 'Net 60'];
@@ -74,7 +74,7 @@ export function blankManufacturer(): ManufacturerRecord {
     supportPhone: '',
     standardWarrantyMonths: 12,
     slaResponseHours: 24,
-    defaultCurrency: 'AED - UAE Dirham',
+    defaultCurrency: 'INR - Indian Rupee',
     paymentTerms: 'Net 30',
     preferred: false,
     warrantyRegistration: true,

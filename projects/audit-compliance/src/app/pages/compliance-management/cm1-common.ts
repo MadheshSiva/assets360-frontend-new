@@ -151,7 +151,7 @@ export class Cm1Status {
 export type Cm1LogoTone = 'red' | 'gold' | 'blue' | 'navy' | 'green' | 'teal' | 'purple' | 'grey';
 
 export interface Cm1LogoSpec {
-  /** Short text such as "ISO", "EHS" or "TÜV"; when empty the icon is shown */
+  /** Short text such as "ISO", "NHS" or "TÜV"; when empty the icon is shown */
   text?: string;
   icon?: LucideIconData;
   tone: Cm1LogoTone;
